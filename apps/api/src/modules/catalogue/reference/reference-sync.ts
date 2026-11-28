@@ -7,18 +7,19 @@ const MAX_PAGES = 400;
 const MAX_ITEMS = 300_000;
 const MIN_MANUAL_GAP_MS = 60_000;
 
-export interface FeedConn { baseUrl: string; key: string; secret: string; scheme: "product-key" | "shared" }
+export interface FeedConn { baseUrl: string; key: string; secret: string; scheme: "product-key" | "client" }
 /**
  * Where to pull from and with what. Two credentials, the first that is configured wins:
- *  1. the control-plane product key (KIOREX_PRODUCT_KEY / KIOREX_PRODUCT_SECRET, scheme `product-key`: the platform serves each product only its own catalogue);
- *  2. the platform-level pair already shared with this product for plan prices (KIOREX_PLANS_ADMIN_CLIENT_KEY / _SECRET, scheme `shared`).
+ *  1. the control-plane product key (KIOREX_PRODUCT_KEY / KIOREX_PRODUCT_SECRET, scheme `product-key`);
+ *  2. the DEDICATED reference feed credential of this product and environment (KIOREX_REFERENCE_FEED_CLIENT_KEY / _SECRET, scheme `client`, secret at least 32 characters). It is NOT the plan-price pair
+ *     (KIOREX_PLANS_ADMIN_CLIENT_*) and there is no fallback to it: the platform scopes each key to one catalogue and can revoke one product without the other.
  * Either way the secret is never sent and the response page is verified with it. The platform origin is KIOREX_REFERENCE_FEED_URL (the registry sets it per environment), else the origin of KIOREX_FLAGS_URL.
  * Nothing configured: not configured, the list stays as it is and the screen says so.
  */
 export function feedConn(env: NodeJS.ProcessEnv = process.env): FeedConn | null {
   const pk = env.KIOREX_PRODUCT_KEY?.trim(), ps = env.KIOREX_PRODUCT_SECRET?.trim();
-  const sk = env.KIOREX_PLANS_ADMIN_CLIENT_KEY?.trim(), ss = env.KIOREX_PLANS_ADMIN_CLIENT_SECRET?.trim();
-  const cred = pk && ps ? { key: pk, secret: ps, scheme: "product-key" as const } : sk && ss && sk.length >= 8 && ss.length >= 24 ? { key: sk, secret: ss, scheme: "shared" as const } : null;
+  const sk = env.KIOREX_REFERENCE_FEED_CLIENT_KEY?.trim(), ss = env.KIOREX_REFERENCE_FEED_CLIENT_SECRET?.trim();
+  const cred = pk && ps ? { key: pk, secret: ps, scheme: "product-key" as const } : sk && ss && sk.length >= 8 && ss.length >= 32 ? { key: sk, secret: ss, scheme: "client" as const } : null;
   if (!cred) return null;
   let baseUrl = env.KIOREX_REFERENCE_FEED_URL?.trim();
   if (!baseUrl) { const f = env.KIOREX_FLAGS_URL?.trim(); if (!f) return null; try { baseUrl = `${new URL(f).origin}${REFERENCE_FEED_PATH}`; } catch { return null; } }

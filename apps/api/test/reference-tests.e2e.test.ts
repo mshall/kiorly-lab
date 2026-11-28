@@ -125,12 +125,13 @@ describe("reference tests (LOINC) in Kiorly Lab", () => {
     try { assert.equal((await t.app.get(ReferenceSyncService).syncOnce("schedule")).status, "not-configured"); assert.equal((await get("/status")).configured, false); assert.ok((await get("/tests")).items.length > 0); } finally { process.env.KIOREX_PRODUCT_SECRET = saved; }
   });
 
-  it("syncs with the platform credential pair shared for plan prices when the product has no product key; with neither it is not configured", async () => {
+  it("syncs with its DEDICATED reference feed credential when the product has no product key; the plan-price pair is never used; with neither it is not configured", async () => {
     feed.publish([test("990071-3")]); await reset();
-    feed.envShared();
-    try { const r = await sync(); assert.equal(r.status, "updated"); assert.equal((await get("/tests?q=990071-3")).items.length, 1, "pulled with the shared pair");
+    feed.envClient();
+    try { const r = await sync(); assert.equal(r.status, "updated"); assert.equal((await get("/tests?q=990071-3")).items.length, 1, "pulled with the dedicated reference feed credential");
       feed.wrongSecret = true; await reset(); feed.publish([test("990081-2")]); assert.equal((await sync()).status, "failed"); feed.wrongSecret = false;
-      delete process.env.KIOREX_PLANS_ADMIN_CLIENT_SECRET; assert.equal((await t.app.get(ReferenceSyncService).syncOnce("schedule")).status, "not-configured");
-    } finally { delete process.env.KIOREX_PLANS_ADMIN_CLIENT_KEY; delete process.env.KIOREX_PLANS_ADMIN_CLIENT_SECRET; feed.env(); }
+      delete process.env.KIOREX_REFERENCE_FEED_CLIENT_SECRET; assert.equal((await t.app.get(ReferenceSyncService).syncOnce("schedule")).status, "not-configured");
+      process.env.KIOREX_PLANS_ADMIN_CLIENT_KEY = feed.clientKey; process.env.KIOREX_PLANS_ADMIN_CLIENT_SECRET = feed.clientSecret; assert.equal((await t.app.get(ReferenceSyncService).syncOnce("schedule")).status, "not-configured", "no fallback to the plan-price pair");
+    } finally { delete process.env.KIOREX_PLANS_ADMIN_CLIENT_KEY; delete process.env.KIOREX_PLANS_ADMIN_CLIENT_SECRET; delete process.env.KIOREX_REFERENCE_FEED_CLIENT_KEY; delete process.env.KIOREX_REFERENCE_FEED_CLIENT_SECRET; feed.env(); }
   });
 });
