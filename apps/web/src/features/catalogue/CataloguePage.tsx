@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { dOnly, money } from "@/lib/format";
 import { Badge, Button, Empty, Field, Input, Modal, Select, Spinner, Table, Tabs, Td, useToast } from "@/components/ui";
 import { ErrorNote, PageHeader } from "@/components/common";
+import { ReferenceTests } from "./ReferenceTests";
 
 /** KLORD01 / KLQC03: test catalogue (AR/EN, specimen, container, volume, prep, TAT, price), analytes, versioned reference intervals. */
 export function CataloguePage() {
@@ -13,7 +14,7 @@ export function CataloguePage() {
   const { can, me, flagOn } = useAuth();
   const qc = useQueryClient();
   const toast = useToast();
-  const [tab, setTab] = useState("tests");
+  const [tab, setTab] = useState("reference");
   const [open, setOpen] = useState(false);
   const [analyte, setAnalyte] = useState<any>(null);
   const [f, setF] = useState({ code: "", nameEn: "", nameAr: "", specimenType: "Serum", container: "", volumeMl: "", tatMinutes: "120", price: "", fastingRequired: false, analyteCodes: [] as string[] });
@@ -35,11 +36,12 @@ export function CataloguePage() {
   return (
     <>
       <PageHeader title={t("cat.title")} sub={t("cat.sub")} actions={writable && tab === "tests" ? <Button onClick={() => setOpen(true)}>{t("cat.newTest")}</Button> : null} />
-      <Tabs value={tab} onChange={setTab} tabs={[{ id: "tests", label: t("cat.tests") }, { id: "analytes", label: t("cat.analytes") }, { id: "packages", label: t("cat.packages") }]} />
+      <Tabs value={tab} onChange={setTab} tabs={[{ id: "reference", label: t("refTests.tab") }, { id: "tests", label: t("cat.tests") }, { id: "analytes", label: t("cat.analytes") }, { id: "packages", label: t("cat.packages") }]} />
+      {tab === "reference" ? <ReferenceTests /> : null}
       {tab === "tests" ? (tests.isLoading ? <Spinner /> : (
         <Table head={[t("cat.code"), t("common.name"), t("cat.specimen"), t("cat.volume"), t("cat.tat"), t("common.price"), ""]}>
           {tests.data?.map((x) => (
-            <tr key={x.id}><Td className="font-mono">{x.code}</Td><Td>{i18n.language === "ar" && x.nameAr ? x.nameAr : x.nameEn}{x.fastingRequired ? <Badge tone="warn" className="ms-2">{t("orders.fasting")}</Badge> : null}{x.sendOut ? <Badge tone="info" className="ms-2">{t("cat.sendOut")}</Badge> : null}</Td><Td>{x.specimenType}{x.container ? ` · ${x.container}` : ""}</Td><Td>{x.volumeMl ?? "-"}</Td><Td>{x.tatMinutes ?? "-"}</Td><Td>{money(x.price, cur, i18n.language)}</Td><Td>{x.active ? "" : <Badge>{t("common.inactive")}</Badge>}</Td></tr>
+            <tr key={x.id}><Td className="font-mono">{x.code}</Td><Td>{i18n.language === "ar" && x.nameAr ? x.nameAr : x.nameEn}{x.loincCode ? <Badge tone="pulse" className="ms-2" data-testid={`loinc-${x.code}`}>LOINC <bdi>{x.loincCode}</bdi></Badge> : null}{x.fastingRequired ? <Badge tone="warn" className="ms-2">{t("orders.fasting")}</Badge> : null}{x.sendOut ? <Badge tone="info" className="ms-2">{t("cat.sendOut")}</Badge> : null}</Td><Td>{x.specimenType}{x.container ? ` · ${x.container}` : ""}</Td><Td>{x.volumeMl ?? "-"}</Td><Td>{x.tatMinutes ?? "-"}</Td><Td>{money(x.price, cur, i18n.language)}</Td><Td>{x.active ? "" : <Badge>{t("common.inactive")}</Badge>}</Td></tr>
           ))}
         </Table>
       )) : null}

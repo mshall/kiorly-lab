@@ -570,6 +570,87 @@
     "versionNote": "Intervals are versioned: the previous version is closed, never edited.",
     "volume": "Volume (mL)"
   },
+  "refTests": {
+    "tab": "Reference tests",
+    "title": "Reference tests (LOINC)",
+    "readOnly": "Read-only",
+    "notice": "LOINC licence notice",
+    "release": "LOINC release: {{version}}.",
+    "licenceLink": "LOINC licence",
+    "none": "none",
+    "asOf": "As of",
+    "version": "Release",
+    "licence": {
+      "PENDING": "Not loaded yet",
+      "LOINC_LICENCE": "LOINC licence",
+      "TEST_FIXTURE": "TEST data, not LOINC"
+    },
+    "sync": {
+      "never": "Not synced yet",
+      "last": "Last synced {{when}}",
+      "failed": "The last update failed.",
+      "keptFrom": "Showing the version of {{when}}.",
+      "now": "Update now",
+      "done": "Updated",
+      "updated": "Updated",
+      "unchanged": "Already up to date",
+      "throttled": "Updated a moment ago, try again shortly",
+      "not-configured": "The connection to the list is not set up"
+    },
+    "searchHint": "Search by test name, Arabic name, component or LOINC code",
+    "class": "LOINC class",
+    "allClasses": "All classes",
+    "system": "Specimen system",
+    "allSystems": "All systems",
+    "adoptFilter": "In my catalogue",
+    "inMyCatalogue": "In my catalogue",
+    "notAdopted": "Not yet in my catalogue",
+    "showDeprecated": "Show deprecated codes",
+    "active": "Active",
+    "deprecated": "Deprecated",
+    "withdrawn": "Withdrawn by source",
+    "noMatch": "No test matches these filters.",
+    "loadMore": "Load more",
+    "col": {
+      "loinc": "LOINC code",
+      "component": "Component",
+      "unit": "Units",
+      "state": "State"
+    },
+    "adopt": "Adopt",
+    "adopted": "Added to your test catalogue",
+    "adoptTitle": "Adopt into my test catalogue",
+    "adoptNote": "This copies the standard's identity (LOINC code and name) into your own catalogue. Your price, specimen, turnaround and result field are yours. No reference interval is copied: each lab sets its own.",
+    "ownCode": "Your test code",
+    "ownCodeHint": "Your own code, unique in your lab. The LOINC code is stored beside it.",
+    "specimenHint": "What your lab collects. The list suggests a LOINC system; confirm or change it.",
+    "arabicHint": "A draft Arabic name from the list (third-party translation). Check it before use.",
+    "section": "Section",
+    "sectionHint": "Suggested from the class: confirm it.",
+    "priceHint": "Your own price. Nothing is suggested.",
+    "unitHint": "The list's example unit. Confirm what your analyzer reports.",
+    "noIntervals": "Reference intervals are never copied from the list. Add your own after adopting.",
+    "alreadyAdopted": "This code is already in your catalogue.",
+    "empty": {
+      "licensing": {
+        "title": "The LOINC list has not been loaded yet",
+        "hint": "A super admin imports the LOINC table and a second one approves it. Until then you can add your own tests as usual."
+      },
+      "notConfigured": {
+        "title": "The reference list is not connected",
+        "hint": "This lab system is not connected to the list yet. Your own tests work as usual. Ask your Kiorly contact to connect it."
+      },
+      "failed": {
+        "title": "The reference list could not be loaded",
+        "hint": "The last attempt failed. Your own tests are not affected. It tries again automatically."
+      }
+    },
+    "changes": {
+      "title": "The list changed",
+      "hint": "These tests of yours follow a LOINC entry that was updated, deprecated or withdrawn. Marking as seen changes nothing of your wording, price or results.",
+      "ack": "Mark as seen"
+    }
+  },
   "set": {
     "action": "Action",
     "active": "Active",
@@ -951,7 +1032,15 @@
     "PORTAL_NOT_FOUND": "This portal link is not valid",
     "SAME_LAB": "Choose a different destination branch",
     "DESTINATION_LAB_REQUIRED": "Choose the destination branch",
-    "DESTINATION_NAME_REQUIRED": "Enter the destination"
+    "DESTINATION_NAME_REQUIRED": "Enter the destination",
+    "ALREADY_ADOPTED": "This code is already in your catalogue.",
+    "REFERENCE_WITHDRAWN": "This code was withdrawn by the source.",
+    "REFERENCE_DEPRECATED": "This LOINC code is deprecated: choose its replacement.",
+    "LOINC_LOCKED": "The LOINC code of a test from the reference list cannot be changed.",
+    "BAD_LOINC": "Not a valid LOINC code (check digit).",
+    "ALREADY_LINKED": "This test is already linked to a LOINC code.",
+    "BAD_TEST_CODE": "Use letters, digits, dot, dash or underscore (at most 32).",
+    "REFERENCE_NOT_FOUND": "That list entry was not found."
   },
   "theme": {
     "label": "Theme",

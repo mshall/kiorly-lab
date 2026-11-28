@@ -1,4 +1,5 @@
-import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { isValidLoincNum } from "@kiorex/contracts";
 import type { AnalyteValueType, LabSection, Sex } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
@@ -82,20 +83,31 @@ export class CatalogueService {
     b: {
       code: string; nameEn: string; nameAr?: string; specimenType: string; container?: string; volumeMl?: number; fastingRequired?: boolean;
       prepInstructionsEn?: string; prepInstructionsAr?: string; tatMinutes?: number; price: number; sendOut?: boolean; analyteCodes?: string[]; section?: LabSection;
+      /** Set by an adoption from the reference list (never taken from a request body). */
+      reference?: { loincCode: string; referenceItemId: string; referenceVersionAtAdoption: number };
+      /** Result fields created in the same transaction (adoption). */
+      newAnalytes?: Array<{ code: string; nameEn: string; nameAr?: string; unit?: string; valueType?: AnalyteValueType; loincCode?: string; referenceItemId?: string }>;
     },
   ) {
     const code = b.code.trim().toUpperCase();
-    if (!b.analyteCodes?.length) throw new BadRequestException({ code: "TEST_NEEDS_ANALYTE", message: "a test needs at least one analyte so results can be entered" });
+    if (!b.analyteCodes?.length && !b.newAnalytes?.length) throw new BadRequestException({ code: "TEST_NEEDS_ANALYTE", message: "a test needs at least one analyte so results can be entered" });
     if (await this.prisma.testDefinition.findFirst({ where: { orgId: u.orgId, code } })) throw new ConflictException({ code: "TEST_CODE_EXISTS" });
     return this.prisma.$transaction(async (tx) => {
       const t = await tx.testDefinition.create({
         data: {
           orgId: u.orgId, code, nameEn: b.nameEn, nameAr: b.nameAr, specimenType: b.specimenType, container: b.container, volumeMl: b.volumeMl,
           fastingRequired: b.fastingRequired ?? false, prepInstructionsEn: b.prepInstructionsEn, prepInstructionsAr: b.prepInstructionsAr,
-          tatMinutes: b.tatMinutes, price: b.price, sendOut: b.sendOut ?? false, section: b.section ?? "GENERAL",
+          tatMinutes: b.tatMinutes, price: b.price, sendOut: b.sendOut ?? false, section: b.section ?? "GENERAL", ...(b.reference ?? {}),
         },
       });
-      await this.linkAnalytes(tx, u.orgId, t.id, b.analyteCodes ?? []);
+      const created: string[] = [];
+      for (const a of b.newAnalytes ?? []) {
+        const ac = a.code.trim().toUpperCase();
+        if (await tx.analyte.findFirst({ where: { orgId: u.orgId, code: ac } })) throw new ConflictException({ code: "ANALYTE_CODE_EXISTS" });
+        await tx.analyte.create({ data: { orgId: u.orgId, code: ac, nameEn: a.nameEn, nameAr: a.nameAr, unit: a.unit, precision: 1, analyzerCodes: [ac], valueType: a.valueType ?? "NUMERIC", loincCode: a.loincCode, referenceItemId: a.referenceItemId } });
+        created.push(ac);
+      }
+      await this.linkAnalytes(tx, u.orgId, t.id, [...(b.analyteCodes ?? []), ...created]);
       const list = await this.defaultPriceList(tx, u.orgId);
       await this.prices.set({ orgId: u.orgId, priceListId: list.id, testId: t.id, amount: b.price, actorId: u.staffId }, tx);
       await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "test.create", entityType: "TestDefinition", entityId: t.id }, tx);
@@ -103,9 +115,11 @@ export class CatalogueService {
     });
   }
 
-  async updateTest(u: AuthUser, id: string, b: Partial<{ nameEn: string; nameAr: string; specimenType: string; container: string; volumeMl: number; fastingRequired: boolean; prepInstructionsEn: string; prepInstructionsAr: string; tatMinutes: number; active: boolean; sendOut: boolean; price: number; analyteCodes: string[] }>) {
-    await this.getTest(u.orgId, id);
+  async updateTest(u: AuthUser, id: string, b: Partial<{ nameEn: string; nameAr: string; specimenType: string; container: string; volumeMl: number; fastingRequired: boolean; prepInstructionsEn: string; prepInstructionsAr: string; tatMinutes: number; active: boolean; sendOut: boolean; price: number; analyteCodes: string[]; section: LabSection; loincCode: string | null }>) {
+    const cur = await this.getTest(u.orgId, id);
     const { price, analyteCodes, ...rest } = b;
+    if (cur.referenceItemId && rest.loincCode !== undefined && rest.loincCode !== cur.loincCode) throw new ForbiddenException({ code: "LOINC_LOCKED", message: "The LOINC code of a test from the reference list cannot be changed" });
+    if (rest.loincCode) { rest.loincCode = rest.loincCode.trim(); if (!isValidLoincNum(rest.loincCode)) throw new BadRequestException({ code: "BAD_LOINC", message: "Not a valid LOINC code (check digit)" }); }
     return this.prisma.$transaction(async (tx) => {
       const t = await tx.testDefinition.update({ where: { id }, data: rest });
       if (analyteCodes) {

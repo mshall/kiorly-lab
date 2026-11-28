@@ -495,6 +495,9 @@ model Analyte {
   normalValues  String[]         @default([])
   /// Calculated analyte: expression over analyte codes, e.g. "TC - HDL - TG/5". Built-ins: AGE (years), MALE (1/0).
   formula       String?
+  /// LOINC code when the analyte was created from the reference list (reference intervals are never copied: they stay the lab's own).
+  loincCode     String?
+  referenceItemId String?
 
   testAnalytes       TestAnalyte[]
   referenceIntervals ReferenceInterval[]
@@ -526,6 +529,11 @@ model TestDefinition {
   sendOut            Boolean    @default(false)
   active             Boolean    @default(true)
   section            LabSection @default(GENERAL)
+  /// LOINC code of this test (from the reference list when adopted, or set by the lab and confirmed against the list). The code is the standard's; the lab's own code, price, specimen and TAT stay the lab's.
+  loincCode          String?
+  /// itemKey of the reference list entry this test was adopted from or linked to by a person; never edited by a tenant.
+  referenceItemId    String?
+  referenceVersionAtAdoption Int?
 
   analytes     TestAnalyte[]
   orderItems   OrderItem[]
@@ -3018,4 +3026,59 @@ model DemoMarker {
 
   @@id([tableName, rowId])
   @@index([dataClass, tableName])
+}
+
+// ───────────── Reference tests (ADR-063): read-only mirror of the Kiorex platform feed (LOINC). Tenant-agnostic: no orgId, no tenant data in or out. ─────────────
+
+model ReferenceCatalogueState {
+  kind            String    @id
+  name            String
+  nameAr          String?
+  licenceCode     String?
+  attributionText String
+  exportAllowed   Boolean   @default(false)
+  snapshotSeq     Int       @default(0)
+  asOf            DateTime? @db.Date
+  sourceName      String?
+  sourceVersion   String?
+  itemCount       Int       @default(0)
+  lastSyncAt      DateTime?
+  lastAttemptAt   DateTime?
+  lastStatus      String    @default("NEVER") // NEVER | OK | FAILED
+  lastError       String?
+  updatedAt       DateTime  @updatedAt
+}
+
+/// Mirror of the LOINC based test list. Written ONLY by the sync (database trigger refuses any other writer); never edited, never deleted.
+model ReferenceLabTest {
+  itemKey                 String   @id // the LOINC code
+  version                 Int
+  status                  String // ACTIVE | WITHDRAWN
+  loincNum                String
+  nameEn                  String // long common name
+  nameAr                  String?
+  shortName               String?
+  component               String?
+  property                String?
+  timeAspect              String?
+  system                  String?
+  scale                   String?
+  method                  String?
+  loincClass              String?
+  exampleUcumUnits        String?
+  loincStatus             String?
+  externalCopyrightNotice String?
+  loincVersion            String? // the LOINC release this row was last changed in
+  sortKey                 String
+  searchText              String
+  payload                 Json
+  snapshotSeq             Int
+  sourceName              String
+  sourceAsOf              DateTime @db.Date
+  licenceCode             String
+  syncedAt                DateTime @default(now())
+
+  @@index([loincNum])
+  @@index([loincClass])
+  @@index([sortKey, itemKey], map: "ReferenceLabTest_sort_idx")
 }
