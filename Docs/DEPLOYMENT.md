@@ -74,3 +74,12 @@ docker run -d -p 8080:8080 -e API_UPSTREAM=http://kiorly-lab-api:3200 kiorly-lab
 ## 6. What is still the operator's job
 
 Database provisioning and backups (take a snapshot before the first migrate on real data), TLS, secrets management, Passport client redirect URIs and back-channel logout URL, DNS. No AWS resources are created by these files.
+
+## "New version available" banner (29 Nov 2026)
+Same technique as Kiorly Clinic (`/build-id.json`), so the existing CDN behaviour for that path (caching disabled) already covers it; no infrastructure change.
+- **Marker.** `apps/web/vite.config.ts` bakes `VITE_BUILD_ID` (CI `GITHUB_SHA`, else `VITE_BUILD_ID`, else the git short sha, else `dev-<time>`) into the bundle and emits `build-id.json` (`{buildId, builtAt}`) into the build output. `dev-*` ids never show the banner.
+- **Client.** `src/lib/deploy-version.ts` (watcher, throttled 30 s, polls on start, focus, tab visible, back online, every 5 min while visible and after each route change; offline and bad answers are ignored), `src/components/deploy-version-banner*.tsx` (floating polite `role="status"` card, Later and Reload, touch sized, RTL safe, hidden when printing). Strings: `deploy.*` in the EN and AR locale files. The page is never reloaded automatically; with typed text in a field the button first asks "Reload anyway". Later hides it only until a different build is deployed. Opt a field out with `data-deploy-ignore`.
+- **Upload.** `scripts/sync-static-site.sh <dist> <bucket> [distribution]` (used by `deploy.yml`; `DRY_RUN=1` prints the commands): hashed `assets/*` immutable and kept, everything else synced, then `sw.js`, `index.html` and finally `build-id.json` as `no-cache`. Use it for any manual sync too (for the ops console both admin buckets).
+- **Container and PWA.** `nginx.conf.template` serves `/build-id.json` no-cache (404 when missing, never the SPA fallback); `public/sw.js` (cache-first for static files) now bypasses `/build-id.json`; the Dockerfile takes `--build-arg VITE_BUILD_ID=<sha>` (no git inside the image, otherwise the banner stays off).
+- **Verify after a deploy.** `curl -sI https://<host>/build-id.json` shows `cache-control: no-cache...` and the new `buildId`; keep a tab open on the previous build, focus it, and the card appears within seconds; Reload loads the new bundle; Later hides it until the next deploy.
+- **Tests.** `src/lib/deploy-version.node.test.ts` (watcher, throttle, offline, dismiss, triggers, unsaved-input guard, view, vite and upload wiring, EN/AR strings).

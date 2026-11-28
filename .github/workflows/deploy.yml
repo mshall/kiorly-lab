@@ -94,8 +94,8 @@ jobs:
           if [ -z "$WEB_BUCKET" ] || [ "$WEB_BUCKET" = "null" ]; then echo "No web bucket in this stack"; exit 0; fi
           npm ci --no-audit --no-fund
           npm run build -w web
-          aws s3 sync apps/web/dist "s3://$WEB_BUCKET" --delete
-          aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths '/*'
+          # hashed assets immutable, index.html + build-id.json (the "new version" marker) no-cache and uploaded last, then invalidate
+          scripts/sync-static-site.sh apps/web/dist "$WEB_BUCKET" "$DIST_ID"
 
       - name: Seed (non-production only)
         if: steps.gate.outputs.enabled == 'true'

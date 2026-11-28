@@ -1,4 +1,12 @@
 {
+  "deploy": {
+    "title": "A new version is available",
+    "message": "Reload to get the latest improvements and fixes.",
+    "unsaved": "You have unsaved changes. Save your work first, or reload anyway.",
+    "reload": "Reload",
+    "reloadAnyway": "Reload anyway",
+    "later": "Later"
+  },
   "app": {
     "product": "Kiorly Lab",
     "docTitle": "Kiorly Lab by Kiorex",

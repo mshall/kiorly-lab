@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
+import { DeployVersionBanner } from "@/components/deploy-version-banner";
 import { AppShell } from "@/components/AppShell";
 import { Spinner } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
@@ -97,6 +98,7 @@ export function App() {
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <DeployVersionBanner />
     </Suspense>
   );
 }
