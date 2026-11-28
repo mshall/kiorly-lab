@@ -9,6 +9,7 @@ import { Badge, Button, Card, CardTitle, Field, Input, Modal, Select, Table, Td,
 import { PdfPreview } from "@/components/kit";
 import { EmptyState } from "@/brand/ui-kit";
 import { ErrorNote } from "@/components/common";
+import { ImportWizard } from "@/features/catalogue/ImportWizard";
 
 /** Report templates: branding per lab, language (AR / EN / bilingual), header/footer, accent colour, logo, QR verification; live PDF preview. */
 export function TemplatesTab() {
@@ -72,6 +73,7 @@ export function ImportTab() {
   const qc = useQueryClient();
   const toast = useToast();
   const [kind, setKind] = useState<"analytes" | "tests">("tests");
+  const [wizard, setWizard] = useState(false);
   const [csv, setCsv] = useState("");
   const [rep, setRep] = useState<any>(null);
   const run = useMutation({
@@ -84,6 +86,12 @@ export function ImportTab() {
   const onFile = (f?: File) => { if (!f) return; const r = new FileReader(); r.onload = () => { setCsv(String(r.result)); setRep(null); }; r.readAsText(f); };
   return (
     <div className="space-y-4">
+      <Card className="space-y-2" data-testid="settings-import-wizard">
+        <CardTitle><FileUp aria-hidden className="me-2 inline size-4" />{t("catImport.title")}</CardTitle>
+        <p className="text-sm text-muted-foreground">{t("catImport.settingsNote")}</p>
+        <Button onClick={() => setWizard(true)} data-testid="settings-open-import">{t("catImport.open")}</Button>
+        <ImportWizard open={wizard} onClose={() => setWizard(false)} />
+      </Card>
       <Card className="space-y-3">
         <CardTitle><FileUp aria-hidden className="me-2 inline size-4" />{t("imp.title")}</CardTitle>
         <p className="text-sm text-muted-foreground">{t("imp.note")}</p>

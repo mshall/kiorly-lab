@@ -35,7 +35,7 @@ export class StarterCatalogueService {
     }
     let tests = 0;
     for (const t of STARTER_TESTS) {
-      if (await db.testDefinition.findFirst({ where: { orgId, code: t.code } })) continue;
+      if (await db.testDefinition.findFirst({ where: { orgId, code: t.code, archivedAt: null } })) continue;
       const row = await db.testDefinition.create({ data: { orgId, code: t.code, nameEn: t.nameEn, nameAr: t.nameAr, specimenType: t.specimenType, container: t.container, volumeMl: t.volumeMl, fastingRequired: t.fasting ?? false, prepInstructionsEn: t.prepEn, prepInstructionsAr: t.prepAr, tatMinutes: t.tatMinutes, price: t.price, sendOut: t.sendOut ?? false } });
       let pos = 0;
       for (const ac of t.analytes) await db.testAnalyte.create({ data: { testId: row.id, analyteId: analyteIds.get(ac)!, position: pos++ } });
@@ -44,10 +44,10 @@ export class StarterCatalogueService {
     }
     let packages = 0;
     for (const p of STARTER_PACKAGES) {
-      if (await db.testPackage.findFirst({ where: { orgId, code: p.code } })) continue;
+      if (await db.testPackage.findFirst({ where: { orgId, code: p.code, archivedAt: null } })) continue;
       const row = await db.testPackage.create({ data: { orgId, code: p.code, nameEn: p.nameEn, nameAr: p.nameAr, price: p.price } });
       for (const tc of p.tests) {
-        const t = await db.testDefinition.findFirstOrThrow({ where: { orgId, code: tc } });
+        const t = await db.testDefinition.findFirstOrThrow({ where: { orgId, code: tc, archivedAt: null } });
         await db.testPackageItem.create({ data: { packageId: row.id, testId: t.id } });
       }
       await db.priceListItem.create({ data: { orgId, priceListId: pl.id, packageId: row.id, amount: p.price, version: 1 } });

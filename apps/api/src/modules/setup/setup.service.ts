@@ -28,7 +28,7 @@ export class SetupService {
     const [tenant, labs, tests, signatories, others, orders, released] = await Promise.all([
       this.prisma.tenant.findUniqueOrThrow({ where: { id: orgId }, select: { safetyContactPhone: true, safetyContactName: true, kiorexIntakeKeyEnc: true } }),
       this.prisma.lab.findMany({ where: { orgId }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, code: true, licenceNo: true, address: true, coverageDistricts: true } }),
-      this.prisma.testDefinition.count({ where: { orgId } }),
+      this.prisma.testDefinition.count({ where: { orgId, archivedAt: null } }),
       this.prisma.staffUser.count({ where: { orgId, active: true, role: { in: ["AUTHORIZED_SIGNATORY", "LAB_DIRECTOR"] }, signatoryLicenceNo: { not: null } } }),
       this.prisma.staffUser.count({ where: { orgId, active: true, role: { not: "OWNER" } } }),
       this.prisma.labOrder.count({ where: { orgId } }),

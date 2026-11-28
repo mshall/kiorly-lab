@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { Archive, FileUp } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { dOnly, money } from "@/lib/format";
 import { Badge, Button, Empty, Field, Input, Modal, Select, Spinner, Table, Tabs, Td, useToast } from "@/components/ui";
 import { ErrorNote, PageHeader } from "@/components/common";
 import { ReferenceTests } from "./ReferenceTests";
+import { ImportWizard } from "./ImportWizard";
+import { ResetCatalogueDialog, UndoResetBanner } from "./ResetCatalogue";
 
 /** KLORD01 / KLQC03: test catalogue (AR/EN, specimen, container, volume, prep, TAT, price), analytes, versioned reference intervals. */
 export function CataloguePage() {
@@ -16,6 +19,8 @@ export function CataloguePage() {
   const toast = useToast();
   const [tab, setTab] = useState("reference");
   const [open, setOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
   const [analyte, setAnalyte] = useState<any>(null);
   const [f, setF] = useState({ code: "", nameEn: "", nameAr: "", specimenType: "Serum", container: "", volumeMl: "", tatMinutes: "120", price: "", fastingRequired: false, analyteCodes: [] as string[] });
   const [iv, setIv] = useState({ sex: "", ageMinDays: "6570", low: "", high: "", source: "" });
@@ -25,6 +30,7 @@ export function CataloguePage() {
   const intervals = useQuery({ queryKey: ["intervals", analyte?.id], queryFn: () => api<any[]>(`/catalogue/analytes/${analyte.id}/reference-intervals`), enabled: Boolean(analyte) });
   const cur = me?.tenant.currency;
   const writable = can("catalogue.write") && flagOn("lab.module");
+  const canReset = can("catalogue.reset") && flagOn("lab.module");
   const create = useMutation({
     mutationFn: () => api("/catalogue/tests", { body: { code: f.code, nameEn: f.nameEn, nameAr: f.nameAr || undefined, specimenType: f.specimenType, container: f.container || undefined, volumeMl: f.volumeMl ? Number(f.volumeMl) : undefined, tatMinutes: Number(f.tatMinutes), price: Number(f.price), fastingRequired: f.fastingRequired, analyteCodes: f.analyteCodes } }),
     onSuccess: () => { setOpen(false); void qc.invalidateQueries(); toast(t("common.saved")); },
@@ -35,7 +41,14 @@ export function CataloguePage() {
   });
   return (
     <>
-      <PageHeader title={t("cat.title")} sub={t("cat.sub")} actions={writable && tab === "tests" ? <Button onClick={() => setOpen(true)}>{t("cat.newTest")}</Button> : null} />
+      <PageHeader title={t("cat.title")} sub={t("cat.sub")} actions={(
+        <div className="flex flex-wrap items-center gap-2" data-testid="catalogue-actions">
+          {writable && tab === "tests" ? <Button onClick={() => setOpen(true)}>{t("cat.newTest")}</Button> : null}
+          {writable ? <Button variant="outline" onClick={() => setImportOpen(true)} data-testid="open-import"><FileUp aria-hidden className="size-4" />{t("catImport.open")}</Button> : null}
+          {canReset ? <Button variant="outline" className="border-[hsl(var(--danger-text)/0.5)] text-[hsl(var(--danger-text))] hover:bg-[hsl(var(--danger-text)/0.08)]" onClick={() => setResetOpen(true)} data-testid="open-reset"><Archive aria-hidden className="size-4" />{t("catReset.open")}</Button> : null}
+        </div>
+      )} />
+      {canReset ? <UndoResetBanner /> : null}
       <Tabs value={tab} onChange={setTab} tabs={[{ id: "reference", label: t("refTests.tab") }, { id: "tests", label: t("cat.tests") }, { id: "analytes", label: t("cat.analytes") }, { id: "packages", label: t("cat.packages") }]} />
       {tab === "reference" ? <ReferenceTests /> : null}
       {tab === "tests" ? (tests.isLoading ? <Spinner /> : (
@@ -67,6 +80,8 @@ export function CataloguePage() {
         </div>
         <div className="mt-4 space-y-2"><ErrorNote error={create.error} /><Button disabled={!f.code || !f.nameEn || !f.price || !f.analyteCodes.length || create.isPending} onClick={() => create.mutate()}>{t("common.save")}</Button></div>
       </Modal>
+      <ImportWizard open={importOpen} onClose={() => setImportOpen(false)} />
+      <ResetCatalogueDialog open={resetOpen} onClose={() => setResetOpen(false)} />
       <Modal open={Boolean(analyte)} onClose={() => setAnalyte(null)} title={analyte ? `${analyte.code} — ${t("cat.intervals")}` : ""} wide>
         {intervals.data?.length ? (
           <Table head={[t("orders.sex"), t("cat.ageFrom"), "low", "high", t("cat.version"), t("cat.effective"), t("cat.source")]}>

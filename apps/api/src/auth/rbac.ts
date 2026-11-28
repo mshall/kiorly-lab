@@ -3,6 +3,8 @@ import type { StaffRole } from "../generated/prisma/client";
 /** Permission catalogue (KX-07 roles). Tenant isolation is separate and not a permission (safety.lab.tenant_isolation). */
 export const PERMISSIONS = [
   "catalogue.read", "catalogue.write",
+  /** Reset the lab's own test catalogue and replace it by an import (owner and lab director only, like every permission outside the lists below). */
+  "catalogue.reset",
   "patients.read", "patients.write",
   "orders.read", "orders.create", "orders.cancel",
   "collection.manage", "collection.perform",

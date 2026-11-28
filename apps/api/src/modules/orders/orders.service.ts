@@ -157,7 +157,7 @@ export class OrdersService {
     if (!codes.length && !pkgCodes.length) throw new BadRequestException({ code: "NO_TESTS" });
     const tests = await tx.testDefinition.findMany({ where: { orgId, code: { in: codes }, active: true } });
     const unknown = codes.filter((c) => !tests.some((t) => t.code === c));
-    const pkgs = await tx.testPackage.findMany({ where: { orgId, code: { in: pkgCodes } }, include: { items: { include: { test: true } } } });
+    const pkgs = await tx.testPackage.findMany({ where: { orgId, archivedAt: null, code: { in: pkgCodes } }, include: { items: { include: { test: true } } } });
     unknown.push(...pkgCodes.filter((c) => !pkgs.some((p) => p.code === c)));
     if (unknown.length) throw new UnprocessableEntityException({ code: "UNKNOWN_TESTS", codes: unknown });
 

@@ -82,6 +82,181 @@
         ]
       }
     },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "orgSlug": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password/change": {
+      "post": {
+        "operationId": "AuthController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "currentPassword": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "newPassword": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "currentPassword",
+                  "newPassword"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password/forgot": {
+      "post": {
+        "operationId": "AuthController_forgot",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "orgSlug": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password/reset": {
+      "post": {
+        "operationId": "AuthController_reset",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 200
+                  },
+                  "newPassword": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "token",
+                  "newPassword"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/v1/auth/handoff/login": {
       "post": {
         "operationId": "AuthController_handoffLogin",
@@ -110,7 +285,6 @@
                   }
                 },
                 "required": [
-                  "orgSlug",
                   "email"
                 ],
                 "additionalProperties": false
@@ -527,6 +701,14 @@
                     "format": "email",
                     "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
                   },
+                  "ownerPassword": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "ownerPhone": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
                   "edition": {
                     "type": "string",
                     "enum": [
@@ -537,8 +719,7 @@
                   },
                   "marketCode": {
                     "type": "string",
-                    "minLength": 2,
-                    "maxLength": 2
+                    "pattern": "^[A-Za-z]{2}$"
                   },
                   "loadStarterCatalogue": {
                     "type": "boolean"
@@ -674,6 +855,10 @@
                   "phone": {
                     "type": "string",
                     "maxLength": 32
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 256
                   }
                 },
                 "required": [
@@ -781,6 +966,10 @@
                         "nullable": true
                       }
                     ]
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 256
                   }
                 },
                 "additionalProperties": false
@@ -1894,6 +2083,19 @@
                   },
                   "active": {
                     "type": "boolean"
+                  },
+                  "loincCode": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 12,
+                        "pattern": "^\\d{1,7}-\\d$"
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
                   }
                 },
                 "additionalProperties": false
@@ -2142,6 +2344,934 @@
         ],
         "tags": [
           "catalogue"
+        ]
+      }
+    },
+    "/api/v1/catalogue/reset/summary": {
+      "get": {
+        "operationId": "CatalogueBulkController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What a reset would remove and keep, with the open orders and the undo state",
+        "tags": [
+          "catalogue-bulk"
+        ]
+      }
+    },
+    "/api/v1/catalogue/reset/batches": {
+      "get": {
+        "operationId": "CatalogueBulkController_batches",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-bulk"
+        ]
+      }
+    },
+    "/api/v1/catalogue/reset/backup.csv": {
+      "get": {
+        "operationId": "CatalogueBulkController_backup",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-bulk"
+        ]
+      }
+    },
+    "/api/v1/catalogue/reset": {
+      "post": {
+        "operationId": "CatalogueBulkController_doReset",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "confirmText": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "acknowledgeOpenOrders": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "confirmText"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Archive the lab's tests, panels and prices (undo for 30 days). Requires the lab name or the word RESET.",
+        "tags": [
+          "catalogue-bulk"
+        ]
+      }
+    },
+    "/api/v1/catalogue/reset/{batchId}/undo": {
+      "post": {
+        "operationId": "CatalogueBulkController_undo",
+        "parameters": [
+          {
+            "name": "batchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-bulk"
+        ]
+      }
+    },
+    "/api/v1/catalogue/bulk-import/template.csv": {
+      "get": {
+        "operationId": "CatalogueBulkController_templateCsv",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-bulk"
+        ]
+      }
+    },
+    "/api/v1/catalogue/bulk-import/template.xlsx": {
+      "get": {
+        "operationId": "CatalogueBulkController_templateXlsx",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-bulk"
+        ]
+      }
+    },
+    "/api/v1/catalogue/bulk-import/runs": {
+      "post": {
+        "operationId": "CatalogueBulkController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "filename": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "contentBase64": {
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 4400000
+                  }
+                },
+                "required": [
+                  "filename",
+                  "contentBase64"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-bulk"
+        ]
+      }
+    },
+    "/api/v1/catalogue/bulk-import/runs/{id}/preview": {
+      "post": {
+        "operationId": "CatalogueBulkController_preview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "ADD_ONLY",
+                      "UPDATE",
+                      "REPLACE"
+                    ]
+                  },
+                  "mapping": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          {
+                            "nullable": true
+                          }
+                        ]
+                      },
+                      "nameEn": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          {
+                            "nullable": true
+                          }
+                        ]
+                      },
+                      "nameAr": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          {
+                            "nullable": true
+                          }
+                        ]
+                      },
+                      "loincCode": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          {
+                            "nullable": true
+                          }
+                        ]
+                      },
+                      "specimenType": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          {
+                            "nullable": true
+                          }
+                        ]
+                      },
+                      "unit": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          {
+                            "nullable": true
+                          }
+                        ]
+                      },
+                      "price": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          {
+                            "nullable": true
+                          }
+                        ]
+                      },
+                      "tatMinutes": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          {
+                            "nullable": true
+                          }
+                        ]
+                      },
+                      "section": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          {
+                            "nullable": true
+                          }
+                        ]
+                      },
+                      "container": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          {
+                            "nullable": true
+                          }
+                        ]
+                      },
+                      "volumeMl": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          {
+                            "nullable": true
+                          }
+                        ]
+                      },
+                      "fastingRequired": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          {
+                            "nullable": true
+                          }
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "mode"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-bulk"
+        ]
+      }
+    },
+    "/api/v1/catalogue/bulk-import/runs/{id}": {
+      "get": {
+        "operationId": "CatalogueBulkController_status",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-bulk"
+        ]
+      }
+    },
+    "/api/v1/catalogue/bulk-import/runs/{id}/rows": {
+      "get": {
+        "operationId": "CatalogueBulkController_rows",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-bulk"
+        ]
+      }
+    },
+    "/api/v1/catalogue/bulk-import/runs/{id}/errors.csv": {
+      "get": {
+        "operationId": "CatalogueBulkController_errors",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-bulk"
+        ]
+      }
+    },
+    "/api/v1/catalogue/bulk-import/runs/{id}/apply": {
+      "post": {
+        "operationId": "CatalogueBulkController_apply",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "previewHash": {
+                    "type": "string",
+                    "minLength": 64,
+                    "maxLength": 64
+                  },
+                  "skipInvalid": {
+                    "type": "boolean"
+                  },
+                  "confirmText": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "acknowledgeOpenOrders": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "previewHash"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-bulk"
+        ]
+      }
+    },
+    "/api/v1/catalogue/reference/status": {
+      "get": {
+        "operationId": "ReferenceController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-reference"
+        ]
+      }
+    },
+    "/api/v1/catalogue/reference/facets": {
+      "get": {
+        "operationId": "ReferenceController_facets",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-reference"
+        ]
+      }
+    },
+    "/api/v1/catalogue/reference/tests": {
+      "get": {
+        "operationId": "ReferenceController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-reference"
+        ]
+      }
+    },
+    "/api/v1/catalogue/reference/tests/{itemKey}": {
+      "get": {
+        "operationId": "ReferenceController_get",
+        "parameters": [
+          {
+            "name": "itemKey",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-reference"
+        ]
+      }
+    },
+    "/api/v1/catalogue/reference/tests/{itemKey}/adopt": {
+      "post": {
+        "operationId": "ReferenceController_adopt",
+        "parameters": [
+          {
+            "name": "itemKey",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "nameEn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "nameAr": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "specimenType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "container": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "section": {
+                    "type": "string",
+                    "enum": [
+                      "GENERAL",
+                      "HEMATOLOGY",
+                      "CHEMISTRY",
+                      "IMMUNOLOGY",
+                      "SEROLOGY",
+                      "COAGULATION",
+                      "URINALYSIS",
+                      "MICROBIOLOGY",
+                      "HISTOPATHOLOGY",
+                      "CYTOLOGY",
+                      "MOLECULAR"
+                    ]
+                  },
+                  "price": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "tatMinutes": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "maximum": 100000,
+                    "minimum": 0
+                  },
+                  "fastingRequired": {
+                    "type": "boolean"
+                  },
+                  "analyteCodes": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    }
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "valueType": {
+                    "type": "string",
+                    "enum": [
+                      "NUMERIC",
+                      "TEXT"
+                    ]
+                  }
+                },
+                "required": [
+                  "specimenType",
+                  "price"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-reference"
+        ]
+      }
+    },
+    "/api/v1/catalogue/reference/sync": {
+      "post": {
+        "operationId": "ReferenceController_syncNow",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-reference"
+        ]
+      }
+    },
+    "/api/v1/catalogue/reference/suggest": {
+      "get": {
+        "operationId": "ReferenceController_suggest",
+        "parameters": [
+          {
+            "name": "testId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-reference"
+        ]
+      }
+    },
+    "/api/v1/catalogue/reference/link": {
+      "post": {
+        "operationId": "ReferenceController_link",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "testId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "itemKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "testId",
+                  "itemKey"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-reference"
+        ]
+      }
+    },
+    "/api/v1/catalogue/reference/changes": {
+      "get": {
+        "operationId": "ReferenceController_changes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-reference"
+        ]
+      }
+    },
+    "/api/v1/catalogue/reference/changes/{testId}/acknowledge": {
+      "post": {
+        "operationId": "ReferenceController_acknowledge",
+        "parameters": [
+          {
+            "name": "testId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalogue-reference"
         ]
       }
     },
@@ -15612,6 +16742,51 @@
         ]
       }
     },
+    "/api/v1/growth/commission-statement/{period}/print": {
+      "get": {
+        "operationId": "ProviderLinksController_commissionStatementPrint",
+        "parameters": [
+          {
+            "name": "period",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "print",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "COM-3: printable settlement statement of one period (HTML; print or Save as PDF; audited)",
+        "tags": [
+          "growth"
+        ]
+      }
+    },
     "/api/v1/growth/performance": {
       "get": {
         "operationId": "ProviderLinksController_performance",
@@ -15714,6 +16889,55 @@
           }
         ],
         "summary": "Create a link (plan link limits apply)",
+        "tags": [
+          "mobile"
+        ]
+      }
+    },
+    "/api/v1/mobile/growth/commission-rate": {
+      "get": {
+        "operationId": "GrowthMobileController_commissionRate",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "COM-2: the Kiorex commission rate, read only (owner, branch manager, chain operations)",
+        "tags": [
+          "mobile"
+        ]
+      }
+    },
+    "/api/v1/mobile/growth/commission-statement": {
+      "get": {
+        "operationId": "GrowthMobileController_commissionStatement",
+        "parameters": [
+          {
+            "name": "period",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "COM-3: settlement statement of one period YYYY-MM, read only (owner, branch manager, chain operations)",
         "tags": [
           "mobile"
         ]

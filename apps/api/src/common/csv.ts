@@ -1,5 +1,5 @@
 /** RFC 4180 CSV parser (quotes, escaped quotes, CRLF/LF, embedded newlines, BOM). Returns rows of cells. */
-export function parseCsv(text: string): string[][] {
+export function parseCsv(text: string, delimiter = ","): string[][] {
   const src = text.replace(/^﻿/, "");
   const rows: string[][] = [];
   let row: string[] = [];
@@ -10,7 +10,7 @@ export function parseCsv(text: string): string[][] {
     if (q) {
       if (c === '"') { if (src[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c;
     } else if (c === '"' && cell === "") q = true;
-    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === delimiter) { row.push(cell); cell = ""; }
     else if (c === "\n" || c === "\r") {
       if (c === "\r" && src[i + 1] === "\n") i++;
       row.push(cell); cell = "";

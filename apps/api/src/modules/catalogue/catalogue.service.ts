@@ -63,6 +63,7 @@ export class CatalogueService {
     const rows = await this.prisma.testDefinition.findMany({
       where: {
         orgId,
+        archivedAt: null,
         ...(q.active === "false" ? {} : { active: true }),
         ...(q.search ? { OR: [{ code: { contains: q.search, mode: "insensitive" } }, { nameEn: { contains: q.search, mode: "insensitive" } }, { nameAr: { contains: q.search } }] } : {}),
       },
@@ -73,7 +74,7 @@ export class CatalogueService {
   }
 
   async getTest(orgId: string, id: string) {
-    const t = await this.prisma.testDefinition.findFirst({ where: { id, orgId }, include: { analytes: { include: { analyte: true }, orderBy: { position: "asc" } } } });
+    const t = await this.prisma.testDefinition.findFirst({ where: { id, orgId, archivedAt: null }, include: { analytes: { include: { analyte: true }, orderBy: { position: "asc" } } } });
     if (!t) throw new NotFoundException({ code: "TEST_NOT_FOUND" });
     return t;
   }
@@ -91,7 +92,7 @@ export class CatalogueService {
   ) {
     const code = b.code.trim().toUpperCase();
     if (!b.analyteCodes?.length && !b.newAnalytes?.length) throw new BadRequestException({ code: "TEST_NEEDS_ANALYTE", message: "a test needs at least one analyte so results can be entered" });
-    if (await this.prisma.testDefinition.findFirst({ where: { orgId: u.orgId, code } })) throw new ConflictException({ code: "TEST_CODE_EXISTS" });
+    if (await this.prisma.testDefinition.findFirst({ where: { orgId: u.orgId, code, archivedAt: null } })) throw new ConflictException({ code: "TEST_CODE_EXISTS" });
     return this.prisma.$transaction(async (tx) => {
       const t = await tx.testDefinition.create({
         data: {
@@ -158,16 +159,16 @@ export class CatalogueService {
 
   // ------------------------------------------------------------ packages
   async listPackages(orgId: string) {
-    const rows = await this.prisma.testPackage.findMany({ where: { orgId }, include: { items: { include: { test: true } } }, orderBy: { code: "asc" } });
+    const rows = await this.prisma.testPackage.findMany({ where: { orgId, archivedAt: null }, include: { items: { include: { test: true } } }, orderBy: { code: "asc" } });
     return rows.map((p) => ({ ...p, price: D(p.price) }));
   }
   async createPackage(u: AuthUser, b: { code: string; nameEn: string; nameAr?: string; price: number; testCodes: string[] }) {
     const code = b.code.trim().toUpperCase();
     return this.prisma.$transaction(async (tx) => {
-      if (await tx.testPackage.findFirst({ where: { orgId: u.orgId, code } })) throw new ConflictException({ code: "PACKAGE_CODE_EXISTS" });
+      if (await tx.testPackage.findFirst({ where: { orgId: u.orgId, code, archivedAt: null } })) throw new ConflictException({ code: "PACKAGE_CODE_EXISTS" });
       const p = await tx.testPackage.create({ data: { orgId: u.orgId, code, nameEn: b.nameEn, nameAr: b.nameAr, price: b.price } });
       for (const tc of b.testCodes) {
-        const t = await tx.testDefinition.findFirst({ where: { orgId: u.orgId, code: tc.toUpperCase() } });
+        const t = await tx.testDefinition.findFirst({ where: { orgId: u.orgId, code: tc.toUpperCase(), archivedAt: null } });
         if (!t) throw new BadRequestException({ code: "UNKNOWN_TEST", test: tc });
         await tx.testPackageItem.create({ data: { packageId: p.id, testId: t.id } });
       }

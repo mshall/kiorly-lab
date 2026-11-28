@@ -103,11 +103,11 @@ export class ReferenceService {
     if (!r) throw new NotFoundException({ code: "REFERENCE_NOT_FOUND" });
     if (r.status !== "ACTIVE") throw new ConflictException({ code: "REFERENCE_WITHDRAWN", message: "This code was withdrawn by the source" });
     if (r.loincStatus === "DEPRECATED") throw new ConflictException({ code: "REFERENCE_DEPRECATED", message: "This LOINC code is deprecated: choose its replacement" });
-    const existing = await this.prisma.testDefinition.findFirst({ where: { orgId: u.orgId, referenceItemId: itemKey }, select: { id: true } });
+    const existing = await this.prisma.testDefinition.findFirst({ where: { orgId: u.orgId, referenceItemId: itemKey, archivedAt: null }, select: { id: true } });
     if (existing) throw new ConflictException({ code: "ALREADY_ADOPTED", testId: existing.id });
     const code = (dto.code ?? r.loincNum).trim().toUpperCase();
     if (!/^[A-Z0-9][A-Z0-9._-]{0,31}$/.test(code)) throw new BadRequestException({ code: "BAD_TEST_CODE", message: "Use letters, digits, dot, dash or underscore (at most 32)" });
-    if (await this.prisma.testDefinition.findFirst({ where: { orgId: u.orgId, code } })) throw new ConflictException({ code: "TEST_CODE_EXISTS" });
+    if (await this.prisma.testDefinition.findFirst({ where: { orgId: u.orgId, code, archivedAt: null } })) throw new ConflictException({ code: "TEST_CODE_EXISTS" });
     const links = (dto.analyteCodes ?? []).filter(Boolean);
     const unit = dto.unit?.trim() || undefined;
     const newAnalytes = links.length ? [] : [{ code, nameEn: dto.nameEn?.trim() || r.nameEn, nameAr: dto.nameAr?.trim() || r.nameAr || undefined, unit, valueType: dto.valueType ?? (r.scale === "Qn" ? ("NUMERIC" as const) : ("TEXT" as const)), loincCode: r.loincNum, referenceItemId: itemKey }];
@@ -141,7 +141,7 @@ export class ReferenceService {
     const r = await this.prisma.referenceLabTest.findUnique({ where: { itemKey } });
     if (!r || r.status !== "ACTIVE") throw new NotFoundException({ code: "REFERENCE_NOT_FOUND" });
     if (r.loincStatus === "DEPRECATED") throw new ConflictException({ code: "REFERENCE_DEPRECATED" });
-    if (await this.prisma.testDefinition.findFirst({ where: { orgId: u.orgId, referenceItemId: itemKey }, select: { id: true } })) throw new ConflictException({ code: "ALREADY_ADOPTED" });
+    if (await this.prisma.testDefinition.findFirst({ where: { orgId: u.orgId, referenceItemId: itemKey, archivedAt: null }, select: { id: true } })) throw new ConflictException({ code: "ALREADY_ADOPTED" });
     await this.prisma.$transaction(async (tx) => {
       await tx.testDefinition.update({ where: { id: testId }, data: { loincCode: r.loincNum, referenceItemId: itemKey, referenceVersionAtAdoption: r.version } });
       await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "catalogue.reference_link", entityType: "TestDefinition", entityId: testId, meta: { itemKey, version: r.version } }, tx);

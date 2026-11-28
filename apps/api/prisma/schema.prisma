@@ -534,12 +534,18 @@ model TestDefinition {
   /// itemKey of the reference list entry this test was adopted from or linked to by a person; never edited by a tenant.
   referenceItemId    String?
   referenceVersionAtAdoption Int?
+  /// Catalogue reset (soft delete, 30 day undo): set together with active=false. An archived row stays for the orders, results and invoices that point at it and is invisible to every catalogue, order and listing path. The lab's code is free again for a new test (partial unique index on live rows).
+  archivedAt         DateTime?
+  archiveBatchId     String?
+  /// Import run that created this test (traceability; undo of a replace import archives these).
+  importRunId        String?
 
   analytes     TestAnalyte[]
   orderItems   OrderItem[]
   packageItems TestPackageItem[]
 
-  @@unique([orgId, code])
+  /// Live rows are unique per lab by code: partial unique index TestDefinition_orgId_code_live_key (WHERE archivedAt IS NULL), see migration 20270325090000.
+  @@index([orgId, code])
 }
 
 model TestAnalyte {
@@ -561,10 +567,14 @@ model TestPackage {
   nameEn String
   nameAr String?
   price  Decimal @db.Decimal(14, 2)
+  /// Catalogue reset (soft delete): see TestDefinition.archivedAt.
+  archivedAt     DateTime?
+  archiveBatchId String?
 
   items TestPackageItem[]
 
-  @@unique([orgId, code])
+  /// Live rows are unique per lab by code: partial unique index TestPackage_orgId_code_live_key (WHERE archivedAt IS NULL).
+  @@index([orgId, code])
 }
 
 model TestPackageItem {
@@ -1297,6 +1307,8 @@ model PriceListItem {
   effectiveFrom DateTime  @default(now())
   effectiveTo   DateTime?
   createdBy     String?
+  /// Closed by a catalogue reset batch (the price comes back with an undo of that batch).
+  closedByBatchId String?
 
   priceList PriceList @relation(fields: [priceListId], references: [id])
 
@@ -3081,4 +3093,51 @@ model ReferenceLabTest {
   @@index([loincNum])
   @@index([loincClass])
   @@index([sortKey, itemKey], map: "ReferenceLabTest_sort_idx")
+}
+
+/// One reset (or replace import) of a lab's OWN test catalogue: tests, panels and prices are archived, never deleted. Undo is open until expiresAt (30 days). Tenant scoped; the global reference list and other labs are never touched.
+model CatalogueArchiveBatch {
+  id        String    @id @default(cuid())
+  orgId     String
+  /// RESET | IMPORT_REPLACE
+  kind      String
+  actorId   String?
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  undoneAt  DateTime?
+  undoneBy  String?
+  /// { tests, panels, prices, openOrders, skippedOnUndo? } counts only, no names.
+  counts    Json
+  /// Ids needed to undo exactly: { wasInactive: string[] } (tests that were already switched off by the lab before the reset).
+  detail    Json?
+  /// Import run of a replace import (its created tests are archived again when the batch is undone).
+  importRunId String?
+
+  @@index([orgId, createdAt])
+}
+
+/// A catalogue import from CSV or Excel: upload, mapping, dry run, apply. Rows are kept as uploaded (test catalogue data only, no patient data) until the run is purged after 7 days.
+model CatalogueImportRun {
+  id         String    @id @default(cuid())
+  orgId      String
+  actorId    String?
+  filename   String
+  /// csv | xlsx
+  format     String
+  fileSha256 String
+  /// UPLOADED | PREVIEWED | APPLYING | APPLIED | FAILED
+  status     String    @default("UPLOADED")
+  /// ADD_ONLY | UPDATE | REPLACE
+  mode       String    @default("ADD_ONLY")
+  mapping    Json?
+  /// { headers: string[], rows: string[][] }
+  sheet      Json
+  report     Json?
+  result     Json?
+  createdAt  DateTime  @default(now())
+  appliedAt  DateTime?
+  batchId    String?
+
+  @@index([orgId, createdAt])
+  @@index([orgId, fileSha256])
 }
