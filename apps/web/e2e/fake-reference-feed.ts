@@ -40,7 +40,7 @@ export class FakeFeed {
     }
   }
   private blank(itemKey: string): ReferenceFeedItem {
-    return { itemKey, version: 0, status: "ACTIVE", code: itemKey, nameEn: `TEST ${itemKey}`, nameAr: null, snapshotSeq: 0, effectiveFrom: "2026-11-01T00:00:00.000Z", source: { name: "TEST feed", asOf: "2026-11-01", licenceCode: "TEST_FIXTURE", sourceVersion: null }, payload: {} };
+    return { itemKey, version: 0, status: "ACTIVE", code: itemKey, nameEn: `TEST ${itemKey}`, nameAr: null, snapshotSeq: 0, effectiveFrom: "2026-11-01T00:00:00.000Z", source: { name: "TEST feed", asOf: "2026-11-01", licenceCode: "TEST_FIXTURE", sourceVersion: null }, payload: {} as never };
   }
 }
 export type { ReferenceFeedPage };
