@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, CheckCircle2, Circle, Clock, Lock, ShieldCheck, Sparkles, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Circle, Clock, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { Button, Input, Textarea } from "@/components/ui";
@@ -24,17 +24,6 @@ const LINK_PRIMARY = `${linkBtn} bg-primary text-primary-foreground hover:opacit
 const TIMES = ["MORNING", "AFTERNOON", "EVENING", "ANYTIME"] as const;
 
 const nextStep = (steps: Step[]) => steps.find((s) => !s.optional && s.status !== "done" && s.status !== "waiting_kiorex" && s.key !== "live") ?? steps.find((s) => !s.optional && s.status === "waiting_kiorex");
-import { HOME_CARD, loadDismissed, setCardDismissed, type DismissedRemote } from "@/lib/dismissed-cards";
-const PREF = "/me/preferences/dismissed-cards";
-const remote: DismissedRemote = { get: () => api<{ keys: string[] }>(PREF).then((r) => r.keys), put: (keys) => api<{ keys: string[] }>(PREF, { method: "PUT", body: { keys } }).then((r) => r.keys) };
-const browserStore = () => { try { return localStorage; } catch { return null; } };
-/** The home-card dismissal of the signed-in user: server side (per user), with the browser as fallback and a one-time migration of the old browser flag. */
-function useDismissedHomeCard(userId: string) {
-  const qc = useQueryClient(); const key = ["dismissed-cards", userId];
-  const q = useQuery({ queryKey: key, queryFn: () => loadDismissed(userId, remote, browserStore()), enabled: !!userId, staleTime: Infinity, retry: false });
-  const set = useMutation({ mutationFn: (on: boolean) => setCardDismissed(userId, HOME_CARD, on, q.data ?? [], remote, browserStore()), onSuccess: (keys) => { qc.setQueryData(key, keys); void qc.invalidateQueries({ queryKey: ["kiorex-home-card"] }); } });
-  return { ready: q.isSuccess, dismissed: !!q.data?.includes(HOME_CARD), dismiss: () => set.mutate(true), show: () => set.mutate(false) };
-}
 const useDoor = (enabled = true) => useQuery({ queryKey: KEY, queryFn: () => api<Door>(`${BASE}/front-door`), enabled, retry: false, refetchInterval: (s) => (s.state.data?.state === "WAITING" ? 15000 : false) });
 const num = (n: number, lang: string) => new Intl.NumberFormat(lang.startsWith("ar") ? "ar-EG" : "en").format(n);
 
@@ -66,12 +55,11 @@ function TalkToUsForm({ already, onDone }: { already: boolean; onDone: () => voi
 }
 
 function Landing({ door }: { door: Door }) {
-  const { t } = useTranslation(); const qc = useQueryClient(); const { me } = useAuth(); const nav = useNavigate(); const [talking, setTalking] = useState(false); const sent = useRef(false);
+  const { t } = useTranslation(); const qc = useQueryClient(); const nav = useNavigate(); const [talking, setTalking] = useState(false); const sent = useRef(false);
   const start = useMutation({ mutationFn: () => api<Door>(`${BASE}/front-door/start`, { method: "POST" }), onSuccess: (d) => { qc.setQueryData(KEY, d); nav(`${BASE}/steps`); } });
   useEffect(() => { if (!sent.current && !door.interestedAt) { sent.current = true; void api(`${BASE}/front-door/interest`, { method: "POST" }).catch(() => undefined); } }, [door.interestedAt]);
   const required = door.connect.steps.filter((s) => !s.optional && s.key !== "live"); const done = required.filter((s) => s.status === "done").length;
   const benefits = ["search", "booking", "home", "queue", "consent"];
-  const userId = me?.user.id ?? ""; const card = useDismissedHomeCard(userId);
   return (
     <div className="space-y-8" data-testid="kiorex-landing">
       <section className="rounded-3xl border bg-gradient-to-br from-primary/10 via-card to-card p-6 sm:p-10" aria-labelledby="kx-hero">
@@ -96,7 +84,6 @@ function Landing({ door }: { door: Door }) {
           <ul className="space-y-2 text-sm" data-testid="landing-reassure">{(["optional", "reversible", "data", "choose"] as const).map((k) => <li key={k} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />{t(`kiorexMarketing.reassure.${k}`)}</li>)}</ul></section>
         <section aria-labelledby="kx-fee" className="rounded-2xl border bg-card p-4 sm:p-6"><h2 id="kx-fee" className="mb-3 text-xl font-semibold">{t("kiorexMarketing.feeTitle")}</h2><p className="text-sm" data-testid="landing-fee">{t("kiorexMarketing.feeUnconfigured")}</p></section>
       </div>
-      {userId && card.dismissed ? <Button variant="outline" size="sm" data-testid="home-card-show" onClick={card.show}>{t("kiorexMarketing.homeCard.show")}</Button> : null}
     </div>
   );
 }
@@ -158,16 +145,15 @@ export function KiorexFrontDoor() {
   return <Wrap d={d}>{d.state === "NOT_CONNECTED" ? <Landing door={d} /> : d.state === "LIVE" ? <Live door={d} /> : <><Panel door={d} state={d.state} />{d.state === "ATTENTION" ? <Live door={d} /> : null}</>}</Wrap>;
 }
 
-/** One dismissible card on the home dashboard for standalone owners/admins. No pop-up; dismissal is remembered per user and the card returns only when asked from the Kiorex page. */
+/** One card on the home dashboard for standalone owners/admins. No pop-up and NOT dismissible: it is a pending action and stays until the connection step is done (founder decision, 28 Nov 2026). */
 export function KiorexHomeCard() {
-  const { t } = useTranslation(); const { me, can } = useAuth(); const id = me?.user.id ?? ""; const card = useDismissedHomeCard(id); const hidden = !card.ready || card.dismissed;
+  const { t } = useTranslation(); const { me, can } = useAuth();
   const allowed = !!me && can("settings.manage");
-  const q = useQuery({ queryKey: ["kiorex-home-card"], queryFn: () => api<Door>(`${BASE}/front-door`), enabled: allowed && !hidden, retry: false });
-  if (!allowed || hidden || !q.data || !["NOT_CONNECTED", "IN_PROGRESS"].includes(q.data.state)) return null;
+  const q = useQuery({ queryKey: ["kiorex-home-card"], queryFn: () => api<Door>(`${BASE}/front-door`), enabled: allowed, retry: false });
+  if (!allowed || !q.data || !["NOT_CONNECTED", "IN_PROGRESS"].includes(q.data.state)) return null;
   return (
-    <section className="relative rounded-2xl border bg-gradient-to-br from-primary/10 via-card to-card p-4 pe-12 sm:p-5 sm:pe-14" aria-labelledby="kx-home-h" data-testid="kiorex-home-card">
+    <section className="relative rounded-2xl border bg-gradient-to-br from-primary/10 via-card to-card p-4 sm:p-5" aria-labelledby="kx-home-h" data-testid="kiorex-home-card">
       <div className="flex flex-wrap items-center gap-3"><Sparkles className="size-5 shrink-0 text-primary" aria-hidden="true" /><div className="min-w-0 flex-1"><h2 id="kx-home-h" className="font-semibold">{t("kiorexMarketing.homeCard.title")}</h2><p className="text-sm text-muted-foreground">{t("kiorexMarketing.homeCard.body")}</p></div><Link to={BASE} className={LINK_PRIMARY} data-testid="home-card-open">{t("kiorexMarketing.homeCard.open")}</Link></div>
-      <button type="button" className="absolute end-2 top-2 inline-flex size-9 items-center justify-center rounded-md hover:bg-muted focus-visible:outline focus-visible:outline-2" aria-label={t("kiorexMarketing.homeCard.dismiss")} data-testid="home-card-dismiss" onClick={card.dismiss}><X className="size-4" aria-hidden="true" /></button>
     </section>
   );
 }

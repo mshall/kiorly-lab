@@ -10,7 +10,7 @@ const signedIn = async (page: Page, email: string, lang: "en" | "ar", orgSlug = 
   await page.addInitScript(([t, l]) => { try { localStorage.setItem("kiorly.lab.token", t!); localStorage.setItem("kiorly.lang", l!); } catch { /* ignore */ } }, [token, lang]);
 };
 
-/** The "Connect to Kiorex" nav item is a state-aware front door (ADR-040). NOT_CONNECTED (basic-lab), LIVE (demo-lab, legacy-connected), pause/resume and the per-user card dismissal run against the REAL dev stack; IN_PROGRESS, WAITING and ATTENTION are mocked on a real session because producing them would mutate shared demo data and need Kiorex ops decisions; backend flows: e2e/test/24-kiorex-front-door.e2e.ts in the workspace repo. */
+/** The "Connect to Kiorex" nav item is a state-aware front door (ADR-040). NOT_CONNECTED (basic-lab), LIVE (demo-lab, legacy-connected), pause/resume and the non-dismissible home card run against the REAL dev stack; IN_PROGRESS, WAITING and ATTENTION are mocked on a real session because producing them would mutate shared demo data and need Kiorex ops decisions; backend flows: e2e/test/24-kiorex-front-door.e2e.ts in the workspace repo. */
 const SHOTS = process.env.KIOREX_TAB_SHOTS_DIR;
 const shot = async (page: Page, name: string) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `lab-${name}.png`), fullPage: true }); };
 const KEYS = ["lab_site", "catalogue", "price_list", "hours_collection", "home_collection", "licence", "payout", "terms", "request", "live"];
@@ -73,26 +73,18 @@ test.describe("Connect to Kiorex front door (lab)", () => {
     await open(page, "ar", SOLO); await expect(page.locator("html")).toHaveAttribute("dir", "rtl"); await expect(page.getByRole("heading", { name: /اوصل إلى (عملاء|مرضى) أكثر مع كيوريكس/ })).toBeVisible();
     await noOverflow(page); await shot(page, `not_connected-ar-${theme}`); await axe(page);
   });
-  test("home card (REAL): dismissal is stored per user on the server, survives a fresh browser, returns only on request; an old browser flag is migrated once", async ({ page, browser }) => {
-    const H = async () => ({ authorization: `Bearer ${await tokenOf(page, SOLO.email, SOLO.org)}` });
-    const keys = async () => ((await (await page.request.get(`${API}/api/v1/me/preferences/dismissed-cards`, { headers: await H() })).json()) as { keys: string[] }).keys;
-    const put = async (k: string[]) => page.request.put(`${API}/api/v1/me/preferences/dismissed-cards`, { headers: await H(), data: { keys: k } });
-    await put([]); await signedIn(page, SOLO.email, "en", SOLO.org); await page.goto("/");
+  test("home card (REAL): a pending action, it has no dismiss control and stays after a reload and for a fresh browser (founder decision, 28 Nov 2026)", async ({ page }) => {
+    await signedIn(page, SOLO.email, "en", SOLO.org); await page.goto("/");
     await expect(page.getByTestId("kiorex-home-card")).toBeVisible({ timeout: 60_000 }); await shot(page, "home-card"); await axe(page);
-    await page.getByTestId("home-card-dismiss").click(); await expect(page.getByTestId("kiorex-home-card")).toHaveCount(0);
-    await expect.poll(keys).toEqual(["kiorex-home"]);
-    const ctx = await browser.newContext({ baseURL: page.url().split("/").slice(0, 3).join("/") }); const p2 = await ctx.newPage(); const tok = await tokenOf(page, SOLO.email, SOLO.org);
-    await p2.addInitScript((t) => { try { localStorage.setItem("kiorly.lab.token", t); localStorage.setItem("kiorly.lang", "en"); } catch { /* ignore */ } }, tok);
-    await p2.goto("/"); await p2.waitForLoadState("networkidle"); await expect(p2.getByTestId("kiorex-home-card")).toHaveCount(0); await ctx.close();
-    await page.goto("/kiorex-connect"); await page.getByTestId("home-card-show").click(); await expect.poll(keys).toEqual([]);
-    await page.goto("/"); await expect(page.getByTestId("kiorex-home-card")).toBeVisible();
-    const me = await (await page.request.get(`${API}/api/v1/auth/me`, { headers: await H() })).json() as { user?: { id?: string }; id?: string };
+    await expect(page.getByTestId("kiorex-home-card").getByRole("button")).toHaveCount(0);
+    await expect(page.getByTestId("home-card-dismiss")).toHaveCount(0);
+    await page.reload(); await expect(page.getByTestId("kiorex-home-card")).toBeVisible({ timeout: 60_000 });
+    await page.goto("/kiorex-connect"); await expect(page.getByTestId("home-card-show")).toHaveCount(0);
+    // a browser flag left by an older version, no longer hides it
+    const me = await (await page.request.get(`${API}/api/v1/auth/me`, { headers: { authorization: `Bearer ${await tokenOf(page, SOLO.email, SOLO.org)}` } })).json() as { user?: { id?: string }; id?: string };
     const id = me.user?.id ?? me.id ?? ""; expect(id).not.toBe("");
     await page.addInitScript(([i]) => { try { localStorage.setItem(`kiorex.homeCard.dismissed.${i}`, "1"); } catch { /* ignore */ } }, [id]);
-    await page.goto("/"); await page.waitForLoadState("networkidle"); await expect(page.getByTestId("kiorex-home-card")).toHaveCount(0);
-    await expect.poll(keys).toEqual(["kiorex-home"]);
-    expect(await page.evaluate((i) => localStorage.getItem(`kiorex.homeCard.dismissed.${i}`), id)).toBeNull();
-    await put([]);
+    await page.goto("/"); await expect(page.getByTestId("kiorex-home-card")).toBeVisible({ timeout: 60_000 });
   });
   test("live (REAL demo lab): the whole listing can be paused and resumed; no fee or rating tile is invented", async ({ page }) => {
     await open(page); await expect(page.getByTestId("kiorex-live-dashboard")).toBeVisible();

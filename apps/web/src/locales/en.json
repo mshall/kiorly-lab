@@ -2009,10 +2009,7 @@
     "homeCard": {
       "title": "Connect to Kiorex",
       "body": "Optional: let patients find your lab and book tests on Kiorex. Your lab keeps working as it does today.",
-      "open": "Learn more",
-      "dismiss": "Hide this card",
-      "show": "Show the Kiorex card on the home page again",
-      "shown": "The card will show on your home page again."
+      "open": "Learn more"
     }
   },
   "kiorexDoor": {
