@@ -124,4 +124,13 @@ describe("reference tests (LOINC) in Kiorly Lab", () => {
     const saved = process.env.KIOREX_PRODUCT_SECRET; delete process.env.KIOREX_PRODUCT_SECRET;
     try { assert.equal((await t.app.get(ReferenceSyncService).syncOnce("schedule")).status, "not-configured"); assert.equal((await get("/status")).configured, false); assert.ok((await get("/tests")).items.length > 0); } finally { process.env.KIOREX_PRODUCT_SECRET = saved; }
   });
+
+  it("syncs with the platform credential pair shared for plan prices when the product has no product key; with neither it is not configured", async () => {
+    feed.publish([test("990071-3")]); await reset();
+    feed.envShared();
+    try { const r = await sync(); assert.equal(r.status, "updated"); assert.equal((await get("/tests?q=990071-3")).items.length, 1, "pulled with the shared pair");
+      feed.wrongSecret = true; await reset(); feed.publish([test("990081-2")]); assert.equal((await sync()).status, "failed"); feed.wrongSecret = false;
+      delete process.env.KIOREX_PLANS_ADMIN_CLIENT_SECRET; assert.equal((await t.app.get(ReferenceSyncService).syncOnce("schedule")).status, "not-configured");
+    } finally { delete process.env.KIOREX_PLANS_ADMIN_CLIENT_KEY; delete process.env.KIOREX_PLANS_ADMIN_CLIENT_SECRET; feed.env(); }
+  });
 });

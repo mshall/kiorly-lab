@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { REFERENCE_FEED_DEFAULT_PAGE, REFERENCE_FEED_PATH, normaliseSearchText, signControlPlaneRequest, validateReferenceFeedPage, verifyReferenceFeedPage, type ReferenceFeedItem, type ReferenceFeedPage } from "@kiorex/contracts";
+import { KIORLY_HEADERS, REFERENCE_FEED_DEFAULT_PAGE, REFERENCE_FEED_PATH, normaliseSearchText, signControlPlaneRequest, signKiorlyRequest, validateReferenceFeedPage, verifyReferenceFeedPage, type ReferenceFeedItem, type ReferenceFeedPage } from "@kiorex/contracts";
 import { PrismaService } from "../../../prisma/prisma.service";
 
 export const KIND = "LAB_LOINC" as const;
@@ -7,17 +7,30 @@ const MAX_PAGES = 400;
 const MAX_ITEMS = 300_000;
 const MIN_MANUAL_GAP_MS = 60_000;
 
-export interface FeedConn { baseUrl: string; key: string; secret: string }
+export interface FeedConn { baseUrl: string; key: string; secret: string; scheme: "product-key" | "shared" }
 /**
- * Where to pull from. Reuses the product key the Lab already holds for the flag snapshot (KIOREX_PRODUCT_KEY / KIOREX_PRODUCT_SECRET, read-only data, the secret is never sent); the platform origin
- * comes from KIOREX_FLAGS_URL unless KIOREX_REFERENCE_FEED_URL is set. Unset => not configured: the list stays as it is and the screen says so.
+ * Where to pull from and with what. Two credentials, the first that is configured wins:
+ *  1. the control-plane product key (KIOREX_PRODUCT_KEY / KIOREX_PRODUCT_SECRET, scheme `product-key`: the platform serves each product only its own catalogue);
+ *  2. the platform-level pair already shared with this product for plan prices (KIOREX_PLANS_ADMIN_CLIENT_KEY / _SECRET, scheme `shared`).
+ * Either way the secret is never sent and the response page is verified with it. The platform origin is KIOREX_REFERENCE_FEED_URL (the registry sets it per environment), else the origin of KIOREX_FLAGS_URL.
+ * Nothing configured: not configured, the list stays as it is and the screen says so.
  */
 export function feedConn(env: NodeJS.ProcessEnv = process.env): FeedConn | null {
-  const key = env.KIOREX_PRODUCT_KEY?.trim(), secret = env.KIOREX_PRODUCT_SECRET?.trim();
-  if (!key || !secret) return null;
+  const pk = env.KIOREX_PRODUCT_KEY?.trim(), ps = env.KIOREX_PRODUCT_SECRET?.trim();
+  const sk = env.KIOREX_PLANS_ADMIN_CLIENT_KEY?.trim(), ss = env.KIOREX_PLANS_ADMIN_CLIENT_SECRET?.trim();
+  const cred = pk && ps ? { key: pk, secret: ps, scheme: "product-key" as const } : sk && ss && sk.length >= 8 && ss.length >= 24 ? { key: sk, secret: ss, scheme: "shared" as const } : null;
+  if (!cred) return null;
   let baseUrl = env.KIOREX_REFERENCE_FEED_URL?.trim();
   if (!baseUrl) { const f = env.KIOREX_FLAGS_URL?.trim(); if (!f) return null; try { baseUrl = `${new URL(f).origin}${REFERENCE_FEED_PATH}`; } catch { return null; } }
-  return { baseUrl: baseUrl.replace(/\/$/, ""), key, secret };
+  return { baseUrl: baseUrl.replace(/\/$/, ""), ...cred };
+}
+
+/** Request headers for one feed call (the secret is used to sign and never sent). */
+export function feedHeaders(conn: FeedConn, path: string): Record<string, string> {
+  if (conn.scheme === "product-key") return signControlPlaneRequest({ productKey: conn.key, productSecret: conn.secret, method: "GET", path }).headers;
+  const h = { ...signKiorlyRequest({ clientKey: conn.key, clientSecret: conn.secret, method: "GET", path }).headers };
+  delete h[KIORLY_HEADERS.clientSecret];
+  return h;
 }
 
 export type SyncResult = { status: "updated" | "unchanged" | "failed" | "not-configured" | "throttled"; snapshotSeq: number; fetched: number; error?: string };
@@ -29,7 +42,7 @@ export async function fetchSnapshot(conn: FeedConn, since: number, fetchImpl: ty
   for (let n = 0; n < MAX_PAGES; n++) {
     const url = new URL(`${conn.baseUrl}/${KIND}/snapshot`);
     url.searchParams.set("since", String(since)); url.searchParams.set("limit", String(REFERENCE_FEED_DEFAULT_PAGE)); if (after) url.searchParams.set("after", after);
-    const headers = signControlPlaneRequest({ productKey: conn.key, productSecret: conn.secret, method: "GET", path: url.pathname }).headers;
+    const headers = feedHeaders(conn, url.pathname);
     const res = await fetchImpl(url, { headers, signal: AbortSignal.timeout(30_000) });
     if (!res.ok) throw new Error(`feed HTTP ${res.status}`);
     const page = (await res.json()) as ReferenceFeedPage;

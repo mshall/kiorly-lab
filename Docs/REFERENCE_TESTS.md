@@ -13,7 +13,7 @@ The required notice (verbatim from the licence, `LOINC_REQUIRED_NOTICE` in `@kio
 - **The list changed**: a lab's test whose LOINC entry was updated, deprecated or withdrawn is flagged; "Mark as seen" moves only the recorded version.
 
 ## Sync
-Same design as the Pharmacy: `ReferenceSyncService` pulls `.../LAB_LOINC/snapshot` every 15 minutes and on "Update now" with the existing flag-snapshot credentials, verifies signature and schema, applies in ONE transaction into the tenant-agnostic mirror `ReferenceLabTest`, keeps the previous version on any failure. A database trigger refuses every write that is not the sync's own transaction.
+Same design as the Pharmacy: `ReferenceSyncService` pulls `.../LAB_LOINC/snapshot` every 15 minutes and on "Update now" with the control-plane product key when the product has one, otherwise the platform pair already shared for plan prices (`KIOREX_PLANS_ADMIN_CLIENT_KEY/SECRET`); the address is `KIOREX_REFERENCE_FEED_URL` (set by the registry), verifies signature and schema, applies in ONE transaction into the tenant-agnostic mirror `ReferenceLabTest`, keeps the previous version on any failure. A database trigger refuses every write that is not the sync's own transaction.
 
 ## API (`/api/v1/catalogue/reference`)
 `GET status|facets|tests|tests/:itemKey|suggest|changes`, `POST tests/:itemKey/adopt`, `POST sync`, `POST link`, `POST changes/:testId/acknowledge`. `catalogue.read` / `catalogue.write` (and the `lab.module` flag for writes). `PUT /catalogue/tests/:id` accepts an optional `loincCode`.
