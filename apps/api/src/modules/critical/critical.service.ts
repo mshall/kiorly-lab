@@ -7,6 +7,7 @@ import { appConfig } from "../../config/app-config";
 import type { Db } from "../../common/db";
 import { OutboxService } from "../../outbox/outbox.service";
 import { PrismaService } from "../../prisma/prisma.service";
+import { criticalWindowCap } from "../compliance/policy.rules";
 import { OnCallService } from "./on-call.service";
 
 /** Escalation chain: clinician + lab director first, then lab director again as ESCALATED, then the owner. */
@@ -42,7 +43,9 @@ export class CriticalService implements OnModuleInit, OnModuleDestroy {
   /** Called inside the result-entry transaction when a result is CRITICAL_LOW/HIGH. */
   async raise(db: Db, result: Pick<Result, "id" | "orgId" | "analyteId">, order: Pick<LabOrder, "id" | "orderNumber" | "referringDoctorPhone" | "referringDoctorRef">) {
     const rule = await db.criticalRule.findFirst({ where: { orgId: result.orgId, analyteId: result.analyteId, active: true } });
-    const minutes = rule?.ackWithinMinutes ?? 30;
+    const tenant = await db.tenant.findUnique({ where: { id: result.orgId }, select: { marketCode: true } });
+    const cap = tenant ? await criticalWindowCap(db, result.orgId, tenant.marketCode) : null; // L-P0-3: a market rule can only SHORTEN the window
+    const minutes = Math.min(rule?.ackWithinMinutes ?? 30, cap ?? 1440);
     const now = new Date();
     const alert = await db.criticalAlert.create({
       data: { orgId: result.orgId, resultId: result.id, orderId: order.id, notifiedUserRef: order.referringDoctorPhone ?? order.referringDoctorRef ?? "lab-director", notifiedAt: now, ackDeadlineAt: new Date(now.getTime() + minutes * 60_000) },

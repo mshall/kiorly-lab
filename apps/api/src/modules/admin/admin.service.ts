@@ -121,7 +121,7 @@ export class AdminService {
     return phone;
   }
 
-  async createStaff(u: AuthUser, b: { email: string; displayName: string; role: StaffRole; labIds?: string[]; signatoryLicenceNo?: string; subject?: string; phone?: string; password?: string }) {
+  async createStaff(u: AuthUser, b: { email: string; displayName: string; role: StaffRole; labIds?: string[]; signatoryLicenceNo?: string; signatoryLicenceExpiresAt?: string | null; subject?: string; phone?: string; password?: string }) {
     if (b.role === "OWNER" && u.role !== "OWNER") throw new ForbiddenException({ code: "ONLY_OWNER_CAN_GRANT_OWNER" });
     if (["AUTHORIZED_SIGNATORY", "LAB_DIRECTOR"].includes(b.role) && !b.signatoryLicenceNo) throw new BadRequestException({ code: "LICENCE_REQUIRED_FOR_SIGNATORY" });
     if (await this.prisma.staffUser.findFirst({ where: { orgId: u.orgId, email: b.email.toLowerCase() } })) throw new ConflictException({ code: "EMAIL_TAKEN" });
@@ -129,13 +129,13 @@ export class AdminService {
     const phone = await this.cleanPhone(u.orgId, b.phone);
     const pwErr = b.password ? passwordPolicyError(b.password, b.email) : null;
     if (pwErr) throw new BadRequestException({ code: "WEAK_PASSWORD", message: pwErr });
-    const s = await this.prisma.staffUser.create({ data: { orgId: u.orgId, email: b.email.toLowerCase(), displayName: b.displayName, role: b.role, labIds: b.labIds ?? [], signatoryLicenceNo: b.signatoryLicenceNo, subject: b.subject, phone, ...(b.password ? { passwordHash: await hashPassword(b.password), passwordChangedAt: new Date() } : {}) } });
+    const s = await this.prisma.staffUser.create({ data: { orgId: u.orgId, email: b.email.toLowerCase(), displayName: b.displayName, role: b.role, labIds: b.labIds ?? [], signatoryLicenceNo: b.signatoryLicenceNo, signatoryLicenceExpiresAt: b.signatoryLicenceExpiresAt ? new Date(b.signatoryLicenceExpiresAt) : null, subject: b.subject, phone, ...(b.password ? { passwordHash: await hashPassword(b.password), passwordChangedAt: new Date() } : {}) } });
     await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "staff.create", entityType: "StaffUser", entityId: s.id, meta: { role: b.role, linkKeySet: !!phone } });
     const { subject, passwordHash, ...out } = s;
     return { ...out, passportLinked: !!subject, hasPassword: !!passwordHash };
   }
 
-  async updateStaff(u: AuthUser, id: string, b: { displayName?: string; role?: StaffRole; labIds?: string[]; signatoryLicenceNo?: string | null; active?: boolean; phone?: string | null; password?: string }) {
+  async updateStaff(u: AuthUser, id: string, b: { displayName?: string; role?: StaffRole; labIds?: string[]; signatoryLicenceNo?: string | null; signatoryLicenceExpiresAt?: string | null; active?: boolean; phone?: string | null; password?: string }) {
     const s = await this.prisma.staffUser.findFirst({ where: { id, orgId: u.orgId } });
     if (!s) throw new NotFoundException({ code: "STAFF_NOT_FOUND" });
     if ((b.role === "OWNER" || s.role === "OWNER") && u.role !== "OWNER") throw new ForbiddenException({ code: "ONLY_OWNER_CAN_CHANGE_OWNER" });
@@ -149,7 +149,7 @@ export class AdminService {
     if (pwErr) throw new BadRequestException({ code: "WEAK_PASSWORD", message: pwErr });
     let row;
     try {
-      row = await this.prisma.staffUser.update({ where: { id }, data: { displayName: b.displayName, role: b.role, labIds: b.labIds, signatoryLicenceNo: b.signatoryLicenceNo, active: b.active, phone, ...(b.password ? { passwordHash: await hashPassword(b.password), passwordChangedAt: new Date(), failedLogins: 0, lockedUntil: null } : {}) } });
+      row = await this.prisma.staffUser.update({ where: { id }, data: { displayName: b.displayName, role: b.role, labIds: b.labIds, signatoryLicenceNo: b.signatoryLicenceNo, ...(b.signatoryLicenceExpiresAt !== undefined ? { signatoryLicenceExpiresAt: b.signatoryLicenceExpiresAt ? new Date(b.signatoryLicenceExpiresAt) : null } : {}), active: b.active, phone, ...(b.password ? { passwordHash: await hashPassword(b.password), passwordChangedAt: new Date(), failedLogins: 0, lockedUntil: null } : {}) } });
     } catch (e) {
       if ((e as { code?: string }).code === "P2002") throw new ConflictException({ code: "PHONE_TAKEN", message: "Another staff member already uses this phone number" });
       throw e;

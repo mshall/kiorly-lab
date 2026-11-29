@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, Optional, UnprocessableEntityException } from "@nestjs/common";
 import type { LabSection, Prisma, Result, ResultSource } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
-import { SIGNATORY_ROLES } from "../../auth/rbac";
+import { SIGNATORY_ROLES, signatoryLicenceExpired } from "../../auth/rbac";
 import { AuditService } from "../../audit/audit.service";
 import { MobilePushService } from "../../adapters/mobile-push.adapter";
 import { ageInDays } from "../../common/age";
@@ -357,7 +357,7 @@ export class ResultsService {
   }
 
   assertSignatory(u: AuthUser) {
-    if (!SIGNATORY_ROLES.includes(u.role) || !u.signatoryLicenceNo) throw new ForbiddenException({ code: "NOT_AUTHORIZED_SIGNATORY", message: "authorised signatory with a recorded licence number required" });
+    if (!SIGNATORY_ROLES.includes(u.role) || !u.signatoryLicenceNo || signatoryLicenceExpired(u)) throw new ForbiddenException({ code: "NOT_AUTHORIZED_SIGNATORY", message: "authorised signatory with a recorded licence number required" });
   }
 
   /** Medically validates every TECH_VALIDATED result of an order; reports failures per result instead of aborting. */

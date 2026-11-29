@@ -21,4 +21,5 @@ export const BOUNDED_CONTEXTS = [
   { dir: "mobile", name: "MobileModule", prefix: "KW", title: "Kiorly staff app: bootstrap, entitlement mobile_staff_app, devices, mock push inbox, scan/search/summary", safetyPath: false },
   { dir: "mobile-alerts", name: "MobileAlertsModule", prefix: "KW/ADR-025", title: "Kiorly safety-alert inbox (critical values, TAT breaches, QC failures, collector safety) + acknowledge; never entitlement- or flag-gated", safetyPath: true },
   { dir: "observability", name: "ObservabilityModule", prefix: "L-P0-9/ADR-085", title: "Service level indicators and KPI definitions (spec section 43), process-local request statistics", safetyPath: false },
+  { dir: "compliance", name: "ComplianceModule", prefix: "L-P0-2/L-P0-3/D-L05", title: "Facility verification and accreditation, country policy rules, participation switches", safetyPath: false },
 ] as const;

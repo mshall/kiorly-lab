@@ -59,6 +59,7 @@ export class AuthGuard implements CanActivate {
       marketCode: staff.tenant.marketCode,
       edition: staff.tenant.edition,
       signatoryLicenceNo: staff.signatoryLicenceNo,
+      signatoryLicenceExpiresAt: staff.signatoryLicenceExpiresAt,
     };
     const need = this.reflector.getAllAndOverride<Permission[] | undefined>(PERMS, [ctx.getHandler(), ctx.getClass()]);
     // plan-gated /mobile routes: FEATURE_DISABLED (MobileGuard) must win over FORBIDDEN, so the RBAC check runs there after the entitlement check

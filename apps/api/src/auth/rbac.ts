@@ -69,6 +69,9 @@ export const PRIVILEGED_ROLES: readonly StaffRole[] = ["OWNER", "LAB_DIRECTOR", 
 /** Who may perform medical validation / sign reports. */
 export const SIGNATORY_ROLES: readonly StaffRole[] = ["AUTHORIZED_SIGNATORY", "LAB_DIRECTOR"];
 
+/** L-P0-2: a signatory whose recorded licence has run out may not validate, sign or revoke until the licence is renewed in staff settings. No date recorded = not blocked. */
+export const signatoryLicenceExpired = (u: { signatoryLicenceExpiresAt?: Date | null }, at = new Date()): boolean => Boolean(u.signatoryLicenceExpiresAt && u.signatoryLicenceExpiresAt.getTime() < at.getTime());
+
 export const hasPermission = (role: StaffRole, p: Permission): boolean => ROLE_PERMISSIONS[role].includes(p);
 
 /** safety.lab.privileged_mfa: privileged roles need an MFA claim when enforcement is on (always in production). */

@@ -353,6 +353,12 @@ model Tenant {
   homeDailyCap              Int?
   /// ADR-080: maker-checker on report revocation. null = automatic (second signatory when the lab has two or more active signatories, else single with a recorded exception).
   reportRevokeApproval      RevokeApprovalPolicy?
+  /// D-L05 (L-P0-3): three independent participation switches. Default off; disabling never deletes a record. Existing connected tenants keep marketplace on (backfilled).
+  marketplaceEnabled        Boolean         @default(false)
+  verificationNetworkEnabled Boolean        @default(false)
+  b2bReferralEnabled        Boolean         @default(false)
+  /// null = the switches were never touched: a connected tenant behaves as before (marketplace on), a standalone one has everything off.
+  participationSetAt        DateTime?
   createdAt                 DateTime        @default(now())
 
   labs  Lab[]
@@ -405,6 +411,8 @@ model StaffUser {
   labIds             String[]
   /// AUTHORIZED_SIGNATORY / LAB_DIRECTOR: medical validation credentials.
   signatoryLicenceNo String?
+  /// L-P0-2: end of the professional licence. null = unknown (not blocked, shown as "no expiry recorded"); a past date stops medical validation and signing.
+  signatoryLicenceExpiresAt DateTime?
   active             Boolean   @default(true)
   /// scrypt hash (same format and parameters as the Pharmacy). Null = no password (Passport only). Never returned by any API.
   passwordHash       String?
@@ -3506,4 +3514,137 @@ model SpecimenException {
   at          DateTime                @default(now())
 
   @@index([orgId, specimenId])
+}
+
+
+enum FacilityState {
+  PENDING
+  UNDER_REVIEW
+  VERIFIED
+  REJECTED
+  SUSPENDED
+  EXPIRED
+  REVOKED
+}
+
+enum AccreditationScope {
+  FACILITY
+  BRANCH
+  TEST_SCOPE
+}
+
+enum AccreditationStatus {
+  /// Stated by the lab; shown only as "claimed by the lab".
+  CLAIMED
+  EVIDENCE_VERIFIED
+  REJECTED
+}
+
+enum PolicyKind {
+  RESTRICTED_TEST
+  HOME_COLLECTION_ALLOWED
+  RETENTION
+  CRITICAL_WINDOW
+}
+
+enum PolicyStatus {
+  PENDING_APPROVAL
+  ACTIVE
+  REJECTED
+  SUPERSEDED
+}
+
+/// L-P0-2: verification record of a laboratory (whole organisation when labId is null, or one branch). Nothing is shown as verified unless the state is VERIFIED and unexpired.
+model FacilityVerification {
+  id                    String        @id @default(cuid())
+  orgId                 String
+  labId                 String?
+  state                 FacilityState @default(PENDING)
+  licenceAuthority      String?
+  licenceNo             String?
+  licenceIssuedAt       DateTime?
+  licenceExpiresAt      DateTime?
+  directorName          String?
+  directorLicenceNo     String?
+  directorLicenceExpiresAt DateTime?
+  /// Evidence reference of the licence document (document id or SHA-256), not the document.
+  licenceEvidenceRef    String?
+  submittedBy           String?
+  submittedAt           DateTime?
+  /// Two different reviewers on the platform side (maker-checker).
+  reviewerRef           String?
+  approverRef           String?
+  decidedAt             DateTime?
+  decisionNote          String?
+  validUntil            DateTime?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  accreditations FacilityAccreditation[]
+
+  @@unique([orgId, labId])
+  @@index([orgId, state])
+}
+
+model FacilityAccreditation {
+  id             String              @id @default(cuid())
+  orgId          String
+  verificationId String
+  scope          AccreditationScope
+  labId          String?
+  body           String
+  standard       String
+  certificateNo  String
+  testCodes      String[]            @default([])
+  issuedAt       DateTime?
+  expiresAt      DateTime
+  evidenceRef    String?
+  status         AccreditationStatus @default(CLAIMED)
+  verifiedByRef  String?
+  verifiedAt     DateTime?
+  createdBy      String
+  createdAt      DateTime            @default(now())
+
+  verification FacilityVerification @relation(fields: [verificationId], references: [id])
+
+  @@index([orgId, verificationId])
+}
+
+/// Append-only history of every state change of a facility verification.
+model FacilityVerificationEvent {
+  id             String        @id @default(cuid())
+  orgId          String
+  verificationId String
+  fromState      FacilityState
+  toState        FacilityState
+  actorKind      String
+  actorRef       String
+  note           String?
+  at             DateTime      @default(now())
+
+  @@index([orgId, verificationId])
+}
+
+/// L-P0-3: versioned, effective-dated, maker-checker country/market rule. A rule applies only while ACTIVE and inside its dates; with no rule the fail-safe defaults of LAB_FOUNDER_DECISIONS D-L02 apply.
+model PolicyRule {
+  id            String       @id @default(cuid())
+  orgId         String
+  marketCode    String
+  kind          PolicyKind
+  /// Test code (RESTRICTED_TEST, HOME_COLLECTION_ALLOWED), "SPECIMEN" or "REPORT" (RETENTION), "ALL" (CRITICAL_WINDOW).
+  subjectKey    String
+  /// RESTRICTED_TEST: {requiresReferral:true}; HOME_COLLECTION_ALLOWED: {allowed:true}; RETENTION: {days}; CRITICAL_WINDOW: {maxAckMinutes}.
+  value         Json
+  version       Int          @default(1)
+  status        PolicyStatus @default(PENDING_APPROVAL)
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  source        String?
+  createdBy     String
+  approvedBy    String?
+  approvedAt    DateTime?
+  note          String?
+  createdAt     DateTime     @default(now())
+
+  @@index([orgId, marketCode, kind, subjectKey, status])
 }

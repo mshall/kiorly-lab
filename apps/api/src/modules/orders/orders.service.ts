@@ -1,3 +1,4 @@
+import { assertOrderPolicy, PolicyViolation } from "../compliance/policy.rules";
 import { BadRequestException, ConflictException, HttpException, Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
 import { createHash } from "node:crypto";
 import { Prisma, type OrderSource, type ReleaseChannel, type TestDefinition } from "../../generated/prisma/client";
@@ -162,6 +163,10 @@ export class OrdersService {
     const pkgs = await tx.testPackage.findMany({ where: { orgId, archivedAt: null, code: { in: pkgCodes } }, include: { items: { include: { test: true } } } });
     unknown.push(...pkgCodes.filter((c) => !pkgs.some((p) => p.code === c)));
     if (unknown.length) throw new UnprocessableEntityException({ code: "UNKNOWN_TESTS", codes: unknown });
+    // L-P0-3 country policy (fail-safe: restricted tests need a referral, home collection follows the lab's allow-list once it has one)
+    try {
+      await assertOrderPolicy(tx, { orgId, marketCode: actor.marketCode, source, testCodes: [...tests.map((t) => t.code), ...pkgs.flatMap((p) => p.items.map((i) => i.test.code))], hasReferral: Boolean(input.referringDoctorName || input.referringDoctorRef || input.referrerId), collectionType: input.collectionType === "HOME" ? "HOME" : "IN_LAB" });
+    } catch (e) { if (e instanceof PolicyViolation) throw new UnprocessableEntityException({ code: e.code, tests: e.tests }); throw e; }
 
     let priceListId: string | null = null;
     if (input.b2bAccountId) {

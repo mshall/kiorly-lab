@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, HttpExcepti
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import type { ReleaseChannel, RevokeReasonCode, RevokeRequestStatus } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
-import { SIGNATORY_ROLES } from "../../auth/rbac";
+import { SIGNATORY_ROLES, signatoryLicenceExpired } from "../../auth/rbac";
 import { AuditService } from "../../audit/audit.service";
 import { MessagingAdapter } from "../../adapters/messaging.adapter";
 import { StorageAdapter } from "../../adapters/storage.adapter";
@@ -72,7 +72,7 @@ export class ReportsService {
   // ----------------------------------------------------------------- sign
   /** Signs a new report version (KLQC04/KLQC05). Only an authorised signatory with a licence number; immutable once created. */
   async sign(u: AuthUser, orderId: string) {
-    if (!SIGNATORY_ROLES.includes(u.role) || !u.signatoryLicenceNo) throw new ForbiddenException({ code: "NOT_AUTHORIZED_SIGNATORY" });
+    if (!SIGNATORY_ROLES.includes(u.role) || !u.signatoryLicenceNo || signatoryLicenceExpired(u)) throw new ForbiddenException({ code: "NOT_AUTHORIZED_SIGNATORY" });
     const { order, ready, blockers } = await this.readiness(u.orgId, orderId);
     if (!ready) throw new ConflictException({ code: blockers.some((b) => b.code.startsWith("QC_")) ? "QC_BLOCKED" : "REPORT_NOT_READY", blockers });
     const prev = await this.prisma.reportVersion.findFirst({ where: { orderId, orgId: u.orgId }, orderBy: { version: "desc" } });
@@ -341,7 +341,7 @@ export class ReportsService {
   }
 
   private assertSignatory(u: AuthUser) {
-    if (!SIGNATORY_ROLES.includes(u.role) || !u.signatoryLicenceNo) throw new ForbiddenException({ code: "NOT_AUTHORIZED_SIGNATORY" });
+    if (!SIGNATORY_ROLES.includes(u.role) || !u.signatoryLicenceNo || signatoryLicenceExpired(u)) throw new ForbiddenException({ code: "NOT_AUTHORIZED_SIGNATORY" });
   }
 
   async revokePolicy(orgId: string) {

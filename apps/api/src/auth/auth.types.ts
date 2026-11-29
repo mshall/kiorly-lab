@@ -9,6 +9,8 @@ export interface AuthUser {
   marketCode: string;
   edition: Edition;
   signatoryLicenceNo: string | null;
+  /** L-P0-2: end of the signatory's licence; null/absent = none recorded (not blocked). */
+  signatoryLicenceExpiresAt?: Date | null;
 }
 
 export interface AuthedRequest {

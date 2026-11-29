@@ -9,6 +9,7 @@ import { OrdersService, type Actor } from "../modules/orders/orders.service";
 import { ReportsService } from "../modules/release/reports.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { acquisitionColumns, creditLinkOnce, parseAcquisitionBlock } from "../modules/growth/acquisition-fact";
+import { ParticipationService } from "../modules/compliance/participation.service";
 import { IntegrationAuthService } from "./integration-auth.service";
 import { IntegrationCatalogueService } from "./integration-catalogue.service";
 
@@ -51,12 +52,16 @@ export class IntegrationController {
     @Inject(ReportsService) private readonly reports: ReportsService,
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(IntegrationCatalogueService) private readonly catalogue: IntegrationCatalogueService,
+    @Inject(ParticipationService) private readonly participation: ParticipationService,
   ) {}
 
   // ---- Kiorex marketplace read side (kiorex-contracts 1.4.0). The client key binds the tenant; KIOREX_BOOKING clients only.
   private async kiorexClient(req: AuthedRequest) {
     const client = await this.auth.authenticate(req);
     if (client.source !== "KIOREX_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
+    // D-L05: a lab that switched the marketplace off, or whose facility is suspended, expired or revoked, is not discoverable
+    const gate = await this.participation.marketplaceGate(client.orgId);
+    if (!gate.ok) throw new NotFoundException({ code: gate.code });
     return client;
   }
 
@@ -90,6 +95,10 @@ export class IntegrationController {
     const parsed = InboundOrder.safeParse(req.body);
     if (!parsed.success) throw new BadRequestException({ code: "VALIDATION_FAILED", issues: parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })) });
     const b = parsed.data;
+    if (client.source === "KIOREX_BOOKING") {
+      const gate = await this.participation.marketplaceGate(client.orgId);
+      if (!gate.ok) throw new ConflictException({ code: gate.code, message: gate.code === "MARKETPLACE_DISABLED" ? "this lab does not take marketplace bookings now" : "this lab's facility verification is suspended, expired or revoked" });
+    }
     if (client.source === "KIOREX_BOOKING" && (await listingPause(this.prisma, client.orgId)).paused) throw new ConflictException({ code: "LISTING_PAUSED", message: "This lab paused its Kiorex listing and is not taking new bookings" });
     const tenant = await this.prisma.tenant.findUniqueOrThrow({ where: { id: client.orgId } });
     const actor: Actor = { orgId: client.orgId, staffId: `system:${client.source.toLowerCase()}`, labIds: [], marketCode: tenant.marketCode, system: true };
