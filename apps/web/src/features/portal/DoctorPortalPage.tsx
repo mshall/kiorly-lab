@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { FileText, Lock } from "lucide-react";
@@ -57,19 +57,66 @@ export function DoctorPortalPage() {
   );
 }
 
-/** QR target printed on every report: shows whether this report version is genuine and current. No patient data. */
+const STATUS_TONE: Record<string, "ok" | "warn" | "crit"> = { VALID: "ok", SUPERSEDED: "warn", REVOKED: "crit", INTEGRITY_FAILED: "crit" };
+
+async function sha256Hex(file: File): Promise<string> {
+  const d = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * QR target printed on every report (ADR-064): shows whether this report version is genuine, current, superseded or withdrawn, and lets the holder of a copy
+ * check it. `/verify/:id` takes the opaque ref from the QR, a typed verification code, or (older printed QR codes) the report id. No patient data.
+ * The seal is a platform integrity check; the page never calls it a legal signature.
+ */
 export function VerifyReportPage() {
   const { id = "" } = useParams();
-  const { t, i18n } = useTranslation();
-  const q = useQuery({ queryKey: ["verify", id], queryFn: () => pub<any>(`/public/verify/${id}`), retry: false });
+  const nav = useNavigate();
+  const { t } = useTranslation();
+  const legacy = id.startsWith("rep_");
+  const [typed, setTyped] = useState("");
+  const [doc, setDoc] = useState<{ ok: boolean | null; busy: boolean; error?: string }>({ ok: null, busy: false });
+  const q = useQuery({ queryKey: ["verify", id], enabled: Boolean(id), queryFn: () => pub<any>(legacy ? `/public/verify/${id}` : `/public/verify/ref/${encodeURIComponent(id)}`), retry: false });
+  const err = q.error as ApiError | null;
+  const check = async (f: File | undefined) => {
+    if (!f || legacy) return;
+    setDoc({ ok: null, busy: true });
+    try {
+      const r = await fetch(`/api/v1/public/verify/ref/${encodeURIComponent(id)}/document`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sha256: await sha256Hex(f) }) });
+      const body = await r.json().catch(() => null);
+      if (r.status === 429) setDoc({ ok: null, busy: false, error: t("portal.verifyDocRateLimited") });
+      else setDoc({ ok: r.ok ? Boolean(body?.documentMatches) : null, busy: false, error: r.ok ? undefined : t("portal.verifyInvalid") });
+    } catch { setDoc({ ok: null, busy: false, error: t("portal.verifyInvalid") }); }
+  };
+  const d = q.data;
+  const statusText = !d ? "" : d.status === "REVOKED" ? t("portal.verifyRevoked") : d.status === "INTEGRITY_FAILED" ? t("portal.verifyIntegrityFailed") : d.status === "SUPERSEDED" ? t("portal.verifySuperseded", { v: d.latestVersion }) : t("portal.verifyOk");
   return (
     <div className="mx-auto grid min-h-screen max-w-md place-items-center p-6">
       <Surface className="w-full space-y-3 p-6 text-center">
         <KiorlyBrandLockup height={34} className="flex flex-col items-center" />
-        {q.isLoading ? <Skeleton className="h-24" /> : q.isError ? <EmptyState tone="error" title={t("portal.verifyInvalid")} /> : (
+        {!id ? (
+          <form className="space-y-2 text-start" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) nav(`/verify/${encodeURIComponent(typed.trim())}`); }}>
+            <label className="block text-sm font-medium" htmlFor="vcode">{t("portal.verifyCodeLabel")}</label>
+            <input id="vcode" className="w-full rounded-md border px-3 py-2 font-mono uppercase" dir="ltr" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="XXXX-XXXX-XXXX-XXXX" />
+            <p className="text-xs text-muted-foreground">{t("portal.verifyCodeHelp")}</p>
+            <Button type="submit" disabled={!typed.trim()}>{t("portal.verifyCodeCheck")}</Button>
+          </form>
+        ) : q.isLoading ? <Skeleton className="h-24" /> : q.isError ? <EmptyState tone="error" title={err?.status === 429 ? t("portal.verifyDocRateLimited") : t("portal.verifyCodeInvalid")} /> : (
           <>
-            <Badge tone={q.data.superseded ? "warn" : "ok"} className="text-sm">{q.data.superseded ? t("portal.verifySuperseded", { v: q.data.latestVersion }) : t("portal.verifyOk")}</Badge>
-            <dl className="space-y-1 text-sm"><div><dt className="inline text-muted-foreground">{t("portal.lab")}: </dt><dd className="inline font-medium" dir="auto">{q.data.lab}</dd></div><div><dt className="inline text-muted-foreground">{t("order.version")}: </dt><dd className="inline tabular-nums">v{q.data.version}</dd></div><div><dt className="inline text-muted-foreground">{t("order.signedAt")}: </dt><dd className="inline">{dt(q.data.signedAt, i18n.language)}</dd></div><div className="font-mono text-xs text-muted-foreground">{q.data.contentHashPrefix}…</div></dl>
+            <Badge tone={STATUS_TONE[d.status] ?? "warn"} className="text-sm" role="status">{statusText}</Badge>
+            <dl className="space-y-1 text-sm"><div><dt className="inline text-muted-foreground">{t("portal.lab")}: </dt><dd className="inline font-medium" dir="auto">{d.lab}</dd></div><div><dt className="inline text-muted-foreground">{t("order.version")}: </dt><dd className="inline font-medium">{d.version}</dd></div></dl>
+            <p className="text-xs text-muted-foreground">{t(`portal.verifyAssurance_${d.assurance}`)}</p>
+            {d.integrity === "KEY_UNAVAILABLE" ? <p className="text-xs text-muted-foreground">{t("portal.verifyKeyUnavailable")}</p> : null}
+            {!legacy && d.status !== "REVOKED" ? (
+              <div className="space-y-1 border-t pt-3 text-start">
+                <p className="text-sm font-medium">{t("portal.verifyDocTitle")}</p>
+                <p className="text-xs text-muted-foreground">{t("portal.verifyDocHelp")}</p>
+                <input type="file" accept="application/pdf" aria-label={t("portal.verifyDocTitle")} onChange={(e) => void check(e.target.files?.[0])} disabled={doc.busy} />
+                {doc.ok === true ? <Badge tone="ok" role="status">{t("portal.verifyDocMatch")}</Badge> : null}
+                {doc.ok === false ? <Badge tone="crit" role="alert">{t("portal.verifyDocMismatch")}</Badge> : null}
+                {doc.error ? <p className="text-xs text-destructive" role="alert">{doc.error}</p> : null}
+              </div>
+            ) : null}
             <p className="text-xs text-muted-foreground">{t("portal.verifyNote")}</p>
           </>
         )}

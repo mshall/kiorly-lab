@@ -63,6 +63,7 @@ export function App() {
         <Route path="/onboarding" element={<OnboardingPage />} />
         <Route path="/r/:token" element={<PublicReportPage />} />
         <Route path="/portal/:token" element={<DoctorPortalPage />} />
+        <Route path="/verify" element={<VerifyReportPage />} />
         <Route path="/verify/:id" element={<VerifyReportPage />} />
         <Route path="/queue-board" element={<Private><QueueBoardPage /></Private>} />
         <Route path="/phleb" element={<Private><PhlebApp /></Private>} />

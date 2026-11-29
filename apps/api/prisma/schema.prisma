@@ -1070,9 +1070,39 @@ model ReportVersion {
   releases        ReleaseRecord[]
   releasedResults Result[]          @relation("ReleasedIn")
   shareLinks      ReportShareLink[]
+  verification    ReportVerification?
 
   @@unique([orderId, version])
   @@index([orgId, orderId])
+}
+
+/// ADR-064: how strongly a report version's authenticity is protected. HASH_ONLY = the content hash is stored and can be compared, nothing seals it
+/// (no attestation key was configured when it was signed). PLATFORM_ATTESTED = HMAC over the version's identity and hash by the platform key `attestationKid`.
+/// Neither is a legally recognised signature or an organisational seal. Versions signed before this table existed have no row and are reported as LEGACY_UNATTESTED.
+enum ReportAssurance {
+  HASH_ONLY
+  PLATFORM_ATTESTED
+}
+
+/// ADR-064: public verification handle of ONE signed report version. `ref` is the opaque QR token (144 bits), `shortCode` the human-readable reference (80 bits,
+/// Crockford base32). The public never sees `reportVersionId`. Only the revoke columns can change, once (DB trigger); a row is never deleted.
+model ReportVerification {
+  id               String          @id @default(cuid())
+  orgId            String
+  reportVersionId  String          @unique
+  ref              String          @unique
+  shortCode        String          @unique
+  assurance        ReportAssurance
+  attestation      String?
+  attestationKid   String?
+  revokedAt        DateTime?
+  revokedBy        String?
+  revokedReason    String?
+  createdAt        DateTime        @default(now())
+
+  reportVersion ReportVersion @relation(fields: [reportVersionId], references: [id])
+
+  @@index([orgId])
 }
 
 /// KLCRIT02/03: each release channel is consent-checked; event carries signed version + secure link, never raw values.

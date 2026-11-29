@@ -1397,7 +1397,22 @@
     "verifySuperseded": "Genuine report, but superseded by version {{v}}",
     "verifyInvalid": "No such report",
     "lab": "Laboratory",
-    "verifyNote": "Shows only that the report exists. No patient data."
+    "verifyNote": "Shows only that the report exists. No patient data.",
+    "verifyRevoked": "This report was withdrawn by the laboratory. Do not rely on it.",
+    "verifyIntegrityFailed": "This report could not be confirmed: its integrity check failed. Do not rely on it.",
+    "verifyAssurance_PLATFORM_ATTESTED": "Platform integrity check passed (not a legally recognised signature)",
+    "verifyAssurance_HASH_ONLY": "Recorded by the platform without a seal (not a legally recognised signature)",
+    "verifyAssurance_LEGACY_UNATTESTED": "Issued before platform sealing existed. Existence is confirmed; authenticity is not sealed.",
+    "verifyKeyUnavailable": "The integrity seal could not be checked in this environment.",
+    "verifyCodeLabel": "Verification code",
+    "verifyCodeHelp": "Type the code printed under the report id",
+    "verifyCodeCheck": "Check",
+    "verifyCodeInvalid": "No report matches this reference.",
+    "verifyDocTitle": "Check your copy",
+    "verifyDocHelp": "Choose the PDF you hold. It is read on this device only; nothing is uploaded.",
+    "verifyDocMatch": "This file is identical to the signed report.",
+    "verifyDocMismatch": "This file is NOT identical to the signed report. It may have been altered.",
+    "verifyDocRateLimited": "Too many checks. Try again in a minute."
   },
   "sto": {
     "title": "Storage and transport",

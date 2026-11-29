@@ -38,6 +38,8 @@ export class DeliveryService {
   async deliver(u: Pick<AuthUser, "orgId" | "staffId">, reportId: string, b: DeliverInput, trigger: "MANUAL" | "AUTO" = "MANUAL") {
     const rv = await this.prisma.reportVersion.findFirst({ where: { id: reportId, orgId: u.orgId }, include: { order: { include: { patient: true, referrer: true } }, releases: { select: { id: true } } } });
     if (!rv) throw new NotFoundException({ code: "REPORT_NOT_FOUND" });
+    const ver = await this.prisma.reportVerification.findUnique({ where: { reportVersionId: rv.id }, select: { revokedAt: true } });
+    if (ver?.revokedAt) throw new ConflictException({ code: "REPORT_REVOKED" });
     const latest = await this.prisma.reportVersion.findFirst({ where: { orderId: rv.orderId }, orderBy: { version: "desc" } });
     if (latest && latest.id !== rv.id) throw new ConflictException({ code: "REPORT_SUPERSEDED", latestVersion: latest.version });
     if (!rv.releases.length) throw new ConflictException({ code: "REPORT_NOT_RELEASED", message: "release the report before delivering it" });

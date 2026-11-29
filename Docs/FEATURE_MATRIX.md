@@ -79,7 +79,7 @@ API = `apps/api/src/modules/...`, web = `apps/web/src/features/...`, tests in `a
 | Cumulative reports | Done | `registry/cumulative-pdf.ts` | `reporting.e2e` |
 | Delivery via email / WhatsApp / SMS | Done (mock) | `release/delivery.service.ts` (mock messaging adapter, consent-checked, links only) | `reporting.e2e` |
 | Doctor portal view | Done | see section 1 | `registry.e2e` |
-| QR verification page | Done | `reports.service.verifyPublic`, web `/verify/:id` | `reporting.e2e` |
+| QR verification page | Done (v2, ADR-064) | `reports.service` (`verifyByRef`, `checkDocument`, `revoke`), `report-verification.ts`, web `/verify/:id`; see `REPORT_VERIFICATION.md` | `report-verification.e2e` (10), `report-verification.node.test` (4), `reporting.e2e` |
 
 ## 8. Billing and finance
 | Item | Status | Files | Tests |

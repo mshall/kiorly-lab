@@ -17,6 +17,7 @@ import { renderReportPdf, type ReportModel } from "./report-pdf";
 import { DeliveryService } from "./delivery.service";
 import { TemplatesService } from "./templates.service";
 import { creditLinkOnce } from "../growth/acquisition-fact";
+import { attest, attestationMatches, formatShortCode, isVerificationRef, newShortCode, newVerificationRef, normalizeShortCode, sameSha256, type AttestationInput, type VerificationStatus } from "./report-verification";
 
 /** Contract enum (kiorex-contracts LabResultReleased.channels) for each internal release channel. */
 export const CONTRACT_CHANNEL: Record<ReleaseChannel, "PATIENT_LINK" | "KIOREX_VAULT" | "KIORLY_CLINIC" | "PRINTED" | null> = {
@@ -82,7 +83,9 @@ export class ReportsService {
     } else if (order.status === "CANCELLED") throw new ConflictException({ code: "ORDER_CANCELLED" });
 
     const version = (prev?.version ?? 0) + 1;
-    const model = await this.model(u, orderId, version, reason);
+    const ref = newVerificationRef();
+    const shortCode = newShortCode();
+    const model = await this.model(u, orderId, version, reason, ref, shortCode);
     const signedAt = new Date(model.signedAt);
     const pdf = await renderReportPdf(model);
     const storageKey = `reports/${u.orgId}/${orderId}/v${version}.pdf`;
@@ -91,12 +94,16 @@ export class ReportsService {
       const row = await tx.reportVersion.create({
         data: { id: model.reportId, orgId: u.orgId, orderId, version, correctionReason: reason, supersedesId: prev?.id, signedBy: u.staffId, signedAt, contentHash: sha256(pdf), storageKey, sizeBytes: pdf.length },
       });
-      await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "report.sign", entityType: "ReportVersion", entityId: row.id, meta: { version, corrected: Boolean(prev) } }, tx);
-      return row;
+      // ADR-064: the verification handle and (when a key is configured) the platform integrity attestation are written in the same transaction as the version.
+      const k = appConfig.reportAttestationKey();
+      const input: AttestationInput = { reportId: row.id, orgId: u.orgId, orderId, version, contentHash: row.contentHash, signedAt: row.signedAt };
+      const ver = await tx.reportVerification.create({ data: { orgId: u.orgId, reportVersionId: row.id, ref, shortCode, assurance: k ? "PLATFORM_ATTESTED" : "HASH_ONLY", attestation: k ? attest(input, k.key) : null, attestationKid: k ? k.kid : null } });
+      await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "report.sign", entityType: "ReportVersion", entityId: row.id, meta: { version, corrected: Boolean(prev), assurance: ver.assurance } }, tx);
+      return { ...row, verification: { ref, shortCode: formatShortCode(shortCode), assurance: ver.assurance, url: `${appConfig.publicBaseUrl()}/verify/${ref}` } };
     });
   }
 
-  private async model(u: AuthUser, orderId: string, version: number, reason: string | null): Promise<ReportModel> {
+  private async model(u: AuthUser, orderId: string, version: number, reason: string | null, ref: string, shortCode: string): Promise<ReportModel> {
     const order = await this.prisma.labOrder.findFirstOrThrow({ where: { id: orderId, orgId: u.orgId }, include: { patient: true, specimens: true } });
     const lab = await this.prisma.lab.findUniqueOrThrow({ where: { id: order.labId } });
     const results = await this.prisma.result.findMany({
@@ -105,10 +112,10 @@ export class ReportsService {
     });
     const collected = order.specimens.map((s) => s.collectedAt).filter(Boolean).sort()[0];
     const reportId = `rep_${randomBytes(12).toString("hex")}`;
-    const template = await this.templates.resolve(u.orgId, order.labId, `${appConfig.publicBaseUrl()}/verify/${reportId}`);
+    const template = await this.templates.resolve(u.orgId, order.labId, `${appConfig.publicBaseUrl()}/verify/${ref}`);
     const flagShort = (f: string) => ({ NORMAL: "", LOW: "L", HIGH: "H", CRITICAL_LOW: "LL", CRITICAL_HIGH: "HH", ABNORMAL: "A" })[f] ?? f;
     return {
-      reportId, template, version, labName: lab.name, licenceNo: lab.licenceNo, orderNumber: order.orderNumber ?? order.id,
+      reportId, verifyCode: formatShortCode(shortCode), template, version, labName: lab.name, licenceNo: lab.licenceNo, orderNumber: order.orderNumber ?? order.id,
       accessions: order.specimens.filter((s) => s.status !== "REJECTED" && !s.parentSpecimenId).map((s) => s.accessionNumber),
       patient: { name: order.patient.fullName, sex: order.patient.sex, dateOfBirth: order.patient.dateOfBirth?.toISOString().slice(0, 10) ?? null },
       collectedAt: collected ? collected.toISOString() : null, signedBy: u.displayName, signatoryLicenceNo: u.signatoryLicenceNo ?? "", signedAt: new Date().toISOString(), correctionReason: reason,
@@ -128,6 +135,7 @@ export class ReportsService {
     if (!channels.length) throw new BadRequestException({ code: "CHANNEL_REQUIRED" });
     const rv = await this.prisma.reportVersion.findFirst({ where: { id: reportId, orgId: u.orgId }, include: { order: { include: { patient: true } } } });
     if (!rv) throw new NotFoundException({ code: "REPORT_NOT_FOUND" });
+    if ((await this.prisma.reportVerification.findUnique({ where: { reportVersionId: rv.id }, select: { revokedAt: true } }))?.revokedAt) throw new ConflictException({ code: "REPORT_REVOKED" });
     const latest = await this.prisma.reportVersion.findFirst({ where: { orderId: rv.orderId }, orderBy: { version: "desc" } });
     if (latest && latest.id !== rv.id) throw new ConflictException({ code: "REPORT_SUPERSEDED", latestVersion: latest.version });
     const missing = [...new Set(channels)].filter((c) => !channelConsented(rv.order.consentShareChannels, c));
@@ -196,13 +204,92 @@ export class ReportsService {
     return out;
   }
 
-  /** Public QR verification: proves a report version exists and whether a newer version supersedes it. No patient data. */
+  // ------------------------------------------------ public verification (ADR-064)
+  /**
+   * Status of one report version for the public. Never returns patient data, order ids or result values. `INTEGRITY_FAILED` means the stored attestation
+   * no longer matches the stored identity and hash (database tampering or a rotated key): it is reported, never hidden. Without the attestation key in this
+   * environment an attested row is reported as `KEY_UNAVAILABLE`, not as verified.
+   */
+  private async publicStatus(rv: { id: string; orgId: string; orderId: string; version: number; signedAt: Date; contentHash: string; order: { labId: string } }, ver: { assurance: "HASH_ONLY" | "PLATFORM_ATTESTED"; attestation: string | null; attestationKid: string | null; revokedAt: Date | null } | null) {
+    const [latest, lab] = await Promise.all([
+      this.prisma.reportVersion.findFirst({ where: { orderId: rv.orderId }, orderBy: { version: "desc" }, select: { version: true } }),
+      this.prisma.lab.findUnique({ where: { id: rv.order.labId }, select: { name: true } }),
+    ]);
+    let integrity: "ATTESTATION_OK" | "NOT_ATTESTED" | "KEY_UNAVAILABLE" | "FAILED" = "NOT_ATTESTED";
+    if (ver?.assurance === "PLATFORM_ATTESTED" && ver.attestation) {
+      const key = appConfig.reportAttestationKeyFor(ver.attestationKid);
+      integrity = !key ? "KEY_UNAVAILABLE" : attestationMatches({ reportId: rv.id, orgId: rv.orgId, orderId: rv.orderId, version: rv.version, contentHash: rv.contentHash, signedAt: rv.signedAt }, ver.attestation, key) ? "ATTESTATION_OK" : "FAILED";
+    }
+    const latestVersion = latest?.version ?? rv.version;
+    const superseded = latestVersion > rv.version;
+    const status: VerificationStatus = ver?.revokedAt ? "REVOKED" : integrity === "FAILED" ? "INTEGRITY_FAILED" : superseded ? "SUPERSEDED" : "VALID";
+    const authentic = status === "VALID" || status === "SUPERSEDED";
+    return {
+      status, valid: authentic, authentic, superseded, latestVersion, version: rv.version, lab: lab?.name ?? null, signedAt: rv.signedAt, revokedAt: ver?.revokedAt ?? null,
+      assurance: ver ? ver.assurance : ("LEGACY_UNATTESTED" as const), integrity,
+      /** Always true: the platform attestation is not a legally recognised individual signature or an organisational seal. */
+      notALegalSignature: true,
+    };
+  }
+
+  private async byRef(input: string) {
+    const code = isVerificationRef(input) ? null : normalizeShortCode(input);
+    if (!isVerificationRef(input) && !code) throw new NotFoundException({ code: "VERIFICATION_NOT_FOUND" });
+    const ver = await this.prisma.reportVerification.findUnique({ where: code ? { shortCode: code } : { ref: input }, include: { reportVersion: { include: { order: { select: { labId: true } } } } } });
+    // one answer for malformed, unknown and (to a caller without the secret) every non-existent handle: no enumeration signal
+    if (!ver) throw new NotFoundException({ code: "VERIFICATION_NOT_FOUND" });
+    return ver;
+  }
+
+  /** QR target: `GET /public/verify/ref/:ref` (the opaque ref or the typed short code). */
+  async verifyByRef(input: string) {
+    const ver = await this.byRef(input);
+    return this.publicStatus(ver.reportVersion, ver);
+  }
+
+  /** Tamper check: does the document the caller holds (its SHA-256, computed on their device) equal the signed one? Nothing is uploaded. */
+  async checkDocument(input: string, sha256Hex: string) {
+    const ver = await this.byRef(input);
+    const s = await this.publicStatus(ver.reportVersion, ver);
+    return { ...s, documentMatches: sameSha256(sha256Hex, ver.reportVersion.contentHash) };
+  }
+
+  /** Legacy route `/public/verify/:reportId` (printed QR codes from before ADR-064 keep working). Revocation applies to them too. */
   async verifyPublic(reportId: string) {
-    const rv = await this.prisma.reportVersion.findUnique({ where: { id: reportId }, include: { order: { select: { labId: true } } } });
+    const rv = await this.prisma.reportVersion.findUnique({ where: { id: reportId }, include: { order: { select: { labId: true } }, verification: true } });
     if (!rv) throw new NotFoundException({ code: "REPORT_NOT_FOUND" });
-    const latest = await this.prisma.reportVersion.findFirst({ where: { orderId: rv.orderId }, orderBy: { version: "desc" } });
-    const lab = await this.prisma.lab.findUnique({ where: { id: rv.order.labId }, select: { name: true } });
-    return { valid: true, lab: lab?.name ?? null, version: rv.version, signedAt: rv.signedAt, superseded: Boolean(latest && latest.version > rv.version), latestVersion: latest?.version ?? rv.version, contentHashPrefix: rv.contentHash.slice(0, 12) };
+    return { ...(await this.publicStatus(rv, rv.verification)), legacy: !rv.verification };
+  }
+
+  /** Staff: verification handle of a version in their own lab. */
+  async verificationOf(orgId: string, reportId: string) {
+    const rv = await this.prisma.reportVersion.findFirst({ where: { id: reportId, orgId }, include: { verification: true } });
+    if (!rv) throw new NotFoundException({ code: "REPORT_NOT_FOUND" });
+    const v = rv.verification;
+    if (!v) return { reportId, legacy: true, assurance: "LEGACY_UNATTESTED" as const, ref: null, shortCode: null, url: null, revokedAt: null, notALegalSignature: true };
+    return { reportId, legacy: false, assurance: v.assurance, ref: v.ref, shortCode: formatShortCode(v.shortCode), url: `${appConfig.publicBaseUrl()}/verify/${v.ref}`, attestationKid: v.attestationKid, revokedAt: v.revokedAt, revokedReason: v.revokedReason, notALegalSignature: true };
+  }
+
+  /**
+   * Revokes a signed report version: public verification answers REVOKED, its patient links stop working, release and delivery are refused. The signed PDF and
+   * the version row are kept (nothing is deleted); the lab follows with the normal correction workflow. Authorised signatory only, reason required, audited.
+   * A version signed before ADR-064 gets its handle created here, already revoked, so the legacy QR also answers REVOKED.
+   */
+  async revoke(u: AuthUser, reportId: string, reason: string) {
+    if (!SIGNATORY_ROLES.includes(u.role) || !u.signatoryLicenceNo) throw new ForbiddenException({ code: "NOT_AUTHORIZED_SIGNATORY" });
+    const why = reason.trim();
+    if (why.length < 10 || why.length > 500) throw new BadRequestException({ code: "REVOKE_REASON_REQUIRED", message: "a reason of 10 to 500 characters is required" });
+    const rv = await this.prisma.reportVersion.findFirst({ where: { id: reportId, orgId: u.orgId }, include: { verification: true } });
+    if (!rv) throw new NotFoundException({ code: "REPORT_NOT_FOUND" });
+    if (rv.verification?.revokedAt) throw new ConflictException({ code: "ALREADY_REVOKED" });
+    const now = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      if (rv.verification) await tx.reportVerification.update({ where: { id: rv.verification.id }, data: { revokedAt: now, revokedBy: u.staffId, revokedReason: why } });
+      else await tx.reportVerification.create({ data: { orgId: u.orgId, reportVersionId: rv.id, ref: newVerificationRef(), shortCode: newShortCode(), assurance: "HASH_ONLY", revokedAt: now, revokedBy: u.staffId, revokedReason: why } });
+      const links = await tx.reportShareLink.updateMany({ where: { reportVersionId: rv.id, revokedAt: null }, data: { revokedAt: now } });
+      await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "report.revoke", entityType: "ReportVersion", entityId: rv.id, meta: { version: rv.version, linksRevoked: links.count, legacy: !rv.verification } }, tx);
+    });
+    return this.verificationOf(u.orgId, reportId);
   }
 
   // ----------------------------------------------------------------- reads
@@ -233,7 +320,7 @@ export class ReportsService {
     const row = (o: (typeof validated)[number]) => ({ orderId: o.id, orderNumber: o.orderNumber, patient: o.patient.fullName });
     const needsSignature = validated.filter((o) => !signed.has(o.id) || amended.has(o.id));
     const alreadySigned = validated.filter((o) => signed.has(o.id) && !amended.has(o.id));
-    const unreleased = await this.prisma.reportVersion.findMany({ where: { orgId, releases: { none: {} } }, include: { order: { select: { orderNumber: true, consentShareChannels: true, patient: { select: { fullName: true } } } } }, orderBy: { createdAt: "asc" }, take: 200 });
+    const unreleased = await this.prisma.reportVersion.findMany({ where: { orgId, releases: { none: {} }, OR: [{ verification: null }, { verification: { revokedAt: null } }] }, include: { order: { select: { orderNumber: true, consentShareChannels: true, patient: { select: { fullName: true } } } } }, orderBy: { createdAt: "asc" }, take: 200 });
     return {
       readyToSign: needsSignature.map(row),
       readyToRelease: alreadySigned.map(row),

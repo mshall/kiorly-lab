@@ -8493,6 +8493,72 @@
         ]
       }
     },
+    "/api/v1/public/verify/ref/{ref}": {
+      "get": {
+        "operationId": "ReleaseController_verifyRef",
+        "parameters": [
+          {
+            "name": "ref",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/public/verify/ref/{ref}/document": {
+      "post": {
+        "operationId": "ReleaseController_verifyDoc",
+        "parameters": [
+          {
+            "name": "ref",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-fA-F]{64}$"
+                  }
+                },
+                "required": [
+                  "sha256"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "release"
+        ]
+      }
+    },
     "/api/v1/public/verify/{reportId}": {
       "get": {
         "operationId": "ReleaseController_verify",
@@ -8511,6 +8577,83 @@
             "description": ""
           }
         },
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/reports/{id}/verification": {
+      "get": {
+        "operationId": "ReleaseController_verification",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/reports/{id}/revoke": {
+      "post": {
+        "operationId": "ReleaseController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "release"
         ]

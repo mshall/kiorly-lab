@@ -31,6 +31,28 @@ export const appConfig = {
   labTimezone: () => process.env.LAB_TIMEZONE?.trim() || "Africa/Cairo",
   /** Base of every patient-facing link the Lab emits (secure report link `/r/:token`, `/verify/:id`, mock pay). Dev default = the Lab web dev server (:5193). Set PUBLIC_BASE_URL per environment. */
   publicBaseUrl: () => (process.env.PUBLIC_BASE_URL?.trim() || DEFAULT_PUBLIC_BASE_URL).replace(/\/+$/, ""),
+  /**
+   * ADR-064: HMAC key that seals each report version's identity and content hash (platform integrity attestation, NOT a legal signature). Outside production a dev
+   * key exists. In production there is NO default: when it is unset or shorter than 32 characters new report versions are stored as HASH_ONLY and never presented as attested.
+   * D-L10 replaces this with a KMS-held key behind the same functions.
+   */
+  reportAttestationKey: (): { key: string; kid: string } | null => {
+    const k = process.env.REPORT_ATTESTATION_KEY?.trim();
+    if (k && k.length >= 32) return { key: k, kid: process.env.REPORT_ATTESTATION_KID?.trim() || "k1" };
+    if (process.env.NODE_ENV === "production") return null;
+    return { key: "dev-only-report-attestation-key-not-for-production", kid: "dev" };
+  },
+  /** Key for a stored `attestationKid`: the current key, or a retired one still listed in REPORT_ATTESTATION_OLD_KEYS (`kid:key,kid:key`, each key >= 32 chars). Rotating never invalidates old attestations while the old key stays listed. */
+  reportAttestationKeyFor: (kid: string | null | undefined): string | null => {
+    if (!kid) return null;
+    const cur = appConfig.reportAttestationKey();
+    if (cur && cur.kid === kid) return cur.key;
+    for (const part of (process.env.REPORT_ATTESTATION_OLD_KEYS ?? "").split(",")) {
+      const i = part.indexOf(":");
+      if (i > 0 && part.slice(0, i).trim() === kid && part.slice(i + 1).trim().length >= 32) return part.slice(i + 1).trim();
+    }
+    return null;
+  },
   storageDir: () => process.env.STORAGE_DIR ?? "./.data/storage",
   /** Legacy aggregate: "real" when ANY of SMS/EMAIL/WHATSAPP is real (per-channel switches: SMS_MODE, EMAIL_MODE, WHATSAPP_MODE). */
   messagingMode: (): Mode => (["SMS", "EMAIL", "WHATSAPP"] as const).some((k) => providerMode(k) === "real") ? "real" : "mock",

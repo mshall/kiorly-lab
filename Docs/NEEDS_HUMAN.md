@@ -109,3 +109,8 @@ All providers run on **mock adapters** today (`MODE=mock|real`, default `mock`).
 
 ## Recurring subscription (SUB-01)
 LG-SUB-1 edition prices (price model and Kiorly admin screens exist since 28 Nov 2026, maker-checker; the VALUES are a founder decision and `PlanPrice` stays empty until then; UI says "Price to be confirmed"); LG-SUB-2 counsel copy for renewal notices (EN + AR); LG-SUB-3 grace 30 days, downgrade after 15 days, reminders 7/3/1, proration, VAT; LG-SUB-4 app stores sell on web only; LG-SUB-5 PSP recurring-charge approval and hosted card capture (`BILLING_MODE=real`); LG-SUB-6 Lite limits for Lab (none decided, none enforced); LG-SUB-7 Kiorex control-plane maker-checker catalog and force actions for Lab.
+
+## Laboratory programme additions (30 Nov 2026; see `_docs/lab/LAB_FOUNDER_DECISIONS.md` in the workspace)
+- **NH-LB-050** Report attestation key (`REPORT_ATTESTATION_KEY`, `REPORT_ATTESTATION_KID`): create in the secrets manager before the next deployed release, or new reports are stored `HASH_ONLY` and shown without a seal. KMS-backed key is decision D-L10.
+- **NH-LB-051** Counsel: wording of the public verification page (what "platform integrity check" may be called in Arabic and English), and whether a revoked report may show the laboratory name.
+- **NH-LB-052** Decide whether revoking a report needs a second approver (maker-checker) and who may revoke.

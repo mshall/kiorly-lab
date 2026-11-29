@@ -13,6 +13,7 @@ Governing doc: KX-07. Status: **MVP built with mock providers**; discovery, coun
 | [NURSE_SAMPLES.md](./NURSE_SAMPLES.md) | KLORD05 / KNLAB01: nurse-collected samples, custody from collection time, `LabOrderPlaced` mapping, release to Kiorly Nurse |
 | [FEATURE_MATRIX.md](./FEATURE_MATRIX.md) | The 10-point standalone-LIS checklist: each item, its status, the files and the tests that prove it |
 | [DESIGN_NOTES_FROM_2025.md](./DESIGN_NOTES_FROM_2025.md) | Entity ideas harvested from the 2025 prototypes (design only, no code) |
+| [REPORT_VERIFICATION.md](./REPORT_VERIFICATION.md) | ADR-064: opaque QR reference, typed code, platform integrity attestation, document check, revocation, legacy honesty |
 | [ADR_REFERENCE.md](./ADR_REFERENCE.md) | Binding ADRs and the ADR-025 safety controls that are never flags |
 
 ## Conventions

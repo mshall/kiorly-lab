@@ -16,6 +16,8 @@ export interface ReportLine {
 }
 export interface ReportModel {
   reportId: string;
+  /** ADR-064 human-readable verification reference (XXXX-XXXX-XXXX-XXXX). Shown under the report id; not a signature. */
+  verifyCode?: string;
   version: number;
   labName: string;
   licenceNo?: string | null;
@@ -50,7 +52,7 @@ const LBL: Record<string, [string, string]> = {
   order: ["Order", "رقم الطلب"], specimens: ["Specimen(s)", "العينات"], patient: ["Patient", "المريض"], sex: ["Sex", "الجنس"], dob: ["Date of birth", "تاريخ الميلاد"], collected: ["Collected", "تاريخ السحب"],
   test: ["Test", "الفحص"], analyte: ["Analyte", "المكوّن"], result: ["Result", "النتيجة"], unit: ["Unit", "الوحدة"], reference: ["Reference", "المدى المرجعي"], flag: ["Flag", "إشارة"],
   signed: ["Electronically signed by", "موقّع إلكترونيًا بواسطة"], licence: ["licence", "رخصة"], on: ["on", "بتاريخ"], reportId: ["Report ID", "رقم التقرير"], version: ["version", "الإصدار"],
-  scan: ["Scan to verify this report", "امسح للتحقق من التقرير"], page: ["Page", "صفحة"], of: ["of", "من"],
+  scan: ["Scan to verify this report", "امسح للتحقق من التقرير"], verifyCode: ["Verification code", "رمز التحقق"], page: ["Page", "صفحة"], of: ["of", "من"],
 };
 /** Label in the template language ("Test" / "الفحص" / "Test  /  الفحص"). */
 export function label(key: keyof typeof LBL, lang: "AR" | "EN" | "BILINGUAL", v?: number): string {
@@ -196,6 +198,7 @@ export function renderReportPdf(m: ReportModel): Promise<Buffer> {
     } else {
       ts.line(`${t("signed")} ${m.signedBy} (${label("licence", lang)} ${m.signatoryLicenceNo}) ${label("on", lang)} ${m.signedAt}`, L, y, { width: W - 100, size: 9 });
       ts.line(`${t("reportId")} ${m.reportId}  -  ${label("version", lang)} ${m.version}`, L, y + 13, { width: W - 100, size: 9 });
+      if (m.verifyCode) ts.line(`${label("verifyCode", lang)} ${m.verifyCode}`, L, y + 24, { width: W - 100, size: 9 });
       // TODO_NEEDS_HUMAN (NH-LB-017): approved legal footer wording; a template footer overrides this placeholder.
       ts.line(tpl.footerText || "TODO_NEEDS_HUMAN: legal footer pending approval. Results apply to the specimen as received.", L, y + 34, { width: W - 100, size: 8, color: "#6B7280" });
       if (tpl.showQr && tpl.qrPayload) {
