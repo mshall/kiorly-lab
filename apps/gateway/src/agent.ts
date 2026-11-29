@@ -17,7 +17,7 @@ export interface GatewayDeps {
   fetch?: FetchLike;
   serialFactory?: SerialFactory;
   /** Test hooks. */
-  uploaderTuning?: { backoff?: { baseMs: number; maxMs: number }; breakerCooldownMs?: number; blockedRetryMs?: number; authFailuresBeforeReject?: number };
+  uploaderTuning?: { backoff?: { baseMs: number; maxMs: number }; breakerCooldownMs?: number; blockedRetryMs?: number; authFailuresBeforeReject?: number; idleMs?: number; stoppedMs?: number };
 }
 
 /** Wires listeners, adapters, queue, uploader and the status page. Start order: queue, uploader, status, then devices (devices are accepted only when storage works). */
@@ -47,7 +47,7 @@ export class Gateway {
     this.client = new CloudClient({ baseUrl: cfg.cloud.baseUrl, fetch: deps.fetch });
     const t = deps.uploaderTuning;
     this.breaker = new CircuitBreaker({ failureThreshold: 5, cooldownMs: t?.breakerCooldownMs ?? 30_000 });
-    this.uploader = new Uploader({ queue: this.queue, creds: this.creds, client: this.client, breaker: this.breaker, log: this.log, backoff: t?.backoff, blockedRetryMs: t?.blockedRetryMs, authFailuresBeforeReject: t?.authFailuresBeforeReject });
+    this.uploader = new Uploader({ queue: this.queue, creds: this.creds, client: this.client, breaker: this.breaker, log: this.log, backoff: t?.backoff, blockedRetryMs: t?.blockedRetryMs, authFailuresBeforeReject: t?.authFailuresBeforeReject, idleMs: t?.idleMs, stoppedMs: t?.stoppedMs });
     this.pipeline = new IngestPipeline(this.queue, this.log);
     this.pipeline.onStored = () => this.uploader.nudge();
   }

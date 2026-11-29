@@ -1,0 +1,25 @@
+# systemd unit for a Linux lab PC. Queue key comes from the service credential store, never from this file.
+[Unit]
+Description=Kiorly Lab Gateway (outbound-only analyzer agent)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=kiorly-gateway
+Group=kiorly-gateway
+WorkingDirectory=/opt/kiorly-lab-gateway/current
+ExecStart=/usr/bin/node src/main.ts run --config /etc/kiorly-gateway/gateway.config.json
+LoadCredential=queue-key:/etc/kiorly-gateway/queue.key
+ExecStartPre=/bin/sh -c 'test -s ${CREDENTIALS_DIRECTORY}/queue-key'
+Environment=KIORLY_GATEWAY_QUEUE_KEY_FILE=%d/queue-key
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/kiorly-gateway
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

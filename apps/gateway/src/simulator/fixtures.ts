@@ -7,7 +7,7 @@ export const hl7Oru = (o: { control?: string; specimen?: string; code?: string; 
   "PID|1||SYN-PID-1||Synthetic^Patient",
   `OBR|1||${o.specimen ?? "SYN-SPEC-1"}|CBC`,
   `OBX|1|NM|${o.code ?? "HB"}^Hemoglobin||${o.value ?? "13.5"}|${o.unit ?? "g/dL"}|12.0-15.5|N|||F|||20261130101400`,
-  `OBX|2|NM|WBC^White cells||7.2|x10^9/L|4.0-11.0|N|||F`,
+  `OBX|2|NM|WBC^White cells||7.2|x10\\S\\9/L|4.0-11.0|N|||F`,
 );
 export const hl7OruCritical = (): string => hl7Oru({ control: "SYN0002", specimen: "SYN-SPEC-2", value: "5.1" });
 export const hl7OruQc = (): string => hl7(

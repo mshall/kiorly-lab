@@ -1,0 +1,16 @@
+{
+  "cloud": { "baseUrl": "https://lab.example.invalid/api/v1" },
+  "dataDir": "/var/lib/kiorly-gateway",
+  "keySource": "auto",
+  "status": { "host": "127.0.0.1", "port": 8787 },
+  "logLevel": "info",
+  "queue": { "maxItems": 50000, "maxBytes": 536870912 },
+  "heartbeatMs": 60000,
+  "listeners": [
+    { "kind": "hl7-mllp", "instrumentId": "REPLACE-WITH-INSTRUMENT-ID", "host": "192.0.2.10", "port": 2575, "allowPeers": ["192.0.2.50"] },
+    { "kind": "astm-tcp", "instrumentId": "REPLACE-WITH-INSTRUMENT-ID", "host": "192.0.2.10", "port": 2576, "allowPeers": ["192.0.2.51"], "framing": "lowlevel" },
+    { "kind": "serial", "instrumentId": "REPLACE-WITH-INSTRUMENT-ID", "protocol": "ASTM_E1394", "path": "/dev/ttyUSB0", "baudRate": 9600 },
+    { "kind": "folder", "instrumentId": "REPLACE-WITH-INSTRUMENT-ID", "protocol": "HL7_V2", "dir": "/srv/analyzer-drop", "afterSuccess": "delete" }
+  ],
+  "update": { "trustedKeys": { "REPLACE-KEY-ID": "-----BEGIN PUBLIC KEY-----\n...pin the release public key here...\n-----END PUBLIC KEY-----\n" }, "revokedKeyIds": [] }
+}

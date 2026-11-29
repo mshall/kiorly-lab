@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { readFile } from "node:fs/promises";
 
 /**
  * Where the 32-byte local-queue key comes from: the environment (KIORLY_GATEWAY_QUEUE_KEY, base64) or the OS keychain.
@@ -28,8 +29,11 @@ export function envKeyProvider(env: Record<string, string | undefined> = process
   return {
     name: "env",
     async getKey() {
+      // KIORLY_GATEWAY_QUEUE_KEY_FILE: a service-manager credential file (systemd LoadCredential, Docker/K8s secret). Preferred over the variable itself.
+      const f = env.KIORLY_GATEWAY_QUEUE_KEY_FILE;
+      if (f) { try { return decodeKey(await readFile(f, "utf8")); } catch (e) { if (e instanceof KeyUnavailableError) throw e; throw new KeyUnavailableError("cannot read KIORLY_GATEWAY_QUEUE_KEY_FILE"); } }
       const v = env.KIORLY_GATEWAY_QUEUE_KEY;
-      if (!v) throw new KeyUnavailableError("KIORLY_GATEWAY_QUEUE_KEY is not set");
+      if (!v) throw new KeyUnavailableError("KIORLY_GATEWAY_QUEUE_KEY (or _FILE) is not set");
       return decodeKey(v);
     },
   };
@@ -61,5 +65,5 @@ export function resolveKeyProvider(source: "env" | "keychain" | "auto", env: Rec
   if (source === "env") return envKeyProvider(env);
   const kc = keychainKeyProvider({ exec });
   if (source === "keychain") return kc;
-  return { name: "auto", async getKey() { return env.KIORLY_GATEWAY_QUEUE_KEY ? envKeyProvider(env).getKey() : kc.getKey(); } };
+  return { name: "auto", async getKey() { return env.KIORLY_GATEWAY_QUEUE_KEY || env.KIORLY_GATEWAY_QUEUE_KEY_FILE ? envKeyProvider(env).getKey() : kc.getKey(); } };
 }

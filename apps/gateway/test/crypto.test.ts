@@ -2,7 +2,9 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { open, seal, SealError } from "../src/core/seal.ts";
 import { decodeKey, envKeyProvider, generateKey, keychainKeyProvider, KeyUnavailableError, resolveKeyProvider } from "../src/core/keyprovider.ts";
-import { newKey } from "./helpers.ts";
+import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { newKey, tmp } from "./helpers.ts";
 
 describe("AES-256-GCM seal", () => {
   it("round-trips and never contains the plaintext", () => {
@@ -27,6 +29,12 @@ describe("key providers", () => {
   it("reads a 32-byte base64 key from the environment", async () => {
     const k = generateKey();
     assert.equal((await envKeyProvider({ KIORLY_GATEWAY_QUEUE_KEY: k }).getKey()).length, 32);
+  });
+  it("reads the key from a credential file (systemd LoadCredential, Docker secret)", async () => {
+    const dir = await tmp(); const k = generateKey(); const f = join(dir, "queue-key"); await writeFile(f, k + "\n");
+    assert.equal((await envKeyProvider({ KIORLY_GATEWAY_QUEUE_KEY_FILE: f }).getKey()).toString("base64"), k);
+    await assert.rejects(envKeyProvider({ KIORLY_GATEWAY_QUEUE_KEY_FILE: join(dir, "missing") }).getKey(), KeyUnavailableError);
+    await writeFile(f, "short"); await assert.rejects(envKeyProvider({ KIORLY_GATEWAY_QUEUE_KEY_FILE: f }).getKey(), KeyUnavailableError);
   });
   it("fails closed: no key, short key", async () => {
     await assert.rejects(envKeyProvider({}).getKey(), KeyUnavailableError);

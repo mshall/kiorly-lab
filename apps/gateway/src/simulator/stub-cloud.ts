@@ -44,11 +44,14 @@ export class StubCloud {
   readonly idem = new Map<string, string>();
   readonly unmatched: { specimen: string; test: string; unit?: string }[] = [];
   readonly accepted: { instrumentId: string; test: string; value?: number; unit?: string }[] = [];
+  readonly qc: { test: string; value?: number }[] = [];
   readonly requests: { path: string; status: number }[] = [];
   worklist: unknown[] = [];
   /** Failure injection. */
   down = false;
   failNext = 0;
+  /** Process the request, then drop the connection before replying (the agent cannot know it succeeded). */
+  dropResponses = 0;
   planRequired = false;
   requireSignature = true;
   private server: Server | undefined;
@@ -85,7 +88,8 @@ export class StubCloud {
         if (this.down) { req.socket.destroy(); return; }
         const body = Buffer.concat(chunks).toString("utf8");
         const url = new URL(req.url ?? "/", "http://x");
-        const send = (status: number, obj: unknown, headers: Record<string, string> = {}) => { this.requests.push({ path: url.pathname, status }); res.writeHead(status, { "content-type": "application/json", ...headers }).end(JSON.stringify(obj)); };
+        const p0 = url.pathname.replace(/^\/api\/v1/, "");
+        const send = (status: number, obj: unknown, headers: Record<string, string> = {}) => { if (this.dropResponses > 0 && p0 === "/analyzers/gateway/ingest") { this.dropResponses--; req.socket.destroy(); return; } this.requests.push({ path: url.pathname, status }); res.writeHead(status, { "content-type": "application/json", ...headers }).end(JSON.stringify(obj)); };
         if (this.failNext > 0) { this.failNext--; send(503, { code: "UNAVAILABLE" }); return; }
         const h = (n: string) => (req.headers[n] as string | undefined);
         const p = url.pathname.replace(/^\/api\/v1/, "");
@@ -147,7 +151,7 @@ export class StubCloud {
     let parsed;
     try { parsed = this.parse(b.protocol ?? "HL7_V2", b.payload); } catch { row.status = "FAILED"; outcome.status = "FAILED"; outcome.errors.push({ code: "PARSE_ERROR" }); return send(200, outcome); }
     for (const grp of parsed.groups) {
-      if (grp.isQc) { for (const o of grp.observations) { if (inst.analytes.has(o.testCode)) outcome.accepted++; else outcome.errors.push({ test: o.testCode, code: "UNKNOWN_ANALYTE" }); } continue; }
+      if (grp.isQc) { for (const o of grp.observations) { if (inst.analytes.has(o.testCode)) { this.qc.push({ test: o.testCode, value: o.value }); outcome.accepted++; } else outcome.errors.push({ test: o.testCode, code: "UNKNOWN_ANALYTE" }); } continue; }
       if (!inst.specimens.has(grp.specimenId)) {
         outcome.errors.push({ specimen: grp.specimenId || "(none)", code: "UNKNOWN_SPECIMEN" });
         for (const o of grp.observations) { this.unmatched.push({ specimen: grp.specimenId, test: o.testCode, unit: o.unit }); outcome.unmatched++; }

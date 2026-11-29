@@ -21,6 +21,9 @@ export interface UploaderOptions {
   authFailuresBeforeReject?: number;
   /** Retry delay while BLOCKED (plan or flag off in the cloud). */
   blockedRetryMs?: number;
+  /** Poll interval when idle (default 1 s) and while stopped on a credential problem (default 5 s). */
+  idleMs?: number;
+  stoppedMs?: number;
 }
 
 /**
@@ -54,14 +57,14 @@ export class Uploader {
   async step(): Promise<number> {
     await this.reloadCreds();
     const c = this.cred;
-    if (!c) { this.setState("NOT_ENROLLED", "no gateway credential: enrol with a one-time code or set the credential issued in the Lab app"); return 5_000; }
+    if (!c) { this.setState("NOT_ENROLLED", "no gateway credential: enrol with a one-time code or set the credential issued in the Lab app"); return this.stopped(); }
     if (c.state !== "ACTIVE") {
       const resumes = !c.rejectedFingerprint || fingerprint(credId(c)) !== c.rejectedFingerprint;
-      if (!resumes) { this.setState(c.state, c.state === "KEY_EXPIRED" ? "gateway key expired: rotate it in the Lab web app, then stage the new key here. Uploads are stopped; queued data is kept." : "gateway credential revoked or rejected by the Lab API. Uploads are stopped; queued data is kept. Ask the lab administrator for a new enrolment code or credential."); return 5_000; }
+      if (!resumes) { this.setState(c.state, c.state === "KEY_EXPIRED" ? "gateway key expired: rotate it in the Lab web app, then stage the new key here. Uploads are stopped; queued data is kept." : "gateway credential revoked or rejected by the Lab API. Uploads are stopped; queued data is kept. Ask the lab administrator for a new enrolment code or credential."); return this.stopped(); }
     }
     if (!this.o.breaker.allow()) { this.setState("CIRCUIT_OPEN", "cloud unreachable; retrying shortly"); return Math.max(250, this.o.breaker.retryInMs()); }
     const entry = await this.o.queue.peek();
-    if (!entry) { if (this.state !== "NOT_ENROLLED") this.setState("IDLE", ""); this.attempt = 0; return 1_000; }
+    if (!entry) { if (this.state !== "NOT_ENROLLED") this.setState("IDLE", ""); this.attempt = 0; return this.o.idleMs ?? 1_000; }
     this.setState("UPLOADING", "");
     const tryNext = !!c.nextKey && (this.o.now?.() ?? Date.now()) >= this.nextSkipUntil;
     let usedNext = tryNext;
@@ -99,7 +102,7 @@ export class Uploader {
           this.credMtime = -1;
           this.setState("CREDENTIAL_REJECTED", "gateway credential revoked or rejected by the Lab API. Uploads are stopped; queued data is kept.");
           this.log.error("credential.rejected");
-          return 5_000;
+          return this.stopped();
         }
         return this.fail("auth_failed", entry);
       }
@@ -108,7 +111,7 @@ export class Uploader {
         this.credMtime = -1;
         this.setState("KEY_EXPIRED", "gateway key expired: rotate it in the Lab web app");
         this.log.error("credential.expired");
-        return 5_000;
+        return this.stopped();
       case "blocked":
         this.setState("BLOCKED", `Lab API refuses analyzer uploads (${res.code}); check the plan and the analyzer interfaces flag`);
         this.stats.lastFailureReason = `blocked:${res.code}`;
@@ -136,6 +139,8 @@ export class Uploader {
     return d;
   }
 
+  private stopped(): number { return this.o.stoppedMs ?? 5_000; }
+
   private setState(s: UploaderState, msg: string) {
     if (this.state !== s) this.log.info("uploader.state", { from: this.state, to: s });
     this.state = s; this.stateMessage = msg;
@@ -147,7 +152,7 @@ export class Uploader {
     void (async () => {
       while (this.running) {
         let wait = 1_000;
-        try { wait = await this.step(); } catch (e) { this.log.error("uploader.error", { err: e }); wait = 5_000; }
+        try { wait = await this.step(); } catch (e) { this.log.error("uploader.error", { err: e }); wait = this.stopped(); }
         if (wait > 0 && this.running) await new Promise<void>((r) => { const t = setTimeout(r, wait); this.wake = () => { clearTimeout(t); r(); }; });
       }
     })();
