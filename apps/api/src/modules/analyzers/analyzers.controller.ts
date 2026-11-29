@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, Inject, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, Headers, Inject, Param, Post, Put, Query } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { CurrentUser, Perm, Public } from "../../auth/decorators";
 import type { AuthUser } from "../../auth/auth.types";
@@ -12,8 +12,18 @@ import { HttpException } from "@nestjs/common";
 import { ZBody, z } from "../../common/zod";
 import { AnalyzerIngestService } from "./analyzer-ingest.service";
 import { AnalyzerSimulatorService } from "./analyzer-simulator.service";
+import { DeviceRegistryService } from "./device-registry.service";
+import { GatewayService } from "./gateway.service";
 
 const Ingest = z.object({ instrumentId: z.string(), protocol: z.enum(["ASTM_E1394", "HL7_V2"]).optional(), payload: z.string().min(1).max(200_000) }).strict();
+const GatewayIngest = z.object({ instrumentId: z.string(), protocol: z.enum(["ASTM_E1394", "HL7_V2"]).optional(), payload: z.string().min(1).max(200_000), idempotencyKey: z.string().min(8).max(120).optional() }).strict();
+const GatewayCreate = z.object({ labId: z.string(), name: z.string().min(2).max(80), validDays: z.number().int().min(1).max(365).optional() }).strict();
+const Rotate = z.object({ graceMinutes: z.number().int().min(0).max(1440).optional() }).strict();
+const DeviceModelBody = z.object({ manufacturer: z.string().min(2).max(80), model: z.string().min(1).max(80), protocol: z.enum(["ASTM_E1394", "HL7_V2"]), notes: z.string().max(500).optional() }).strict();
+const DeviceStatus = z.object({ status: z.enum(["SIMULATED", "PROTOCOL_TESTED", "HARDWARE_VALIDATED"]), evidenceRef: z.string().min(3).max(300).optional(), note: z.string().max(300).optional() }).strict();
+const Assign = z.object({ specimenId: z.string() }).strict();
+const Dismiss = z.object({ reason: z.string().min(5).max(300) }).strict();
+const DeviceAssign = z.object({ deviceModelId: z.string().nullable() }).strict();
 const Simulate = z.object({ instrumentId: z.string(), specimenId: z.string().optional(), qc: z.object({ materialId: z.string(), z: z.number().min(-8).max(8) }).optional(), mode: z.enum(["normal", "abnormal", "critical"]).optional() }).strict();
 
 /**
@@ -26,6 +36,8 @@ export class AnalyzersController {
   constructor(
     @Inject(AnalyzerIngestService) private readonly ingest: AnalyzerIngestService,
     @Inject(AnalyzerSimulatorService) private readonly sim: AnalyzerSimulatorService,
+    @Inject(GatewayService) private readonly gateways: GatewayService,
+    @Inject(DeviceRegistryService) private readonly devices: DeviceRegistryService,
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(FeatureFlagsService) private readonly flags: FeatureFlagsService,
     @Inject(KERNEL_ENTITLEMENTS) private readonly ent: EntitlementsPort,
@@ -43,6 +55,44 @@ export class AnalyzersController {
     if (!(await this.ent.has(inst.orgId, "analyzer_interfaces"))) throw new HttpException({ code: "PLAN_REQUIRED", capability: "analyzer_interfaces" }, 402);
     return this.ingest.ingest(inst.orgId, inst.id, b.payload, b.protocol);
   }
+
+  /** ADR-067: the Lab Gateway agent posts with its own credential (`x-gateway-id`, `x-gateway-key`), never a staff login. The instrument must belong to the gateway's site. */
+  @Public()
+  @Post("gateway/ingest")
+  @ApiOperation({ summary: "Post a raw analyzer message from a Lab Gateway (per-gateway credential, idempotency key)" })
+  @ZBody(GatewayIngest)
+  async gatewayIngest(@Body() b: z.infer<typeof GatewayIngest>, @Headers("x-gateway-id") gid?: string, @Headers("x-gateway-key") key?: string) {
+    const gw = await this.gateways.authenticate(gid, key);
+    const inst = await this.prisma.instrument.findFirst({ where: { id: b.instrumentId, orgId: gw.orgId } });
+    if (!inst) throw new HttpException({ code: "INSTRUMENT_NOT_FOUND" }, 404);
+    this.gateways.assertInstrumentOfLab(inst, gw);
+    const tenant = await this.prisma.tenant.findUniqueOrThrow({ where: { id: gw.orgId } });
+    assertFlagOn(this.flags, "lab.analyzer_interfaces", { orgId: gw.orgId, market: tenant.marketCode });
+    if (!(await this.ent.has(gw.orgId, "analyzer_interfaces"))) throw new HttpException({ code: "PLAN_REQUIRED", capability: "analyzer_interfaces" }, 402);
+    return { ...(await this.ingest.ingest(gw.orgId, inst.id, b.payload, b.protocol, { gatewayId: gw.id, idempotencyKey: b.idempotencyKey })), usedPreviousKey: gw.usedPreviousKey };
+  }
+
+  @Public()
+  @Post("gateway/heartbeat")
+  async heartbeat(@Headers("x-gateway-id") gid?: string, @Headers("x-gateway-key") key?: string) {
+    const gw = await this.gateways.authenticate(gid, key);
+    return { ok: true, gatewayId: gw.id, usedPreviousKey: gw.usedPreviousKey, serverTime: new Date().toISOString() };
+  }
+
+  @ApiBearerAuth() @Get("gateways") @Perm("instruments.manage") listGateways(@CurrentUser() u: AuthUser) { return this.gateways.list(u.orgId); }
+  @ApiBearerAuth() @Post("gateways") @Perm("instruments.manage") @ZBody(GatewayCreate) createGateway(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof GatewayCreate>) { return this.gateways.create(u, b); }
+  @ApiBearerAuth() @Post("gateways/:id/rotate") @Perm("instruments.manage") @ZBody(Rotate) rotateGateway(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Rotate>) { return this.gateways.rotate(u, id, b.graceMinutes); }
+  @ApiBearerAuth() @Post("gateways/:id/revoke") @Perm("instruments.manage") revokeGateway(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.gateways.revoke(u, id); }
+
+  @ApiBearerAuth() @Get("device-models") @Perm("qc.read") listModels(@CurrentUser() u: AuthUser) { return this.devices.list(u.orgId); }
+  @ApiBearerAuth() @Post("device-models") @Perm("instruments.manage") @ZBody(DeviceModelBody) createModel(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof DeviceModelBody>) { return this.devices.create(u, b); }
+  @ApiBearerAuth() @Put("device-models/:id/status") @Perm("settings.manage") @ZBody(DeviceStatus) setModelStatus(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof DeviceStatus>) { return this.devices.setStatus(u, id, b); }
+  @ApiBearerAuth() @Put("instruments/:id/device-model") @Perm("instruments.manage") @ZBody(DeviceAssign) assignModel(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof DeviceAssign>) { return this.devices.assign(u, id, b.deviceModelId); }
+  @ApiBearerAuth() @Get("instruments/:id/validation") @Perm("qc.read") instrumentValidation(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.devices.instrumentStatus(u.orgId, id); }
+
+  @ApiBearerAuth() @Get("unmatched") @Perm("analyzers.ingest") unmatched(@CurrentUser() u: AuthUser, @Query("status") status?: string) { return this.ingest.listUnmatched(u.orgId, status === "ASSIGNED" || status === "DISMISSED" ? status : "OPEN"); }
+  @ApiBearerAuth() @Post("unmatched/:id/assign") @Perm("analyzers.ingest") @ZBody(Assign) assignUnmatched(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Assign>) { return this.ingest.assignUnmatched(u, id, b.specimenId); }
+  @ApiBearerAuth() @Post("unmatched/:id/dismiss") @Perm("analyzers.ingest") @ZBody(Dismiss) dismissUnmatched(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Dismiss>) { return this.ingest.dismissUnmatched(u, id, b.reason); }
 
   @ApiBearerAuth()
   @Post("simulate")

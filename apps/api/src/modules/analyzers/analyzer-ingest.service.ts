@@ -1,5 +1,6 @@
-import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
+import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, UnauthorizedException, UnprocessableEntityException } from "@nestjs/common";
 import { createHash, timingSafeEqual } from "node:crypto";
+import type { AuthUser } from "../../auth/auth.types";
 import type { AnalyzerMessageStatus, QcLevel } from "../../generated/prisma/client";
 import { AuditService } from "../../audit/audit.service";
 import { PrismaService } from "../../prisma/prisma.service";
@@ -13,6 +14,10 @@ export interface IngestOutcome {
   accepted: number;
   duplicates: number;
   errors: { specimen?: string; test?: string; code: string }[];
+  /** ADR-067: a byte-identical message from this instrument was already processed; nothing was processed again. */
+  duplicateMessage?: boolean;
+  /** Observations whose specimen matched nothing; each is queued for a person (never dropped). */
+  unmatched?: number;
   qcRuns: { runId: string; status: string; blockId: string | null }[];
   ack: string;
 }
@@ -37,12 +42,16 @@ export class AnalyzerIngestService {
   }
 
   /** Parses a raw analyzer message, stores it, posts results (or QC runs) and returns an ACK-able outcome. Same path for the simulator and real bridges. */
-  async ingest(orgId: string, instrumentId: string, raw: string, protocolOverride?: "ASTM_E1394" | "HL7_V2"): Promise<IngestOutcome> {
+  async ingest(orgId: string, instrumentId: string, raw: string, protocolOverride?: "ASTM_E1394" | "HL7_V2", via?: { gatewayId: string; idempotencyKey?: string }): Promise<IngestOutcome> {
     const inst = await this.prisma.instrument.findFirst({ where: { id: instrumentId, orgId, active: true } });
     if (!inst) throw new NotFoundException({ code: "INSTRUMENT_NOT_FOUND" });
     const protocol = protocolOverride ?? inst.protocol;
     if (!protocol) throw new ConflictException({ code: "INSTRUMENT_PROTOCOL_NOT_SET" });
-    const outcome: IngestOutcome = { messageId: "", status: "PARSED", accepted: 0, duplicates: 0, errors: [], qcRuns: [], ack: "" };
+    // ADR-067 message-level dedupe: the same bytes from the same instrument (or the gateway's own idempotency key) are acknowledged, counted and never processed twice
+    const rawHash = createHash("sha256").update(raw).digest("hex");
+    const prior = await this.prisma.analyzerMessage.findFirst({ where: { OR: [{ instrumentId, rawHash }, ...(via?.idempotencyKey ? [{ gatewayId: via.gatewayId, idempotencyKey: via.idempotencyKey }] : [])] } });
+    if (prior) return this.duplicateOutcome(prior, protocol, raw);
+    const outcome: IngestOutcome = { messageId: "", status: "PARSED", accepted: 0, duplicates: 0, errors: [], qcRuns: [], ack: "", unmatched: 0 };
     let parsed: ParsedMessage | null = null;
     let parseError: string | null = null;
     try {
@@ -51,7 +60,15 @@ export class AnalyzerIngestService {
       if (!(e instanceof ParseError)) throw e;
       parseError = e.message;
     }
-    const row = await this.prisma.analyzerMessage.create({ data: { orgId, instrumentId, protocol, raw, status: parseError ? "FAILED" : "PARSED", error: parseError } });
+    let row;
+    try {
+      row = await this.prisma.analyzerMessage.create({ data: { orgId, instrumentId, protocol, raw, rawHash, gatewayId: via?.gatewayId, idempotencyKey: via?.idempotencyKey, status: parseError ? "FAILED" : "PARSED", error: parseError } });
+    } catch (e) {
+      if ((e as { code?: string }).code !== "P2002") throw e;
+      const again = await this.prisma.analyzerMessage.findFirst({ where: { instrumentId, rawHash } });
+      if (!again) throw e;
+      return this.duplicateOutcome(again, protocol, raw); // two identical messages raced: the loser is a duplicate
+    }
     outcome.messageId = row.id;
     if (!parsed) {
       outcome.status = "FAILED";
@@ -88,6 +105,10 @@ export class AnalyzerIngestService {
       const sp = g.specimenId ? await this.prisma.specimen.findFirst({ where: { orgId, barcode: g.specimenId } }) : null;
       if (!sp) {
         outcome.errors.push({ specimen: g.specimenId || "(none)", code: "UNKNOWN_SPECIMEN" });
+        for (const o of g.observations) {
+          await this.prisma.unmatchedResult.create({ data: { orgId, instrumentId, messageId: row.id, specimenBarcode: (g.specimenId || "(none)").slice(0, 80), testCode: o.testCode.slice(0, 40), valueNumeric: o.value ?? null, valueText: o.valueText ?? null, unit: o.unit ?? null } });
+          outcome.unmatched = (outcome.unmatched ?? 0) + 1;
+        }
         continue;
       }
       for (const o of g.observations) {
@@ -113,8 +134,43 @@ export class AnalyzerIngestService {
     return outcome;
   }
 
+  private duplicateOutcome(prior: { id: string; status: AnalyzerMessageStatus; resultCount: number }, protocol: "ASTM_E1394" | "HL7_V2", raw: string): IngestOutcome {
+    void this.prisma.analyzerMessage.update({ where: { id: prior.id }, data: { duplicateCount: { increment: 1 }, lastDuplicateAt: new Date() } }).catch(() => undefined);
+    return { messageId: prior.id, status: prior.status, accepted: 0, duplicates: prior.resultCount, errors: [], qcRuns: [], duplicateMessage: true, ack: protocol === "HL7_V2" ? buildHl7Ack(raw, prior.status !== "FAILED") : prior.status === "FAILED" ? "\x15" : "\x06" };
+  }
+
+  // ---- unmatched specimen queue (ADR-067)
+  listUnmatched(orgId: string, status: "OPEN" | "ASSIGNED" | "DISMISSED" = "OPEN") {
+    return this.prisma.unmatchedResult.findMany({ where: { orgId, status }, orderBy: { createdAt: "asc" }, take: 500 });
+  }
+
+  /** A person assigns the observation to a specimen of this organisation; the normal result path then applies (specimen state, dual control, QC gate). Audited. */
+  async assignUnmatched(u: AuthUser, id: string, specimenId: string) {
+    const q = await this.prisma.unmatchedResult.findFirst({ where: { id, orgId: u.orgId } });
+    if (!q) throw new NotFoundException({ code: "UNMATCHED_NOT_FOUND" });
+    if (q.status !== "OPEN") throw new ConflictException({ code: "UNMATCHED_NOT_OPEN", status: q.status });
+    const sp = await this.prisma.specimen.findFirst({ where: { id: specimenId, orgId: u.orgId } });
+    if (!sp) throw new NotFoundException({ code: "SPECIMEN_NOT_FOUND" });
+    const msg = await this.prisma.analyzerMessage.findUniqueOrThrow({ where: { id: q.messageId } });
+    const a = (await this.prisma.analyte.findMany({ where: { orgId: u.orgId } })).find((x) => x.code.toUpperCase() === q.testCode.toUpperCase() || x.analyzerCodes.some((c) => c.toUpperCase() === q.testCode.toUpperCase()));
+    if (!a) throw new UnprocessableEntityException({ code: "UNKNOWN_ANALYTE" });
+    await this.results.enterFromAnalyzer(u.orgId, q.instrumentId, { specimenId: sp.id, analyteId: a.id, value: q.valueNumeric != null ? Number(q.valueNumeric) : undefined, valueText: q.valueText ?? undefined, unit: q.unit ?? undefined, protocol: msg.protocol, messageId: msg.id });
+    await this.prisma.unmatchedResult.update({ where: { id }, data: { status: "ASSIGNED", assignedSpecimenId: sp.id, resolvedBy: u.staffId, resolvedAt: new Date() } });
+    await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "analyzer.unmatched_assigned", entityType: "UnmatchedResult", entityId: id, meta: { specimenId: sp.id, barcodeAsSent: q.specimenBarcode, test: q.testCode } });
+    return { id, status: "ASSIGNED" as const, specimenId: sp.id };
+  }
+
+  async dismissUnmatched(u: AuthUser, id: string, reason: string) {
+    const q = await this.prisma.unmatchedResult.findFirst({ where: { id, orgId: u.orgId } });
+    if (!q) throw new NotFoundException({ code: "UNMATCHED_NOT_FOUND" });
+    if (q.status !== "OPEN") throw new ConflictException({ code: "UNMATCHED_NOT_OPEN", status: q.status });
+    await this.prisma.unmatchedResult.update({ where: { id }, data: { status: "DISMISSED", resolvedBy: u.staffId, resolvedAt: new Date(), resolutionNote: reason.slice(0, 300) } });
+    await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "analyzer.unmatched_dismissed", entityType: "UnmatchedResult", entityId: id, meta: { reason: reason.slice(0, 300) } });
+    return { id, status: "DISMISSED" as const };
+  }
+
   listMessages(orgId: string, instrumentId?: string) {
-    return this.prisma.analyzerMessage.findMany({ where: { orgId, ...(instrumentId ? { instrumentId } : {}) }, select: { id: true, instrumentId: true, protocol: true, status: true, resultCount: true, error: true, receivedAt: true }, orderBy: { receivedAt: "desc" }, take: 100 });
+    return this.prisma.analyzerMessage.findMany({ where: { orgId, ...(instrumentId ? { instrumentId } : {}) }, select: { id: true, instrumentId: true, protocol: true, status: true, resultCount: true, error: true, receivedAt: true, duplicateCount: true, gatewayId: true }, orderBy: { receivedAt: "desc" }, take: 100 });
   }
 
   /** For tests/diagnostics. */
