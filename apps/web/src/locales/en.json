@@ -208,7 +208,10 @@
       "KIORLY_CLINIC": "Kiorly Clinic",
       "KIOREX_BOOKING": "Kiorex booking",
       "REFERRING_DOCTOR": "Referring doctor",
-      "KIORLY_NURSE": "Kiorly Nurse"
+      "KIORLY_NURSE": "Kiorly Nurse",
+      "ELECTRONIC_LAB_ORDER": "Electronic lab order",
+      "NETWORK_REFERRAL": "Referral from a partner lab",
+      "STOREFRONT": "Lab storefront"
     },
     "sexes": {
       "F": "Female",
@@ -824,7 +827,8 @@
     "KIORLY_CLINIC_IMPORT": "Kiorly Clinic import",
     "KIOREX_VAULT": "Kiorex vault",
     "KIORLY_NURSE_IMPORT": "Kiorly Nurse import",
-    "REFERRER_PORTAL": "Doctor portal"
+    "REFERRER_PORTAL": "Doctor portal",
+    "LAB_NETWORK": "Sending laboratory (referral)"
   },
   "status": {
     "DRAFT": "Draft",

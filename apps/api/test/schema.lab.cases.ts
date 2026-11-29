@@ -10,7 +10,9 @@ export const schemaSmoke = {
     "CriticalAlert", "OutboxEvent", "AuditLog", "Invoice", "Payment", "LedgerEntry", "PriceList", "PriceListItem", "B2bAccount", "AnalyzerMessage", "ReportShareLink", "NotificationAttempt", "IntegrationClient", "CollectionSlot", "AutoVerificationRule", "CashClose", "SendOutCost", "SlaAlert", "IdempotencyRecord", "SequenceCounter",
   ],
   /** Child/reference tables that inherit tenancy through a parent FK. */
-  unscoped: ["Tenant", "TestAnalyte", "TestPackageItem", "OrderItem", "FlagSnapshotCache", "InvoiceLine", "ProviderWebhookEvent", "PassportRevocation", "LogoutTokenSeen", "HandoffCode", "RateLimitBucket", "PlanPrice", "DemoMarker", "PasswordResetToken", "ReferenceCatalogueState", "ReferenceLabTest"],
+  unscoped: ["Tenant", "TestAnalyte", "TestPackageItem", "OrderItem", "FlagSnapshotCache", "InvoiceLine", "ProviderWebhookEvent", "PassportRevocation", "LogoutTokenSeen", "HandoffCode", "RateLimitBucket", "PlanPrice", "DemoMarker", "PasswordResetToken", "ReferenceCatalogueState", "ReferenceLabTest",
+    // Lab Network (ADR-089): cross-organisation by nature, each row names both organisations (orgA/orgB, fromOrgId/toOrgId, issuerOrgId/payerOrgId) and every query is scoped to the caller's side; payments and disputes are children of an invoice
+    "LabPartnership", "NetworkQuotation", "ReferralOrder", "ReferralSpecimen", "NetworkInvoice", "NetworkPayment", "NetworkDispute"],
   async invariants(prisma: PrismaClient) {
     const seed = async (tx: Prisma.TransactionClient) => {
       const tenant = await tx.tenant.create({ data: { name: "t" } });

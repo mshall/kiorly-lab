@@ -12,7 +12,7 @@ export function summarizeCase(c: Summary): string {
       lines.push(`Isolate: ${iso.organism}${iso.quantity ? ` (${iso.quantity})` : ""}`);
       const rep = iso.susceptibilities.filter((s) => s.reported);
       for (const k of ["S", "SDD", "I", "R", "NS"] as const) {
-        const names = rep.filter((s) => s.interpretation === k).map((s) => s.antibiotic);
+        const names = rep.filter((s) => s.interpretation === k).map((s) => s.antibiotic).sort((a, b) => a.localeCompare(b)); // stable wording whatever order the database returns
         if (names.length) lines.push(`  ${LABEL[k]}: ${names.join(", ")}`);
       }
     }

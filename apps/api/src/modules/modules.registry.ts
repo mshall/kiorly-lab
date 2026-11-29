@@ -26,4 +26,6 @@ export const BOUNDED_CONTEXTS = [
   { dir: "lab-network", name: "LabNetworkModule", prefix: "L-P1-5/ADR-089", title: "Lab Network: partner labs, B2B quotation, referral orders with chain of custody, result return, B2B invoicing, settlement, disputes", safetyPath: false },
   { dir: "ai-assist", name: "AiAssistModule", prefix: "L-P1-8/ADR-090", title: "Deterministic AI-assist helpers (test-term mapping suggestions, delta/QC hints): disabled by default, read-only, human review", safetyPath: false },
   { dir: "consolidated", name: "ConsolidatedModule", prefix: "L-P1-11/ADR-090", title: "Multi-branch consolidated reporting and scheduled CSV export", safetyPath: false },
+  { dir: "storefront", name: "StorefrontModule", prefix: "L-P1-9/ADR-090", title: "White-label storefront data model and public booking API (requests, never marketplace)", safetyPath: false },
+  { dir: "inbox", name: "InboxModule", prefix: "L-P1-9/ADR-090", title: "Conversation inbox model on the messaging adapter (mock only)", safetyPath: false },
 ] as const;

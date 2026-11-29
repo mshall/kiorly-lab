@@ -10,7 +10,7 @@ import { ErrorNote, PageHeader, ResultValue } from "@/components/common";
 import { PdfPreview } from "@/components/kit";
 import { EmptyState, Skeleton, Surface, kcn } from "@/brand/ui-kit";
 
-const CHANNELS = ["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIOREX_VAULT"];
+const CHANNELS = ["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIOREX_VAULT", "LAB_NETWORK"]; // LAB_NETWORK is enabled only for a referred order (results go back to the sending lab)
 
 /** Sign-off summary shown before an authorised signatory signs: patient, results with flags, blockers. */
 function SignSummary({ orderId }: { orderId: string }) {

@@ -39,6 +39,8 @@ import { GrowthModule } from "./modules/growth/growth.module";
 import { MobileGuard } from "./modules/mobile/mobile.guard";
 import { MobileModule } from "./modules/mobile/mobile.module";
 import { MobileAlertsModule } from "./modules/mobile-alerts/mobile-alerts.module";
+import { InboxModule } from "./modules/inbox/inbox.module";
+import { StorefrontModule } from "./modules/storefront/storefront.module";
 import { ConsolidatedModule } from "./modules/consolidated/consolidated.module";
 import { AiAssistModule } from "./modules/ai-assist/ai-assist.module";
 import { LabNetworkModule } from "./modules/lab-network/lab-network.module";
@@ -51,7 +53,7 @@ import { PrismaModule } from "./prisma/prisma.module";
 @Module({
   imports: [
     PrismaModule, AuthModule, AuditModule, OutboxModule, AdaptersModule, KernelModule, SubscriptionModule, PlanPricesModule, CoreModule, FeatureFlagsModule, HealthModule,
-    AdminModule, CatalogueModule, OrdersModule, SpecimensModule, AnalysisQcModule, AnalyzersModule, CriticalModule, FieldSafetyModule, ReleaseModule, BusinessModule, ProvidersModule, RegistryModule, ReceptionModule, PreanalyticsModule, MicrobiologyModule, HistopathologyModule, QualityModule, InventoryModule, AnalyticsModule, MobileAlertsModule, MobileModule, IntegrationModule, SetupModule, GrowthModule, ObservabilityModule, ComplianceModule, ElectronicOrdersModule, LabNetworkModule, AiAssistModule, ConsolidatedModule,
+    AdminModule, CatalogueModule, OrdersModule, SpecimensModule, AnalysisQcModule, AnalyzersModule, CriticalModule, FieldSafetyModule, ReleaseModule, BusinessModule, ProvidersModule, RegistryModule, ReceptionModule, PreanalyticsModule, MicrobiologyModule, HistopathologyModule, QualityModule, InventoryModule, AnalyticsModule, MobileAlertsModule, MobileModule, IntegrationModule, SetupModule, GrowthModule, ObservabilityModule, ComplianceModule, ElectronicOrdersModule, LabNetworkModule, AiAssistModule, ConsolidatedModule, StorefrontModule, InboxModule,
   ],
   providers: [
     // order matters: authenticate first, then flag, then plan entitlement

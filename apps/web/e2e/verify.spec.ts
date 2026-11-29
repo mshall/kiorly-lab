@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 /**
- * Public /verify page (ADR-064, ADR-066) on a private stack, SYNTHETIC data only. Real API, real PDFs, real browser.
+ * Public /verify page (ADR-064, ADR-080) on a private stack, SYNTHETIC data only. Real API, real PDFs, real browser.
  * States: valid, superseded, revoked, unknown, typed code, document check (match and mismatch, file never uploaded), English and Arabic RTL, light and dark,
  * 360 and 1280 px, axe serious and critical = 0, no horizontal overflow.
  */

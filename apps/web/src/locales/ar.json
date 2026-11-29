@@ -208,7 +208,10 @@
       "KIORLY_CLINIC": "عيادة كيورلي",
       "KIOREX_BOOKING": "حجز كيوريكس",
       "REFERRING_DOCTOR": "طبيب مُحيل",
-      "KIORLY_NURSE": "كيورلي للتمريض"
+      "KIORLY_NURSE": "كيورلي للتمريض",
+      "ELECTRONIC_LAB_ORDER": "طلب تحاليل إلكتروني",
+      "NETWORK_REFERRAL": "إحالة من معمل شريك",
+      "STOREFRONT": "واجهة المعمل"
     },
     "sexes": {
       "F": "أنثى",
@@ -824,7 +827,8 @@
     "KIORLY_CLINIC_IMPORT": "استيراد عيادة كيورلي",
     "KIOREX_VAULT": "خزنة كيوريكس",
     "KIORLY_NURSE_IMPORT": "استيراد كيورلي للتمريض",
-    "REFERRER_PORTAL": "بوابة الطبيب"
+    "REFERRER_PORTAL": "بوابة الطبيب",
+    "LAB_NETWORK": "المعمل المُحيل (إحالة)"
   },
   "status": {
     "DRAFT": "مسودة",
