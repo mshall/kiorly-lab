@@ -76,6 +76,8 @@ enum OrderSource {
   REFERRING_DOCTOR
   /// KLORD02/KLORD05: sample collected by a Kiorly Nurse visit (Nurse is an edition of Kiorly Clinic, ADR-031).
   KIORLY_NURSE
+  /// An accepted electronic lab order (contracts 1.17.0): issued by a verified practitioner, distinct from patient self-booking.
+  ELECTRONIC_LAB_ORDER
 }
 
 enum OrderStatus {
@@ -722,6 +724,8 @@ model LabOrder {
   cancelledBy          String?
   /// ADR-080: opaque consent reference issued by the Kiorex vault when the patient agreed to share structured results. Without it LabStructuredResultsShared is never sent.
   vaultConsentToken    String?
+  /// Electronic lab order this order was created from (ElectronicLabOrder.id).
+  electronicOrderId    String?
   /// Incremented on every audited edit (OrderRevision).
   revision             Int              @default(0)
   appointmentId        String?
@@ -3647,4 +3651,96 @@ model PolicyRule {
   createdAt     DateTime     @default(now())
 
   @@index([orgId, marketCode, kind, subjectKey, status])
+}
+
+
+enum ElectronicOrderStatus {
+  /// Verified and waiting for the lab to accept it for a patient who presents.
+  AVAILABLE
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  SUPERSEDED
+  EXPIRED
+  FULFILLED
+}
+
+enum ReflexStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  USED
+}
+
+/// L-P1-1 lab-side intake: an immutable copy of one version of an electronic lab order as received (LabOrderIssued). Values here are what the issuer signed; the lab never edits them.
+model ElectronicLabOrder {
+  id               String                @id @default(cuid())
+  orgId            String
+  /// Contract id of this version (`<orderId>` for version 1, `<orderId>:v<N>` later).
+  labOrderId       String
+  version          Int
+  /// The order's own id without the version suffix; versions of one order share it.
+  rootOrderId      String
+  issuerKind       String
+  clinicId         String
+  encounterId      String?
+  patientRef       String
+  priority         String
+  collectionType   String?
+  tests            Json
+  clinicalInfo     String?
+  validUntil       DateTime?
+  issuedAt         DateTime
+  digestSha256     String?
+  trustLevel       String?
+  prescriber       Json?
+  /// sha256 of the consent token; the token itself is not kept.
+  consentTokenHash String
+  status           ElectronicOrderStatus @default(AVAILABLE)
+  rejectReason     String?
+  supersededByVersion Int?
+  cancelReasonCode String?
+  cancelledAt      DateTime?
+  possibleDuplicateOfId String?
+  linkedLabOrderId String?
+  receivedBy       String
+  receivedAt       DateTime              @default(now())
+
+  @@unique([orgId, labOrderId])
+  @@index([orgId, status])
+  @@index([orgId, rootOrderId])
+  @@index([orgId, patientRef])
+}
+
+/// Every LabOrder* event received, by event id (replay protection) and by order (an out-of-order cancel or supersede is applied when the order arrives).
+model ElectronicOrderEvent {
+  id          String   @id @default(cuid())
+  orgId       String
+  eventId     String
+  type        String
+  labOrderId  String
+  rootOrderId String
+  version     Int
+  payload     Json
+  receivedAt  DateTime @default(now())
+
+  @@unique([orgId, eventId])
+  @@index([orgId, rootOrderId])
+}
+
+/// Reflex testing needs its own authorisation: a request, a different authorised signatory's approval, and a statement that the patient was told about the extra charge.
+model ReflexAuthorisation {
+  id                  String       @id @default(cuid())
+  orgId               String
+  orderId             String
+  testCode            String
+  reason              String
+  patientInformedOfCharge Boolean
+  status              ReflexStatus @default(PENDING)
+  requestedBy         String
+  requestedAt         DateTime     @default(now())
+  decidedBy           String?
+  decidedAt           DateTime?
+
+  @@index([orgId, orderId])
 }

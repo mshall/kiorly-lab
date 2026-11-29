@@ -2,6 +2,8 @@ import { Module } from "@nestjs/common";
 import { OrdersModule } from "../modules/orders/orders.module";
 import { ReleaseModule } from "../modules/release/release.module";
 import { ComplianceModule } from "../modules/compliance/compliance.module";
+import { ElectronicOrdersModule } from "../modules/electronic-orders/electronic-orders.module";
+import { ElectronicOrdersIntakeController } from "./electronic-orders-intake.controller";
 import { CompliancePlatformController } from "./compliance-platform.controller";
 import { FlagWebhookController } from "./flag-webhook.controller";
 import { IntegrationAuthService } from "./integration-auth.service";
@@ -12,5 +14,5 @@ import { KiorexConnectService } from "./kiorex-connect.service";
 import { KiorexFrontDoorController } from "./kiorex-front-door.controller";
 import { KiorexFrontDoorService } from "./kiorex-front-door.service";
 
-@Module({ imports: [OrdersModule, ReleaseModule, ComplianceModule], controllers: [CompliancePlatformController, IntegrationController, FlagWebhookController, KiorexConnectController, KiorexFrontDoorController], providers: [IntegrationAuthService, IntegrationCatalogueService, KiorexConnectService, KiorexFrontDoorService], exports: [IntegrationAuthService] })
+@Module({ imports: [OrdersModule, ReleaseModule, ComplianceModule, ElectronicOrdersModule], controllers: [ElectronicOrdersIntakeController, CompliancePlatformController, IntegrationController, FlagWebhookController, KiorexConnectController, KiorexFrontDoorController], providers: [IntegrationAuthService, IntegrationCatalogueService, KiorexConnectService, KiorexFrontDoorService], exports: [IntegrationAuthService] })
 export class IntegrationModule {}

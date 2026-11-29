@@ -24,7 +24,7 @@ export class PolicyViolation extends Error { constructor(public readonly code: s
  * allowed only for the listed tests. With no rules nothing changes (documented: the stricter "marked eligible only" default needs the founder's D-L02 answer).
  */
 export async function assertOrderPolicy(db: Db, i: { orgId: string; marketCode: string; source: string; testCodes: string[]; hasReferral: boolean; collectionType: "IN_LAB" | "HOME" | "NURSE_VISIT" }) {
-  if (["KIORLY_CLINIC", "REFERRING_DOCTOR", "KIORLY_NURSE"].includes(i.source) === false && !i.hasReferral) {
+  if (["KIORLY_CLINIC", "REFERRING_DOCTOR", "KIORLY_NURSE", "ELECTRONIC_LAB_ORDER"].includes(i.source) === false && !i.hasReferral) {
     const restricted = new Set((await activeRules(db, i.orgId, i.marketCode, "RESTRICTED_TEST")).filter((r) => r.value.requiresReferral !== false).map((r) => r.subjectKey.toUpperCase()));
     const hit = i.testCodes.filter((c) => restricted.has(c.toUpperCase()));
     if (hit.length) throw new PolicyViolation("RESTRICTED_TEST_NEEDS_REFERRAL", hit);

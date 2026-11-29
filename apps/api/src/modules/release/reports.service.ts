@@ -206,6 +206,7 @@ export class ReportsService {
       return { reportId: rv.id, version: rv.version, channels: [...new Set(allChannels)], secureLink, newlyReleased: recs.map((r) => r.channel) };
     });
     void tenant;
+    await this.prisma.electronicLabOrder.updateMany({ where: { orgId: u.orgId, linkedLabOrderId: rv.orderId, status: "ACCEPTED" }, data: { status: "FULFILLED" } }); // L-P1-1: the issuer's order is done once a report is released
     // referrer delivery preferences (consent-checked, best effort: never fails the release)
     await this.delivery.autoDeliverToReferrer(u, rv.id);
     return out;

@@ -75,8 +75,15 @@ export class OrderEditService {
   }
 
   /** Adds tests to an open order; new specimens are accessioned for them. Refused once invoiced (void the invoice first) or released. */
-  async addTests(u: AuthUser, orderId: string, codes: string[]) {
+  async addTests(u: AuthUser, orderId: string, codes: string[], reflexAuthorisationId?: string) {
     await this.prisma.$transaction(async (tx) => {
+      const src = await tx.labOrder.findFirst({ where: { id: orderId, orgId: u.orgId }, select: { source: true } });
+      // an electronic lab order authorises ONLY the tests it lists: any further chargeable test is a reflex and needs an approved authorisation for exactly that test
+      if (src?.source === "ELECTRONIC_LAB_ORDER") {
+        const auth = reflexAuthorisationId ? await tx.reflexAuthorisation.findFirst({ where: { id: reflexAuthorisationId, orgId: u.orgId, orderId, status: "APPROVED" } }) : null;
+        const up0 = [...new Set(codes.map((c) => c.toUpperCase()))];
+        if (!auth || up0.length !== 1 || up0[0] !== auth.testCode) throw new ConflictException({ code: "REFLEX_NEEDS_AUTHORISATION", message: "tests beyond the electronic order need an approved reflex authorisation" });
+      }
       const o = await tx.labOrder.findFirst({ where: { id: orderId, orgId: u.orgId }, include: { invoices: { where: { status: { not: "VOID" } }, select: { id: true } }, b2bAccount: true, items: { select: { testId: true, status: true } } } });
       if (!o) throw new NotFoundException({ code: "ORDER_NOT_FOUND" });
       if (!EDITABLE.includes(o.status) || o.status === "VALIDATED") throw new ConflictException({ code: "ORDER_NOT_EDITABLE", status: o.status });

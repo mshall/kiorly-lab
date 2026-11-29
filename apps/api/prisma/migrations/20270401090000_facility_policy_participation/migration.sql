@@ -26,7 +26,7 @@ CREATE TABLE "FacilityAccreditation" (
   "certificateNo" TEXT NOT NULL, "testCodes" TEXT[] DEFAULT ARRAY[]::TEXT[], "issuedAt" TIMESTAMP(3), "expiresAt" TIMESTAMP(3) NOT NULL, "evidenceRef" TEXT,
   "status" "AccreditationStatus" NOT NULL DEFAULT 'CLAIMED', "verifiedByRef" TEXT, "verifiedAt" TIMESTAMP(3), "createdBy" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "FacilityAccreditation_pkey" PRIMARY KEY ("id"),
-  CONSTRAINT "FacilityAccreditation_fk" FOREIGN KEY ("verificationId") REFERENCES "FacilityVerification"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT "FacilityAccreditation_verificationId_fkey" FOREIGN KEY ("verificationId") REFERENCES "FacilityVerification"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT "FacilityAccreditation_evidence_chk" CHECK ("status" <> 'EVIDENCE_VERIFIED' OR ("evidenceRef" IS NOT NULL AND "verifiedByRef" IS NOT NULL AND "verifiedAt" IS NOT NULL)),
   CONSTRAINT "FacilityAccreditation_scope_chk" CHECK (("scope" <> 'TEST_SCOPE' OR cardinality("testCodes") > 0) AND ("scope" <> 'BRANCH' OR "labId" IS NOT NULL))
 );

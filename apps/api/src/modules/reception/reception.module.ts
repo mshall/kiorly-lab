@@ -7,5 +7,5 @@ import { QueueService } from "./queue.service";
 import { ReceptionController } from "./reception.controller";
 
 /** M2 KLORD reception: appointments, queue/token board, audited order edits, ICD hints. */
-@Module({ imports: [OrdersModule, SpecimensModule], controllers: [ReceptionController], providers: [AppointmentsService, QueueService, OrderEditService], exports: [QueueService] })
+@Module({ imports: [OrdersModule, SpecimensModule], controllers: [ReceptionController], providers: [AppointmentsService, QueueService, OrderEditService], exports: [QueueService, OrderEditService] })
 export class ReceptionModule {}
