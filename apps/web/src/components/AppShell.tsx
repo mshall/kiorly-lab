@@ -2,7 +2,7 @@ import { usePageTitle } from "@/lib/page-title";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Megaphone, Activity, AlertTriangle, BadgeCheck, BarChart3, BookOpen, BriefcaseMedical, Bug, ClipboardList, CreditCard, FileCheck2, FlaskConical, LayoutDashboard, EllipsisVertical, ArrowLeftRight, LineChart, Link2, LogOut, Menu, Microscope, Package, ScanBarcode, Settings, ShieldCheck, Smartphone, Snowflake, Ticket, Users, Wallet } from "lucide-react";
+import { Boxes, Cpu, FileX2, Gauge, Inbox, Landmark, Layers, MessagesSquare, Network, PhoneCall, Store, Tags, ClipboardCheck, Megaphone, Activity, AlertTriangle, BadgeCheck, BarChart3, BookOpen, BriefcaseMedical, Bug, ClipboardList, CreditCard, FileCheck2, FlaskConical, LayoutDashboard, EllipsisVertical, ArrowLeftRight, LineChart, Link2, LogOut, Menu, Microscope, Package, ScanBarcode, Settings, ShieldCheck, Smartphone, Snowflake, Ticket, Users, Wallet } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { SetupBar, SetupChecklist } from "@/setup/setup-core";
@@ -22,6 +22,7 @@ const NAV_GROUPS = [
     { to: "/", key: "dashboard", icon: LayoutDashboard, perm: "dashboard.read", end: true },
     { to: "/reception", key: "reception", icon: Ticket, perm: "orders.read" },
     { to: "/orders", key: "orders", icon: ClipboardList, perm: "orders.read" },
+    { to: "/intake", key: "intake", icon: Inbox, perm: "orders.read" },
     { to: "/patients", key: "patients", icon: Users, perm: "patients.read" },
     { to: "/referrers", key: "referrers", icon: BriefcaseMedical, perm: "referrers.read" },
   ] },
@@ -33,11 +34,17 @@ const NAV_GROUPS = [
     { to: "/validation", key: "validation", icon: ShieldCheck, perm: "results.read" },
     { to: "/release", key: "release", icon: FileCheck2, perm: "reports.read" },
     { to: "/critical", key: "critical", icon: AlertTriangle, perm: "critical.read" },
+    { to: "/critical-fallback", key: "criticalFallback", icon: PhoneCall, perm: "critical.read" },
+    { to: "/revocations", key: "revocations", icon: FileX2, perm: "reports.read" },
+    { to: "/specimen-exceptions", key: "specimenExceptions", icon: Tags, perm: "specimens.read" },
+    { to: "/devices", key: "devices", icon: Cpu, perm: "qc.read" },
   ] },
   { key: "quality", items: [
     { to: "/qc", key: "qc", icon: Activity, perm: "qc.read" },
     { to: "/quality", key: "quality", icon: BadgeCheck, perm: "quality.read" },
     { to: "/inventory", key: "inventory", icon: Package, perm: "inventory.read" },
+    { to: "/inventory-extras", key: "inventoryExtras", icon: Boxes, perm: "inventory.read" },
+    { to: "/quality-extras", key: "qualityExtras", icon: ClipboardCheck, perm: "quality.read" },
   ] },
   { key: "business", items: [
     { to: "/billing", key: "billing", icon: CreditCard, perm: "billing.read" },
@@ -45,6 +52,14 @@ const NAV_GROUPS = [
     { to: "/analytics", key: "analytics", icon: LineChart, perm: "analytics.read" },
     { to: "/reports", key: "reports", icon: BarChart3, perm: "dashboard.read" },
     { to: "/growth", key: "growth", icon: Megaphone, perm: "referrers.read" },
+    { to: "/kpi", key: "kpi", icon: Gauge, perm: "analytics.read" },
+    { to: "/consolidated", key: "consolidated", icon: Layers, perm: "analytics.read" },
+    { to: "/storefront", key: "storefront", icon: Store, perm: "dashboard.read" },
+    { to: "/inbox", key: "inbox", icon: MessagesSquare, perm: "queue.manage" },
+  ] },
+  { key: "network", items: [
+    { to: "/compliance", key: "compliance", icon: Landmark, perm: "dashboard.read" },
+    { to: "/network", key: "network", icon: Network, perm: "dashboard.read" },
   ] },
   { key: "admin", items: [
     { to: "/catalogue", key: "catalogue", icon: BookOpen, perm: "catalogue.read" },

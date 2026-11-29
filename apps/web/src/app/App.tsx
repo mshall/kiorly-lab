@@ -43,6 +43,20 @@ const DoctorPortalPage = lazy(() => import("@/features/portal/DoctorPortalPage")
 const VerifyReportPage = lazy(() => import("@/features/portal/DoctorPortalPage").then((m) => ({ default: m.VerifyReportPage })));
 const PhlebApp = lazy(() => import("@/features/phleb/PhlebApp").then((m) => ({ default: m.PhlebApp })));
 const PublicReportPage = lazy(() => import("@/features/release/PublicReportPage").then((m) => ({ default: m.PublicReportPage })));
+const CompliancePage = lazy(() => import("@/features/lx/CompliancePage").then((m) => ({ default: m.CompliancePage })));
+const NetworkPage = lazy(() => import("@/features/lx/NetworkPage").then((m) => ({ default: m.NetworkPage })));
+const CriticalFallbackPage = lazy(() => import("@/features/lx/CriticalFallbackPage").then((m) => ({ default: m.CriticalFallbackPage })));
+const DevicesPage = lazy(() => import("@/features/lx/DevicesPage").then((m) => ({ default: m.DevicesPage })));
+const IntakePage = lazy(() => import("@/features/lx/IntakePage").then((m) => ({ default: m.IntakePage })));
+const RevocationsPage = lazy(() => import("@/features/lx/RevocationsPage").then((m) => ({ default: m.RevocationsPage })));
+const SpecimenExceptionsPage = lazy(() => import("@/features/lx/SpecimenExceptionsPage").then((m) => ({ default: m.SpecimenExceptionsPage })));
+const KpiPage = lazy(() => import("@/features/lx/KpiPage").then((m) => ({ default: m.KpiPage })));
+const StorefrontPage = lazy(() => import("@/features/lx/StorefrontPage").then((m) => ({ default: m.StorefrontPage })));
+const PublicStorefrontPage = lazy(() => import("@/features/lx/StorefrontPage").then((m) => ({ default: m.PublicStorefrontPage })));
+const InboxPage = lazy(() => import("@/features/lx/InboxPage").then((m) => ({ default: m.InboxPage })));
+const ConsolidatedPage = lazy(() => import("@/features/lx/ConsolidatedPage").then((m) => ({ default: m.ConsolidatedPage })));
+const InventoryExtrasPage = lazy(() => import("@/features/lx/InventoryExtrasPage").then((m) => ({ default: m.InventoryExtrasPage })));
+const QualityExtrasPage = lazy(() => import("@/features/lx/QualityExtrasPage").then((m) => ({ default: m.QualityExtrasPage })));
 
 function Private({ children }: { children: React.ReactNode }) {
   const { token, loading, mfaRequired } = useAuth();
@@ -63,6 +77,7 @@ export function App() {
         <Route path="/onboarding" element={<OnboardingPage />} />
         <Route path="/r/:token" element={<PublicReportPage />} />
         <Route path="/portal/:token" element={<DoctorPortalPage />} />
+        <Route path="/s/:slug" element={<PublicStorefrontPage />} />
         <Route path="/verify" element={<VerifyReportPage />} />
         <Route path="/verify/:id" element={<VerifyReportPage />} />
         <Route path="/queue-board" element={<Private><QueueBoardPage /></Private>} />
@@ -94,6 +109,19 @@ export function App() {
           <Route path="catalogue" element={<CataloguePage />} />
           <Route path="plan" element={<PlanPage />} />
           <Route path="settings" element={<SettingsPage />} />
+          <Route path="compliance" element={<CompliancePage />} />
+          <Route path="network" element={<NetworkPage />} />
+          <Route path="critical-fallback" element={<CriticalFallbackPage />} />
+          <Route path="devices" element={<DevicesPage />} />
+          <Route path="intake" element={<IntakePage />} />
+          <Route path="revocations" element={<RevocationsPage />} />
+          <Route path="specimen-exceptions" element={<SpecimenExceptionsPage />} />
+          <Route path="kpi" element={<KpiPage />} />
+          <Route path="storefront" element={<StorefrontPage />} />
+          <Route path="inbox" element={<InboxPage />} />
+          <Route path="consolidated" element={<ConsolidatedPage />} />
+          <Route path="inventory-extras" element={<InventoryExtrasPage />} />
+          <Route path="quality-extras" element={<QualityExtrasPage />} />
           <Route path="kiorex-connect" element={<KiorexFrontDoor />} />
           <Route path="kiorex-connect/steps" element={<KiorexConnectPage />} />
         </Route>
