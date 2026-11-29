@@ -24,4 +24,5 @@ export const BOUNDED_CONTEXTS = [
   { dir: "compliance", name: "ComplianceModule", prefix: "L-P0-2/L-P0-3/D-L05", title: "Facility verification and accreditation, country policy rules, participation switches", safetyPath: false },
   { dir: "electronic-orders", name: "ElectronicOrdersModule", prefix: "L-P1-1/ADR-088", title: "Lab-side intake of electronic lab orders (contracts 1.17.0): verify, dedupe, immutable versions, cancel, supersede, reflex authorisation", safetyPath: false },
   { dir: "lab-network", name: "LabNetworkModule", prefix: "L-P1-5/ADR-089", title: "Lab Network: partner labs, B2B quotation, referral orders with chain of custody, result return, B2B invoicing, settlement, disputes", safetyPath: false },
+  { dir: "ai-assist", name: "AiAssistModule", prefix: "L-P1-8/ADR-090", title: "Deterministic AI-assist helpers (test-term mapping suggestions, delta/QC hints): disabled by default, read-only, human review", safetyPath: false },
 ] as const;
