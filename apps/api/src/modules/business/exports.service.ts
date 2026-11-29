@@ -1,3 +1,4 @@
+import { INACTIVE_RESULT_STATUSES } from "../../common/result-status";
 import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import PDFDocument from "pdfkit";
 import { D } from "../../common/db";
@@ -70,7 +71,7 @@ export class ExportsService {
         return mk(["order", "test", "priority", "target_minutes", "elapsed_minutes", "percent", "status"], t.rows.map((x) => [x.orderNumber, x.test, x.priority, x.targetMinutes, x.elapsedMinutes, x.percent, x.status]));
       }
       case "results-summary": {
-        const rows = await this.prisma.result.groupBy({ by: ["analyteId", "flag"], where: { orgId, enteredAt: r, status: { notIn: ["CORRECTED", "REJECTED"] } }, _count: true });
+        const rows = await this.prisma.result.groupBy({ by: ["analyteId", "flag"], where: { orgId, enteredAt: r, status: { notIn: INACTIVE_RESULT_STATUSES } }, _count: true });
         const analytes = await this.prisma.analyte.findMany({ where: { orgId } });
         return mk(["analyte", "flag", "count"], rows.map((x) => [analytes.find((a) => a.id === x.analyteId)?.code, x.flag, x._count]));
       }

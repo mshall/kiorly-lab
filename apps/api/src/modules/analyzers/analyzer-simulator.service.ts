@@ -1,3 +1,4 @@
+import { INACTIVE_RESULT_STATUSES } from "../../common/result-status";
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { createHash } from "node:crypto";
 import { appConfig } from "../../config/app-config";
@@ -50,7 +51,7 @@ export class AnalyzerSimulatorService {
     for (const it of items) {
       for (const ta of it.test.analytes) {
         const a = ta.analyte;
-        if (await this.prisma.result.findFirst({ where: { orderItemId: it.id, analyteId: a.id, status: { notIn: ["CORRECTED", "REJECTED"] } } })) continue;
+        if (await this.prisma.result.findFirst({ where: { orderItemId: it.id, analyteId: a.id, status: { notIn: INACTIVE_RESULT_STATUSES } } })) continue;
         const iv = a.referenceIntervals.filter((r) => !r.effectiveTo && (r.sex == null || r.sex === sp.order.patient.sex)).sort((x, y) => Number(y.sex === sp.order.patient.sex) - Number(x.sex === sp.order.patient.sex))[0];
         const rule = a.criticalRules.find((r) => r.active);
         const v = this.valueFor(`${sp.accessionNumber}:${a.code}`, iv?.low == null ? null : D(iv.low), iv?.high == null ? null : D(iv.high), mode, rule?.criticalHigh == null ? null : D(rule.criticalHigh));

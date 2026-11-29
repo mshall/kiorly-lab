@@ -21,6 +21,9 @@ const Tech = z.object({ deltaAcknowledged: z.boolean().optional(), note: z.strin
 const Correct = z.object({ value: num.optional(), valueText: z.string().max(500).optional(), reason: z.string().min(5).max(500) }).strict();
 const Avr = z.object({ enabled: z.boolean(), maxDeltaPercent: num.nullable().optional(), requireNormal: z.boolean().optional(), maxDeltaAbsolute: num.nullable().optional(), deltaWindowDays: z.number().int().min(1).max(3650).nullable().optional() }).strict();
 
+const EnteredInError = z.object({ code: z.enum(["WRONG_PATIENT", "WRONG_SPECIMEN", "WRONG_TEST", "DEVICE_ERROR", "OTHER"]), note: z.string().min(10).max(300) }).strict();
+const Range = z.object({ instrumentId: z.string().nullable().optional(), low: z.number().nullable().optional(), high: z.number().nullable().optional(), unit: z.string().max(20).optional(), source: z.string().max(200).optional() }).strict();
+
 /** KLQC. SAFETY PATH (ADR-025): nothing here is flag-gated. */
 @ApiTags("analysis-qc")
 @ApiBearerAuth()
@@ -56,6 +59,9 @@ export class AnalysisQcController {
   @Post("results/:id/tech-validate") @Perm("results.tech_validate") @ZBody(Tech) tech(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Tech>) { return this.results.techValidate(u, id, b).then(normalizeResult); }
   @Post("results/:id/medical-validate") @Perm("results.medical_validate") medical(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.results.medicalValidate(u, id).then(normalizeResult); }
   @Post("orders/:orderId/medical-validate") @Perm("results.medical_validate") medicalOrder(@CurrentUser() u: AuthUser, @Param("orderId") orderId: string) { return this.results.medicalValidateOrder(u, orderId); }
+  @Post("results/:id/entered-in-error") @Perm("results.correct") @ZBody(EnteredInError) enteredInError(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof EnteredInError>) { return this.results.markEnteredInError(u, id, b).then(normalizeResult); }
+  @Get("analytes/:id/measuring-ranges") @Perm("catalogue.read") ranges(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.results.listMeasuringRanges(u.orgId, id); }
+  @Post("analytes/:id/measuring-ranges") @Perm("catalogue.write") @ZBody(Range) setRange(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Range>) { return this.results.setMeasuringRange(u, id, b); }
   @Post("results/:id/correct") @Perm("results.correct") @ZBody(Correct) correct(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Correct>) { return this.results.correct(u, id, b).then(normalizeResult); }
 
   @Get("auto-verification") @Perm("qc.read") avr(@CurrentUser() u: AuthUser) { return this.results.listAutoVerification(u.orgId); }

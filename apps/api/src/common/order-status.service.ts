@@ -1,3 +1,4 @@
+import { isInactiveResult } from "./result-status";
 import { eventSource, isExternalSource } from "./order-source";
 import { Inject, Injectable } from "@nestjs/common";
 import type { OrderItemStatus } from "../generated/prisma/client";
@@ -19,7 +20,7 @@ export class OrderStatusService {
     if (item.status === "CANCELLED") return "CANCELLED";
     const expected = item.test.analytes.map((a) => a.analyteId);
     const current = new Map<string, OrderItemStatus>();
-    for (const r of item.results.filter((x) => x.status !== "CORRECTED" && x.status !== "REJECTED")) {
+    for (const r of item.results.filter((x) => !isInactiveResult(x.status))) {
       const st: OrderItemStatus = r.status === "RELEASED" ? "RELEASED" : r.status === "MEDICAL_VALIDATED" ? "VALIDATED" : "RESULTED";
       const prev = current.get(r.analyteId);
       if (!prev || ITEM_RANK[st] > ITEM_RANK[prev]) current.set(r.analyteId, st);

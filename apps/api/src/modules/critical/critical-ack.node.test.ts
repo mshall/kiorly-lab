@@ -18,7 +18,7 @@ function harness(status = "OPEN") {
   const prisma = { ...db, $transaction: async (fn: (tx: typeof db) => unknown) => fn(db) };
   const audit = { record: async (e: { meta: Record<string, unknown> }) => { audits.push(e); } };
   const messaging = { send: async (m: unknown) => { sent.push(m); } };
-  const svc = new CriticalService(prisma as never, audit as never, messaging as never, {} as never);
+  const svc = new CriticalService(prisma as never, audit as never, messaging as never, {} as never, {} as never);
   return { svc, row, audits, sent };
 }
 const dir = { staffId: "s1", orgId: "o1", role: "LAB_DIRECTOR" } as never;

@@ -24,7 +24,7 @@ const TestBody = z.object({
 const LoincCode = z.string().min(3).max(12).regex(/^\d{1,7}-\d$/, "LOINC code like 2345-7");
 const TestPatch = TestBody.omit({ code: true }).partial().extend({ active: z.boolean().optional(), loincCode: LoincCode.nullable().optional() }).strict();
 const PackageBody = z.object({ code: z.string().min(1), nameEn: z.string().min(1), nameAr: z.string().optional(), price: num.nonnegative(), testCodes: z.array(z.string()).min(1) }).strict();
-const IntervalBody = z.object({ sex: z.enum(["M", "F", "OTHER", "UNKNOWN"]).nullable().optional(), ageMinDays: z.number().int().min(0).optional(), ageMaxDays: z.number().int().min(0).nullable().optional(), low: num.nullable().optional(), high: num.nullable().optional(), source: z.string().optional(), condition: z.string().min(2).max(40).regex(/^[A-Z0-9_]+$/).nullable().optional() }).strict();
+const IntervalBody = z.object({ sex: z.enum(["M", "F", "OTHER", "UNKNOWN"]).nullable().optional(), ageMinDays: z.number().int().min(0).optional(), ageMaxDays: z.number().int().min(0).nullable().optional(), low: num.nullable().optional(), high: num.nullable().optional(), source: z.string().optional(), condition: z.string().min(2).max(40).regex(/^[A-Z0-9_]+$/).nullable().optional(), instrumentId: z.string().nullable().optional(), method: z.string().max(120).nullable().optional() }).strict();
 
 @ApiTags("catalogue")
 @ApiBearerAuth()

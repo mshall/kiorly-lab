@@ -32,21 +32,24 @@ export interface IntervalCandidate {
   ageMaxDays: number | null;
   version: number;
   condition?: string | null;
+  /** ADR-068: interval specific to one instrument (method/equipment); null/absent = all instruments. */
+  instrumentId?: string | null;
   effectiveFrom: Date;
   effectiveTo: Date | null;
 }
 
 /** Picks the reference interval that applies: effective at `at`, matching age, sex-specific before sex-neutral, newest version first. */
-export function pickInterval<T extends IntervalCandidate>(cands: T[], sex: string, ageDays: number | null, at: Date, conditions: readonly string[] = []): T | null {
+export function pickInterval<T extends IntervalCandidate>(cands: T[], sex: string, ageDays: number | null, at: Date, conditions: readonly string[] = [], instrumentId?: string | null): T | null {
   const ok = cands.filter(
     (c) =>
       c.effectiveFrom <= at &&
       (c.effectiveTo == null || c.effectiveTo > at) &&
       (ageDays == null || (ageDays >= c.ageMinDays && (c.ageMaxDays == null || ageDays <= c.ageMaxDays))) &&
       (c.sex == null || c.sex === sex) &&
-      (c.condition == null || conditions.includes(c.condition)),
+      (c.condition == null || conditions.includes(c.condition)) &&
+      (c.instrumentId == null || c.instrumentId === instrumentId), // an interval of another instrument never applies
   );
   // condition-specific intervals win over general ones, then sex-specific over sex-neutral, then newest version
-  ok.sort((a, b) => Number(b.condition != null) - Number(a.condition != null) || Number(b.sex === sex) - Number(a.sex === sex) || b.version - a.version);
+  ok.sort((a, b) => Number(b.instrumentId != null) - Number(a.instrumentId != null) || Number(b.condition != null) - Number(a.condition != null) || Number(b.sex === sex) - Number(a.sex === sex) || b.version - a.version);
   return ok[0] ?? null;
 }

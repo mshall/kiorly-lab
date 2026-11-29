@@ -12,6 +12,7 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { CatalogueService } from "../catalogue/catalogue.service";
 import { CriticalService } from "../critical/critical.service";
 import { ANALYZABLE } from "../specimens/specimen-state";
+import { INACTIVE_RESULT_STATUSES } from "../../common/result-status";
 import { qcBlockers } from "./qc-gate";
 import { InventoryService } from "../inventory/inventory.service";
 import { evalFormula, formulaInputs } from "./formula";
@@ -39,7 +40,7 @@ export function normalizeResult<T extends { valueNumeric?: unknown; refLow?: unk
   return { ...r, valueNumeric: n(r.valueNumeric), refLow: n(r.refLow), refHigh: n(r.refHigh), deltaPercent: n(r.deltaPercent), rawValue: n(r.rawValue), dilutionFactor: n(r.dilutionFactor) };
 }
 
-const CURRENT = { status: { notIn: ["CORRECTED", "REJECTED"] as ("CORRECTED" | "REJECTED")[] } };
+const CURRENT = { status: { notIn: INACTIVE_RESULT_STATUSES } };
 
 @Injectable()
 export class ResultsService {
@@ -108,7 +109,7 @@ export class ResultsService {
       // reference interval + critical rule + flag
       const at = new Date();
       const patient = item.order.patient;
-      const interval = await this.catalogue.resolveInterval(tx, i.orgId, i.analyteId, patient.sex, ageInDays(patient.dateOfBirth, at), at, patient.conditions);
+      const interval = await this.catalogue.resolveInterval(tx, i.orgId, i.analyteId, patient.sex, ageInDays(patient.dateOfBirth, at), at, patient.conditions, i.instrumentId);
       const rule = await tx.criticalRule.findFirst({ where: { orgId: i.orgId, analyteId: i.analyteId, active: true } });
       const low = interval?.low == null ? null : D(interval.low);
       const high = interval?.high == null ? null : D(interval.high);
@@ -133,9 +134,18 @@ export class ResultsService {
       // covering QC run: the latest run for this instrument/analyte (any level)
       const qc = i.qcRunId !== undefined ? (i.qcRunId ? await tx.qcRun.findUnique({ where: { id: i.qcRunId } }) : null) : await tx.qcRun.findFirst({ where: { instrumentId: i.instrumentId, material: { analyteId: i.analyteId } }, orderBy: { runAt: "desc" } });
 
+      // ADR-068 analytical measurement range: the MEASURED value (before any dilution factor) must lie inside the method's reportable range
+      let amrFlag: "BELOW_AMR" | "ABOVE_AMR" | null = null;
+      if (i.value != null) {
+        const range = await this.measuringRange(tx, i.orgId, i.analyteId, i.instrumentId, at);
+        const measured = rawValue ?? i.value;
+        if (range?.low != null && measured < D(range.low)) amrFlag = "BELOW_AMR";
+        else if (range?.high != null && measured > D(range.high)) amrFlag = "ABOVE_AMR";
+      }
+
       const row = await tx.result.create({
         data: {
-          orgId: i.orgId, orderItemId: item.id, specimenId: sp.id, analyteId: i.analyteId, instrumentId: i.instrumentId, qcRunId: qc?.id ?? null, source: i.source,
+          amrFlag, orgId: i.orgId, orderItemId: item.id, specimenId: sp.id, analyteId: i.analyteId, instrumentId: i.instrumentId, qcRunId: qc?.id ?? null, source: i.source,
           valueNumeric: i.value ?? null, valueText: i.valueText ?? null, unit: i.unit ?? analyte.unit, flag, referenceIntervalId: interval?.id ?? null,
           refLow: low, refHigh: high, deltaPercent: dPct, deltaCheckFailed: deltaFailed, enteredBy: i.actor, analyzerMessageId: i.analyzerMessageId,
           supersedesResultId: i.supersedes, correctionReason: i.correctionReason,
@@ -271,7 +281,7 @@ export class ResultsService {
    * are technically validated by the system. It NEVER medically validates and NEVER releases.
    */
   private async autoVerify(tx: Prisma.TransactionClient, r: Result): Promise<void> {
-    if (r.source === "MANUAL" || r.source === "STRUCTURED" || r.flag !== "NORMAL" || r.deltaCheckFailed || !r.qcRunId || !r.instrumentId) return;
+    if (r.source === "MANUAL" || r.source === "STRUCTURED" || r.flag !== "NORMAL" || r.deltaCheckFailed || r.amrFlag || !r.qcRunId || !r.instrumentId) return;
     const rule = await tx.autoVerificationRule.findUnique({ where: { orgId_analyteId: { orgId: r.orgId, analyteId: r.analyteId } } });
     if (!rule?.enabled) return;
     const run = await tx.qcRun.findUnique({ where: { id: r.qcRunId } });
@@ -309,6 +319,7 @@ export class ResultsService {
       const r = await this.mustFind(tx, u.orgId, id);
       if (r.status !== "ENTERED") throw new ConflictException({ code: "ILLEGAL_RESULT_TRANSITION", from: r.status });
       if (r.source === "MANUAL" && !r.secondEntryBy) throw new ConflictException({ code: "DUAL_CONTROL_REQUIRED" });
+      this.assertWithinMeasuringRange(r);
       if (r.deltaCheckFailed && !(b.deltaAcknowledged && (b.note ?? "").trim().length >= 5)) throw new ConflictException({ code: "DELTA_CHECK_ACK_REQUIRED", deltaPercent: r.deltaPercent == null ? null : D(r.deltaPercent) });
       await this.assertQc(tx, r);
       await tx.result.update({ where: { id }, data: { status: "TECH_VALIDATED", techValidatedBy: u.staffId, techValidatedAt: new Date() } });
@@ -336,6 +347,7 @@ export class ResultsService {
     return this.prisma.$transaction(async (tx) => {
       const r = await this.mustFind(tx, u.orgId, id);
       if (r.status !== "TECH_VALIDATED") throw new ConflictException({ code: "TECH_VALIDATION_REQUIRED", from: r.status });
+      this.assertWithinMeasuringRange(r);
       await this.assertQc(tx, r);
       await tx.result.update({ where: { id }, data: { status: "MEDICAL_VALIDATED", medicalValidatedBy: u.staffId, medicalValidatedAt: new Date() } });
       await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "result.medical_validate", entityType: "Result", entityId: id }, tx);
@@ -368,6 +380,62 @@ export class ResultsService {
     const r = await tx.result.findFirst({ where: { id, orgId } });
     if (!r) throw new NotFoundException({ code: "RESULT_NOT_FOUND" });
     return r;
+  }
+
+  /** ADR-068: a value measured outside the analytical measurement range is never validated as a number; rerun with a dilution (above) or a concentration step (below). */
+  private assertWithinMeasuringRange(r: Result) {
+    if (r.amrFlag) throw new ConflictException({ code: "OUTSIDE_MEASURING_RANGE", amr: r.amrFlag, message: "the measured value is outside the method's measuring range: rerun (dilute or concentrate) before validation" });
+  }
+
+  /** The range that applies now: instrument-specific before general, newest version. */
+  private async measuringRange(db: Db, orgId: string, analyteId: string, instrumentId: string, at: Date) {
+    const rows = await db.analyticalRange.findMany({ where: { orgId, analyteId, effectiveFrom: { lte: at }, OR: [{ effectiveTo: null }, { effectiveTo: { gt: at } }], AND: [{ OR: [{ instrumentId: null }, { instrumentId }] }] } });
+    rows.sort((a, b) => Number(b.instrumentId != null) - Number(a.instrumentId != null) || b.version - a.version);
+    return rows[0] ?? null;
+  }
+
+  async listMeasuringRanges(orgId: string, analyteId: string) {
+    return (await this.prisma.analyticalRange.findMany({ where: { orgId, analyteId }, orderBy: [{ effectiveFrom: "desc" }] })).map((r) => ({ ...r, low: r.low == null ? null : D(r.low), high: r.high == null ? null : D(r.high) }));
+  }
+
+  /** A new version closes the previous one for the same analyte and instrument scope (history is kept). */
+  async setMeasuringRange(u: AuthUser, analyteId: string, b: { instrumentId?: string | null; low?: number | null; high?: number | null; unit?: string; source?: string }) {
+    if (b.low == null && b.high == null) throw new BadRequestException({ code: "RANGE_LIMIT_REQUIRED" });
+    if (b.low != null && b.high != null && b.low >= b.high) throw new BadRequestException({ code: "RANGE_INVALID" });
+    if (!(await this.prisma.analyte.findFirst({ where: { id: analyteId, orgId: u.orgId }, select: { id: true } }))) throw new NotFoundException({ code: "ANALYTE_NOT_FOUND" });
+    const instrumentId = b.instrumentId ?? null;
+    if (instrumentId && !(await this.prisma.instrument.findFirst({ where: { id: instrumentId, orgId: u.orgId }, select: { id: true } }))) throw new NotFoundException({ code: "INSTRUMENT_NOT_FOUND" });
+    return this.prisma.$transaction(async (tx) => {
+      const cur = await tx.analyticalRange.findFirst({ where: { orgId: u.orgId, analyteId, instrumentId, effectiveTo: null }, orderBy: { version: "desc" } });
+      const now = new Date();
+      if (cur) await tx.analyticalRange.update({ where: { id: cur.id }, data: { effectiveTo: now } });
+      const row = await tx.analyticalRange.create({ data: { orgId: u.orgId, analyteId, instrumentId, low: b.low ?? null, high: b.high ?? null, unit: b.unit, source: b.source, version: (cur?.version ?? 0) + 1, effectiveFrom: now, createdBy: u.staffId } });
+      await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "analytical_range.version", entityType: "AnalyticalRange", entityId: row.id, meta: { analyteId, instrumentId, version: row.version } }, tx);
+      return row;
+    });
+  }
+
+  /**
+   * ADR-068 ENTERED_IN_ERROR: the result should never have been recorded for this patient or specimen. Authorised signatory, closed reason code plus a note (kept on the row,
+   * never in the audit meta). A RELEASED result can be marked only after its report version was revoked (the report that carried it must not stay valid). The row stays;
+   * it is no longer the current result, never appears on a report and the order item can be entered again.
+   */
+  async markEnteredInError(u: AuthUser, id: string, b: { code: "WRONG_PATIENT" | "WRONG_SPECIMEN" | "WRONG_TEST" | "DEVICE_ERROR" | "OTHER"; note: string }) {
+    this.assertSignatory(u);
+    const note = b.note.trim();
+    if (note.length < 10 || note.length > 300) throw new BadRequestException({ code: "ERROR_NOTE_REQUIRED", message: "a note of 10 to 300 characters is required" });
+    return this.prisma.$transaction(async (tx) => {
+      const r = await this.mustFind(tx, u.orgId, id);
+      if (INACTIVE_RESULT_STATUSES.includes(r.status)) throw new ConflictException({ code: "RESULT_NOT_CURRENT", status: r.status });
+      if (r.status === "RELEASED") {
+        const ver = r.releasedReportVersionId ? await tx.reportVerification.findUnique({ where: { reportVersionId: r.releasedReportVersionId } }) : null;
+        if (!ver?.revokedAt) throw new ConflictException({ code: "REPORT_MUST_BE_REVOKED_FIRST", reportVersionId: r.releasedReportVersionId, message: "revoke the report version that carried this result, then mark it entered in error" });
+      }
+      await tx.result.update({ where: { id }, data: { status: "ENTERED_IN_ERROR", enteredInErrorCode: b.code, enteredInErrorBy: u.staffId, enteredInErrorAt: new Date(), enteredInErrorNote: note } });
+      await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "result.entered_in_error", entityType: "Result", entityId: id, meta: { code: b.code, from: r.status } }, tx);
+      await this.afterChange(tx, r);
+      return tx.result.findUniqueOrThrow({ where: { id } });
+    });
   }
 
   private async assertQc(tx: Db, r: Result) {

@@ -197,6 +197,8 @@ enum ResultStatus {
   RELEASED
   CORRECTED
   REJECTED
+  /// ADR-068: the result should never have been recorded for this patient or specimen. Not current, never reported; a released one needs its report revoked first.
+  ENTERED_IN_ERROR
 }
 
 enum ResultFlag {
@@ -607,10 +609,14 @@ model ReferenceInterval {
   /// NH-LB-013: source and licence of the interval.
   source        String?
   createdBy     String?
+  /// ADR-068: the interval belongs to one instrument (method/equipment). null = applies to every instrument; an instrument-specific interval wins.
+  instrumentId  String?
+  /// Method description as the manufacturer states it (e.g. "enzymatic, hexokinase"). Informational.
+  method        String?
 
   analyte Analyte @relation(fields: [analyteId], references: [id])
 
-  @@unique([analyteId, sex, ageMinDays, condition, version])
+  @@unique([analyteId, sex, ageMinDays, condition, version, instrumentId], map: "ReferenceInterval_interval_uq")
   @@index([orgId, analyteId])
 }
 
@@ -1040,6 +1046,13 @@ model Result {
   /// KLQC05: a correction supersedes the prior result row.
   supersedesResultId      String?
   correctionReason        String?
+  /// ADR-068: the measured value was outside the analytical measurement range of the method; the result cannot be validated until it is rerun (dilution or concentration).
+  amrFlag                 AmrFlag?
+  enteredInErrorCode      EntryErrorCode?
+  enteredInErrorBy        String?
+  enteredInErrorAt        DateTime?
+  /// Free text; stays in this table, never in audit meta or events.
+  enteredInErrorNote      String?
 
   orderItem             OrderItem       @relation(fields: [orderItemId], references: [id])
   specimen              Specimen        @relation(fields: [specimenId], references: [id])
@@ -3315,6 +3328,143 @@ model UnmatchedResult {
   resolvedAt         DateTime?
   resolutionNote     String?
   createdAt          DateTime        @default(now())
+
+  @@index([orgId, status])
+}
+
+
+enum AmrFlag {
+  BELOW_AMR
+  ABOVE_AMR
+}
+
+enum EntryErrorCode {
+  WRONG_PATIENT
+  WRONG_SPECIMEN
+  WRONG_TEST
+  DEVICE_ERROR
+  OTHER
+}
+
+/// ADR-068: analytical measurement range (reportable range) of a method per analyte, optionally per instrument; versioned, effective-dated. A measured value outside it is not reportable until rerun.
+model AnalyticalRange {
+  id            String    @id @default(cuid())
+  orgId         String
+  analyteId     String
+  /// null = every instrument; an instrument-specific range wins.
+  instrumentId  String?
+  low           Decimal?  @db.Decimal(14, 5)
+  high          Decimal?  @db.Decimal(14, 5)
+  unit          String?
+  version       Int       @default(1)
+  effectiveFrom DateTime  @default(now())
+  effectiveTo   DateTime?
+  source        String?
+  createdBy     String
+  createdAt     DateTime  @default(now())
+
+  @@index([orgId, analyteId])
+}
+
+
+enum OnCallChannel {
+  SMS
+  WHATSAPP
+  PUSH
+  VOICE
+}
+
+enum ManualEscalationMethod {
+  PHONE_CALL
+  IN_PERSON
+  SMS_MANUAL
+  OTHER
+}
+
+enum ManualEscalationOutcome {
+  REACHED
+  NOT_REACHED
+  LEFT_MESSAGE
+}
+
+enum OutageKind {
+  MESSAGING_PROVIDER
+  INTERNET
+  SYSTEM
+  OTHER
+}
+
+enum DeliveryIssueStatus {
+  OPEN
+  RESOLVED
+}
+
+/// ADR-069: who is called when a critical result is not acknowledged. `level` is the escalation level from which the person is alerted (0 = with the first alert). Never gated by plan, payment or AI.
+model OnCallContact {
+  id         String          @id @default(cuid())
+  orgId      String
+  name       String
+  roleLabel  String
+  phone      String?
+  /// Staff member (push inbox) when the person has an account.
+  staffId    String?
+  channels   OnCallChannel[]
+  level      Int             @default(1)
+  /// 0 = Sunday .. 6 = Saturday (UTC). Empty = every day.
+  daysOfWeek Int[]           @default([])
+  /// UTC hours [startHour, endHour); both null = all day. endHour <= startHour wraps midnight.
+  startHour  Int?
+  endHour    Int?
+  active     Boolean         @default(true)
+  createdBy  String
+  createdAt  DateTime        @default(now())
+
+  @@index([orgId, active])
+}
+
+/// ADR-069: a human reached (or tried to reach) someone about a critical alert outside the automatic channels. Append-only record.
+model CriticalManualEscalation {
+  id        String                  @id @default(cuid())
+  orgId     String
+  alertId   String
+  contactId String?
+  method    ManualEscalationMethod
+  outcome   ManualEscalationOutcome
+  note      String?
+  by        String
+  at        DateTime                @default(now())
+
+  @@index([orgId, alertId])
+}
+
+/// ADR-069: declared period when automatic critical notifications cannot be relied on (provider, internet or system down) and the paper/phone procedure applies.
+model CriticalOutage {
+  id         String     @id @default(cuid())
+  orgId      String
+  kind       OutageKind
+  startedAt  DateTime   @default(now())
+  endedAt    DateTime?
+  declaredBy String
+  /// The procedure being followed (who phones whom). Free text of the lab.
+  procedure  String
+  closedBy   String?
+  summary    String?
+
+  @@index([orgId, startedAt])
+}
+
+/// ADR-069: a critical notification that did not reach its recipient. Open until a person records a manual escalation for the alert.
+model CriticalDeliveryIssue {
+  id              String              @id @default(cuid())
+  orgId           String
+  alertId         String
+  attemptId       String              @unique
+  channel         NotificationChannel
+  recipientMasked String
+  status          DeliveryIssueStatus @default(OPEN)
+  createdAt       DateTime            @default(now())
+  resolvedAt      DateTime?
+  resolvedBy      String?
 
   @@index([orgId, status])
 }

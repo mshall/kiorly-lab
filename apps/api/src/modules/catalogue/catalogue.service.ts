@@ -185,29 +185,31 @@ export class CatalogueService {
   }
 
   /** KLQC03: versioned, never edited in place — closes the prior version and inserts version+1. */
-  async addInterval(u: AuthUser, analyteId: string, b: { sex?: Sex | null; ageMinDays?: number; ageMaxDays?: number | null; low?: number | null; high?: number | null; source?: string; condition?: string | null }) {
+  async addInterval(u: AuthUser, analyteId: string, b: { sex?: Sex | null; ageMinDays?: number; ageMaxDays?: number | null; low?: number | null; high?: number | null; source?: string; condition?: string | null; instrumentId?: string | null; method?: string | null }) {
     if (b.low != null && b.high != null && b.low > b.high) throw new BadRequestException({ code: "INTERVAL_INVALID" });
     const a = await this.prisma.analyte.findFirst({ where: { id: analyteId, orgId: u.orgId } });
     if (!a) throw new NotFoundException({ code: "ANALYTE_NOT_FOUND" });
     const sex = b.sex ?? null;
     const ageMinDays = b.ageMinDays ?? 0;
+    const instrumentId = b.instrumentId ?? null;
+    if (instrumentId && !(await this.prisma.instrument.findFirst({ where: { id: instrumentId, orgId: u.orgId }, select: { id: true } }))) throw new NotFoundException({ code: "INSTRUMENT_NOT_FOUND" });
     return this.prisma.$transaction(async (tx) => {
       const condition = b.condition ?? null;
-      const cur = await tx.referenceInterval.findFirst({ where: { orgId: u.orgId, analyteId, sex, ageMinDays, condition, effectiveTo: null }, orderBy: { version: "desc" } });
+      const cur = await tx.referenceInterval.findFirst({ where: { orgId: u.orgId, analyteId, sex, ageMinDays, condition, instrumentId, effectiveTo: null }, orderBy: { version: "desc" } });
       const now = new Date();
       if (cur) await tx.referenceInterval.update({ where: { id: cur.id }, data: { effectiveTo: now } });
-      const latest = await tx.referenceInterval.findFirst({ where: { analyteId, sex, ageMinDays, condition }, orderBy: { version: "desc" } });
+      const latest = await tx.referenceInterval.findFirst({ where: { analyteId, sex, ageMinDays, condition, instrumentId }, orderBy: { version: "desc" } });
       const row = await tx.referenceInterval.create({
-        data: { orgId: u.orgId, analyteId, sex, ageMinDays, condition, ageMaxDays: b.ageMaxDays ?? null, low: b.low ?? null, high: b.high ?? null, version: (latest?.version ?? 0) + 1, effectiveFrom: now, source: b.source, createdBy: u.staffId },
+        data: { orgId: u.orgId, analyteId, sex, ageMinDays, condition, ageMaxDays: b.ageMaxDays ?? null, low: b.low ?? null, high: b.high ?? null, version: (latest?.version ?? 0) + 1, effectiveFrom: now, source: b.source, createdBy: u.staffId, instrumentId, method: b.method ?? null },
       });
       await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "reference_interval.version", entityType: "ReferenceInterval", entityId: row.id, meta: { analyteId, version: row.version } }, tx);
       return row;
     });
   }
 
-  async resolveInterval(db: Db, orgId: string, analyteId: string, sex: string, ageDays: number | null, at: Date, conditions: readonly string[] = []) {
+  async resolveInterval(db: Db, orgId: string, analyteId: string, sex: string, ageDays: number | null, at: Date, conditions: readonly string[] = [], instrumentId?: string | null) {
     const cands = await db.referenceInterval.findMany({ where: { orgId, analyteId } });
-    return pickInterval(cands, sex, ageDays, at, conditions);
+    return pickInterval(cands, sex, ageDays, at, conditions, instrumentId);
   }
 
   // ----------------------------------------------------- critical rules

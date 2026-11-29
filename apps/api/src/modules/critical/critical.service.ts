@@ -7,6 +7,7 @@ import { appConfig } from "../../config/app-config";
 import type { Db } from "../../common/db";
 import { OutboxService } from "../../outbox/outbox.service";
 import { PrismaService } from "../../prisma/prisma.service";
+import { OnCallService } from "./on-call.service";
 
 /** Escalation chain: clinician + lab director first, then lab director again as ESCALATED, then the owner. */
 const MAX_LEVEL = 2;
@@ -25,6 +26,7 @@ export class CriticalService implements OnModuleInit, OnModuleDestroy {
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(MessagingAdapter) private readonly messaging: MessagingAdapter,
     @Inject(OutboxService) private readonly outbox: OutboxService,
+    @Inject(OnCallService) private readonly onCall: OnCallService,
   ) {}
 
   onModuleInit() {
@@ -63,6 +65,8 @@ export class CriticalService implements OnModuleInit, OnModuleDestroy {
     for (const r of recipients) {
       await this.messaging.send({ orgId, channel: r.channel, purpose, recipientRef: r.ref, templateId: purpose === "CRITICAL_ALERT" ? "TODO_NEEDS_HUMAN_CRITICAL_ALERT" : "TODO_NEEDS_HUMAN_CRITICAL_ESCALATION", params, relatedType: "CriticalAlert", relatedId: alertId }, db);
     }
+    // ADR-069: the lab's on-call contacts (empty by default: behaviour unchanged until a lab adds some)
+    await this.onCall.alertContacts(db, orgId, alertId, params, level, purpose);
   }
 
   list(orgId: string, status?: string) {
@@ -109,6 +113,19 @@ export class CriticalService implements OnModuleInit, OnModuleDestroy {
         escalated++;
       });
     }
+    try { await this.onCall.scanFailedDeliveries(only.orgId); } catch (e) { this.log.error(`failed-delivery scan failed: ${(e as Error).message}`); }
     return { escalated };
+  }
+
+  /** A person escalates now instead of waiting for the window (one level up, same rules as the timer). Authorised users only (controller). */
+  async escalateNow(u: AuthUser, id: string) {
+    const a = await this.prisma.criticalAlert.findFirst({ where: { id, orgId: u.orgId } });
+    if (!a) throw new NotFoundException({ code: "ALERT_NOT_FOUND" });
+    if (!["OPEN", "ESCALATED"].includes(a.status)) throw new ConflictException({ code: "ALERT_NOT_OPEN", status: a.status });
+    if (a.escalationLevel >= MAX_LEVEL) throw new ConflictException({ code: "ALREADY_AT_TOP_LEVEL" });
+    await this.prisma.criticalAlert.update({ where: { id }, data: { ackDeadlineAt: new Date() } });
+    await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "critical.escalate_now", entityType: "CriticalAlert", entityId: id, meta: { from: a.escalationLevel } });
+    await this.sweep(new Date(Date.now() + 5), { orgId: u.orgId });
+    return this.prisma.criticalAlert.findUniqueOrThrow({ where: { id } });
   }
 }

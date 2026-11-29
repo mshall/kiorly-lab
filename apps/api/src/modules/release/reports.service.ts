@@ -17,6 +17,7 @@ import { renderReportPdf, type ReportModel } from "./report-pdf";
 import { DeliveryService } from "./delivery.service";
 import { TemplatesService } from "./templates.service";
 import { creditLinkOnce } from "../growth/acquisition-fact";
+import { INACTIVE_RESULT_STATUSES } from "../../common/result-status";
 import { resolveRevokePolicy } from "./revoke-policy";
 import { attest, attestationMatches, formatShortCode, isVerificationRef, newShortCode, newVerificationRef, normalizeShortCode, sameSha256, type AttestationInput, type VerificationStatus } from "./report-verification";
 
@@ -50,7 +51,7 @@ export class ReportsService {
   async readiness(orgId: string, orderId: string) {
     const order = await this.prisma.labOrder.findFirst({
       where: { id: orderId, orgId },
-      include: { items: { include: { test: { include: { analytes: true } }, results: { where: { status: { notIn: ["CORRECTED", "REJECTED"] } } } } } },
+      include: { items: { include: { test: { include: { analytes: true } }, results: { where: { status: { notIn: INACTIVE_RESULT_STATUSES } } } } } },
     });
     if (!order) throw new NotFoundException({ code: "ORDER_NOT_FOUND" });
     const tenant = await this.prisma.tenant.findUniqueOrThrow({ where: { id: orgId } });
