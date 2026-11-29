@@ -122,6 +122,17 @@ describe("integration contract 1.18.0 (Lab side)", () => {
     assert.ok(await t.prisma.auditLog.findFirst({ where: { orgId: lab.orgId, action: "report.structured_not_shared", entityId: r2.reportId } }));
   });
 
+  it("a Kiorex booking that carries the vault consent reference is stored with it, so structured results can flow; other clients and a missing vault channel are refused", async () => {
+    const base = (ref: string, over: Record<string, unknown> = {}) => order(ref, null, { consentChannels: ["KIOREX_VAULT"], vaultConsentToken: "kxlo1.vault_consent_ref_01", patient: { fullName: "Vault Booking Synthetic", dateOfBirth: "1990-02-02", sex: "F", phone: "+201000007711", externalId: "sub_vb_1" }, ...over });
+    const r = await post(t, kx, "/integration/v1/orders", base("ref_vault_1"));
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const lo = await t.prisma.labOrder.findUniqueOrThrow({ where: { id: r.body.orderId } });
+    assert.deepEqual([lo.vaultConsentToken, lo.consentShareChannels, Boolean(lo.consentCapturedAt)], ["kxlo1.vault_consent_ref_01", ["KIOREX_VAULT"], true]);
+    assert.equal((await post(t, kx, "/integration/v1/orders", base("ref_vault_2", { consentChannels: ["PRINTED"] }))).status, 400);
+    assert.equal((await post(t, clinic, "/integration/v1/orders", base("ref_vault_3"))).status, 400, "only a Kiorex booking can carry the vault reference");
+    assert.equal((await post(t, kx, "/integration/v1/orders", base("ref_vault_4", { vaultConsentToken: "short" }))).status, 400);
+  });
+
   it("test listing: turnaroundHours from the lab's TAT, coordinatedWith when declared (and only then)", async () => {
     const tests = await t.prisma.testDefinition.findMany({ where: { orgId: lab.orgId, code: { in: ["GLU", "CBC"] } } });
     await t.prisma.testDefinition.update({ where: { id: tests.find((x) => x.code === "GLU")!.id }, data: { tatMinutes: 90, coordinatedWith: ["CBC"] } });

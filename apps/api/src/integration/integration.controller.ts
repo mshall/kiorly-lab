@@ -38,6 +38,8 @@ export const InboundOrder = z.object({
     consentToken: z.string().min(8).max(512),
     samples: z.array(z.object({ label: z.string().regex(/^[\x21-\x7e]{3,40}$/), specimenType: z.string().min(2).max(60), container: z.string().max(60).optional() }).strict()).min(1).max(20),
   }).strict().optional(),
+  /** Contracts 1.18.0 (additive, KIOREX_BOOKING only): the vault's consent reference. Structured results (values) are sent only for an order that carries it. */
+  vaultConsentToken: z.string().min(8).max(512).optional(),
   /** Contracts 1.18.0 (additive): the electronic lab order this request came from. The Lab verifies it before creating anything and fails closed. */
   electronicOrder: z.object({ labOrderId: z.string().min(1).max(120), version: z.number().int().min(1), digestSha256: z.string().regex(/^[a-f0-9]{64}$/) }).strict().optional(),
   /** GRW-P4-B2 optional Kiorex acquisition block (contracts 1.12.0 `ProductAcquisitionBlock`); validated leniently by `parseAcquisitionBlock`: a malformed or foreign block is ignored, never a 400. */
@@ -112,6 +114,8 @@ export class IntegrationController {
     if (client.source === "KIORLY_NURSE" && home) throw new BadRequestException({ code: "NURSE_ORDER_CANNOT_BE_HOME_COLLECTION" });
     // HOME bookings made on a slot the lab offered consume that slot's capacity atomically (SLOT_FULL => 409); other windows are stored as given.
     const slot = home && b.collection?.windowStart ? await this.prisma.collectionSlot.findFirst({ where: { orgId: client.orgId, startsAt: new Date(b.collection.windowStart), ...(b.labId ? { labId: b.labId } : {}) } }) : null;
+    if (b.vaultConsentToken && client.source !== "KIOREX_BOOKING") throw new BadRequestException({ code: "VAULT_CONSENT_ONLY_FROM_KIOREX" });
+    if (b.vaultConsentToken && !b.consentChannels?.includes("KIOREX_VAULT")) throw new BadRequestException({ code: "VAULT_CONSENT_NEEDS_VAULT_CHANNEL" });
     // contracts 1.18.0: an order that names an electronic order is verified first (digest, version, validity, cancel, supersede); a repeat of the same sourceRef is idempotent and skips it
     let eo: Awaited<ReturnType<ElectronicOrdersService["verifyForIntake"]>> | null = null;
     let testCodes = b.testCodes;
@@ -127,7 +131,7 @@ export class IntegrationController {
     }
     const { order, created } = await this.orders.create(actor, {
       labId: b.labId, source: client.source as OrderSource, sourceRef: b.sourceRef, patient: b.patient, testCodes, packageCodes: b.packageCodes, priority: b.priority,
-      referringDoctorName: b.referringDoctor?.name, referringDoctorRef: b.referringDoctor?.ref, referringDoctorPhone: b.referringDoctor?.phone, consentChannels: b.consentChannels,
+      referringDoctorName: b.referringDoctor?.name, referringDoctorRef: b.referringDoctor?.ref, referringDoctorPhone: b.referringDoctor?.phone, consentChannels: b.consentChannels, vaultConsentToken: b.vaultConsentToken,
       collectionType: home ? "HOME" : "IN_LAB", identifiersChecked: b.identifiersChecked, nurseCollection: b.nurseCollection,
       homeCollection: home ? { address: b.collection?.address ?? "", districtId: b.collection?.districtId, contactPhone: b.collection?.contactPhone, geo: b.collection?.geo, ...(slot ? { slotId: slot.id } : { slotStart: b.collection?.windowStart, slotEnd: b.collection?.windowEnd }) } : undefined,
     });

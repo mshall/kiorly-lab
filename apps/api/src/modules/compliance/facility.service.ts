@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
 import type { FacilityState } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
@@ -31,7 +32,7 @@ export class FacilityService {
     for (const lab of labs) {
       const ver = vers.find((v) => v.labId === lab.id) ?? orgVer;
       const body = buildFacilityRecord(lab, ver, accs, now);
-      await this.outbox.enqueue({ orgId, type: "LabFacilityRecordUpdated", aggregateType: "LabFacility", aggregateId: lab.id, data: body as unknown as Record<string, unknown>, eventId: `evt_facility_${lab.id}_${now.getTime()}` }, db);
+      await this.outbox.enqueue({ orgId, type: "LabFacilityRecordUpdated", aggregateType: "LabFacility", aggregateId: lab.id, data: body as unknown as Record<string, unknown>, eventId: `evt_facility_${lab.id}_${now.getTime()}_${randomUUID().slice(0, 8)}` }, db);
     }
     return labs.length;
   }
