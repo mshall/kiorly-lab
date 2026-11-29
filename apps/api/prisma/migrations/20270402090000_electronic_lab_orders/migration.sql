@@ -8,7 +8,7 @@ CREATE TABLE "ElectronicLabOrder" (
   "id" TEXT NOT NULL, "orgId" TEXT NOT NULL, "labOrderId" TEXT NOT NULL, "version" INTEGER NOT NULL, "rootOrderId" TEXT NOT NULL, "issuerKind" TEXT NOT NULL, "clinicId" TEXT NOT NULL,
   "encounterId" TEXT, "patientRef" TEXT NOT NULL, "priority" TEXT NOT NULL, "collectionType" TEXT, "tests" JSONB NOT NULL, "clinicalInfo" TEXT, "validUntil" TIMESTAMP(3), "issuedAt" TIMESTAMP(3) NOT NULL,
   "digestSha256" TEXT, "trustLevel" TEXT, "prescriber" JSONB, "consentTokenHash" TEXT NOT NULL, "status" "ElectronicOrderStatus" NOT NULL DEFAULT 'AVAILABLE', "rejectReason" TEXT,
-  "supersededByVersion" INTEGER, "cancelReasonCode" TEXT, "cancelledAt" TIMESTAMP(3), "possibleDuplicateOfId" TEXT, "linkedLabOrderId" TEXT, "receivedBy" TEXT,
+  "supersededByVersion" INTEGER, "cancelReasonCode" TEXT, "cancelledAt" TIMESTAMP(3), "possibleDuplicateOfId" TEXT, "linkedLabOrderId" TEXT, "receivedBy" TEXT NOT NULL,
   "receivedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "ElectronicLabOrder_pkey" PRIMARY KEY ("id")
 );

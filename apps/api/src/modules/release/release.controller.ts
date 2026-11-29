@@ -10,7 +10,7 @@ import { DeliveryService } from "./delivery.service";
 import { ReportsService } from "./reports.service";
 import { TemplatesService } from "./templates.service";
 
-const Release = z.object({ channels: z.array(z.enum(["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT", "KIOREX_VAULT", "REFERRER_PORTAL"])).min(1) }).strict();
+const Release = z.object({ channels: z.array(z.enum(["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT", "KIOREX_VAULT", "REFERRER_PORTAL", "LAB_NETWORK"])).min(1) }).strict();
 const Deliver = z.object({ recipient: z.enum(["PATIENT", "REFERRER"]), channels: z.array(z.enum(["EMAIL", "WHATSAPP", "SMS"])).min(1).max(3) }).strict();
 const Template = z.object({ name: z.string().min(2).max(80), labId: z.string().nullable().optional(), language: z.enum(["AR", "EN", "BILINGUAL"]).optional(), headerTitle: z.string().max(120).nullable().optional(), headerSubtitle: z.string().max(240).nullable().optional(), footerText: z.string().max(400).nullable().optional(), accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), showQr: z.boolean().optional(), showRanges: z.boolean().optional() }).strict();
 const TemplatePatch = Template.omit({ name: true }).partial().extend({ name: z.string().min(2).max(80).optional() }).strict();

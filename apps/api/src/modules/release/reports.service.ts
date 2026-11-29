@@ -18,6 +18,7 @@ import { DeliveryService } from "./delivery.service";
 import { TemplatesService } from "./templates.service";
 import { creditLinkOnce } from "../growth/acquisition-fact";
 import { INACTIVE_RESULT_STATUSES } from "../../common/result-status";
+import { returnReferralResults } from "../lab-network/network.service";
 import { resolveRevokePolicy } from "./revoke-policy";
 import { attest, attestationMatches, formatShortCode, isVerificationRef, newShortCode, newVerificationRef, normalizeShortCode, sameSha256, type AttestationInput, type VerificationStatus } from "./report-verification";
 
@@ -28,6 +29,8 @@ export const CONTRACT_CHANNEL: Record<ReleaseChannel, "PATIENT_LINK" | "KIOREX_V
   KIORLY_NURSE_IMPORT: "KIORLY_CLINIC", KIOREX_VAULT: "KIOREX_VAULT",
   /** Local-only channel (doctor portal): not part of the Kiorex contract, never in the outbox event. */
   REFERRER_PORTAL: null,
+  /** Lab Network: results go to the sending laboratory through the referral, not through a Kiorex contract channel. */
+  LAB_NETWORK: null,
 };
 
 const sha256 = (b: string | Buffer) => createHash("sha256").update(b).digest("hex");
@@ -206,6 +209,7 @@ export class ReportsService {
       return { reportId: rv.id, version: rv.version, channels: [...new Set(allChannels)], secureLink, newlyReleased: recs.map((r) => r.channel) };
     });
     void tenant;
+    await returnReferralResults(this.prisma, { id: rv.id, orgId: u.orgId, orderId: rv.orderId, version: rv.version, signedAt: rv.signedAt }); // L-P1-5: a referred order sends its results home
     await this.prisma.electronicLabOrder.updateMany({ where: { orgId: u.orgId, linkedLabOrderId: rv.orderId, status: "ACCEPTED" }, data: { status: "FULFILLED" } }); // L-P1-1: the issuer's order is done once a report is released
     // referrer delivery preferences (consent-checked, best effort: never fails the release)
     await this.delivery.autoDeliverToReferrer(u, rv.id);

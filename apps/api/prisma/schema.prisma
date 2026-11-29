@@ -78,6 +78,8 @@ enum OrderSource {
   KIORLY_NURSE
   /// An accepted electronic lab order (contracts 1.17.0): issued by a verified practitioner, distinct from patient self-booking.
   ELECTRONIC_LAB_ORDER
+  /// An order created at a receiving laboratory from a Lab Network referral (L-P1-5).
+  NETWORK_REFERRAL
 }
 
 enum OrderStatus {
@@ -216,6 +218,8 @@ enum ResultFlag {
 }
 
 enum ReleaseChannel {
+  /// L-P1-5: results of a referred order go back to the sending laboratory, never to the patient.
+  LAB_NETWORK
   PRINTED
   PATIENT_LINK_OTP
   KIORLY_CLINIC_IMPORT
@@ -726,6 +730,8 @@ model LabOrder {
   vaultConsentToken    String?
   /// Electronic lab order this order was created from (ElectronicLabOrder.id).
   electronicOrderId    String?
+  /// Referral this order serves when this lab is the PERFORMING lab (ReferralOrder.id).
+  referralId           String?
   /// Incremented on every audited edit (OrderRevision).
   revision             Int              @default(0)
   appointmentId        String?
@@ -3743,4 +3749,226 @@ model ReflexAuthorisation {
   decidedAt           DateTime?
 
   @@index([orgId, orderId])
+}
+
+
+enum PartnershipStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  ENDED
+}
+
+enum ReferralStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REJECTED
+  RECEIVED
+  RETURNED
+  FAILED
+  CANCELLED
+}
+
+enum NetworkInvoiceStatus {
+  ISSUED
+  PARTIALLY_PAID
+  PAID
+  DISPUTED
+  VOID
+}
+
+enum DisputeStatus {
+  OPEN
+  RESOLVED
+  WITHDRAWN
+}
+
+/// L-P1-5 Lab Network: a partnership between two laboratory organisations. Both sides must have the B2B referral switch on and a verified, non-blocked facility to act.
+model LabPartnership {
+  id         String            @id @default(cuid())
+  orgA       String
+  orgB       String
+  status     PartnershipStatus @default(INVITED)
+  invitedBy  String
+  invitedAt  DateTime          @default(now())
+  acceptedBy String?
+  acceptedAt DateTime?
+  endedBy    String?
+  endedAt    DateTime?
+  note       String?
+
+  @@unique([orgA, orgB])
+  @@index([orgB, status])
+}
+
+/// What a laboratory offers other laboratories (B2B price, turnaround). Publishing needs the B2B switch.
+model NetworkOffer {
+  id        String   @id @default(cuid())
+  orgId     String
+  testCode  String
+  nameEn    String
+  price     Decimal  @db.Decimal(14, 2)
+  currency  String   @default("EGP")
+  tatHours  Int?
+  active    Boolean  @default(true)
+  updatedBy String
+  updatedAt DateTime @updatedAt
+
+  @@unique([orgId, testCode])
+}
+
+/// Immutable price snapshot the performing laboratory gave a requesting laboratory.
+model NetworkQuotation {
+  id         String   @id @default(cuid())
+  fromOrgId  String
+  toOrgId    String
+  lines      Json
+  total      Decimal  @db.Decimal(14, 2)
+  currency   String
+  validUntil DateTime
+  createdBy  String
+  createdAt  DateTime @default(now())
+
+  @@index([fromOrgId])
+  @@index([toOrgId])
+}
+
+model ReferralOrder {
+  id               String         @id @default(cuid())
+  number           String         @unique
+  fromOrgId        String
+  toOrgId          String
+  fromOrderId      String
+  quotationId      String
+  status           ReferralStatus @default(DRAFT)
+  /// [{ fromOrderItemId, senderTestCode, partnerTestCode, nameEn, price }]
+  lines            Json
+  /// Minimum patient data the performing laboratory needs (name, date of birth, sex, opaque external id). Shared only with the recorded consent.
+  patientSnapshot  Json
+  consentRecorded  Boolean
+  clinicalInfo     String?
+  priority         String         @default("ROUTINE")
+  manifestId       String?
+  receivingOrderId String?
+  rejectReason     String?
+  failReason       String?
+  createdBy        String
+  createdAt        DateTime       @default(now())
+  sentAt           DateTime?
+  acceptedAt       DateTime?
+  receivedAt       DateTime?
+  returnedAt       DateTime?
+  closedAt         DateTime?
+
+  specimens ReferralSpecimen[]
+  events    ReferralEvent[]
+
+  @@index([fromOrgId, status])
+  @@index([toOrgId, status])
+}
+
+model ReferralSpecimen {
+  id             String    @id @default(cuid())
+  referralId     String
+  fromSpecimenId String
+  /// Global id of the sender's specimen (chain of custody across laboratories).
+  fromGlobalId   String
+  specimenType   String
+  receivedAt     DateTime?
+  condition      String?
+  rejectReason   String?
+
+  referral ReferralOrder @relation(fields: [referralId], references: [id])
+
+  @@unique([referralId, fromGlobalId])
+}
+
+/// Append-only timeline of a referral, visible to both laboratories.
+model ReferralEvent {
+  id         String   @id @default(cuid())
+  referralId String
+  orgId      String
+  actorId    String?
+  type       String
+  note       String?
+  at         DateTime @default(now())
+
+  referral ReferralOrder @relation(fields: [referralId], references: [id])
+
+  @@index([referralId, at])
+}
+
+/// Read-only results the sending laboratory received from the performing laboratory, with performing-lab attribution and the original values.
+model ReceivedResult {
+  id                 String   @id @default(cuid())
+  referralId         String   @unique
+  orgId              String
+  performingOrgId    String
+  performingLabName  String
+  performingBranch   String
+  reportVerifyRef    String?
+  reportVersion      Int
+  items              Json
+  releasedAt         DateTime
+  receivedAt         DateTime @default(now())
+
+  @@index([orgId])
+}
+
+model NetworkInvoice {
+  id             String               @id @default(cuid())
+  number         String               @unique
+  referralId     String               @unique
+  issuerOrgId    String
+  payerOrgId     String
+  currency       String
+  total          Decimal              @db.Decimal(14, 2)
+  paidTotal      Decimal              @default(0) @db.Decimal(14, 2)
+  creditedTotal  Decimal              @default(0) @db.Decimal(14, 2)
+  status         NetworkInvoiceStatus @default(ISSUED)
+  lines          Json
+  issuedAt       DateTime             @default(now())
+
+  payments NetworkPayment[]
+  disputes NetworkDispute[]
+
+  @@index([issuerOrgId, status])
+  @@index([payerOrgId, status])
+}
+
+model NetworkPayment {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  amount      Decimal  @db.Decimal(14, 2)
+  method      String
+  reference   String
+  recordedBy  String
+  /// Payments are reported by the payer and confirmed by the issuer; only confirmed payments count.
+  confirmedBy String?
+  confirmedAt DateTime?
+  createdAt   DateTime @default(now())
+
+  invoice NetworkInvoice @relation(fields: [invoiceId], references: [id])
+
+  @@unique([invoiceId, reference])
+}
+
+model NetworkDispute {
+  id            String        @id @default(cuid())
+  invoiceId     String
+  raisedByOrgId String
+  reasonCode    String
+  note          String
+  disputedAmount Decimal      @db.Decimal(14, 2)
+  status        DisputeStatus @default(OPEN)
+  creditAmount  Decimal?      @db.Decimal(14, 2)
+  resolution    String?
+  resolvedBy    String?
+  resolvedAt    DateTime?
+  createdAt     DateTime      @default(now())
+
+  invoice NetworkInvoice @relation(fields: [invoiceId], references: [id])
+
+  @@index([invoiceId, status])
 }
