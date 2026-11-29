@@ -1,0 +1,15 @@
+{
+  "name": "gateway",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kiorly Lab Gateway: outbound-only on-premises agent that terminates analyzer protocols and uploads to the Lab API",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "bin": { "kiorly-lab-gateway": "src/main.ts" },
+  "scripts": {
+    "start": "node src/main.ts run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.ts\"",
+    "simulate": "node src/simulator/cli.ts"
+  }
+}

@@ -5,6 +5,7 @@
   "workspaces": [
     "apps/api",
     "apps/web",
+    "apps/gateway",
     "packages/*"
   ],
   "engines": {
@@ -23,7 +24,9 @@
     "db:migrate": "npm run db:migrate -w api",
     "db:deploy": "npm run db:deploy -w api",
     "db:setup": "npm run db:ensure && npm run db:deploy",
-    "docs:check": "node scripts/check-docs.mjs"
+    "docs:check": "node scripts/check-docs.mjs",
+    "test:gateway": "npm run test -w gateway",
+    "typecheck:gateway": "npm run typecheck -w gateway"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"
