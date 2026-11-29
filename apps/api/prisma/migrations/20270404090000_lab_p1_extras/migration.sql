@@ -56,3 +56,4 @@ CREATE UNIQUE INDEX "Conversation_orgId_channel_contactRef_key" ON "Conversation
 CREATE INDEX "Conversation_orgId_status_lastMessageAt_idx" ON "Conversation"("orgId", "status", "lastMessageAt");
 CREATE TABLE "ConversationMessage" ("id" TEXT NOT NULL, "orgId" TEXT NOT NULL, "conversationId" TEXT NOT NULL, "direction" TEXT NOT NULL, "body" TEXT NOT NULL, "attemptId" TEXT, "deliveryStatus" TEXT, "by" TEXT, "at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "ConversationMessage_pkey" PRIMARY KEY ("id"), CONSTRAINT "ConversationMessage_conversationId_fkey" FOREIGN KEY ("conversationId") REFERENCES "Conversation"("id") ON DELETE RESTRICT ON UPDATE CASCADE);
 CREATE INDEX "ConversationMessage_conversationId_at_idx" ON "ConversationMessage"("conversationId", "at");
+ALTER TYPE "NotificationPurpose" ADD VALUE IF NOT EXISTS 'REPORT_EXPORT';

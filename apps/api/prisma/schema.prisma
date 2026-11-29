@@ -259,6 +259,8 @@ enum NotificationChannel {
 }
 
 enum NotificationPurpose {
+  /// A scheduled report export is ready (no data in the message).
+  REPORT_EXPORT
   /// A staff reply in the conversation inbox.
   CONVERSATION
   CRITICAL_ALERT
