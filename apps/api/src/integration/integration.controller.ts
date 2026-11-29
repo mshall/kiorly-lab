@@ -1,5 +1,5 @@
 import { listingPause } from "./kiorex-listing-pause";
-import { BadRequestException, ConflictException, Controller, Get, Header, HttpCode, Inject, NotFoundException, Param, Post, Query, Req, StreamableFile } from "@nestjs/common";
+import { BadRequestException, ConflictException, Controller, UnprocessableEntityException, Get, Header, HttpCode, Inject, NotFoundException, Param, Post, Query, Req, StreamableFile } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { OrderSource } from "../generated/prisma/client";
 import { Public } from "../auth/decorators";
@@ -10,6 +10,7 @@ import { ReportsService } from "../modules/release/reports.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { acquisitionColumns, creditLinkOnce, parseAcquisitionBlock } from "../modules/growth/acquisition-fact";
 import { ParticipationService } from "../modules/compliance/participation.service";
+import { ElectronicOrdersService } from "../modules/electronic-orders/electronic-orders.service";
 import { IntegrationAuthService } from "./integration-auth.service";
 import { IntegrationCatalogueService } from "./integration-catalogue.service";
 
@@ -37,6 +38,8 @@ export const InboundOrder = z.object({
     consentToken: z.string().min(8).max(512),
     samples: z.array(z.object({ label: z.string().regex(/^[\x21-\x7e]{3,40}$/), specimenType: z.string().min(2).max(60), container: z.string().max(60).optional() }).strict()).min(1).max(20),
   }).strict().optional(),
+  /** Contracts 1.18.0 (additive): the electronic lab order this request came from. The Lab verifies it before creating anything and fails closed. */
+  electronicOrder: z.object({ labOrderId: z.string().min(1).max(120), version: z.number().int().min(1), digestSha256: z.string().regex(/^[a-f0-9]{64}$/) }).strict().optional(),
   /** GRW-P4-B2 optional Kiorex acquisition block (contracts 1.12.0 `ProductAcquisitionBlock`); validated leniently by `parseAcquisitionBlock`: a malformed or foreign block is ignored, never a 400. */
   acquisition: z.record(z.string(), z.unknown()).optional(),
 }).strict();
@@ -53,6 +56,7 @@ export class IntegrationController {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(IntegrationCatalogueService) private readonly catalogue: IntegrationCatalogueService,
     @Inject(ParticipationService) private readonly participation: ParticipationService,
+    @Inject(ElectronicOrdersService) private readonly electronic: ElectronicOrdersService,
   ) {}
 
   // ---- Kiorex marketplace read side (kiorex-contracts 1.4.0). The client key binds the tenant; KIOREX_BOOKING clients only.
@@ -108,12 +112,26 @@ export class IntegrationController {
     if (client.source === "KIORLY_NURSE" && home) throw new BadRequestException({ code: "NURSE_ORDER_CANNOT_BE_HOME_COLLECTION" });
     // HOME bookings made on a slot the lab offered consume that slot's capacity atomically (SLOT_FULL => 409); other windows are stored as given.
     const slot = home && b.collection?.windowStart ? await this.prisma.collectionSlot.findFirst({ where: { orgId: client.orgId, startsAt: new Date(b.collection.windowStart), ...(b.labId ? { labId: b.labId } : {}) } }) : null;
+    // contracts 1.18.0: an order that names an electronic order is verified first (digest, version, validity, cancel, supersede); a repeat of the same sourceRef is idempotent and skips it
+    let eo: Awaited<ReturnType<ElectronicOrdersService["verifyForIntake"]>> | null = null;
+    let testCodes = b.testCodes;
+    if (b.electronicOrder) {
+      if (client.source !== "KIORLY_CLINIC" && client.source !== "KIOREX_BOOKING") throw new BadRequestException({ code: "ELECTRONIC_ORDER_NOT_ALLOWED_FOR_CLIENT" });
+      const existing = await this.prisma.labOrder.findFirst({ where: { orgId: client.orgId, source: client.source as OrderSource, sourceRef: b.sourceRef }, select: { id: true } });
+      if (!existing) {
+        eo = await this.electronic.verifyForIntake(client.orgId, b.electronicOrder);
+        const ordered = await this.electronic.orderedTestCodes(client.orgId, eo);
+        if (testCodes?.length && testCodes.some((c) => !ordered.includes(c.toUpperCase()))) throw new UnprocessableEntityException({ code: "TESTS_NOT_ORDERED", message: "only the tests of the electronic order may be created from it" });
+        testCodes = testCodes?.length ? testCodes : ordered;
+      }
+    }
     const { order, created } = await this.orders.create(actor, {
-      labId: b.labId, source: client.source as OrderSource, sourceRef: b.sourceRef, patient: b.patient, testCodes: b.testCodes, packageCodes: b.packageCodes, priority: b.priority,
+      labId: b.labId, source: client.source as OrderSource, sourceRef: b.sourceRef, patient: b.patient, testCodes, packageCodes: b.packageCodes, priority: b.priority,
       referringDoctorName: b.referringDoctor?.name, referringDoctorRef: b.referringDoctor?.ref, referringDoctorPhone: b.referringDoctor?.phone, consentChannels: b.consentChannels,
       collectionType: home ? "HOME" : "IN_LAB", identifiersChecked: b.identifiersChecked, nurseCollection: b.nurseCollection,
       homeCollection: home ? { address: b.collection?.address ?? "", districtId: b.collection?.districtId, contactPhone: b.collection?.contactPhone, geo: b.collection?.geo, ...(slot ? { slotId: slot.id } : { slotStart: b.collection?.windowStart, slotEnd: b.collection?.windowEnd }) } : undefined,
     });
+    if (eo && created) await this.prisma.$transaction((tx) => this.electronic.linkAccepted(tx, client.orgId, eo.id, order.id, client.source));
     // GRW-P4-B2: only a Kiorex booking can carry the block; stored and counted once, in one transaction, and only when this call created the order
     const block = created && client.source === "KIOREX_BOOKING" ? parseAcquisitionBlock(b.acquisition, "LAB") : null;
     if (block) {

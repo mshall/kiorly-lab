@@ -553,6 +553,8 @@ model TestDefinition {
   prepInstructionsAr String?
   /// Turnaround time target in minutes (KLBIZ02 SLA alerts).
   tatMinutes         Int?
+  /// Codes of tests this lab processes together with this one (shared specimen or coordinated run); declared by the lab, sent on the Kiorex test listing (contracts 1.18.0). Empty = none declared.
+  coordinatedWith    String[]   @default([])
   price              Decimal    @default(0) @db.Decimal(14, 2)
   /// Sent to a referral lab (send-out) instead of run in-house.
   sendOut            Boolean    @default(false)

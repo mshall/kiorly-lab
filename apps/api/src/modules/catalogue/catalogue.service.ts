@@ -83,7 +83,7 @@ export class CatalogueService {
     u: AuthUser,
     b: {
       code: string; nameEn: string; nameAr?: string; specimenType: string; container?: string; volumeMl?: number; fastingRequired?: boolean;
-      prepInstructionsEn?: string; prepInstructionsAr?: string; tatMinutes?: number; price: number; sendOut?: boolean; analyteCodes?: string[]; section?: LabSection;
+      prepInstructionsEn?: string; prepInstructionsAr?: string; tatMinutes?: number; coordinatedWith?: string[]; price: number; sendOut?: boolean; analyteCodes?: string[]; section?: LabSection;
       /** Set by an adoption from the reference list (never taken from a request body). */
       reference?: { loincCode: string; referenceItemId: string; referenceVersionAtAdoption: number };
       /** Result fields created in the same transaction (adoption). */
@@ -98,7 +98,7 @@ export class CatalogueService {
         data: {
           orgId: u.orgId, code, nameEn: b.nameEn, nameAr: b.nameAr, specimenType: b.specimenType, container: b.container, volumeMl: b.volumeMl,
           fastingRequired: b.fastingRequired ?? false, prepInstructionsEn: b.prepInstructionsEn, prepInstructionsAr: b.prepInstructionsAr,
-          tatMinutes: b.tatMinutes, price: b.price, sendOut: b.sendOut ?? false, section: b.section ?? "GENERAL", ...(b.reference ?? {}),
+          tatMinutes: b.tatMinutes, ...(b.coordinatedWith ? { coordinatedWith: [...new Set(b.coordinatedWith.map((c) => c.trim().toUpperCase()))] } : {}), price: b.price, sendOut: b.sendOut ?? false, section: b.section ?? "GENERAL", ...(b.reference ?? {}),
         },
       });
       const created: string[] = [];
@@ -116,9 +116,10 @@ export class CatalogueService {
     });
   }
 
-  async updateTest(u: AuthUser, id: string, b: Partial<{ nameEn: string; nameAr: string; specimenType: string; container: string; volumeMl: number; fastingRequired: boolean; prepInstructionsEn: string; prepInstructionsAr: string; tatMinutes: number; active: boolean; sendOut: boolean; price: number; analyteCodes: string[]; section: LabSection; loincCode: string | null }>) {
+  async updateTest(u: AuthUser, id: string, b: Partial<{ nameEn: string; nameAr: string; specimenType: string; container: string; volumeMl: number; fastingRequired: boolean; prepInstructionsEn: string; prepInstructionsAr: string; tatMinutes: number; coordinatedWith: string[]; active: boolean; sendOut: boolean; price: number; analyteCodes: string[]; section: LabSection; loincCode: string | null }>) {
     const cur = await this.getTest(u.orgId, id);
     const { price, analyteCodes, ...rest } = b;
+    if (rest.coordinatedWith) rest.coordinatedWith = [...new Set(rest.coordinatedWith.map((c) => c.trim().toUpperCase()))].filter((c) => c !== cur.code);
     if (cur.referenceItemId && rest.loincCode !== undefined && rest.loincCode !== cur.loincCode) throw new ForbiddenException({ code: "LOINC_LOCKED", message: "The LOINC code of a test from the reference list cannot be changed" });
     if (rest.loincCode) { rest.loincCode = rest.loincCode.trim(); if (!isValidLoincNum(rest.loincCode)) throw new BadRequestException({ code: "BAD_LOINC", message: "Not a valid LOINC code (check digit)" }); }
     return this.prisma.$transaction(async (tx) => {

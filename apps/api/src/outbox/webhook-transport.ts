@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { PARTNER_WEBHOOK_PATH, signWebhook, verifyWebhook } from "@kiorex/contracts";
+import { PARTNER_WEBHOOK_PATH, signControlPlaneRequest, signWebhook, verifyControlPlaneRequest, verifyWebhook } from "@kiorex/contracts";
 import { Inject } from "@nestjs/common";
 import { appConfig } from "../config/app-config";
 import { open } from "../common/secret-box";
@@ -31,7 +31,43 @@ export class WebhookTransport {
   readonly received = new Map<string, { type: string; body: string }>();
   failNext = 0;
 
+  /** Where the product-key (control plane) calls of this tenant go: the tenant's Kiorex base (its KIOREX_BOOKING client), else the origin of KIOREX_FLAGS_URL. */
+  private async kiorexOrigin(orgId?: string): Promise<string | null> {
+    const client = orgId ? await this.prisma.integrationClient.findFirst({ where: { orgId, source: "KIOREX_BOOKING", active: true }, orderBy: { createdAt: "asc" } }) : null;
+    if (client?.kiorexBaseUrl) return client.kiorexBaseUrl.replace(/\/+$/, "");
+    try { return process.env.KIOREX_FLAGS_URL ? new URL(process.env.KIOREX_FLAGS_URL).origin : null; } catch { return null; }
+  }
+
+  /**
+   * LabFacilityRecordUpdated is not a webhook: it is the signed `POST /api/v1/lab/facility-records` call of contracts 1.18.0 (product key `kiorly-lab`, control-plane HMAC).
+   * Without a product key the delivery fails and is retried; it is never dropped silently. Only the event data travels (verification facts, no documents).
+   */
+  private async deliverFacility(d: WebhookDelivery): Promise<WebhookResult> {
+    const key = process.env.KIOREX_PRODUCT_KEY, secret = process.env.KIOREX_PRODUCT_SECRET;
+    if (!key || !secret) return { ok: false, status: 0, error: "KIOREX_PRODUCT_KEY / KIOREX_PRODUCT_SECRET not configured" };
+    const origin = await this.kiorexOrigin(d.orgId);
+    if (!origin) return { ok: false, status: 0, error: "Kiorex base URL not configured" };
+    const body = JSON.stringify((JSON.parse(d.body) as { data: unknown }).data);
+    const path = "/api/v1/lab/facility-records";
+    const signed = signControlPlaneRequest({ productKey: key, productSecret: secret, method: "POST", path, body });
+    const headers = { ...signed.headers, "content-type": "application/json", "X-Kiorly-Event-Id": d.eventId };
+    if (appConfig.kiorexMode() === "real") {
+      try {
+        const res = await fetch(`${origin}${path}`, { method: "POST", headers, body, signal: AbortSignal.timeout(8000) });
+        return { ok: res.ok, status: res.status, error: res.ok ? undefined : `HTTP ${res.status}` };
+      } catch (e) {
+        return { ok: false, status: 0, error: (e as Error).message };
+      }
+    }
+    if (this.failNext > 0) { this.failNext--; return { ok: false, status: 503, error: "mock receiver unavailable" }; }
+    const v = verifyControlPlaneRequest({ headers, method: "POST", path, body, secret } as never);
+    if (!v.ok) return { ok: false, status: 401, error: v.reason };
+    if (!this.received.has(d.eventId)) this.received.set(d.eventId, { type: d.eventType, body });
+    return { ok: true, status: 200 };
+  }
+
   async deliver(d: WebhookDelivery): Promise<WebhookResult> {
+    if (d.eventType === "LabFacilityRecordUpdated") return this.deliverFacility(d);
     const client = d.orgId ? await this.prisma.integrationClient.findFirst({ where: { orgId: d.orgId, source: "KIOREX_BOOKING", active: true }, orderBy: { createdAt: "asc" } }) : null;
     const secret = client?.webhookSecretEnc ? open(client.webhookSecretEnc) : appConfig.kiorexWebhookSecret();
     const url = client?.kiorexBaseUrl ? `${client.kiorexBaseUrl.replace(/\/+$/, "")}${PARTNER_WEBHOOK_PATH.lab}` : appConfig.kiorexWebhookUrl();

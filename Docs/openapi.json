@@ -1954,6 +1954,15 @@
                     "maximum": 9007199254740991,
                     "minimum": 0
                   },
+                  "coordinatedWith": {
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    }
+                  },
                   "price": {
                     "type": "number",
                     "minimum": 0
@@ -2089,6 +2098,15 @@
                     "exclusiveMinimum": true,
                     "maximum": 9007199254740991,
                     "minimum": 0
+                  },
+                  "coordinatedWith": {
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    }
                   },
                   "price": {
                     "type": "number",
@@ -18531,6 +18549,20 @@
     "/api/v1/integration/v1/lab-order-events": {
       "post": {
         "operationId": "ElectronicOrdersIntakeController_intake",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "integration"
+        ]
+      }
+    },
+    "/api/v1/integration/v1/critical-acknowledgements": {
+      "post": {
+        "operationId": "CriticalAcknowledgementIntakeController_intake",
         "parameters": [],
         "responses": {
           "200": {

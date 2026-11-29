@@ -2,6 +2,7 @@ import { Controller, HttpCode, Inject, NotFoundException, Post, Req } from "@nes
 import { ApiTags } from "@nestjs/swagger";
 import { Public } from "../auth/decorators";
 import type { AuthedRequest } from "../auth/auth.types";
+import { CriticalService } from "../modules/critical/critical.service";
 import { ElectronicOrdersService } from "../modules/electronic-orders/electronic-orders.service";
 import { IntegrationAuthService } from "./integration-auth.service";
 
@@ -18,5 +19,18 @@ export class ElectronicOrdersIntakeController {
     const c = await this.auth.authenticate(req);
     if (c.source !== "KIORLY_CLINIC" && c.source !== "KIOREX_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
     return this.svc.receive(c.orgId, `${c.source}:${c.id}`, req.body);
+  }
+}
+
+/** Contracts 1.18.0: Kiorex relays the ordering doctor's acknowledgement of a critical result (LabCriticalAcknowledged). Same client rules as the order intake. */
+@ApiTags("integration")
+@Controller("integration/v1/critical-acknowledgements")
+export class CriticalAcknowledgementIntakeController {
+  constructor(@Inject(IntegrationAuthService) private readonly auth: IntegrationAuthService, @Inject(CriticalService) private readonly critical: CriticalService) {}
+  @Public() @Post() @HttpCode(200)
+  async intake(@Req() req: AuthedRequest & { body: any }) {
+    const c = await this.auth.authenticate(req);
+    if (c.source !== "KIORLY_CLINIC" && c.source !== "KIOREX_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
+    return this.critical.acknowledgeFromIssuer(c.orgId, req.body);
   }
 }

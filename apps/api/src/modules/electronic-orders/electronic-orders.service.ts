@@ -6,6 +6,8 @@ import type { AuthUser } from "../../auth/auth.types";
 import { SIGNATORY_ROLES, signatoryLicenceExpired } from "../../auth/rbac";
 import { AuditService } from "../../audit/audit.service";
 import { PrismaService } from "../../prisma/prisma.service";
+import { OutboxService } from "../../outbox/outbox.service";
+import { eventSource } from "../../common/order-source";
 import { OrderEditService } from "../reception/order-edit.service";
 import { OrdersService } from "../orders/orders.service";
 import { DUPLICATE_WINDOW_MS, diffTests, rootOf, sameTestSet, testKey, trustLabel, verifyIssued, type OrderTest } from "./electronic-orders.logic";
@@ -24,6 +26,7 @@ export class ElectronicOrdersService {
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(OrdersService) private readonly orders: OrdersService,
     @Inject(OrderEditService) private readonly edit: OrderEditService,
+    @Inject(OutboxService) private readonly outbox: OutboxService,
   ) {}
 
   // ------------------------------------------------------------------ intake
@@ -122,6 +125,47 @@ export class ElectronicOrdersService {
     return { duplicate: false as const, cancelled: res };
   }
 
+  // ------------------------------------------------------------------ order creation from an electronic order (contracts 1.18.0 `electronicOrder`)
+  /**
+   * Fail-closed check of an inbound order that names an electronic order. The order must already have been received through the signed intake, its digest must equal the
+   * one the issuer signed, it must be the version named, not expired, cancelled, superseded or rejected, and no other lab order may already use it. Any doubt refuses the order
+   * (nothing is created, nothing chargeable starts). Returns the stored order and the tests it actually orders.
+   */
+  async verifyForIntake(orgId: string, ref: { labOrderId: string; version: number; digestSha256: string }, now = new Date()) {
+    const o = await this.prisma.electronicLabOrder.findUnique({ where: { orgId_labOrderId: { orgId, labOrderId: ref.labOrderId } } });
+    if (!o) throw new UnprocessableEntityException({ code: "ELECTRONIC_ORDER_NOT_RECEIVED", message: "the electronic order was not received from its issuer: the lab cannot verify it" });
+    if (o.version !== ref.version) throw new ConflictException({ code: "ELECTRONIC_ORDER_VERSION_MISMATCH" });
+    if (!o.digestSha256 || o.digestSha256 !== ref.digestSha256) throw new ConflictException({ code: "ELECTRONIC_ORDER_DIGEST_MISMATCH", message: "the order content differs from what the issuer signed" });
+    if (o.status === "REJECTED") throw new UnprocessableEntityException({ code: "ELECTRONIC_ORDER_REJECTED", reason: o.rejectReason });
+    if (o.status === "CANCELLED") throw new ConflictException({ code: "ELECTRONIC_ORDER_CANCELLED" });
+    if (o.status === "SUPERSEDED") throw new ConflictException({ code: "ELECTRONIC_ORDER_SUPERSEDED", supersededByVersion: o.supersededByVersion });
+    if (o.status === "ACCEPTED" || o.status === "FULFILLED" || o.linkedLabOrderId) throw new ConflictException({ code: "ELECTRONIC_ORDER_ALREADY_USED", status: o.status });
+    if (o.status === "EXPIRED" || (o.validUntil && o.validUntil < now)) throw new ConflictException({ code: "ELECTRONIC_ORDER_EXPIRED" });
+    return o;
+  }
+
+  /** Maps the order's tests to this lab's catalogue; every ordered test must map (a test the lab does not offer refuses the order, it is never dropped silently). */
+  async orderedTestCodes(orgId: string, o: { tests: unknown }): Promise<string[]> {
+    const defs = await this.prisma.testDefinition.findMany({ where: { orgId, active: true, archivedAt: null } });
+    const codes: string[] = [], unmatched: string[] = [];
+    for (const t of o.tests as unknown as OrderTest[]) {
+      const hit = defs.find((x) => (t.code && x.code === t.code.toUpperCase()) || (t.loincNum && x.loincCode === t.loincNum));
+      if (hit) codes.push(hit.code); else unmatched.push(testKey(t));
+    }
+    if (unmatched.length) throw new UnprocessableEntityException({ code: "ORDERED_TESTS_NOT_IN_CATALOGUE", unmatched });
+    return [...new Set(codes)];
+  }
+
+  /** After the lab order exists: link both ways, record it, and mark the electronic order accepted. Done in the caller's transaction. */
+  async linkAccepted(tx: Prisma.TransactionClient, orgId: string, electronicId: string, labOrderId: string, via: string) {
+    const lo = await tx.labOrder.update({ where: { id: labOrderId }, data: { electronicOrderId: electronicId } });
+    const eo = await tx.electronicLabOrder.update({ where: { id: electronicId }, data: { status: "ACCEPTED", linkedLabOrderId: labOrderId } });
+    // the issuer learns the lab's order id at once (it resolves later results through it); the same event id as the normal status change of that status, so it is sent once
+    const source = lo.source === "ELECTRONIC_LAB_ORDER" ? { source: eo.issuerKind === "KIORLY_CLINIC" ? ("KIORLY_CLINIC" as const) : ("KIOREX_BOOKING" as const) } : eventSource(lo.source);
+    if (lo.status !== "DRAFT") await this.outbox.enqueue({ orgId, type: "LabOrderStatusChanged", aggregateType: "LabOrder", aggregateId: lo.id, data: { orderId: lo.id, orderNumber: lo.orderNumber, ...source, sourceRef: lo.sourceRef, labOrderId: eo.labOrderId, previousStatus: "DRAFT", nextStatus: lo.status }, eventId: `evt_ordst_${lo.id}_${lo.status}` }, tx);
+    await this.audit.record({ orgId, actorId: null, action: "electronic_order.accepted", entityType: "ElectronicLabOrder", entityId: electronicId, meta: { labOrderId, via } }, tx);
+  }
+
   // ------------------------------------------------------------------ staff
   private expire<T extends { status: string; validUntil: Date | null }>(o: T): T { return o.status === "AVAILABLE" && o.validUntil && o.validUntil < new Date() ? { ...o, status: "EXPIRED" } : o; }
   private view(o: any) {
@@ -162,9 +206,8 @@ export class ElectronicOrdersService {
       collectionType: o.collectionType === "HOME" ? undefined : "IN_LAB",
     });
     await this.prisma.$transaction(async (tx) => {
-      await tx.labOrder.update({ where: { id: order.id }, data: { electronicOrderId: o.id } });
-      await tx.electronicLabOrder.update({ where: { id: o.id }, data: { status: "ACCEPTED", linkedLabOrderId: order.id } });
-      await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "electronic_order.accepted", entityType: "ElectronicLabOrder", entityId: o.id, meta: { labOrderId: order.id, tests: codes.length } }, tx);
+      await this.linkAccepted(tx, u.orgId, o.id, order.id, "DESK");
+      await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "electronic_order.accepted_by_staff", entityType: "ElectronicLabOrder", entityId: o.id, meta: { labOrderId: order.id, tests: codes.length } }, tx);
     });
     return { orderId: order.id, orderNumber: order.orderNumber, electronicOrderId: o.id };
   }

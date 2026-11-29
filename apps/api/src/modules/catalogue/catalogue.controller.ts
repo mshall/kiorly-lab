@@ -19,7 +19,7 @@ const AnalytePatch = AnalyteBody.omit({ code: true }).partial().extend({ formula
 const TestBody = z.object({
   code: z.string().min(1).max(32), nameEn: z.string().min(1), nameAr: z.string().optional(), specimenType: z.string().min(1), container: z.string().optional(),
   volumeMl: num.positive().optional(), fastingRequired: z.boolean().optional(), prepInstructionsEn: z.string().optional(), prepInstructionsAr: z.string().optional(),
-  tatMinutes: z.number().int().positive().optional(), price: num.nonnegative(), sendOut: z.boolean().optional(), analyteCodes: z.array(z.string()).optional(), section: Section.optional(),
+  tatMinutes: z.number().int().positive().optional(), coordinatedWith: z.array(z.string().min(1).max(32)).max(50).optional(), price: num.nonnegative(), sendOut: z.boolean().optional(), analyteCodes: z.array(z.string()).optional(), section: Section.optional(),
 }).strict();
 const LoincCode = z.string().min(3).max(12).regex(/^\d{1,7}-\d$/, "LOINC code like 2345-7");
 const TestPatch = TestBody.omit({ code: true }).partial().extend({ active: z.boolean().optional(), loincCode: LoincCode.nullable().optional() }).strict();

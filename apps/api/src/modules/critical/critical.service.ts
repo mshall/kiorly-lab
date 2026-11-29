@@ -1,4 +1,4 @@
-import { ConflictException, Inject, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import type { LabOrder, Result } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
@@ -6,6 +6,7 @@ import { MessagingAdapter } from "../../adapters/messaging.adapter";
 import { appConfig } from "../../config/app-config";
 import type { Db } from "../../common/db";
 import { OutboxService } from "../../outbox/outbox.service";
+import { validateEvent } from "@kiorex/contracts";
 import { PrismaService } from "../../prisma/prisma.service";
 import { criticalWindowCap } from "../compliance/policy.rules";
 import { OnCallService } from "./on-call.service";
@@ -91,6 +92,34 @@ export class CriticalService implements OnModuleInit, OnModuleDestroy {
       await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "critical.acknowledged", entityType: "CriticalAlert", entityId: id, meta: { late: a.status === "ESCALATED", hasNote: Boolean(readBackNote) } }, tx);
       return out;
     });
+  }
+
+  /**
+   * LabCriticalAcknowledged (contracts 1.18.0): the ordering doctor acknowledged the critical result in the Clinic; Kiorex relays it. Fail safe: the alert must be this
+   * organisation's AND the event must name the same order (the lab order id, or the electronic order it was created from). Anything that does not match is NOT acknowledged
+   * (404) and escalation continues. The event carries no values; the acknowledging doctor's id, channel and time are recorded as the acknowledger. Replays change nothing.
+   */
+  async acknowledgeFromIssuer(orgId: string, env: { eventId?: string; type?: string; data?: Record<string, any> }) {
+    const v = validateEvent("LabCriticalAcknowledged", { aggregateType: "CriticalAlert", aggregateId: String(env.data?.alertId ?? ""), target: "KIOREX", occurredAt: new Date().toISOString(), eventId: "x", ...env, type: "LabCriticalAcknowledged" });
+    if (!v.valid) throw new BadRequestException({ code: "EVENT_CONTRACT_VIOLATION", errors: v.errors });
+    const d = env.data!;
+    if (!d.orderId && !d.labOrderId) throw new BadRequestException({ code: "ORDER_REFERENCE_REQUIRED", message: "the acknowledgement must name the order it is about" });
+    const a = await this.prisma.criticalAlert.findFirst({ where: { id: d.alertId, orgId } });
+    const notFound = () => new NotFoundException({ code: "CRITICAL_ALERT_NOT_FOUND" });
+    if (!a) throw notFound();
+    if (d.orderId && a.orderId !== d.orderId) throw notFound();
+    if (d.labOrderId) {
+      const lo = a.orderId ? await this.prisma.labOrder.findFirst({ where: { id: a.orderId, orgId }, select: { electronicOrderId: true } }) : null;
+      const eo = lo?.electronicOrderId ? await this.prisma.electronicLabOrder.findFirst({ where: { id: lo.electronicOrderId, orgId }, select: { rootOrderId: true } }) : null;
+      if (!eo || eo.rootOrderId !== String(d.labOrderId).replace(/:v\d+$/, "")) throw notFound();
+    }
+    if (a.status === "ACKNOWLEDGED") return { acknowledged: true, duplicate: true };
+    const by = `issuer:${String(d.clinicId).slice(0, 60)}:${String(d.acknowledgedBy.id).slice(0, 60)}`;
+    const at = new Date(d.acknowledgedAt);
+    const won = await this.prisma.criticalAlert.updateMany({ where: { id: a.id, orgId, status: { in: ["OPEN", "ESCALATED"] } }, data: { status: "ACKNOWLEDGED", acknowledgedBy: by, acknowledgedAt: Number.isNaN(at.getTime()) || at.getTime() > Date.now() + 5 * 60_000 ? new Date() : at } });
+    if (won.count === 0) return { acknowledged: true, duplicate: true };
+    await this.audit.record({ orgId, actorId: null, action: "critical.acknowledged_by_issuer", entityType: "CriticalAlert", entityId: a.id, meta: { late: a.status === "ESCALATED", channel: d.channel, role: d.acknowledgedBy.role ?? null, eventId: env.eventId ?? null } });
+    return { acknowledged: true, duplicate: false };
   }
 
   /**

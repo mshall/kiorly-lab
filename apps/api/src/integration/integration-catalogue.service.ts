@@ -58,7 +58,7 @@ export class IntegrationCatalogueService {
     const items: Array<Record<string, unknown>> = [];
     for (const lab of labs) {
       for (const d of tests) {
-        items.push({ labId: lab.id, labName: lab.name, code: d.code, name: d.nameEn, ...(d.nameAr ? { nameAr: d.nameAr } : {}), priceMinor: minor(await this.prices.resolve({ orgId, testId: d.id })), sampleType: d.specimenType, ...(specimenAr(d.specimenType) ? { sampleTypeAr: specimenAr(d.specimenType) } : {}), homeCollection: home, ...(d.prepInstructionsEn ? { preparation: d.prepInstructionsEn } : {}), ...(d.prepInstructionsAr ? { preparationAr: d.prepInstructionsAr } : {}) });
+        items.push({ labId: lab.id, labName: lab.name, code: d.code, name: d.nameEn, ...(d.nameAr ? { nameAr: d.nameAr } : {}), priceMinor: minor(await this.prices.resolve({ orgId, testId: d.id })), sampleType: d.specimenType, ...(specimenAr(d.specimenType) ? { sampleTypeAr: specimenAr(d.specimenType) } : {}), homeCollection: home, ...(d.tatMinutes ? { turnaroundHours: Math.round((d.tatMinutes / 60) * 10) / 10 } : {}), ...(d.coordinatedWith.length ? { coordinatedWith: d.coordinatedWith } : {}), ...(d.prepInstructionsEn ? { preparation: d.prepInstructionsEn } : {}), ...(d.prepInstructionsAr ? { preparationAr: d.prepInstructionsAr } : {}) });
       }
     }
     return { items };

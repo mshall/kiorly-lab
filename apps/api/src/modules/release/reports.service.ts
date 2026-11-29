@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { ucumFor } from "../../common/ucum";
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import type { ReleaseChannel, RevokeReasonCode, RevokeRequestStatus } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
@@ -217,7 +218,7 @@ export class ReportsService {
   }
 
   /** LabStructuredResultsShared (contracts 1.17.0): original value, unit, interval, method and performing lab are preserved; a numeric value is sent as a number, never rounded. */
-  private async enqueueStructured(tx: Db, orgId: string, rv: { id: string; orderId: string; version: number; order: { labId: string; vaultConsentToken: string | null; patient: { id: string; externalId: string | null } } }, releasedAt: Date) {
+  private async enqueueStructured(tx: Db, orgId: string, rv: { id: string; orderId: string; version: number; order: { labId: string; vaultConsentToken: string | null; consentCapturedAt: Date | null; patient: { id: string; externalId: string | null } } }, releasedAt: Date) {
     const [rows, lab, tenant, ver, specs] = await Promise.all([
       tx.result.findMany({ where: { orgId, releasedReportVersionId: rv.id, status: "RELEASED" }, include: { analyte: true, orderItem: { include: { test: true } }, instrument: true }, orderBy: { enteredAt: "asc" } }),
       tx.lab.findUniqueOrThrow({ where: { id: rv.order.labId } }),
@@ -226,13 +227,15 @@ export class ReportsService {
       tx.specimen.findMany({ where: { orderId: rv.orderId, collectedAt: { not: null } }, select: { collectedAt: true }, orderBy: { collectedAt: "asc" }, take: 1 }),
     ]);
     if (!rows.length) return;
+    // contracts 1.18.0: no consent evidence, no event. The release path already requires the KIOREX_VAULT channel and the vault's consent reference; the capture time is the evidence's anchor.
+    if (!rv.order.consentCapturedAt || !rv.order.vaultConsentToken) { await this.audit.record({ orgId, actorId: null, action: "report.structured_not_shared", entityType: "ReportVersion", entityId: rv.id, meta: { reason: "NO_CONSENT_EVIDENCE" } }, tx); return; }
     const items = rows.slice(0, 500).map((r) => {
       const numeric = r.valueNumeric != null;
       const t = r.analyte.valueType;
       return {
         testCode: r.orderItem.test.code.slice(0, 64), ...(r.analyte.loincCode ? { loincNum: r.analyte.loincCode.slice(0, 16) } : r.orderItem.test.loincCode ? { loincNum: r.orderItem.test.loincCode.slice(0, 16) } : {}),
         analyteName: r.analyte.nameEn.slice(0, 200), valueType: numeric ? "NUMERIC" as const : (t === "CHOICE" || t === "SEMI_QUANT") ? "QUALITATIVE" as const : "TEXT" as const,
-        value: numeric ? Number(D(r.valueNumeric!).toString()) : (r.valueText ?? "").slice(0, 2000), ...(r.unit ? { unit: r.unit.slice(0, 40) } : {}),
+        value: numeric ? Number(D(r.valueNumeric!).toString()) : (r.valueText ?? "").slice(0, 2000), ...(r.unit ? { unit: r.unit.slice(0, 40) } : {}), ...(ucumFor(r.unit) ? { ucumUnit: ucumFor(r.unit)! } : {}),
         refLow: r.refLow != null ? Number(D(r.refLow).toString()) : null, refHigh: r.refHigh != null ? Number(D(r.refHigh).toString()) : null, flag: r.flag,
         ...(r.instrument ? { method: (r.instrument.model ?? r.instrument.name).slice(0, 120) } : {}),
       };
@@ -241,6 +244,7 @@ export class ReportsService {
       orgId, type: "LabStructuredResultsShared", aggregateType: "LabReport", aggregateId: rv.id, eventId: `evt_labstruct_${rv.id}`,
       data: {
         reportId: rv.id, orderId: rv.orderId, reportVersion: rv.version, patientRef: rv.order.patient.externalId ?? rv.order.patient.id, consentToken: rv.order.vaultConsentToken,
+        consentEvidence: { capturedAt: rv.order.consentCapturedAt.toISOString(), channel: "KIOREX_VAULT", scope: ["KIOREX_VAULT"] },
         ...(ver ? { verifyRef: ver.ref } : {}), performingLab: { labId: rv.order.labId, name: tenant.name.slice(0, 200), branch: lab.name.slice(0, 200) },
         ...(specs[0]?.collectedAt ? { collectedAt: specs[0].collectedAt.toISOString() } : {}), releasedAt: releasedAt.toISOString(), items,
       },
