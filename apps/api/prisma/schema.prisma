@@ -346,6 +346,8 @@ model Tenant {
   homeBufferBeforeMin       Int             @default(30)
   homeBufferAfterMin        Int             @default(30)
   homeDailyCap              Int?
+  /// ADR-066: maker-checker on report revocation. null = automatic (second signatory when the lab has two or more active signatories, else single with a recorded exception).
+  reportRevokeApproval      RevokeApprovalPolicy?
   createdAt                 DateTime        @default(now())
 
   labs  Lab[]
@@ -701,6 +703,8 @@ model LabOrder {
   cancelReason         String?
   cancelledAt          DateTime?
   cancelledBy          String?
+  /// ADR-066: opaque consent reference issued by the Kiorex vault when the patient agreed to share structured results. Without it LabStructuredResultsShared is never sent.
+  vaultConsentToken    String?
   /// Incremented on every audited edit (OrderRevision).
   revision             Int              @default(0)
   appointmentId        String?
@@ -911,6 +915,8 @@ model Instrument {
   /// sha256 of the instrument API key used by the bridge to post messages.
   apiKeyHash   String?
   active       Boolean           @default(true)
+  /// ADR-067: the compatibility-registry entry this instrument is an instance of (honest validation status lives there).
+  deviceModelId String?
 
   lab      Lab               @relation(fields: [labId], references: [id])
   qcRuns   QcRun[]
@@ -1071,6 +1077,7 @@ model ReportVersion {
   releasedResults Result[]          @relation("ReleasedIn")
   shareLinks      ReportShareLink[]
   verification    ReportVerification?
+  revocationRequests ReportRevocationRequest[]
 
   @@unique([orderId, version])
   @@index([orgId, orderId])
@@ -1098,6 +1105,11 @@ model ReportVerification {
   revokedAt        DateTime?
   revokedBy        String?
   revokedReason    String?
+  /// ADR-066: closed reason (also sent in LabReportRevoked); the free text above stays inside the lab.
+  revokeReasonCode RevokeReasonCode?
+  revokeApprovedBy String?
+  /// True when the revocation was executed by one signatory alone (lab with one signatory, or the single-signatory policy chosen). Recorded, never hidden.
+  revokeException  Boolean         @default(false)
   createdAt        DateTime        @default(now())
 
   reportVersion ReportVersion @relation(fields: [reportVersionId], references: [id])
@@ -1262,8 +1274,18 @@ model AnalyzerMessage {
   error        String?
   resultCount  Int                   @default(0)
   receivedAt   DateTime              @default(now())
+  /// ADR-067: sha256 of the exact raw message. A byte-identical message from the same instrument is a duplicate and is never processed twice.
+  rawHash      String?
+  /// Set when the message arrived through a lab gateway (credential id) and the gateway's own idempotency key.
+  gatewayId    String?
+  idempotencyKey String?
+  duplicateCount Int                 @default(0)
+  lastDuplicateAt DateTime?
 
   instrument Instrument @relation(fields: [instrumentId], references: [id])
+
+  @@unique([instrumentId, rawHash])
+  @@unique([gatewayId, idempotencyKey])
 
   @@index([orgId, instrumentId, receivedAt])
 }
@@ -3170,4 +3192,129 @@ model CatalogueImportRun {
 
   @@index([orgId, createdAt])
   @@index([orgId, fileSha256])
+}
+
+
+enum RevokeReasonCode {
+  WRONG_PATIENT
+  WRONG_DOCUMENT
+  CLERICAL_ERROR
+  OTHER
+}
+
+enum RevokeApprovalPolicy {
+  REQUIRE_SECOND_SIGNATORY
+  SINGLE_SIGNATORY
+}
+
+enum RevokeRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+/// ADR-066 maker-checker for report revocation: a signatory requests, a different authorised signatory approves. Both steps are audited.
+model ReportRevocationRequest {
+  id              String              @id @default(cuid())
+  orgId           String
+  reportVersionId String
+  reasonCode      RevokeReasonCode
+  /// Free text, stays inside the lab (never in an event or the public answer).
+  reason          String
+  status          RevokeRequestStatus @default(PENDING)
+  requestedBy     String
+  requestedAt     DateTime            @default(now())
+  decidedBy       String?
+  decidedAt       DateTime?
+  decisionNote    String?
+
+  reportVersion ReportVersion @relation(fields: [reportVersionId], references: [id])
+
+  @@index([orgId, status])
+  @@index([reportVersionId])
+}
+
+
+enum DeviceValidationStatus {
+  /// Only the built-in simulator or fixture files were used. Says nothing about a real instrument.
+  SIMULATED
+  /// Protocol messages of this model were parsed correctly in a bench test with recorded sample messages; no instrument was connected.
+  PROTOCOL_TESTED
+  /// A named person recorded a test against the physical instrument with evidence. Only this status may be shown as validated.
+  HARDWARE_VALIDATED
+}
+
+enum GatewayStatus {
+  ACTIVE
+  REVOKED
+}
+
+enum UnmatchedStatus {
+  OPEN
+  ASSIGNED
+  DISMISSED
+}
+
+/// ADR-067: compatibility registry of analyzer models a lab uses, with an honest validation status. Nothing is HARDWARE_VALIDATED without evidence and a named validator.
+model DeviceModel {
+  id               String                 @id @default(cuid())
+  orgId            String
+  manufacturer     String
+  model            String
+  protocol         AnalyzerProtocol
+  validationStatus DeviceValidationStatus @default(SIMULATED)
+  /// Reference to the validation record (document id, report number). Required for HARDWARE_VALIDATED.
+  evidenceRef      String?
+  validatedBy      String?
+  validatedAt      DateTime?
+  notes            String?
+  createdBy        String
+  createdAt        DateTime               @default(now())
+
+  @@unique([orgId, manufacturer, model])
+  @@index([orgId])
+}
+
+/// ADR-067: a credential for the outbound-only Lab Gateway agent. Only hashes are stored; the key is shown once. A rotation keeps the previous key valid for a short grace window.
+model LabGateway {
+  id                   String        @id @default(cuid())
+  orgId                String
+  labId                String
+  name                 String
+  /// First characters of the key, to recognise it in the list. Not secret.
+  keyPrefix            String
+  keyHash              String
+  expiresAt            DateTime
+  previousKeyHash      String?
+  previousKeyExpiresAt DateTime?
+  status               GatewayStatus @default(ACTIVE)
+  lastSeenAt           DateTime?
+  rotatedAt            DateTime?
+  revokedAt            DateTime?
+  createdBy            String
+  createdAt            DateTime      @default(now())
+
+  @@index([orgId, labId])
+}
+
+/// ADR-067: an analyzer observation whose specimen barcode matched nothing. Never dropped: a person assigns it to a specimen (audited) or dismisses it with a reason.
+model UnmatchedResult {
+  id                 String          @id @default(cuid())
+  orgId              String
+  instrumentId       String
+  messageId          String
+  specimenBarcode    String
+  testCode           String
+  valueNumeric       Decimal?        @db.Decimal(14, 5)
+  valueText          String?
+  unit               String?
+  status             UnmatchedStatus @default(OPEN)
+  assignedSpecimenId String?
+  resolvedBy         String?
+  resolvedAt         DateTime?
+  resolutionNote     String?
+  createdAt          DateTime        @default(now())
+
+  @@index([orgId, status])
 }

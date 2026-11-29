@@ -25,10 +25,10 @@ export const OrderBody = z.object({
   testCodes: z.array(z.string()).optional(), packageCodes: z.array(z.string()).optional(),
   source: z.enum(["WALK_IN", "REFERRING_DOCTOR"]).optional(), referringDoctorName: z.string().optional(), referringDoctorRef: z.string().optional(), referringDoctorPhone: z.string().optional(), referrerId: z.string().optional(), clinicalInfo: z.string().max(1000).optional(), icdCodes: z.array(z.string().regex(/^[A-Z]\d{2}(\.\d{1,4})?$/)).max(10).optional(), fastingConfirmed: z.boolean().optional(),
   priority: z.enum(["ROUTINE", "URGENT", "STAT"]).optional(), collectionType: z.enum(["IN_LAB", "HOME"]).optional(), b2bAccountId: z.string().optional(),
-  identifiersChecked: z.array(z.string()).optional(), consentChannels: Channels.optional(), homeCollection: HomeBody.optional(), accession: z.enum(["AUTO", "DEFER"]).optional(),
+  identifiersChecked: z.array(z.string()).optional(), consentChannels: Channels.optional(), vaultConsentToken: z.string().min(8).max(512).optional(), homeCollection: HomeBody.optional(), accession: z.enum(["AUTO", "DEFER"]).optional(),
 }).strict();
 const Identity = z.object({ identifiersChecked: z.array(z.string()).min(2) }).strict();
-const Consent = z.object({ channels: Channels }).strict();
+const Consent = z.object({ channels: Channels, vaultConsentToken: z.string().min(8).max(512).optional() }).strict();
 const Cancel = z.object({ reason: z.string().max(300).optional() }).strict();
 const Assign = z.object({ phlebotomistId: z.string(), routeSequence: z.number().int().min(1).optional() }).strict();
 const Route = z.object({ date: z.string(), phlebotomistId: z.string(), start: z.object({ lat: z.number(), lng: z.number() }).optional() }).strict();
@@ -55,7 +55,7 @@ export class OrdersController {
   @ZBody(OrderBody) async create(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof OrderBody>) { const { order } = await this.orders.create(u, b); return this.orders.get(u.orgId, order.id, u); }
   @Get("orders/:id") @Perm("orders.read") get(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.orders.get(u.orgId, id, u); }
   @Post("orders/:id/verify-identity") @Perm("orders.create") @ZBody(Identity) verify(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Identity>) { return this.orders.verifyIdentity(u, id, b.identifiersChecked); }
-  @Put("orders/:id/consent") @Perm("orders.create") @ZBody(Consent) consent(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Consent>) { return this.orders.setConsent(u, id, b.channels); }
+  @Put("orders/:id/consent") @Perm("orders.create") @ZBody(Consent) consent(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Consent>) { return this.orders.setConsent(u, id, b.channels, b.vaultConsentToken); }
   @Post("orders/:id/cancel") @Perm("orders.cancel") @ZBody(Cancel) cancel(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Cancel>) { return this.orders.cancel(u, id, b.reason); }
 
   // ---- home collection (flag lab.home_collection + PRO plan)

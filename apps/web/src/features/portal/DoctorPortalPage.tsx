@@ -91,8 +91,8 @@ export function VerifyReportPage() {
   const d = q.data;
   const statusText = !d ? "" : d.status === "REVOKED" ? t("portal.verifyRevoked") : d.status === "INTEGRITY_FAILED" ? t("portal.verifyIntegrityFailed") : d.status === "SUPERSEDED" ? t("portal.verifySuperseded", { v: d.latestVersion }) : t("portal.verifyOk");
   return (
-    <div className="mx-auto grid min-h-screen max-w-md place-items-center p-6">
-      <Surface className="w-full space-y-3 p-6 text-center">
+    <div className="mx-auto grid min-h-screen w-full max-w-md place-items-center p-4 sm:p-6">
+      <Surface className="w-full min-w-0 space-y-3 p-4 text-center sm:p-6">
         <KiorlyBrandLockup height={34} className="flex flex-col items-center" />
         {!id ? (
           <form className="space-y-2 text-start" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) nav(`/verify/${encodeURIComponent(typed.trim())}`); }}>
@@ -103,7 +103,7 @@ export function VerifyReportPage() {
           </form>
         ) : q.isLoading ? <Skeleton className="h-24" /> : q.isError ? <EmptyState tone="error" title={err?.status === 429 ? t("portal.verifyDocRateLimited") : t("portal.verifyCodeInvalid")} /> : (
           <>
-            <Badge tone={STATUS_TONE[d.status] ?? "warn"} className="text-sm" role="status">{statusText}</Badge>
+            <Badge tone={STATUS_TONE[d.status] ?? "warn"} className="h-auto max-w-full whitespace-normal py-1 text-center text-sm" role="status">{statusText}</Badge>
             <dl className="space-y-1 text-sm"><div><dt className="inline text-muted-foreground">{t("portal.lab")}: </dt><dd className="inline font-medium" dir="auto">{d.lab}</dd></div><div><dt className="inline text-muted-foreground">{t("order.version")}: </dt><dd className="inline font-medium">{d.version}</dd></div></dl>
             <p className="text-xs text-muted-foreground">{t(`portal.verifyAssurance_${d.assurance}`)}</p>
             {d.integrity === "KEY_UNAVAILABLE" ? <p className="text-xs text-muted-foreground">{t("portal.verifyKeyUnavailable")}</p> : null}
@@ -111,7 +111,7 @@ export function VerifyReportPage() {
               <div className="space-y-1 border-t pt-3 text-start">
                 <p className="text-sm font-medium">{t("portal.verifyDocTitle")}</p>
                 <p className="text-xs text-muted-foreground">{t("portal.verifyDocHelp")}</p>
-                <input type="file" accept="application/pdf" aria-label={t("portal.verifyDocTitle")} onChange={(e) => void check(e.target.files?.[0])} disabled={doc.busy} />
+                <input type="file" accept="application/pdf" className="block w-full min-w-0 max-w-full text-sm" aria-label={t("portal.verifyDocTitle")} onChange={(e) => void check(e.target.files?.[0])} disabled={doc.busy} />
                 {doc.ok === true ? <Badge tone="ok" role="status">{t("portal.verifyDocMatch")}</Badge> : null}
                 {doc.ok === false ? <Badge tone="crit" role="alert">{t("portal.verifyDocMismatch")}</Badge> : null}
                 {doc.error ? <p className="text-xs text-destructive" role="alert">{doc.error}</p> : null}

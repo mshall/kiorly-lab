@@ -66,6 +66,8 @@ export interface CreateOrderInput {
   b2bAccountId?: string;
   identifiersChecked?: string[];
   consentChannels?: ReleaseChannel[];
+  /** ADR-066: opaque consent reference from the Kiorex vault; required before structured results are shared there. */
+  vaultConsentToken?: string;
   homeCollection?: HomeCollectionInput;
   nurseCollection?: NurseCollectionInput;
   /** DEFER: create the order without specimens; accession later (e.g. pre-printed accession labels, KLSPC01). */
@@ -203,7 +205,7 @@ export class OrdersService {
         orgId, labId, patientId: patient.id, source, sourceRef: input.sourceRef, status: "AWAITING_COLLECTION", orderNumber,
         identityVerified, identifiersChecked: identityVerified ? [...new Set(checked)] : [],
         referringDoctorName: referrer?.name ?? input.referringDoctorName, referringDoctorRef: input.referringDoctorRef, referringDoctorPhone: referrer?.phone ?? input.referringDoctorPhone, referrerId: referrer?.id, clinicalInfo: input.clinicalInfo, icdCodes: [...new Set(input.icdCodes ?? [])], fastingConfirmed: input.fastingConfirmed,
-        consentShareChannels: consent, consentCapturedAt: consent.length ? new Date() : null,
+        consentShareChannels: consent, consentCapturedAt: consent.length ? new Date() : null, vaultConsentToken: consent.includes("KIOREX_VAULT") ? (input.vaultConsentToken ?? null) : null,
         priority: input.priority ?? "ROUTINE", collectionType: source === "KIORLY_NURSE" ? "NURSE_VISIT" : (input.collectionType ?? "IN_LAB"), b2bAccountId: input.b2bAccountId, createdBy: actor.staffId,
         items: { create: items.map((i) => ({ testId: i.test.id, price: i.price, packageCode: i.packageCode })) },
       },
@@ -287,11 +289,11 @@ export class OrdersService {
   }
 
   /** KLORD03 / safety.lab.consent_enforcement: result-sharing consent per release channel (wording is NEEDS_HUMAN NH-LB-007). */
-  async setConsent(u: AuthUser, orderId: string, channels: ReleaseChannel[]) {
+  async setConsent(u: AuthUser, orderId: string, channels: ReleaseChannel[], vaultConsentToken?: string) {
     const o = await this.prisma.labOrder.findFirst({ where: { id: orderId, orgId: u.orgId } });
     if (!o) throw new NotFoundException({ code: "ORDER_NOT_FOUND" });
     await this.prisma.$transaction(async (tx) => {
-      await tx.labOrder.update({ where: { id: orderId }, data: { consentShareChannels: [...new Set(channels)], consentCapturedAt: new Date() } });
+      await tx.labOrder.update({ where: { id: orderId }, data: { consentShareChannels: [...new Set(channels)], consentCapturedAt: new Date(), vaultConsentToken: channels.includes("KIOREX_VAULT") ? (vaultConsentToken ?? o.vaultConsentToken) : null } });
       await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "order.consent", entityType: "LabOrder", entityId: orderId, meta: { channels } }, tx);
     });
     return this.get(u.orgId, orderId, u);

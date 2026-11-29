@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-import type { ReleaseChannel } from "../../generated/prisma/client";
+import type { ReleaseChannel, RevokeReasonCode, RevokeRequestStatus } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { SIGNATORY_ROLES } from "../../auth/rbac";
 import { AuditService } from "../../audit/audit.service";
@@ -17,6 +17,7 @@ import { renderReportPdf, type ReportModel } from "./report-pdf";
 import { DeliveryService } from "./delivery.service";
 import { TemplatesService } from "./templates.service";
 import { creditLinkOnce } from "../growth/acquisition-fact";
+import { resolveRevokePolicy } from "./revoke-policy";
 import { attest, attestationMatches, formatShortCode, isVerificationRef, newShortCode, newVerificationRef, normalizeShortCode, sameSha256, type AttestationInput, type VerificationStatus } from "./report-verification";
 
 /** Contract enum (kiorex-contracts LabResultReleased.channels) for each internal release channel. */
@@ -183,6 +184,11 @@ export class ReportsService {
         },
         tx,
       );
+      // 3b) ADR-066: structured results travel ONLY to a consenting vault: the order consents to KIOREX_VAULT, a released vault record exists and the vault issued a consent reference
+      if (allChannels.includes("KIOREX_VAULT") && rv.order.consentShareChannels.includes("KIOREX_VAULT")) {
+        if (rv.order.vaultConsentToken) await this.enqueueStructured(tx, u.orgId, rv, now);
+        else await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "report.structured_not_shared", entityType: "ReportVersion", entityId: rv.id, meta: { reason: "NO_VAULT_CONSENT_TOKEN" } }, tx);
+      }
       if (rv.version > 1) {
         await this.outbox.enqueue({ orgId: u.orgId, type: "LabReportCorrected", aggregateType: "LabReport", aggregateId: rv.id, data: { reportId: rv.id, orderId: rv.orderId, reportVersion: rv.version }, eventId: `evt_labcorr_${rv.id}` }, tx);
       }
@@ -202,6 +208,37 @@ export class ReportsService {
     // referrer delivery preferences (consent-checked, best effort: never fails the release)
     await this.delivery.autoDeliverToReferrer(u, rv.id);
     return out;
+  }
+
+  /** LabStructuredResultsShared (contracts 1.17.0): original value, unit, interval, method and performing lab are preserved; a numeric value is sent as a number, never rounded. */
+  private async enqueueStructured(tx: Db, orgId: string, rv: { id: string; orderId: string; version: number; order: { labId: string; vaultConsentToken: string | null; patient: { id: string; externalId: string | null } } }, releasedAt: Date) {
+    const [rows, lab, tenant, ver, specs] = await Promise.all([
+      tx.result.findMany({ where: { orgId, releasedReportVersionId: rv.id, status: "RELEASED" }, include: { analyte: true, orderItem: { include: { test: true } }, instrument: true }, orderBy: { enteredAt: "asc" } }),
+      tx.lab.findUniqueOrThrow({ where: { id: rv.order.labId } }),
+      tx.tenant.findUniqueOrThrow({ where: { id: orgId }, select: { name: true } }),
+      tx.reportVerification.findUnique({ where: { reportVersionId: rv.id }, select: { ref: true } }),
+      tx.specimen.findMany({ where: { orderId: rv.orderId, collectedAt: { not: null } }, select: { collectedAt: true }, orderBy: { collectedAt: "asc" }, take: 1 }),
+    ]);
+    if (!rows.length) return;
+    const items = rows.slice(0, 500).map((r) => {
+      const numeric = r.valueNumeric != null;
+      const t = r.analyte.valueType;
+      return {
+        testCode: r.orderItem.test.code.slice(0, 64), ...(r.analyte.loincCode ? { loincNum: r.analyte.loincCode.slice(0, 16) } : r.orderItem.test.loincCode ? { loincNum: r.orderItem.test.loincCode.slice(0, 16) } : {}),
+        analyteName: r.analyte.nameEn.slice(0, 200), valueType: numeric ? "NUMERIC" as const : (t === "CHOICE" || t === "SEMI_QUANT") ? "QUALITATIVE" as const : "TEXT" as const,
+        value: numeric ? Number(D(r.valueNumeric!).toString()) : (r.valueText ?? "").slice(0, 2000), ...(r.unit ? { unit: r.unit.slice(0, 40) } : {}),
+        refLow: r.refLow != null ? Number(D(r.refLow).toString()) : null, refHigh: r.refHigh != null ? Number(D(r.refHigh).toString()) : null, flag: r.flag,
+        ...(r.instrument ? { method: (r.instrument.model ?? r.instrument.name).slice(0, 120) } : {}),
+      };
+    });
+    await this.outbox.enqueue({
+      orgId, type: "LabStructuredResultsShared", aggregateType: "LabReport", aggregateId: rv.id, eventId: `evt_labstruct_${rv.id}`,
+      data: {
+        reportId: rv.id, orderId: rv.orderId, reportVersion: rv.version, patientRef: rv.order.patient.externalId ?? rv.order.patient.id, consentToken: rv.order.vaultConsentToken,
+        ...(ver ? { verifyRef: ver.ref } : {}), performingLab: { labId: rv.order.labId, name: tenant.name.slice(0, 200), branch: lab.name.slice(0, 200) },
+        ...(specs[0]?.collectedAt ? { collectedAt: specs[0].collectedAt.toISOString() } : {}), releasedAt: releasedAt.toISOString(), items,
+      },
+    }, tx);
   }
 
   // ------------------------------------------------ public verification (ADR-064)
@@ -272,24 +309,102 @@ export class ReportsService {
 
   /**
    * Revokes a signed report version: public verification answers REVOKED, its patient links stop working, release and delivery are refused. The signed PDF and
-   * the version row are kept (nothing is deleted); the lab follows with the normal correction workflow. Authorised signatory only, reason required, audited.
+   * the version row are kept (nothing is deleted); the lab follows with the normal correction workflow. Authorised signatory only, closed reason code plus
+   * free-text reason (the text stays inside the lab). ADR-066 maker-checker: with two or more active signatories (or the policy set) this creates a request that a
+   * DIFFERENT authorised signatory must approve; with one signatory it revokes at once and records the exception. Both steps are audited.
    * A version signed before ADR-064 gets its handle created here, already revoked, so the legacy QR also answers REVOKED.
    */
-  async revoke(u: AuthUser, reportId: string, reason: string) {
-    if (!SIGNATORY_ROLES.includes(u.role) || !u.signatoryLicenceNo) throw new ForbiddenException({ code: "NOT_AUTHORIZED_SIGNATORY" });
+  async revoke(u: AuthUser, reportId: string, reason: string, reasonCode: RevokeReasonCode = "OTHER") {
+    this.assertSignatory(u);
     const why = reason.trim();
     if (why.length < 10 || why.length > 500) throw new BadRequestException({ code: "REVOKE_REASON_REQUIRED", message: "a reason of 10 to 500 characters is required" });
     const rv = await this.prisma.reportVersion.findFirst({ where: { id: reportId, orgId: u.orgId }, include: { verification: true } });
     if (!rv) throw new NotFoundException({ code: "REPORT_NOT_FOUND" });
     if (rv.verification?.revokedAt) throw new ConflictException({ code: "ALREADY_REVOKED" });
-    const now = new Date();
+    const policy = await this.revokePolicy(u.orgId);
+    if (policy.mode === "SINGLE") {
+      await this.prisma.$transaction((tx) => this.executeRevoke(tx, u, rv, { reason: why, reasonCode, approvedBy: null, exception: policy.exception, exceptionCode: policy.exceptionCode }));
+      return { status: "REVOKED" as const, exception: policy.exception, ...(await this.verificationOf(u.orgId, reportId)) };
+    }
+    try {
+      const req = await this.prisma.$transaction(async (tx) => {
+        const r = await tx.reportRevocationRequest.create({ data: { orgId: u.orgId, reportVersionId: rv.id, reasonCode, reason: why, requestedBy: u.staffId } });
+        await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "report.revoke_requested", entityType: "ReportVersion", entityId: rv.id, meta: { requestId: r.id, version: rv.version, reasonCode } }, tx);
+        return r;
+      });
+      return { status: "PENDING_APPROVAL" as const, requestId: req.id, reasonCode, requestedBy: u.staffId, needsDifferentSignatory: true };
+    } catch (e) {
+      if ((e as { code?: string }).code === "P2002") throw new ConflictException({ code: "REVOKE_ALREADY_REQUESTED" });
+      throw e;
+    }
+  }
+
+  private assertSignatory(u: AuthUser) {
+    if (!SIGNATORY_ROLES.includes(u.role) || !u.signatoryLicenceNo) throw new ForbiddenException({ code: "NOT_AUTHORIZED_SIGNATORY" });
+  }
+
+  async revokePolicy(orgId: string) {
+    const [t, n] = await Promise.all([
+      this.prisma.tenant.findUniqueOrThrow({ where: { id: orgId }, select: { reportRevokeApproval: true } }),
+      this.prisma.staffUser.count({ where: { orgId, active: true, role: { in: [...SIGNATORY_ROLES] }, signatoryLicenceNo: { not: null } } }),
+    ]);
+    return { ...resolveRevokePolicy(t.reportRevokeApproval, n), activeSignatories: n, setting: t.reportRevokeApproval };
+  }
+
+  async listRevocations(orgId: string, status?: RevokeRequestStatus) {
+    return this.prisma.reportRevocationRequest.findMany({ where: { orgId, ...(status ? { status } : {}) }, orderBy: { requestedAt: "desc" }, take: 200 });
+  }
+
+  /** Second authorised signatory approves: the revocation is executed in the same transaction. The requester can never approve (also a database check). */
+  async approveRevocation(u: AuthUser, requestId: string) {
+    this.assertSignatory(u);
+    const req = await this.prisma.reportRevocationRequest.findFirst({ where: { id: requestId, orgId: u.orgId } });
+    if (!req) throw new NotFoundException({ code: "REVOCATION_REQUEST_NOT_FOUND" });
+    if (req.status !== "PENDING") throw new ConflictException({ code: "REVOCATION_REQUEST_NOT_PENDING", status: req.status });
+    if (req.requestedBy === u.staffId) throw new ForbiddenException({ code: "SECOND_SIGNATORY_REQUIRED", message: "a different authorised signatory must approve" });
+    const rv = await this.prisma.reportVersion.findFirstOrThrow({ where: { id: req.reportVersionId, orgId: u.orgId }, include: { verification: true } });
+    if (rv.verification?.revokedAt) throw new ConflictException({ code: "ALREADY_REVOKED" });
     await this.prisma.$transaction(async (tx) => {
-      if (rv.verification) await tx.reportVerification.update({ where: { id: rv.verification.id }, data: { revokedAt: now, revokedBy: u.staffId, revokedReason: why } });
-      else await tx.reportVerification.create({ data: { orgId: u.orgId, reportVersionId: rv.id, ref: newVerificationRef(), shortCode: newShortCode(), assurance: "HASH_ONLY", revokedAt: now, revokedBy: u.staffId, revokedReason: why } });
-      const links = await tx.reportShareLink.updateMany({ where: { reportVersionId: rv.id, revokedAt: null }, data: { revokedAt: now } });
-      await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "report.revoke", entityType: "ReportVersion", entityId: rv.id, meta: { version: rv.version, linksRevoked: links.count, legacy: !rv.verification } }, tx);
+      await tx.reportRevocationRequest.update({ where: { id: req.id }, data: { status: "APPROVED", decidedBy: u.staffId, decidedAt: new Date() } });
+      await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "report.revoke_approved", entityType: "ReportVersion", entityId: rv.id, meta: { requestId: req.id, requestedBy: req.requestedBy, version: rv.version } }, tx);
+      await this.executeRevoke(tx, u, rv, { reason: req.reason, reasonCode: req.reasonCode, approvedBy: u.staffId, exception: false, exceptionCode: null, requestedBy: req.requestedBy });
     });
-    return this.verificationOf(u.orgId, reportId);
+    return { status: "REVOKED" as const, ...(await this.verificationOf(u.orgId, rv.id)) };
+  }
+
+  /** Another signatory rejects, or the requester withdraws. Nothing is revoked. */
+  async declineRevocation(u: AuthUser, requestId: string, note: string | undefined) {
+    this.assertSignatory(u);
+    const req = await this.prisma.reportRevocationRequest.findFirst({ where: { id: requestId, orgId: u.orgId } });
+    if (!req) throw new NotFoundException({ code: "REVOCATION_REQUEST_NOT_FOUND" });
+    if (req.status !== "PENDING") throw new ConflictException({ code: "REVOCATION_REQUEST_NOT_PENDING", status: req.status });
+    const status: RevokeRequestStatus = req.requestedBy === u.staffId ? "CANCELLED" : "REJECTED";
+    await this.prisma.$transaction(async (tx) => {
+      await tx.reportRevocationRequest.update({ where: { id: req.id }, data: { status, decidedBy: u.staffId, decidedAt: new Date(), decisionNote: note?.slice(0, 500) ?? null } });
+      await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: status === "CANCELLED" ? "report.revoke_cancelled" : "report.revoke_rejected", entityType: "ReportVersion", entityId: req.reportVersionId, meta: { requestId: req.id } }, tx);
+    });
+    return { requestId: req.id, status };
+  }
+
+  /** The one place a revocation is written (single and two-person paths): verification row, share links, audit, and the LabReportRevoked event (integrated tenants only). */
+  private async executeRevoke(
+    tx: Db,
+    u: AuthUser,
+    rv: { id: string; orderId: string; version: number; verification: { id: string } | null; orgId: string },
+    x: { reason: string; reasonCode: RevokeReasonCode; approvedBy: string | null; exception: boolean; exceptionCode: string | null; requestedBy?: string },
+  ) {
+    const now = new Date();
+    const extra = { revokeReasonCode: x.reasonCode, revokeApprovedBy: x.approvedBy, revokeException: x.exception };
+    if (rv.verification) await tx.reportVerification.update({ where: { id: rv.verification.id }, data: { revokedAt: now, revokedBy: x.requestedBy ?? u.staffId, revokedReason: x.reason, ...extra } });
+    else await tx.reportVerification.create({ data: { orgId: u.orgId, reportVersionId: rv.id, ref: newVerificationRef(), shortCode: newShortCode(), assurance: "HASH_ONLY", revokedAt: now, revokedBy: x.requestedBy ?? u.staffId, revokedReason: x.reason, ...extra } });
+    const links = await tx.reportShareLink.updateMany({ where: { reportVersionId: rv.id, revokedAt: null }, data: { revokedAt: now } });
+    await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "report.revoke", entityType: "ReportVersion", entityId: rv.id, meta: { version: rv.version, linksRevoked: links.count, legacy: !rv.verification, reasonCode: x.reasonCode, twoPerson: Boolean(x.approvedBy), exception: x.exception, exceptionCode: x.exceptionCode } }, tx);
+    const order = await tx.labOrder.findUniqueOrThrow({ where: { id: rv.orderId }, include: { patient: { select: { id: true, externalId: true } } } });
+    await this.outbox.enqueue(
+      { orgId: u.orgId, type: "LabReportRevoked", aggregateType: "LabReport", aggregateId: rv.id, eventId: `evt_labrevoke_${rv.id}`,
+        data: { reportId: rv.id, orderId: rv.orderId, labId: order.labId, patientRef: order.patient.externalId ?? order.patient.id, reportVersion: rv.version, reasonCode: x.reasonCode, revokedAt: now.toISOString() } },
+      tx,
+    );
   }
 
   // ----------------------------------------------------------------- reads

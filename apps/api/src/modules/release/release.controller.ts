@@ -15,7 +15,8 @@ const Deliver = z.object({ recipient: z.enum(["PATIENT", "REFERRER"]), channels:
 const Template = z.object({ name: z.string().min(2).max(80), labId: z.string().nullable().optional(), language: z.enum(["AR", "EN", "BILINGUAL"]).optional(), headerTitle: z.string().max(120).nullable().optional(), headerSubtitle: z.string().max(240).nullable().optional(), footerText: z.string().max(400).nullable().optional(), accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), showQr: z.boolean().optional(), showRanges: z.boolean().optional() }).strict();
 const TemplatePatch = Template.omit({ name: true }).partial().extend({ name: z.string().min(2).max(80).optional() }).strict();
 const Logo = z.object({ imageBase64: z.string().min(20) }).strict();
-const Revoke = z.object({ reason: z.string().min(10).max(500) }).strict();
+const Revoke = z.object({ reason: z.string().min(10).max(500), reasonCode: z.enum(["WRONG_PATIENT", "WRONG_DOCUMENT", "CLERICAL_ERROR", "OTHER"]).default("OTHER") }).strict();
+const Decline = z.object({ note: z.string().max(500).optional() }).strict();
 const DocCheck = z.object({ sha256: z.string().regex(/^[0-9a-fA-F]{64}$/) }).strict();
 const Verify = z.object({ otp: z.string().regex(/^\d{6}$/) }).strict();
 
@@ -56,7 +57,11 @@ export class ReleaseController {
   @Public() @Post("public/verify/ref/:ref/document") @Header("Cache-Control", "no-store") @ZBody(DocCheck) async verifyDoc(@Req() req: Request, @Param("ref") ref: string, @Body() b: z.infer<typeof DocCheck>) { await this.throttle(req); return this.reports.checkDocument(ref, b.sha256); }
   @Public() @Get("public/verify/:reportId") @Header("Cache-Control", "no-store") async verify(@Req() req: Request, @Param("reportId") id: string) { await this.throttle(req); return this.reports.verifyPublic(id); }
   @ApiBearerAuth() @Get("reports/:id/verification") @Perm("reports.read") verification(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.reports.verificationOf(u.orgId, id); }
-  @ApiBearerAuth() @Post("reports/:id/revoke") @Perm("reports.sign") @ZBody(Revoke) revoke(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Revoke>) { return this.reports.revoke(u, id, b.reason); }
+  @ApiBearerAuth() @Post("reports/:id/revoke") @Perm("reports.sign") @ZBody(Revoke) revoke(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Revoke>) { return this.reports.revoke(u, id, b.reason, b.reasonCode); }
+  @ApiBearerAuth() @Get("report-revocations") @Perm("reports.read") revocations(@CurrentUser() u: AuthUser, @Query("status") status?: string) { return this.reports.listRevocations(u.orgId, ["PENDING", "APPROVED", "REJECTED", "CANCELLED"].includes(status ?? "") ? (status as "PENDING") : undefined); }
+  @ApiBearerAuth() @Get("report-revocations/policy") @Perm("reports.read") revokePolicy(@CurrentUser() u: AuthUser) { return this.reports.revokePolicy(u.orgId); }
+  @ApiBearerAuth() @Post("report-revocations/:id/approve") @Perm("reports.sign") approveRevocation(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.reports.approveRevocation(u, id); }
+  @ApiBearerAuth() @Post("report-revocations/:id/decline") @Perm("reports.sign") @ZBody(Decline) declineRevocation(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Decline>) { return this.reports.declineRevocation(u, id, b.note); }
 
   @ApiBearerAuth() @Get("release-queue") @Perm("reports.read") queue(@CurrentUser() u: AuthUser) { return this.reports.releaseQueue(u.orgId); }
   @ApiBearerAuth() @Get("orders/:orderId/report-readiness") @Perm("reports.read") async readiness(@CurrentUser() u: AuthUser, @Param("orderId") id: string) { const r = await this.reports.readiness(u.orgId, id); return { ready: r.ready, blockers: r.blockers }; }
