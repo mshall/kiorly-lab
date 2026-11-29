@@ -78,6 +78,8 @@ enum OrderSource {
   KIORLY_NURSE
   /// An accepted electronic lab order (contracts 1.17.0): issued by a verified practitioner, distinct from patient self-booking.
   ELECTRONIC_LAB_ORDER
+  /// A booking made through the laboratory's own storefront (white-label). Never marketplace business, never commissionable.
+  STOREFRONT
   /// An order created at a receiving laboratory from a Lab Network referral (L-P1-5).
   NETWORK_REFERRAL
 }
@@ -257,6 +259,8 @@ enum NotificationChannel {
 }
 
 enum NotificationPurpose {
+  /// A staff reply in the conversation inbox.
+  CONVERSATION
   CRITICAL_ALERT
   CRITICAL_ESCALATION
   RESULT_READY
@@ -365,6 +369,8 @@ model Tenant {
   b2bReferralEnabled        Boolean         @default(false)
   /// null = the switches were never touched: a connected tenant behaves as before (marketplace on), a standalone one has everything off.
   participationSetAt        DateTime?
+  /// AI-assist helpers (deterministic suggestions for humans). Off by default and also off unless the platform kill switch AI_ASSIST_ENABLED=true is set.
+  aiAssistEnabled           Boolean         @default(false)
   createdAt                 DateTime        @default(now())
 
   labs  Lab[]
@@ -2441,6 +2447,9 @@ enum InventoryLotStatus {
 }
 
 enum MovementType {
+  RETURN_TO_SUPPLIER
+  TRANSFER_OUT
+  TRANSFER_IN
   RECEIPT
   CONSUMPTION
   ADJUSTMENT
@@ -2495,6 +2504,8 @@ model InventoryItem {
   storageTemp  String?
   /// Weighted average cost per stock unit (updated at each receipt) and the last paid cost.
   avgUnitCost  Decimal           @default(0) @db.Decimal(14, 4)
+  /// Days a reagent stays usable once opened (manufacturer stability). null = not tracked.
+  openedStabilityDays Int?
   lastUnitCost Decimal?          @db.Decimal(14, 4)
   active       Boolean           @default(true)
   createdAt    DateTime          @default(now())
@@ -2520,6 +2531,11 @@ model InventoryLot {
   location    String?
   status      InventoryLotStatus @default(ACTIVE)
   receivedAt  DateTime           @default(now())
+  /// Opened-reagent stability: when the lot was opened and the label expiry before opening (expiryDate is pulled forward, never pushed back).
+  openedAt    DateTime?
+  originalExpiryDate DateTime?   @db.Date
+  quarantineReason String?
+  statusBeforeQuarantine InventoryLotStatus?
 
   item InventoryItem @relation(fields: [itemId], references: [id])
 
@@ -3971,4 +3987,311 @@ model NetworkDispute {
   invoice NetworkInvoice @relation(fields: [invoiceId], references: [id])
 
   @@index([invoiceId, status])
+}
+
+
+enum RecallStatus {
+  OPEN
+  CLOSED
+}
+
+enum TransferStatus {
+  IN_TRANSIT
+  RECEIVED
+  CANCELLED
+}
+
+enum SupplierReturnStatus {
+  RETURNED
+  CREDITED
+}
+
+enum AuditStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum FindingSeverity {
+  MAJOR
+  MINOR
+  OBSERVATION
+}
+
+enum CompetencyResult {
+  COMPETENT
+  NOT_YET_COMPETENT
+}
+
+enum EvidenceStatus {
+  CURRENT
+  EXPIRED
+  MISSING
+}
+
+enum ExportFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+enum ConversationStatus {
+  OPEN
+  SNOOZED
+  CLOSED
+}
+
+enum StorefrontBookingStatus {
+  REQUESTED
+  CONFIRMED
+  DECLINED
+  EXPIRED
+}
+
+/// A supplier recall of lots of one item. Applying it quarantines every matching lot of the organisation; the impact list shows what was consumed from them.
+model InventoryRecall {
+  id         String       @id @default(cuid())
+  orgId      String
+  itemId     String
+  lotNumbers String[]
+  reason     String
+  source     String?
+  status     RecallStatus @default(OPEN)
+  lotsQuarantined Int     @default(0)
+  createdBy  String
+  closedBy   String?
+  closedAt   DateTime?
+  createdAt  DateTime     @default(now())
+
+  @@index([orgId, status])
+}
+
+model StockTransfer {
+  id         String         @id @default(cuid())
+  orgId      String
+  fromLabId  String
+  toLabId    String
+  itemId     String
+  lotId      String
+  qty        Decimal        @db.Decimal(14, 3)
+  unitCost   Decimal        @db.Decimal(14, 4)
+  status     TransferStatus @default(IN_TRANSIT)
+  note       String?
+  createdBy  String
+  receivedBy String?
+  createdAt  DateTime       @default(now())
+  receivedAt DateTime?
+  toLotId    String?
+
+  @@index([orgId, status])
+}
+
+model SupplierReturn {
+  id           String               @id @default(cuid())
+  orgId        String
+  supplierId   String
+  itemId       String
+  lotId        String
+  qty          Decimal              @db.Decimal(14, 3)
+  reason       String
+  status       SupplierReturnStatus @default(RETURNED)
+  creditAmount Decimal?             @db.Decimal(14, 2)
+  createdBy    String
+  createdAt    DateTime             @default(now())
+  creditedAt   DateTime?
+
+  @@index([orgId, status])
+}
+
+model InternalAudit {
+  id         String      @id @default(cuid())
+  orgId      String
+  title      String
+  scope      String
+  plannedAt  DateTime
+  status     AuditStatus @default(PLANNED)
+  auditorId  String
+  summary    String?
+  completedAt DateTime?
+  createdBy  String
+  createdAt  DateTime    @default(now())
+
+  findings AuditFinding[]
+
+  @@index([orgId, status])
+}
+
+model AuditFinding {
+  id          String          @id @default(cuid())
+  orgId       String
+  auditId     String
+  clause      String
+  severity    FindingSeverity
+  description String
+  ncrId       String?
+  createdAt   DateTime        @default(now())
+
+  audit InternalAudit @relation(fields: [auditId], references: [id])
+
+  @@index([orgId, auditId])
+}
+
+model ManagementReview {
+  id         String   @id @default(cuid())
+  orgId      String
+  heldAt     DateTime
+  attendees  String[]
+  /// Snapshot of what was reviewed: open NCRs, overdue CAPA, audit results, SLI values at the time.
+  inputs     Json
+  decisions  String
+  actionNcrIds String[] @default([])
+  createdBy  String
+  createdAt  DateTime @default(now())
+
+  @@index([orgId, heldAt])
+}
+
+model CompetencyRecord {
+  id           String           @id @default(cuid())
+  orgId        String
+  staffId      String
+  competency   String
+  result       CompetencyResult
+  assessedBy   String
+  assessedAt   DateTime         @default(now())
+  validUntil   DateTime?
+  note         String?
+
+  @@index([orgId, staffId])
+}
+
+model AccreditationEvidence {
+  id         String         @id @default(cuid())
+  orgId      String
+  /// Clause or requirement reference of the lab's own standard (e.g. ISO 15189 clause number).
+  clause     String
+  title      String
+  /// Reference to the evidence (document code, record id). The document itself stays where it is.
+  evidenceRef String
+  ownerId    String?
+  validUntil DateTime?
+  createdBy  String
+  createdAt  DateTime       @default(now())
+
+  @@index([orgId, clause])
+}
+
+model ScheduledReport {
+  id         String          @id @default(cuid())
+  orgId      String
+  name       String
+  kind       String
+  params     Json            @default("{}")
+  frequency  ExportFrequency
+  recipients String[]
+  nextRunAt  DateTime
+  lastRunAt  DateTime?
+  active     Boolean         @default(true)
+  createdBy  String
+  createdAt  DateTime        @default(now())
+
+  runs ReportExportRun[]
+
+  @@index([orgId, active, nextRunAt])
+}
+
+model ReportExportRun {
+  id          String   @id @default(cuid())
+  orgId       String
+  scheduleId  String
+  ranAt       DateTime @default(now())
+  periodFrom  DateTime
+  periodTo    DateTime
+  rows        Int
+  sha256      String
+  storageKey  String
+  notified    Int      @default(0)
+
+  schedule ScheduledReport @relation(fields: [scheduleId], references: [id])
+
+  @@index([orgId, scheduleId])
+}
+
+model Storefront {
+  id               String   @id @default(cuid())
+  orgId            String   @unique
+  /// Public path segment: /storefront/<slug>. No new domain or DNS is involved.
+  slug             String   @unique
+  displayName      String
+  displayNameAr    String?
+  brandColor       String   @default("#1e3a8a")
+  logoKey          String?
+  welcomeText      String?
+  terms            String?
+  enabled          Boolean  @default(false)
+  bookingEnabled   Boolean  @default(true)
+  homeCollectionEnabled Boolean @default(false)
+  testCodes        String[] @default([])
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model StorefrontBooking {
+  id            String                  @id @default(cuid())
+  orgId         String
+  reference     String                  @unique
+  status        StorefrontBookingStatus @default(REQUESTED)
+  fullName      String
+  phone         String
+  dateOfBirth   String?
+  sex           String?
+  testCodes     String[]
+  preferredAt   DateTime?
+  collectionType String                 @default("IN_LAB")
+  address       String?
+  consentGiven  Boolean
+  note          String?
+  orderId       String?
+  decidedBy     String?
+  decidedAt     DateTime?
+  createdAt     DateTime                @default(now())
+
+  @@index([orgId, status])
+}
+
+/// Inbox model on the existing messaging adapter (mock only). A conversation is one contact on one channel.
+model Conversation {
+  id            String             @id @default(cuid())
+  orgId         String
+  channel       NotificationChannel @default(WHATSAPP)
+  contactRef    String
+  contactName   String?
+  patientId     String?
+  status        ConversationStatus @default(OPEN)
+  assignedTo    String?
+  lastInboundAt DateTime?
+  lastMessageAt DateTime           @default(now())
+  unread        Int                @default(0)
+  createdAt     DateTime           @default(now())
+
+  messages ConversationMessage[]
+
+  @@unique([orgId, channel, contactRef])
+  @@index([orgId, status, lastMessageAt])
+}
+
+model ConversationMessage {
+  id             String   @id @default(cuid())
+  orgId          String
+  conversationId String
+  direction      String
+  body           String
+  attemptId      String?
+  deliveryStatus String?
+  by             String?
+  at             DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+
+  @@index([conversationId, at])
 }
