@@ -45,3 +45,5 @@ Nothing in this repo talks to any tax authority (ADR-011). VAT is a display/expo
 - [UPGRADE_NOTES.md](UPGRADE_NOTES.md): dependency and toolchain upgrade log (Nov 2026), pins and what unblocks them
 - `REFERENCE_TESTS.md`: reference tests (LOINC): read-only mirror, adopt, link (ADR-063).
 - `CATALOGUE_RESET_IMPORT.md`: reset the lab's own test catalogue (soft delete, 30 day undo) and import tests from CSV or Excel.
+
+- `LAB_ENGINE.md`: Laboratory programme additions of 30 Nov 2026 (routes, switches, migrations, what is not claimed). `KPI_DEFINITIONS.md`: service level indicators of spec section 43.

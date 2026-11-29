@@ -118,3 +118,27 @@ API = `apps/api/src/modules/...`, web = `apps/web/src/features/...`, tests in `a
 - **Real email / WhatsApp / SMS / PSP providers and real label printers**: mock adapters by founder decision (go-live pass; ZPL is generated for printers but no printer driver is wired).
 - **Live analyzer hardware**: HL7/ASTM parsing, file import and the simulator are real code paths; no device was available.
 - **Date back-shifting in the seed** needs a superuser (`session_replication_role`); on a restricted role the seed still completes with current dates.
+
+## 11. Laboratory programme additions (stage 2, 30 Nov 2026)
+Status key as above; "API only" = routes, rules and tests exist, no web screen yet. Detail and switches: `LAB_ENGINE.md`.
+| Item | Status | Files | Tests |
+|---|---|---|---|
+| Report revocation event, maker-checker, structured results to vault | Done (API; vault side elsewhere) | `release/reports.service.ts`, `release/revoke-policy.ts` | `report-revocation.e2e`, `revoke-policy.node` |
+| `/verify` page in a real browser | Done | `web/e2e/verify.spec.ts` | 14 Playwright tests, private stack |
+| Gateway credential, message dedupe, unmatched queue, device registry | Done (API only; no real instrument) | `analyzers/gateway.service.ts`, `device-registry.service.ts` | `gateway-hardening.e2e` |
+| Payment never marks a test performed; storefront and standalone orders never commissionable | Done | tests only | `payment-clinical-separation.e2e`, `storefront-inbox.e2e` |
+| ENTERED_IN_ERROR, analytical measuring range, instrument intervals | Done (API only) | `analysis-qc/results.service.ts`, `common/result-status.ts` | `result-lifecycle.e2e`, `interval-instrument.node` |
+| Critical fallback: on-call, manual escalation, outage record, failed delivery | Done (API only) | `critical/on-call.service.ts` | `critical-oncall.e2e`, `on-call.node` |
+| Specimen exception path, global specimen id | Done (API only) | `specimens/specimen-exception.service.ts` | `specimen-exceptions.e2e` |
+| Service level indicators, KPI definitions | Done; targets unvalidated | `observability/*` | `observability.e2e`, `api-stats.node` |
+| Facility verification, accreditation scope, staff licence expiry | Done (API only) | `compliance/facility.service.ts` | `compliance.e2e`, `facility-state.node` |
+| Country policy layer (maker-checker, versioned) | Done (API only); no rule list shipped | `compliance/policy.*` | `compliance.e2e` |
+| Participation switches and mode transitions | Done (API only) | `compliance/participation.service.ts` | `compliance.e2e` (scenario N) |
+| Electronic lab order intake, reflex authorisation | Done (API only) | `electronic-orders/*` | `electronic-orders.e2e` |
+| Lab Network: partners, quotation, referral, return, B2B invoice, settlement, dispute | Done (API only) | `lab-network/*` | `lab-network.e2e` |
+| Inventory: opened stability, recall, supplier returns, branch transfers | Done (API only) | `inventory/inventory-ext.service.ts` | `inventory-ext.e2e` |
+| Quality: audits, management review, competency, accreditation evidence | Done (API only) | `quality/quality-ext.service.ts` | `quality-ext.e2e` |
+| AI assist (deterministic, off by default) | Done (API only) | `ai-assist/*` | `ai-assist.e2e`, `ai-assist.eval.node` |
+| Consolidated report, scheduled CSV export | Done (API only) | `consolidated/*` | `consolidated.e2e` |
+| White-label storefront, public booking API | Done (API only) | `storefront/*` | `storefront-inbox.e2e` |
+| Conversation inbox | Done (mock) | `inbox/*` | `storefront-inbox.e2e` |
