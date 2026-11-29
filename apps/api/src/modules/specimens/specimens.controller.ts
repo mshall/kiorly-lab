@@ -3,11 +3,15 @@ import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import { CurrentUser, Perm } from "../../auth/decorators";
 import type { AuthUser } from "../../auth/auth.types";
 import { ZBody, z } from "../../common/zod";
+import { SpecimenExceptionService } from "./specimen-exception.service";
 import { SpecimensService } from "./specimens.service";
 
 const Transit = z.object({ scannedBarcode: z.string().optional(), temperatureC: z.number().min(-90).max(60).optional(), location: z.string().max(120).optional(), note: z.string().max(500).optional() }).strict();
 const Reject = z.object({ reason: z.enum(["HAEMOLYSED", "INSUFFICIENT_VOLUME", "MISLABELLED", "WRONG_CONTAINER", "CLOTTED", "OTHER", "LIPAEMIC", "LEAKED", "UNLABELLED", "TEMPERATURE_EXCURSION", "STABILITY_EXCEEDED"]), note: z.string().max(500).optional() }).strict();
 const Aliquot = z.object({ count: z.number().int().min(1).max(20), volumeMl: z.number().positive().max(100).optional() }).strict();
+const REASONS = ["LABEL_UNREADABLE", "LABEL_DAMAGED", "WRONG_LABEL_PRINTED", "DUPLICATE_ACCESSION", "PRE_PRINTED_LABEL_SWAP", "OTHER"] as const;
+const Relabel = z.object({ newBarcode: z.string().min(3).max(40), reason: z.enum(REASONS), note: z.string().min(10).max(300), witnessId: z.string() }).strict();
+const Reassign = z.object({ toOrderId: z.string(), reason: z.enum(REASONS), note: z.string().min(10).max(300), witnessId: z.string() }).strict();
 const Scan = z.object({ barcode: z.string().min(1) }).strict();
 const Accession = z.object({ accessionNumber: z.string().optional() }).strict();
 
@@ -16,10 +20,15 @@ const Accession = z.object({ accessionNumber: z.string().optional() }).strict();
 @ApiBearerAuth()
 @Controller()
 export class SpecimensController {
-  constructor(@Inject(SpecimensService) private readonly svc: SpecimensService) {}
+  constructor(@Inject(SpecimensService) private readonly svc: SpecimensService, @Inject(SpecimenExceptionService) private readonly exceptions: SpecimenExceptionService) {}
 
   @Get("specimens") @Perm("specimens.read") list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) { return this.svc.list(u, q); }
   @Post("specimens/scan") @Perm("specimens.read") @ZBody(Scan) scan(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof Scan>) { return this.svc.byBarcode(u.orgId, b.barcode); }
+  // ADR-070 exception path (authorised, witnessed, audited) and the global specimen id
+  @Get("specimens/global/:globalId") @Perm("specimens.read") byGlobal(@CurrentUser() u: AuthUser, @Param("globalId") g: string) { return this.exceptions.byGlobalId(u.orgId, g); }
+  @Post("specimens/:id/exception/relabel") @Perm("specimens.exception") @ZBody(Relabel) relabel(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Relabel>) { return this.exceptions.relabel(u, id, b); }
+  @Post("specimens/:id/exception/reassign") @Perm("specimens.exception") @ZBody(Reassign) reassign(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Reassign>) { return this.exceptions.reassign(u, id, b); }
+  @Get("specimens/:id/exceptions") @Perm("specimens.read") exceptionList(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.exceptions.list(u.orgId, id); }
   @Get("specimens/:id") @Perm("specimens.read") get(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.svc.get(u.orgId, id); }
   @Get("specimens/:id/custody") @Perm("specimens.read") custody(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.svc.custodyChain(u.orgId, id); }
   @Get("specimens/:id/label") @Perm("specimens.read") label(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.svc.label(u.orgId, id); }

@@ -8,7 +8,7 @@ export const PERMISSIONS = [
   "patients.read", "patients.write",
   "orders.read", "orders.create", "orders.cancel",
   "collection.manage", "collection.perform",
-  "specimens.read", "specimens.label", "specimens.collect", "specimens.receive", "specimens.process", "specimens.reject",
+  "specimens.read", "specimens.label", "specimens.collect", "specimens.receive", "specimens.process", "specimens.reject", "specimens.exception",
   "results.read", "results.enter", "results.second_entry", "results.tech_validate", "results.medical_validate", "results.correct",
   "qc.read", "qc.run", "qc.clear_block", "instruments.manage", "analyzers.ingest",
   "reports.read", "reports.sign", "reports.release",
@@ -54,7 +54,7 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
   /** Shift/bench supervisor: runs the floor, approves quality records, merges duplicates; cannot sign reports or touch finance. */
   SUPERVISOR: [
     ...clinicalRead, "patients.write", "patients.merge", "orders.create", "orders.cancel", "orders.edit", "collection.manage", "queue.manage", "appointments.manage",
-    "specimens.label", "specimens.collect", "specimens.receive", "specimens.process", "specimens.reject", "storage.manage", "manifests.manage",
+    "specimens.label", "specimens.collect", "specimens.receive", "specimens.process", "specimens.reject", "specimens.exception", "storage.manage", "manifests.manage",
     "results.enter", "results.second_entry", "results.tech_validate", "results.correct", "results.rerun", "micro.enter", "qc.run", "qc.clear_block", "instruments.manage", "analyzers.ingest",
     "critical.ack", "critical.configure", "quality.read", "quality.log", "quality.manage", "inventory.read", "inventory.manage", "referrers.read", "analytics.read", "audit.read", "exports.run", "reports.deliver",
   ],

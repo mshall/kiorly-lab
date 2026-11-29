@@ -141,6 +141,9 @@ enum CustodyEventType {
   DISPOSED
   REJECTED
   LABEL_MISMATCH_BLOCKED
+  /// ADR-070 exception path: the barcode was replaced by an authorised person with a witness.
+  RELABELED
+  REASSIGNED
 }
 
 enum RejectionReason {
@@ -869,6 +872,8 @@ model Specimen {
   volumeMl         Decimal?         @db.Decimal(8, 2)
   /// Retention window of a stored sample (RetentionRule, default 7 days); disposal list = STORED past this date.
   retentionUntil   DateTime?
+  /// ADR-070: opaque identifier unique across every organisation (referral chains, Lab Network). The accession number and barcode stay per lab.
+  globalId         String           @unique @default(dbgenerated("('kxsp_'::text || replace((gen_random_uuid())::text, '-'::text, ''::text))"))
 
   lab      Lab            @relation(fields: [labId], references: [id])
   order    LabOrder       @relation(fields: [orderId], references: [id])
@@ -3467,4 +3472,38 @@ model CriticalDeliveryIssue {
   resolvedBy      String?
 
   @@index([orgId, status])
+}
+
+
+enum SpecimenExceptionKind {
+  RELABEL
+  REASSIGN_ORDER
+}
+
+enum SpecimenExceptionReason {
+  LABEL_UNREADABLE
+  LABEL_DAMAGED
+  WRONG_LABEL_PRINTED
+  DUPLICATE_ACCESSION
+  PRE_PRINTED_LABEL_SWAP
+  OTHER
+}
+
+/// ADR-070: append-only record of an exception to the label/specimen rules. An authorised person acts, a different person witnesses, a closed reason is given.
+model SpecimenException {
+  id          String                  @id @default(cuid())
+  orgId       String
+  specimenId  String
+  kind        SpecimenExceptionKind
+  reason      SpecimenExceptionReason
+  note        String
+  actorId     String
+  witnessId   String
+  fromBarcode String?
+  toBarcode   String?
+  fromOrderId String?
+  toOrderId   String?
+  at          DateTime                @default(now())
+
+  @@index([orgId, specimenId])
 }
