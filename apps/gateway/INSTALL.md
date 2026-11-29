@@ -7,7 +7,7 @@ Notes for a pilot, not a certified installer. **Not tested on any lab PC yet.** 
 - A dedicated non-administrator service account with write access to one data directory (queue, dead letters, credentials), mode 0700.
 - Full-disk encryption enabled; time synchronisation on (signed requests use a 5 minute window once the API verifies them); a UPS is advised.
 - Firewall: **outbound** HTTPS (443) to the Lab API host only; **inbound** only from each analyzer's address to its listener port on the analyzer-network interface; nothing inbound from the internet; nothing for the status page (loopback only).
-- A gateway credential from the Lab app (Settings, analyzer gateways): id and key are shown once. Or an enrolment code once the API offers `enrol`.
+- A gateway credential from the Lab app (the analyzer gateways section of the Lab web app): id and key are shown once. Or an enrolment code once the API offers `enrol`.
 
 ## Steps
 1. Verify the release (see `RELEASE.md`): `node src/main.ts verify-release <unpacked-dir>`; unpack only a verified release to `/opt/kiorly-lab-gateway/<version>` and point `current` at it.
