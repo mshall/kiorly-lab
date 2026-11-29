@@ -1,4 +1,4 @@
-/** ADR-066: who may revoke a signed report and how. Pure, so the rule is testable without a database. */
+/** ADR-080: who may revoke a signed report and how. Pure, so the rule is testable without a database. */
 export type RevokeApprovalSetting = "REQUIRE_SECOND_SIGNATORY" | "SINGLE_SIGNATORY" | null;
 export type RevokeMode = "TWO_PERSON" | "SINGLE";
 export interface RevokePolicy {

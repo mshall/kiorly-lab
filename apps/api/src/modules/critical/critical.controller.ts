@@ -32,7 +32,7 @@ export class CriticalController {
   @Get("critical-rules") @Perm("critical.read") rules(@CurrentUser() u: AuthUser) { return this.catalogue.listCriticalRules(u.orgId); }
   @Put("analytes/:id/critical-rule") @Perm("critical.configure") @ZBody(CriticalBody) setRule(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof CriticalBody>) { return this.catalogue.setCriticalRule(u, id, b); }
 
-  // ---- ADR-069 fallback: on-call contacts, manual escalation, outage record, failed deliveries. Safety path: no plan, flag, payment or AI dependency.
+  // ---- ADR-083 fallback: on-call contacts, manual escalation, outage record, failed deliveries. Safety path: no plan, flag, payment or AI dependency.
   @Get("critical/on-call") @Perm("critical.read") onCallList(@CurrentUser() u: AuthUser) { return this.oncall.list(u.orgId, ["OWNER", "LAB_DIRECTOR", "SUPERVISOR"].includes(u.role)); }
   @Post("critical/on-call") @Perm("critical.configure") @ZBody(Contact) onCallCreate(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof Contact>) { return this.oncall.create(u, b); }
   @Put("critical/on-call/:id/active") @Perm("critical.configure") @ZBody(Active) onCallActive(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Active>) { return this.oncall.setActive(u, id, b.active); }

@@ -12,7 +12,7 @@ export const VALIDATION_LABEL: Record<DeviceValidationStatus, string> = {
   HARDWARE_VALIDATED: "Validated on the physical instrument (see evidence reference)",
 };
 
-/** ADR-067 device compatibility registry. A model starts SIMULATED; raising the status needs evidence and a named person; the database refuses HARDWARE_VALIDATED without them. */
+/** ADR-081 device compatibility registry. A model starts SIMULATED; raising the status needs evidence and a named person; the database refuses HARDWARE_VALIDATED without them. */
 @Injectable()
 export class DeviceRegistryService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Inject(AuditService) private readonly audit: AuditService) {}

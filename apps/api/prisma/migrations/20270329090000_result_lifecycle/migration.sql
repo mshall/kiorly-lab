@@ -1,4 +1,4 @@
--- ADR-068 (additive; one index loosened): ENTERED_IN_ERROR result state, analytical measurement range, method/equipment dimension on reference intervals.
+-- ADR-082 (additive; one index loosened): ENTERED_IN_ERROR result state, analytical measurement range, method/equipment dimension on reference intervals.
 ALTER TYPE "ResultStatus" ADD VALUE IF NOT EXISTS 'ENTERED_IN_ERROR';
 CREATE TYPE "AmrFlag" AS ENUM ('BELOW_AMR', 'ABOVE_AMR');
 CREATE TYPE "EntryErrorCode" AS ENUM ('WRONG_PATIENT', 'WRONG_SPECIMEN', 'WRONG_TEST', 'DEVICE_ERROR', 'OTHER');

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { validateEvent } from "@kiorex/contracts";
 import { type Lab, type TestApp, PATIENT, bootApp, call, makeLab, makeOrder, releaseOrder } from "./helpers/app";
 
-/** ADR-066: LabReportRevoked through the outbox, maker-checker on revoke, LabStructuredResultsShared on a consented vault release. Real database. */
+/** ADR-080: LabReportRevoked through the outbox, maker-checker on revoke, LabStructuredResultsShared on a consented vault release. Real database. */
 describe("report revocation: closed reason code, maker-checker, outbox; structured results only to a consenting vault", () => {
   let t: TestApp;
   let lab: Lab;

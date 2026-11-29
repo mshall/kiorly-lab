@@ -66,7 +66,7 @@ export interface CreateOrderInput {
   b2bAccountId?: string;
   identifiersChecked?: string[];
   consentChannels?: ReleaseChannel[];
-  /** ADR-066: opaque consent reference from the Kiorex vault; required before structured results are shared there. */
+  /** ADR-080: opaque consent reference from the Kiorex vault; required before structured results are shared there. */
   vaultConsentToken?: string;
   homeCollection?: HomeCollectionInput;
   nurseCollection?: NurseCollectionInput;

@@ -2,7 +2,7 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { type Lab, type TestApp, NORMAL, PATIENT, bootApp, call, enterAndTechValidate, makeLab, makeOrder, qcPass, releaseOrder, toProcessing } from "./helpers/app";
 
-/** ADR-068 / L-P0-8: ENTERED_IN_ERROR, analytical measurement range, method/equipment dimension on reference intervals. */
+/** ADR-082 / L-P0-8: ENTERED_IN_ERROR, analytical measurement range, method/equipment dimension on reference intervals. */
 describe("result lifecycle: entered in error, measuring range, instrument-specific intervals", () => {
   let t: TestApp, lab: Lab;
   const T = () => lab.tokens;

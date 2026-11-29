@@ -20,7 +20,7 @@ const mask = (ref: string) => (ref.length <= 4 ? "***" : `${ref.slice(0, 3)}***$
 const CRIT_PURPOSES = ["CRITICAL_ALERT", "CRITICAL_ESCALATION"] as const;
 
 /**
- * ADR-069 (L-P0-5): critical-result fallback. On-call contacts, a manual escalation record, a declared outage record and failed-delivery handling.
+ * ADR-083 (L-P0-5): critical-result fallback. On-call contacts, a manual escalation record, a declared outage record and failed-delivery handling.
  * SAFETY PATH: nothing here reads a plan, a payment state, a feature flag or any AI output. Notifications carry the order number only, never a result value.
  */
 @Injectable()

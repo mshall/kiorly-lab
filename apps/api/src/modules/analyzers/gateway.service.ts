@@ -10,7 +10,7 @@ export const GATEWAY_KEY_DAYS = 90;
 export const GATEWAY_GRACE_MINUTES = 60;
 
 /**
- * ADR-067: credentials for the outbound-only Lab Gateway agent (one per site). The agent posts raw analyzer messages with `x-gateway-id` and `x-gateway-key`.
+ * ADR-081: credentials for the outbound-only Lab Gateway agent (one per site). The agent posts raw analyzer messages with `x-gateway-id` and `x-gateway-key`.
  * Only a hash is stored; the key is shown once. Keys expire (90 days), rotate with a short grace window for the old key, and can be revoked at once.
  */
 @Injectable()

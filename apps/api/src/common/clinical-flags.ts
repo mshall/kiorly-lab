@@ -32,7 +32,7 @@ export interface IntervalCandidate {
   ageMaxDays: number | null;
   version: number;
   condition?: string | null;
-  /** ADR-068: interval specific to one instrument (method/equipment); null/absent = all instruments. */
+  /** ADR-082: interval specific to one instrument (method/equipment); null/absent = all instruments. */
   instrumentId?: string | null;
   effectiveFrom: Date;
   effectiveTo: Date | null;

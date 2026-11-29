@@ -2,7 +2,7 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { type Lab, type TestApp, PATIENT, bootApp, call, makeLab, makeOrder, toProcessing } from "./helpers/app";
 
-/** ADR-069 / L-P0-5: on-call contacts, failed-delivery handling, manual escalation, outage record. Independent of plan, payment and AI. */
+/** ADR-083 / L-P0-5: on-call contacts, failed-delivery handling, manual escalation, outage record. Independent of plan, payment and AI. */
 describe("critical results fallback", () => {
   let t: TestApp, lab: Lab;
   const T = () => lab.tokens;

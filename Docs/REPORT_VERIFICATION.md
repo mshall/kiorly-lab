@@ -43,7 +43,7 @@ The key is a secret: set it from the secrets manager at deploy time, never commi
 ## Revocation
 Revoke is for a report that must not be relied on (wrong patient, wrong document). It sets `revokedAt` (once, never undone, enforced by a trigger), makes the public answer `REVOKED`, revokes the version's patient links, and refuses release and delivery. The signed PDF and the version stay. The reason is stored on the verification row and kept out of the public answer and the audit meta. A follow-up report goes through the normal correction workflow.
 
-## Revocation events and maker-checker (ADR-066)
+## Revocation events and maker-checker (ADR-080)
 - `LabReportRevoked` is enqueued through the outbox with a closed `reasonCode` (`WRONG_PATIENT`, `WRONG_DOCUMENT`, `CLERICAL_ERROR`, `OTHER`); the free text never leaves the lab. Standalone tenants write no outbox rows.
 - Default policy: with two or more active signatories a revoke is a **request** that a different authorised signatory approves (`POST /report-revocations/:id/approve`, `/decline`); with one signatory it revokes at once and records an exception flag. Setting `reportRevokeApproval` (owner or director) overrides it. `GET /report-revocations/policy` shows what applies now.
 

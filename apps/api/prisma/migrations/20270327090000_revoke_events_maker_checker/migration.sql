@@ -1,4 +1,4 @@
--- ADR-066 (additive): closed revoke reason, maker-checker on revoke, vault consent reference.
+-- ADR-080 (additive): closed revoke reason, maker-checker on revoke, vault consent reference.
 CREATE TYPE "RevokeReasonCode" AS ENUM ('WRONG_PATIENT', 'WRONG_DOCUMENT', 'CLERICAL_ERROR', 'OTHER');
 CREATE TYPE "RevokeApprovalPolicy" AS ENUM ('REQUIRE_SECOND_SIGNATORY', 'SINGLE_SIGNATORY');
 CREATE TYPE "RevokeRequestStatus" AS ENUM ('PENDING', 'APPROVED', 'REJECTED', 'CANCELLED');

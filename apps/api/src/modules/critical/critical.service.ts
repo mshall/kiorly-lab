@@ -65,7 +65,7 @@ export class CriticalService implements OnModuleInit, OnModuleDestroy {
     for (const r of recipients) {
       await this.messaging.send({ orgId, channel: r.channel, purpose, recipientRef: r.ref, templateId: purpose === "CRITICAL_ALERT" ? "TODO_NEEDS_HUMAN_CRITICAL_ALERT" : "TODO_NEEDS_HUMAN_CRITICAL_ESCALATION", params, relatedType: "CriticalAlert", relatedId: alertId }, db);
     }
-    // ADR-069: the lab's on-call contacts (empty by default: behaviour unchanged until a lab adds some)
+    // ADR-083: the lab's on-call contacts (empty by default: behaviour unchanged until a lab adds some)
     await this.onCall.alertContacts(db, orgId, alertId, params, level, purpose);
   }
 

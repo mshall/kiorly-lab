@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { pickInterval } from "./clinical-flags";
 
-describe("reference interval with an instrument dimension (ADR-068)", () => {
+describe("reference interval with an instrument dimension (ADR-082)", () => {
   const base = { ageMinDays: 0, ageMaxDays: null, sex: null, version: 1, condition: null, effectiveFrom: new Date("2026-01-01"), effectiveTo: null };
   const general = { ...base, id: "gen", instrumentId: null };
   const a = { ...base, id: "inst-a", instrumentId: "A" };

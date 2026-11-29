@@ -2,7 +2,7 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { type Lab, type TestApp, PATIENT, bootApp, call, makeLab, makeOrder, toProcessing } from "./helpers/app";
 
-/** ADR-070 / L-P0-7: authorised, witnessed, audited specimen exceptions; global specimen id. */
+/** ADR-084 / L-P0-7: authorised, witnessed, audited specimen exceptions; global specimen id. */
 describe("specimen exception path and global specimen id", () => {
   let t: TestApp, lab: Lab;
   const T = () => lab.tokens;

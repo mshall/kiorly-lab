@@ -141,7 +141,7 @@ enum CustodyEventType {
   DISPOSED
   REJECTED
   LABEL_MISMATCH_BLOCKED
-  /// ADR-070 exception path: the barcode was replaced by an authorised person with a witness.
+  /// ADR-084 exception path: the barcode was replaced by an authorised person with a witness.
   RELABELED
   REASSIGNED
 }
@@ -200,7 +200,7 @@ enum ResultStatus {
   RELEASED
   CORRECTED
   REJECTED
-  /// ADR-068: the result should never have been recorded for this patient or specimen. Not current, never reported; a released one needs its report revoked first.
+  /// ADR-082: the result should never have been recorded for this patient or specimen. Not current, never reported; a released one needs its report revoked first.
   ENTERED_IN_ERROR
 }
 
@@ -351,7 +351,7 @@ model Tenant {
   homeBufferBeforeMin       Int             @default(30)
   homeBufferAfterMin        Int             @default(30)
   homeDailyCap              Int?
-  /// ADR-066: maker-checker on report revocation. null = automatic (second signatory when the lab has two or more active signatories, else single with a recorded exception).
+  /// ADR-080: maker-checker on report revocation. null = automatic (second signatory when the lab has two or more active signatories, else single with a recorded exception).
   reportRevokeApproval      RevokeApprovalPolicy?
   createdAt                 DateTime        @default(now())
 
@@ -612,7 +612,7 @@ model ReferenceInterval {
   /// NH-LB-013: source and licence of the interval.
   source        String?
   createdBy     String?
-  /// ADR-068: the interval belongs to one instrument (method/equipment). null = applies to every instrument; an instrument-specific interval wins.
+  /// ADR-082: the interval belongs to one instrument (method/equipment). null = applies to every instrument; an instrument-specific interval wins.
   instrumentId  String?
   /// Method description as the manufacturer states it (e.g. "enzymatic, hexokinase"). Informational.
   method        String?
@@ -712,7 +712,7 @@ model LabOrder {
   cancelReason         String?
   cancelledAt          DateTime?
   cancelledBy          String?
-  /// ADR-066: opaque consent reference issued by the Kiorex vault when the patient agreed to share structured results. Without it LabStructuredResultsShared is never sent.
+  /// ADR-080: opaque consent reference issued by the Kiorex vault when the patient agreed to share structured results. Without it LabStructuredResultsShared is never sent.
   vaultConsentToken    String?
   /// Incremented on every audited edit (OrderRevision).
   revision             Int              @default(0)
@@ -872,7 +872,7 @@ model Specimen {
   volumeMl         Decimal?         @db.Decimal(8, 2)
   /// Retention window of a stored sample (RetentionRule, default 7 days); disposal list = STORED past this date.
   retentionUntil   DateTime?
-  /// ADR-070: opaque identifier unique across every organisation (referral chains, Lab Network). The accession number and barcode stay per lab.
+  /// ADR-084: opaque identifier unique across every organisation (referral chains, Lab Network). The accession number and barcode stay per lab.
   globalId         String           @unique @default(dbgenerated("('kxsp_'::text || replace((gen_random_uuid())::text, '-'::text, ''::text))"))
 
   lab      Lab            @relation(fields: [labId], references: [id])
@@ -926,7 +926,7 @@ model Instrument {
   /// sha256 of the instrument API key used by the bridge to post messages.
   apiKeyHash   String?
   active       Boolean           @default(true)
-  /// ADR-067: the compatibility-registry entry this instrument is an instance of (honest validation status lives there).
+  /// ADR-081: the compatibility-registry entry this instrument is an instance of (honest validation status lives there).
   deviceModelId String?
 
   lab      Lab               @relation(fields: [labId], references: [id])
@@ -1051,7 +1051,7 @@ model Result {
   /// KLQC05: a correction supersedes the prior result row.
   supersedesResultId      String?
   correctionReason        String?
-  /// ADR-068: the measured value was outside the analytical measurement range of the method; the result cannot be validated until it is rerun (dilution or concentration).
+  /// ADR-082: the measured value was outside the analytical measurement range of the method; the result cannot be validated until it is rerun (dilution or concentration).
   amrFlag                 AmrFlag?
   enteredInErrorCode      EntryErrorCode?
   enteredInErrorBy        String?
@@ -1123,7 +1123,7 @@ model ReportVerification {
   revokedAt        DateTime?
   revokedBy        String?
   revokedReason    String?
-  /// ADR-066: closed reason (also sent in LabReportRevoked); the free text above stays inside the lab.
+  /// ADR-080: closed reason (also sent in LabReportRevoked); the free text above stays inside the lab.
   revokeReasonCode RevokeReasonCode?
   revokeApprovedBy String?
   /// True when the revocation was executed by one signatory alone (lab with one signatory, or the single-signatory policy chosen). Recorded, never hidden.
@@ -1292,7 +1292,7 @@ model AnalyzerMessage {
   error        String?
   resultCount  Int                   @default(0)
   receivedAt   DateTime              @default(now())
-  /// ADR-067: sha256 of the exact raw message. A byte-identical message from the same instrument is a duplicate and is never processed twice.
+  /// ADR-081: sha256 of the exact raw message. A byte-identical message from the same instrument is a duplicate and is never processed twice.
   rawHash      String?
   /// Set when the message arrived through a lab gateway (credential id) and the gateway's own idempotency key.
   gatewayId    String?
@@ -3232,7 +3232,7 @@ enum RevokeRequestStatus {
   CANCELLED
 }
 
-/// ADR-066 maker-checker for report revocation: a signatory requests, a different authorised signatory approves. Both steps are audited.
+/// ADR-080 maker-checker for report revocation: a signatory requests, a different authorised signatory approves. Both steps are audited.
 model ReportRevocationRequest {
   id              String              @id @default(cuid())
   orgId           String
@@ -3274,7 +3274,7 @@ enum UnmatchedStatus {
   DISMISSED
 }
 
-/// ADR-067: compatibility registry of analyzer models a lab uses, with an honest validation status. Nothing is HARDWARE_VALIDATED without evidence and a named validator.
+/// ADR-081: compatibility registry of analyzer models a lab uses, with an honest validation status. Nothing is HARDWARE_VALIDATED without evidence and a named validator.
 model DeviceModel {
   id               String                 @id @default(cuid())
   orgId            String
@@ -3294,7 +3294,7 @@ model DeviceModel {
   @@index([orgId])
 }
 
-/// ADR-067: a credential for the outbound-only Lab Gateway agent. Only hashes are stored; the key is shown once. A rotation keeps the previous key valid for a short grace window.
+/// ADR-081: a credential for the outbound-only Lab Gateway agent. Only hashes are stored; the key is shown once. A rotation keeps the previous key valid for a short grace window.
 model LabGateway {
   id                   String        @id @default(cuid())
   orgId                String
@@ -3316,7 +3316,7 @@ model LabGateway {
   @@index([orgId, labId])
 }
 
-/// ADR-067: an analyzer observation whose specimen barcode matched nothing. Never dropped: a person assigns it to a specimen (audited) or dismisses it with a reason.
+/// ADR-081: an analyzer observation whose specimen barcode matched nothing. Never dropped: a person assigns it to a specimen (audited) or dismisses it with a reason.
 model UnmatchedResult {
   id                 String          @id @default(cuid())
   orgId              String
@@ -3351,7 +3351,7 @@ enum EntryErrorCode {
   OTHER
 }
 
-/// ADR-068: analytical measurement range (reportable range) of a method per analyte, optionally per instrument; versioned, effective-dated. A measured value outside it is not reportable until rerun.
+/// ADR-082: analytical measurement range (reportable range) of a method per analyte, optionally per instrument; versioned, effective-dated. A measured value outside it is not reportable until rerun.
 model AnalyticalRange {
   id            String    @id @default(cuid())
   orgId         String
@@ -3404,7 +3404,7 @@ enum DeliveryIssueStatus {
   RESOLVED
 }
 
-/// ADR-069: who is called when a critical result is not acknowledged. `level` is the escalation level from which the person is alerted (0 = with the first alert). Never gated by plan, payment or AI.
+/// ADR-083: who is called when a critical result is not acknowledged. `level` is the escalation level from which the person is alerted (0 = with the first alert). Never gated by plan, payment or AI.
 model OnCallContact {
   id         String          @id @default(cuid())
   orgId      String
@@ -3427,7 +3427,7 @@ model OnCallContact {
   @@index([orgId, active])
 }
 
-/// ADR-069: a human reached (or tried to reach) someone about a critical alert outside the automatic channels. Append-only record.
+/// ADR-083: a human reached (or tried to reach) someone about a critical alert outside the automatic channels. Append-only record.
 model CriticalManualEscalation {
   id        String                  @id @default(cuid())
   orgId     String
@@ -3442,7 +3442,7 @@ model CriticalManualEscalation {
   @@index([orgId, alertId])
 }
 
-/// ADR-069: declared period when automatic critical notifications cannot be relied on (provider, internet or system down) and the paper/phone procedure applies.
+/// ADR-083: declared period when automatic critical notifications cannot be relied on (provider, internet or system down) and the paper/phone procedure applies.
 model CriticalOutage {
   id         String     @id @default(cuid())
   orgId      String
@@ -3458,7 +3458,7 @@ model CriticalOutage {
   @@index([orgId, startedAt])
 }
 
-/// ADR-069: a critical notification that did not reach its recipient. Open until a person records a manual escalation for the alert.
+/// ADR-083: a critical notification that did not reach its recipient. Open until a person records a manual escalation for the alert.
 model CriticalDeliveryIssue {
   id              String              @id @default(cuid())
   orgId           String
@@ -3489,7 +3489,7 @@ enum SpecimenExceptionReason {
   OTHER
 }
 
-/// ADR-070: append-only record of an exception to the label/specimen rules. An authorised person acts, a different person witnesses, a closed reason is given.
+/// ADR-084: append-only record of an exception to the label/specimen rules. An authorised person acts, a different person witnesses, a closed reason is given.
 model SpecimenException {
   id          String                  @id @default(cuid())
   orgId       String

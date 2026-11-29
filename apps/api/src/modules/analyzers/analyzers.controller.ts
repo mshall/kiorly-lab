@@ -56,7 +56,7 @@ export class AnalyzersController {
     return this.ingest.ingest(inst.orgId, inst.id, b.payload, b.protocol);
   }
 
-  /** ADR-067: the Lab Gateway agent posts with its own credential (`x-gateway-id`, `x-gateway-key`), never a staff login. The instrument must belong to the gateway's site. */
+  /** ADR-081: the Lab Gateway agent posts with its own credential (`x-gateway-id`, `x-gateway-key`), never a staff login. The instrument must belong to the gateway's site. */
   @Public()
   @Post("gateway/ingest")
   @ApiOperation({ summary: "Post a raw analyzer message from a Lab Gateway (per-gateway credential, idempotency key)" })

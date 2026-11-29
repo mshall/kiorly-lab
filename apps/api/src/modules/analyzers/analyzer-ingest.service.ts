@@ -14,7 +14,7 @@ export interface IngestOutcome {
   accepted: number;
   duplicates: number;
   errors: { specimen?: string; test?: string; code: string }[];
-  /** ADR-067: a byte-identical message from this instrument was already processed; nothing was processed again. */
+  /** ADR-081: a byte-identical message from this instrument was already processed; nothing was processed again. */
   duplicateMessage?: boolean;
   /** Observations whose specimen matched nothing; each is queued for a person (never dropped). */
   unmatched?: number;
@@ -47,7 +47,7 @@ export class AnalyzerIngestService {
     if (!inst) throw new NotFoundException({ code: "INSTRUMENT_NOT_FOUND" });
     const protocol = protocolOverride ?? inst.protocol;
     if (!protocol) throw new ConflictException({ code: "INSTRUMENT_PROTOCOL_NOT_SET" });
-    // ADR-067 message-level dedupe: the same bytes from the same instrument (or the gateway's own idempotency key) are acknowledged, counted and never processed twice
+    // ADR-081 message-level dedupe: the same bytes from the same instrument (or the gateway's own idempotency key) are acknowledged, counted and never processed twice
     const rawHash = createHash("sha256").update(raw).digest("hex");
     const prior = await this.prisma.analyzerMessage.findFirst({ where: { OR: [{ instrumentId, rawHash }, ...(via?.idempotencyKey ? [{ gatewayId: via.gatewayId, idempotencyKey: via.idempotencyKey }] : [])] } });
     if (prior) return this.duplicateOutcome(prior, protocol, raw);
@@ -139,7 +139,7 @@ export class AnalyzerIngestService {
     return { messageId: prior.id, status: prior.status, accepted: 0, duplicates: prior.resultCount, errors: [], qcRuns: [], duplicateMessage: true, ack: protocol === "HL7_V2" ? buildHl7Ack(raw, prior.status !== "FAILED") : prior.status === "FAILED" ? "\x15" : "\x06" };
   }
 
-  // ---- unmatched specimen queue (ADR-067)
+  // ---- unmatched specimen queue (ADR-081)
   listUnmatched(orgId: string, status: "OPEN" | "ASSIGNED" | "DISMISSED" = "OPEN") {
     return this.prisma.unmatchedResult.findMany({ where: { orgId, status }, orderBy: { createdAt: "asc" }, take: 500 });
   }

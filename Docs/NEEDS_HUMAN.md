@@ -113,4 +113,4 @@ LG-SUB-1 edition prices (price model and Kiorly admin screens exist since 28 Nov
 ## Laboratory programme additions (30 Nov 2026; see `_docs/lab/LAB_FOUNDER_DECISIONS.md` in the workspace)
 - **NH-LB-050** Report attestation key (`REPORT_ATTESTATION_KEY`, `REPORT_ATTESTATION_KID`): create in the secrets manager before the next deployed release, or new reports are stored `HASH_ONLY` and shown without a seal. KMS-backed key is decision D-L10.
 - **NH-LB-051** Counsel: wording of the public verification page (what "platform integrity check" may be called in Arabic and English), and whether a revoked report may show the laboratory name.
-- **NH-LB-052** (applied default, 30 Nov 2026, ADR-066) Revoke needs a second authorised signatory when the lab has two or more; otherwise one signatory revokes and an exception is recorded. Confirm the policy and who may choose `SINGLE_SIGNATORY`.
+- **NH-LB-052** (applied default, 30 Nov 2026, ADR-080) Revoke needs a second authorised signatory when the lab has two or more; otherwise one signatory revokes and an exception is recorded. Confirm the policy and who may choose `SINGLE_SIGNATORY`.

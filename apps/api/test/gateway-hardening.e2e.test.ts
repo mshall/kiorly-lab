@@ -2,7 +2,7 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { type Lab, type TestApp, bootApp, call, makeLab, makeOrder, toProcessing } from "./helpers/app";
 
-/** ADR-067 / L-P0-4: gateway credential, message dedupe, unmatched queue, key rotation and expiry, device registry honesty. */
+/** ADR-081 / L-P0-4: gateway credential, message dedupe, unmatched queue, key rotation and expiry, device registry honesty. */
 describe("gateway hardening", () => {
   let t: TestApp;
   let lab: Lab;

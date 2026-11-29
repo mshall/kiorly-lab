@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { resolveRevokePolicy } from "./revoke-policy";
 
-describe("revoke policy (ADR-066)", () => {
+describe("revoke policy (ADR-080)", () => {
   it("default is two-person with 2+ signatories, single with a recorded exception otherwise", () => {
     assert.deepEqual(resolveRevokePolicy(null, 2), { mode: "TWO_PERSON", exception: false, exceptionCode: null });
     assert.deepEqual(resolveRevokePolicy(null, 5).mode, "TWO_PERSON");

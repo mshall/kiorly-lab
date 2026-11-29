@@ -24,7 +24,7 @@ export class SpecimensController {
 
   @Get("specimens") @Perm("specimens.read") list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) { return this.svc.list(u, q); }
   @Post("specimens/scan") @Perm("specimens.read") @ZBody(Scan) scan(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof Scan>) { return this.svc.byBarcode(u.orgId, b.barcode); }
-  // ADR-070 exception path (authorised, witnessed, audited) and the global specimen id
+  // ADR-084 exception path (authorised, witnessed, audited) and the global specimen id
   @Get("specimens/global/:globalId") @Perm("specimens.read") byGlobal(@CurrentUser() u: AuthUser, @Param("globalId") g: string) { return this.exceptions.byGlobalId(u.orgId, g); }
   @Post("specimens/:id/exception/relabel") @Perm("specimens.exception") @ZBody(Relabel) relabel(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Relabel>) { return this.exceptions.relabel(u, id, b); }
   @Post("specimens/:id/exception/reassign") @Perm("specimens.exception") @ZBody(Reassign) reassign(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Reassign>) { return this.exceptions.reassign(u, id, b); }

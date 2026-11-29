@@ -11,7 +11,7 @@ describe("report verification v2: opaque ref, attestation, tamper check, revocat
   const T = () => lab.tokens;
   const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
   const clearThrottle = () => t.prisma.$executeRawUnsafe(`DELETE FROM "RateLimitBucket" WHERE "key" LIKE 'report-verify:%'`);
-  // ADR-066: this file tests verification and the revoke effects with one-step revoke; the maker-checker flow is tested in report-revocation.e2e.test.ts
+  // ADR-080: this file tests verification and the revoke effects with one-step revoke; the maker-checker flow is tested in report-revocation.e2e.test.ts
   before(async () => { t = await bootApp(); lab = await makeLab(t); await t.prisma.tenant.update({ where: { id: lab.orgId }, data: { reportRevokeApproval: "SINGLE_SIGNATORY" } }); await clearThrottle(); });
   after(async () => { await clearThrottle(); await t.close(); });
 

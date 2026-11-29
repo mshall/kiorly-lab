@@ -134,7 +134,7 @@ export class ResultsService {
       // covering QC run: the latest run for this instrument/analyte (any level)
       const qc = i.qcRunId !== undefined ? (i.qcRunId ? await tx.qcRun.findUnique({ where: { id: i.qcRunId } }) : null) : await tx.qcRun.findFirst({ where: { instrumentId: i.instrumentId, material: { analyteId: i.analyteId } }, orderBy: { runAt: "desc" } });
 
-      // ADR-068 analytical measurement range: the MEASURED value (before any dilution factor) must lie inside the method's reportable range
+      // ADR-082 analytical measurement range: the MEASURED value (before any dilution factor) must lie inside the method's reportable range
       let amrFlag: "BELOW_AMR" | "ABOVE_AMR" | null = null;
       if (i.value != null) {
         const range = await this.measuringRange(tx, i.orgId, i.analyteId, i.instrumentId, at);
@@ -382,7 +382,7 @@ export class ResultsService {
     return r;
   }
 
-  /** ADR-068: a value measured outside the analytical measurement range is never validated as a number; rerun with a dilution (above) or a concentration step (below). */
+  /** ADR-082: a value measured outside the analytical measurement range is never validated as a number; rerun with a dilution (above) or a concentration step (below). */
   private assertWithinMeasuringRange(r: Result) {
     if (r.amrFlag) throw new ConflictException({ code: "OUTSIDE_MEASURING_RANGE", amr: r.amrFlag, message: "the measured value is outside the method's measuring range: rerun (dilute or concentrate) before validation" });
   }
@@ -416,7 +416,7 @@ export class ResultsService {
   }
 
   /**
-   * ADR-068 ENTERED_IN_ERROR: the result should never have been recorded for this patient or specimen. Authorised signatory, closed reason code plus a note (kept on the row,
+   * ADR-082 ENTERED_IN_ERROR: the result should never have been recorded for this patient or specimen. Authorised signatory, closed reason code plus a note (kept on the row,
    * never in the audit meta). A RELEASED result can be marked only after its report version was revoked (the report that carried it must not stay valid). The row stays;
    * it is no longer the current result, never appears on a report and the order item can be entered again.
    */

@@ -185,7 +185,7 @@ export class ReportsService {
         },
         tx,
       );
-      // 3b) ADR-066: structured results travel ONLY to a consenting vault: the order consents to KIOREX_VAULT, a released vault record exists and the vault issued a consent reference
+      // 3b) ADR-080: structured results travel ONLY to a consenting vault: the order consents to KIOREX_VAULT, a released vault record exists and the vault issued a consent reference
       if (allChannels.includes("KIOREX_VAULT") && rv.order.consentShareChannels.includes("KIOREX_VAULT")) {
         if (rv.order.vaultConsentToken) await this.enqueueStructured(tx, u.orgId, rv, now);
         else await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "report.structured_not_shared", entityType: "ReportVersion", entityId: rv.id, meta: { reason: "NO_VAULT_CONSENT_TOKEN" } }, tx);
@@ -311,7 +311,7 @@ export class ReportsService {
   /**
    * Revokes a signed report version: public verification answers REVOKED, its patient links stop working, release and delivery are refused. The signed PDF and
    * the version row are kept (nothing is deleted); the lab follows with the normal correction workflow. Authorised signatory only, closed reason code plus
-   * free-text reason (the text stays inside the lab). ADR-066 maker-checker: with two or more active signatories (or the policy set) this creates a request that a
+   * free-text reason (the text stays inside the lab). ADR-080 maker-checker: with two or more active signatories (or the policy set) this creates a request that a
    * DIFFERENT authorised signatory must approve; with one signatory it revokes at once and records the exception. Both steps are audited.
    * A version signed before ADR-064 gets its handle created here, already revoked, so the legacy QR also answers REVOKED.
    */

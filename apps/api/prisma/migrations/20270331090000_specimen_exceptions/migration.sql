@@ -1,4 +1,4 @@
--- ADR-070 (additive): global specimen id, audited specimen exception record.
+-- ADR-084 (additive): global specimen id, audited specimen exception record.
 ALTER TABLE "Specimen" ADD COLUMN "globalId" TEXT;
 UPDATE "Specimen" SET "globalId" = 'kxsp_' || replace(gen_random_uuid()::text, '-', '') WHERE "globalId" IS NULL;
 ALTER TABLE "Specimen" ALTER COLUMN "globalId" SET DEFAULT (('kxsp_'::text || replace((gen_random_uuid())::text, '-'::text, ''::text)));

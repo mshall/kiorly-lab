@@ -5,11 +5,18 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { applyHttpHardening, swaggerEnabled } from "./common/http-hardening";
 import { PrismaExceptionFilter } from "./common/prisma-exception.filter";
 import { apiPrefix } from "./config/runtime-env";
+import { apiStats } from "./modules/observability/api-stats";
 
 /** Shared by main.ts and e2e tests so they boot identically. */
 export function configureApp(app: INestApplication): void {
   applyHttpHardening(app); // security headers, no X-Powered-By, trust-proxy hops
   app.setGlobalPrefix(apiPrefix()); // API_PREFIX, default api/v1
+  // ADR-085: process-local request statistics (count, 5xx, latency per route class); nothing identifying is kept
+  app.use((req: { method: string; originalUrl?: string; url: string }, res: { statusCode: number; on: (e: string, f: () => void) => void }, next: () => void) => {
+    const t0 = process.hrtime.bigint();
+    res.on("finish", () => apiStats.record(req.method, req.originalUrl ?? req.url, res.statusCode, Number(process.hrtime.bigint() - t0) / 1e6));
+    next();
+  });
   // `req.rawBody` (HMAC verification: Kiorex/Clinic requests, flag.changed webhook) is filled by Nest because the app is created with `{ rawBody: true }`.
   (app as NestExpressApplication).useBodyParser("json", { limit: "5mb" });
   app.useGlobalPipes(new RejectNulBytesPipe(), new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));

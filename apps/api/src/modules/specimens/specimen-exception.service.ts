@@ -11,7 +11,7 @@ const WITNESS_ROLES = ["OWNER", "LAB_DIRECTOR", "AUTHORIZED_SIGNATORY", "TECHNOL
 const RELABEL_STATES = ["COLLECTED", "IN_TRANSIT", "RECEIVED", "PROCESSING", "STORED"] as const;
 
 /**
- * ADR-070 (L-P0-7): the ONLY way to change a specimen's barcode or order after creation. It is an exception, so it needs an authorised person (`specimens.exception`),
+ * ADR-084 (L-P0-7): the ONLY way to change a specimen's barcode or order after creation. It is an exception, so it needs an authorised person (`specimens.exception`),
  * a closed reason, a note and a DIFFERENT active staff member as witness (also a database CHECK). Appended to the specimen's chain of custody and to an append-only table.
  * Never crosses patients: a specimen that belongs to the wrong patient is rejected (MISLABELLED) and recollected, not moved.
  */

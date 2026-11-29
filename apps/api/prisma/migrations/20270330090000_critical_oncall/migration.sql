@@ -1,4 +1,4 @@
--- ADR-069 (additive): on-call contacts, manual escalation record, outage fallback record, failed critical delivery issues.
+-- ADR-083 (additive): on-call contacts, manual escalation record, outage fallback record, failed critical delivery issues.
 CREATE TYPE "OnCallChannel" AS ENUM ('SMS', 'WHATSAPP', 'PUSH', 'VOICE');
 CREATE TYPE "ManualEscalationMethod" AS ENUM ('PHONE_CALL', 'IN_PERSON', 'SMS_MANUAL', 'OTHER');
 CREATE TYPE "ManualEscalationOutcome" AS ENUM ('REACHED', 'NOT_REACHED', 'LEFT_MESSAGE');

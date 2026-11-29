@@ -1,4 +1,4 @@
--- ADR-067 (additive): message-level dedupe, unmatched-specimen queue, gateway credentials with rotation and expiry, device compatibility registry.
+-- ADR-081 (additive): message-level dedupe, unmatched-specimen queue, gateway credentials with rotation and expiry, device compatibility registry.
 CREATE TYPE "DeviceValidationStatus" AS ENUM ('SIMULATED', 'PROTOCOL_TESTED', 'HARDWARE_VALIDATED');
 CREATE TYPE "GatewayStatus" AS ENUM ('ACTIVE', 'REVOKED');
 CREATE TYPE "UnmatchedStatus" AS ENUM ('OPEN', 'ASSIGNED', 'DISMISSED');
