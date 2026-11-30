@@ -1,3 +1,6 @@
+import { PossibleExistingPatients } from "@/components/PossibleExistingPatients";
+import { PassportScanPanel } from "@/components/PassportScanPanel";
+import { draftToForm } from "@/lib/kiorex-passport-scan";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -80,11 +83,16 @@ export function NewOrderPage() {
             <div className="flex items-center justify-between rounded-md bg-accent p-2 text-sm"><span>{existing.fullName}</span><Button size="sm" variant="ghost" onClick={() => { setExisting(null); setChecked([]); }}>{t("common.change")}</Button></div>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
+              <PassportScanPanel
+                onCreate={(d, ref) => { void api<{ patientId: string }>("/patients/identity/passport/confirm", { body: { action: "CREATE", kiorexPatientRef: ref, draft: { fullName: d.fullName, ...(d.phone ? { phone: d.phone } : {}), ...(d.dateOfBirth ? { dateOfBirth: d.dateOfBirth } : {}), ...(d.sex ? { sex: d.sex } : {}) } } }).then((r) => api<any>(`/patients/${r.patientId}`)).then((x) => { setExisting(x); setChecked([]); }).catch(() => setP({ ...p, ...draftToForm(d) })); }}
+                onLinked={(id) => { void api<any>(`/patients/${id}`).then((x) => { setExisting(x); setChecked([]); }); }}
+              />
               <Field label={t("orders.fullName")} className="sm:col-span-2"><Input value={p.fullName} onChange={(e) => setP({ ...p, fullName: e.target.value })} /></Field>
               <Field label={t("orders.dob")}><Input type="date" value={p.dateOfBirth} onChange={(e) => setP({ ...p, dateOfBirth: e.target.value })} /></Field>
               <Field label={t("orders.sex")}><Select value={p.sex} onChange={(e) => setP({ ...p, sex: e.target.value })}>{["F", "M", "OTHER", "UNKNOWN"].map((s) => <option key={s} value={s}>{t(`orders.sexes.${s}`)}</option>)}</Select></Field>
               <Field label={t("orders.phone")}><Input value={p.phone} onChange={(e) => setP({ ...p, phone: e.target.value })} inputMode="tel" /></Field>
               <Field label={t("orders.nationalId")}><Input value={p.nationalId} onChange={(e) => setP({ ...p, nationalId: e.target.value })} inputMode="numeric" /></Field>
+              <PossibleExistingPatients form={p} onOpen={(id) => { void api<any>(`/patients/${id}`).then((x) => { setExisting(x); setChecked([]); }); }} />
             </div>
           )}
           <div>

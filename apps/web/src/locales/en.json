@@ -1200,7 +1200,25 @@
     "PROCUREMENT_ILLEGAL_TRANSITION": "This request has already changed state. Refresh and try again.",
     "PROCUREMENT_REQUEST_NOT_FOUND": "That request was not found.",
     "ITEM_NOT_FOUND": "One of the items does not exist or is inactive.",
-    "NOT_YOUR_REQUEST": "Only the person who made a request, or an approver, can cancel it."
+    "NOT_YOUR_REQUEST": "Only the person who made a request, or an approver, can cancel it.",
+    "NATIONAL_ID_INVALID": "This is not a valid Egyptian National ID (14 digits: century, birth date, governorate).",
+    "PASSPORT_TOKEN_INVALID": "This is not a valid Kiorex Passport code.",
+    "PASSPORT_TOKEN_EXPIRED": "This code has expired. Ask the patient to show a new one.",
+    "PASSPORT_TOKEN_REPLAYED": "This code was already used. Ask the patient to show a new one.",
+    "PASSPORT_TOKEN_REVOKED": "The patient cancelled this code. Ask for a new one.",
+    "PASSPORT_WRONG_SCOPE": "This code was made for a different provider.",
+    "PASSPORT_WRONG_PURPOSE": "This code was made for a different purpose.",
+    "PASSPORT_GRANT_REQUIRED": "The patient has not shared their identity with this lab yet.",
+    "PASSPORT_SUBJECT_UNAVAILABLE": "The person behind this code is no longer available.",
+    "PASSPORT_APPROVAL_NOT_FOUND": "This approval request was not found.",
+    "PASSPORT_DISABLED": "The Kiorex Passport is switched off. Register the patient manually.",
+    "PASSPORT_NOT_AVAILABLE": "The Kiorex Passport is not available right now. Register the patient manually.",
+    "PASSPORT_RATE_LIMITED": "Too many scans. Wait a minute and try again.",
+    "PASSPORT_UNREACHABLE": "Kiorex could not be reached. Register the patient manually or try again.",
+    "PASSPORT_NOT_CONNECTED": "This lab is not connected to Kiorex yet.",
+    "PASSPORT_REFUSED": "Kiorex refused this request.",
+    "PASSPORT_REF_ALREADY_LINKED": "This Kiorex patient is already linked to a patient here. Open that record.",
+    "PATIENT_LINKED_TO_OTHER_PASSPORT": "This patient is already linked to a different Kiorex patient."
   },
   "theme": {
     "label": "Theme",
@@ -1331,7 +1349,7 @@
     "notes": "Notes",
     "conditions": "Conditions",
     "conditionsHint": "Comma separated, e.g. PREGNANT_T1; selects condition-specific reference ranges",
-    "dupNote": "Records that share a national ID, phone + date of birth, or name + date of birth. Merging moves all orders to the record you keep.",
+    "dupNote": "Records the shared matcher scores as the same person (name, date of birth, phone, national ID). A shared phone alone, twins and siblings are not proposed. Merging moves all orders to the record you keep; two different national IDs can never be merged.",
     "noDups": "No duplicates found",
     "merge": "Merge",
     "merged": "Records merged",
@@ -1365,6 +1383,72 @@
       "NATIONAL_ID": "Same national ID",
       "PHONE_DOB": "Same phone and date of birth",
       "NAME_DOB": "Same name and date of birth"
+    },
+    "pe": {
+      "title": "Possible existing patients",
+      "hint": "Check before creating a new record. A shared phone number alone is not the same person.",
+      "open": "Open record",
+      "outcome": {
+        "VERIFIED_EXISTING": "Same person",
+        "POSSIBLE_MATCH": "Possible match",
+        "CONFLICT": "Conflicting details",
+        "NO_MATCH": "No match",
+        "INSUFFICIENT_INFO": "Not enough details"
+      },
+      "attr": {
+        "nationalId": "National ID",
+        "mobile": "Phone",
+        "name": "Name",
+        "dob": "Date of birth",
+        "sex": "Sex"
+      }
+    },
+    "passport": {
+      "title": "Kiorex Passport",
+      "open": "Scan Kiorex Passport",
+      "hint": "Ask the patient to show their Kiorex Passport code. The patient approves on their own phone; you only receive what they allow.",
+      "token": "Code text",
+      "tokenHint": "Paste or type the text of the code, or use the camera.",
+      "camera": "Scan with camera",
+      "cameraOff": "The camera is not available on this device. Paste the code text instead.",
+      "start": "Read code",
+      "waiting": "Waiting for the patient to approve on their phone...",
+      "granted": "Shared by the patient",
+      "notGranted": "Not shared",
+      "candidates": "Possible existing patients",
+      "none": "No existing patient matches. You can register a new one from the shared details.",
+      "linked": "Already linked to this Kiorex patient",
+      "link": "Link this patient",
+      "create": "Register from passport",
+      "fill": "Details filled from the passport. Review them, then save.",
+      "close": "Close",
+      "guardian": "Phone belongs to the patient's guardian.",
+      "dependant": "Dependant",
+      "ended": {
+        "DENIED": "The patient declined.",
+        "EXPIRED": "The request expired.",
+        "REVOKED": "The patient withdrew the share.",
+        "ALREADY_DELIVERED": "These details were already delivered. Scan a new code."
+      },
+      "f": {
+        "name": "Name",
+        "dob": "Date of birth",
+        "sex": "Sex",
+        "phone": "Phone",
+        "nidLast4": "National ID (last 4)"
+      },
+      "never": "Matching never links or merges by itself: you choose."
+    },
+    "dup": {
+      "score": "Match score",
+      "pairReasons": "Why these records are proposed",
+      "agree": "agree",
+      "disagree": "differ",
+      "outcome": {
+        "VERIFIED_EXISTING": "Same national ID",
+        "POSSIBLE_MATCH": "Possible match"
+      },
+      "scoredNote": "Records the shared matcher scores as the same person (name, date of birth, phone, national ID). A shared phone alone, twins and siblings are not proposed. Merging moves all orders to the record you keep; two different national IDs can never be merged."
     }
   },
   "ref": {
