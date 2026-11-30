@@ -9,6 +9,7 @@ import { HomeCollectionService } from "./home-collection.service";
 import { OrdersService } from "./orders.service";
 import { PatientIdentityService } from "./patient-identity";
 import { PatientsService } from "./patients.service";
+import { PassportScanService } from "./passport-scan.service";
 
 const Channels = z.array(z.enum(["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT", "KIOREX_VAULT", "REFERRER_PORTAL"]));
 const PatientBody = z.object({
@@ -21,6 +22,10 @@ const IdentityMatchBody = z.object({
   name: z.string().min(1).max(160).optional(), phone: z.string().max(24).optional(), nationalId: z.string().max(32).optional(), dateOfBirth: z.string().optional(),
   sex: z.enum(["M", "F", "OTHER", "UNKNOWN"]).optional(), mrn: z.string().max(40).optional(), externalId: z.string().max(80).optional(), nationality: z.string().max(60).optional(),
   workflow: z.enum(["standard", "emergency"]).optional(),
+}).strict();
+const PassportRedeemBody = z.object({ token: z.string().min(10).max(4096), requestedFields: z.array(z.string()).max(8).optional() }).strict();
+const PassportConfirmBody = z.object({
+  action: z.enum(["LINK", "CREATE"]), kiorexPatientRef: z.string().regex(/^kxpr_[A-Za-z0-9_-]{8,64}$/), patientId: z.string().optional(), draft: PatientBody.optional(),
 }).strict();
 const HomeBody = z.object({ slotId: z.string().optional(), address: z.string().min(5), districtId: z.string().min(2).max(80).optional(), contactPhone: z.string().optional(), geo: z.object({ lat: z.number(), lng: z.number() }).optional() }).strict();
 const Geo = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), districtId: z.string().optional() }).strict();
@@ -51,12 +56,17 @@ export class OrdersController {
     @Inject(PatientsService) private readonly patients: PatientsService,
     @Inject(PatientIdentityService) private readonly identity: PatientIdentityService,
     @Inject(HomeCollectionService) private readonly home: HomeCollectionService,
+    @Inject(PassportScanService) private readonly passport: PassportScanService,
   ) {}
 
   @Get("patients") @Perm("patients.read") listPatients(@CurrentUser() u: AuthUser, @Query() q: { search?: string; limit?: string; offset?: string }) { return this.patients.list(u, q); }
   @Post("patients") @Perm("patients.write") @RequiresFlag("lab.module") @ZBody(PatientBody) createPatient(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof PatientBody>) { return this.patients.create(u, b); }
   /** Possible existing patients for a registration form: org scoped, indexed, ranked by @kiorex/patient-identity, identifiers masked. */
   @Post("patients/identity/match") @Perm("patients.read") @RequiresFlag("lab.module") @ZBody(IdentityMatchBody) matchPatients(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof IdentityMatchBody>) { return this.identity.match(u, b); }
+  // Kiorex Digital Health Passport scan (provider side): redeem a scanned code, poll the patient's approval, then (staff decision) link or create. Mode mock|real (KIOREX_PASSPORT_MODE).
+  @Post("patients/identity/passport/redeem") @Perm("patients.write") @RequiresFlag("lab.module") @ZBody(PassportRedeemBody) passportRedeem(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof PassportRedeemBody>) { return this.passport.redeem(u, b.token, b.requestedFields); }
+  @Get("patients/identity/passport/approvals/:id") @Perm("patients.write") @RequiresFlag("lab.module") passportApproval(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.passport.approval(u, id); }
+  @Post("patients/identity/passport/confirm") @Perm("patients.write") @RequiresFlag("lab.module") @ZBody(PassportConfirmBody) passportConfirm(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof PassportConfirmBody>) { return this.passport.confirm(u, b); }
   @Get("patients/:id") @Perm("patients.read") getPatient(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.patients.get(u, id); }
 
   @Get("orders") @Perm("orders.read") @ApiOperation({ summary: "Orders worklist" }) list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) { return this.orders.list(u, q); }

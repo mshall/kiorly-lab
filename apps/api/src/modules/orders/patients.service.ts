@@ -58,6 +58,30 @@ export class PatientsService {
     return row;
   }
 
+  /**
+   * Staff decision to create a NEW patient after reviewing the candidates (Kiorex Passport scan): no reuse is attempted, so the person the staff member chose to create is the person created.
+   * Carries the per-provider pseudonym. The phone-shared audit row is still written.
+   */
+  async createNew(u: AuthUser, p: PatientInput, passportRef: string) {
+    if (p.dateOfBirth && Number.isNaN(Date.parse(p.dateOfBirth))) throw new BadRequestException({ code: "DOB_INVALID" });
+    const nid = p.nationalId ? (nidApplies(p.nationality) ? validateNationalIdOrThrow(p.nationalId).nid : p.nationalId.replace(/\s+/g, "")) : null;
+    const r = await this.identity.resolveExisting(this.prisma, u.orgId, { externalId: p.externalId, nationalId: nid, phone: p.phone, name: p.fullName, dateOfBirth: p.dateOfBirth, sex: p.sex, nationality: p.nationality });
+    const row = await this.prisma.$transaction(async (tx) => {
+      const mrn = `MRN-${pad(await nextSequence(tx, u.orgId, "mrn"), 6)}`;
+      const created = await tx.patientRef.create({
+        data: {
+          orgId: u.orgId, mrn, fullName: p.fullName, dateOfBirth: p.dateOfBirth ? new Date(p.dateOfBirth) : null, sex: p.sex ?? "UNKNOWN", phone: p.phone, externalId: p.externalId,
+          email: p.email, address: p.address, city: p.city, nationality: p.nationality, bloodGroup: p.bloodGroup, notes: p.notes, conditions: p.conditions ?? [],
+          nationalIdHash: nid ? hashNationalId(nid) : null, nationalIdLast4: nid ? nid.slice(-4) : null, preferredLocale: p.preferredLocale ?? "ar", kiorexPassportRef: passportRef,
+        },
+      });
+      await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "patient.passport_create", entityType: "PatientRef", entityId: created.id, meta: { via: "passport", reusableExisting: !!r.patient } }, tx);
+      return created;
+    });
+    await this.identity.auditSharedPhone(this.prisma, u.orgId, u.staffId, row.id, r.sharedPhoneWith, "passport");
+    return this.strip(row);
+  }
+
   async create(u: AuthUser, p: PatientInput) {
     const row = await this.upsert(this.prisma, u.orgId, p, u.staffId);
     await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "patient.upsert", entityType: "PatientRef", entityId: row.id });

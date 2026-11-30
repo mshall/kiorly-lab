@@ -1,3 +1,4 @@
+import { PossibleExistingPatients } from "@/components/PossibleExistingPatients";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -124,6 +125,7 @@ function AcceptForm({ o, onClose }: { o: any; onClose: () => void }) {
         <Field label={t("lx.eo.dob")}><Input type="date" value={x.f.dateOfBirth} onChange={x.set("dateOfBirth")} /></Field>
         <Field label={t("lx.eo.sex")}><Select value={x.f.sex} onChange={x.set("sex")}>{["F", "M", "OTHER", "UNKNOWN"].map((s) => <option key={s} value={s}>{s}</option>)}</Select></Field>
         <Field label={t("lx.dev.phone")}><Input dir="ltr" value={x.f.phone} onChange={x.set("phone")} /></Field>
+        <PossibleExistingPatients form={{ fullName: x.f.fullName, phone: x.f.phone, nationalId: "", dateOfBirth: x.f.dateOfBirth, sex: x.f.sex }} />
         <fieldset className="sm:col-span-2"><legend className="mb-1 text-xs font-medium text-muted-foreground">{t("lx.eo.identifiers")}</legend><div className="flex flex-wrap gap-3 text-sm">{["dateOfBirth", "phone", "nationalId", "photoId"].map((c) => <label key={c} className="flex items-center gap-1.5"><input type="checkbox" checked={ids.includes(c)} onChange={(e) => setIds((v) => e.target.checked ? [...v, c] : v.filter((i) => i !== c))} />{t(`lx.eo.ids.${c}`)}</label>)}</div>{ids.length < 2 ? <p role="alert" className="mt-1 text-xs text-[hsl(var(--danger-text))]">{t("lx.eo.twoIds")}</p> : null}</fieldset>
         <div className="sm:col-span-2"><h4 className="mb-1 text-xs font-semibold text-muted-foreground">{t("lx.eo.mapTitle")}</h4><p className="mb-2 text-xs text-muted-foreground">{t("lx.eo.mapHint")}</p>
           <ul className="space-y-1.5">{(o.tests ?? []).map((tt: any, i: number) => <li key={i} className="flex flex-wrap items-center gap-2 text-sm"><span className="min-w-48 flex-1">{tt.nameEn}</span><Input aria-label={`${t("lx.eo.labCode")} ${tt.nameEn}`} className="w-40" placeholder={tt.code ?? t("lx.eo.labCode")} value={map[testKey(tt)] ?? ""} onChange={(e) => setMap((m) => ({ ...m, [testKey(tt)]: e.target.value }))} /></li>)}</ul></div>

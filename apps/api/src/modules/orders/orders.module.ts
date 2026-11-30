@@ -6,7 +6,8 @@ import { OrdersController } from "./orders.controller";
 import { OrdersService } from "./orders.service";
 import { PatientIdentityService } from "./patient-identity";
 import { PatientsService } from "./patients.service";
+import { PASSPORT_CLIENT, PassportScanService, passportClientFactory } from "./passport-scan.service";
 
 /** KLORD bounded context: orders, patients, consent, home collection. */
-@Module({ imports: [SpecimensModule, FieldSafetyModule], controllers: [OrdersController], providers: [OrdersService, PatientsService, PatientIdentityService, HomeCollectionService], exports: [OrdersService, PatientsService, PatientIdentityService] })
+@Module({ imports: [SpecimensModule, FieldSafetyModule], controllers: [OrdersController], providers: [OrdersService, PatientsService, PatientIdentityService, HomeCollectionService, PassportScanService, { provide: PASSPORT_CLIENT, useFactory: passportClientFactory }], exports: [OrdersService, PatientsService, PatientIdentityService] })
 export class OrdersModule {}

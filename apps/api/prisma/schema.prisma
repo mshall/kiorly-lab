@@ -680,6 +680,8 @@ model PatientRef {
   phone           String?
   nationalIdHash  String?
   nationalIdLast4 String?
+  /// Kiorex Digital Health Passport: the per-provider pseudonymous kiorexPatientRef (kxpr_...) of the person this patient was linked to by a patient-approved scan. Never a name, phone or id. Separate from `externalId` (Kiorly/Kiorex order identity).
+  kiorexPassportRef String?
   preferredLocale String    @default("ar")
   createdAt       DateTime  @default(now())
   /// Standalone patient registry (no Kiorly Clinic needed): lab medical record number, contact + clinical context.
@@ -702,6 +704,7 @@ model PatientRef {
   consents PatientConsent[]
 
   @@unique([orgId, mrn])
+  @@unique([orgId, kiorexPassportRef])
   @@index([orgId, phone])
   @@index([orgId, externalId])
   @@index([orgId, nationalIdHash])

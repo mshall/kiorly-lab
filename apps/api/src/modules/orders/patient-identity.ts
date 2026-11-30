@@ -39,9 +39,11 @@ export function validateNationalIdOrThrow(raw: string): { nid: string; birthDate
 export const nidApplies = (nationality?: string | null): boolean => !nationality || EGYPTIAN_NATIONALITY.test(nationality);
 
 export interface IdentityQuery {
-  externalId?: string | null; nationalId?: string | null; phone?: string | null; name?: string | null; dateOfBirth?: string | null; sex?: string | null; mrn?: string | null; nationality?: string | null;
+  externalId?: string | null; passportRef?: string | null; nameAr?: string | null; nameEn?: string | null; nationalId?: string | null; phone?: string | null; name?: string | null; dateOfBirth?: string | null; sex?: string | null; mrn?: string | null; nationality?: string | null;
 }
 
+/** External id system of the per-provider Kiorex Passport pseudonym (stored in PatientRef.kiorexPassportRef). */
+export const PASSPORT_SYSTEM = "kiorex-passport";
 const SENTINEL_NID = "99999999999999"; // century digit 9 can never equal a validated Egyptian National ID: forces "disagree" for a stored hash that differs
 const sexOf = (s?: string | null): PatientRecord["sex"] => (s === "M" ? "male" : s === "F" ? "female" : undefined);
 const isoDay = (d?: Date | null) => (d ? d.toISOString().slice(0, 10) : undefined);
@@ -61,11 +63,12 @@ export function queryRecord(q: IdentityQuery, nid?: { nid: string } | null): Pat
   return {
     id: "query",
     ...(name ? (hasArabicLetters(name) ? { nameAr: name } : { nameEn: name }) : {}),
+    ...(q.nameAr?.trim() ? { nameAr: q.nameAr.trim() } : {}), ...(q.nameEn?.trim() ? { nameEn: q.nameEn.trim() } : {}),
     ...(phone?.valid && phone.e164 ? { mobileE164: phone.e164 } : {}),
     ...(q.dateOfBirth ? { dob: q.dateOfBirth.slice(0, 10) } : {}),
     ...(sexOf(q.sex) ? { sex: sexOf(q.sex) } : {}),
     ...(nid ? { nationalId: nid.nid, nationalIdCountry: "EG" } : {}),
-    ...(q.externalId ? { externalIds: [{ system: "kiorex", value: q.externalId }] } : {}),
+    ...(q.externalId || q.passportRef ? { externalIds: [...(q.externalId ? [{ system: "kiorex", value: q.externalId }] : []), ...(q.passportRef ? [{ system: PASSPORT_SYSTEM, value: q.passportRef }] : [])] } : {}),
     ...(q.mrn ? { mrn: q.mrn.trim().toUpperCase() } : {}),
   };
 }
@@ -80,7 +83,7 @@ export function candidateRecord(p: PatientRef, probe?: { nid: string; hash: stri
     ...(sexOf(p.sex) ? { sex: sexOf(p.sex) } : {}),
     // only a hash is stored: equal to the query's hash means equal numbers, otherwise they differ
     ...(p.nationalIdHash ? { nationalId: probe && probe.hash === p.nationalIdHash ? probe.nid : SENTINEL_NID, nationalIdCountry: "EG" } : {}),
-    ...(p.externalId ? { externalIds: [{ system: "kiorex", value: p.externalId }] } : {}),
+    ...(p.externalId || p.kiorexPassportRef ? { externalIds: [...(p.externalId ? [{ system: "kiorex", value: p.externalId }] : []), ...(p.kiorexPassportRef ? [{ system: PASSPORT_SYSTEM, value: p.kiorexPassportRef }] : [])] } : {}),
     ...(p.mrn ? { mrn: p.mrn.toUpperCase() } : {}),
   };
 }
@@ -162,18 +165,25 @@ export class PatientIdentityService {
     if (variants.length) or.push({ phone: { in: variants } });
     if (q.mrn) or.push({ mrn: q.mrn.trim().toUpperCase() });
     if (q.externalId) or.push({ externalId: q.externalId });
-    const first = q.name?.trim().split(/\s+/)[0];
-    if (first && first.length >= 2) or.push({ fullName: { startsWith: first, mode: "insensitive" } });
+    if (q.passportRef) or.push({ kiorexPassportRef: q.passportRef });
+    for (const n of new Set([q.name, q.nameAr, q.nameEn])) { const first = n?.trim().split(/\s+/)[0]; if (first && first.length >= 2) or.push({ fullName: { startsWith: first, mode: "insensitive" } }); }
     if (!or.length) return [];
     return this.prisma.patientRef.findMany({ where: { orgId, active: true, mergedIntoId: null, OR: or }, orderBy: { createdAt: "asc" }, take: 50 });
   }
 
   async match(u: AuthUser, q: IdentityQuery & { workflow?: string }): Promise<IdentityMatchResponse> {
+    const out = await this.evaluate(u.orgId, q);
+    await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "patient.identity_match", entityType: "PatientRef", entityId: "match", meta: { outcome: out.outcome, candidates: out.candidates.length } });
+    return out;
+  }
+
+  /** Ranked, masked candidates for a query (no audit row: the caller writes its own). Org scoped. */
+  async evaluate(orgId: string, q: IdentityQuery & { workflow?: string }): Promise<IdentityMatchResponse> {
     const nid = q.nationalId && nidApplies(q.nationality) ? validateNationalIdOrThrow(q.nationalId) : null;
     const nidHash = q.nationalId ? hashNationalId(nid?.nid ?? q.nationalId) : null;
     const rec = queryRecord(q, nid);
     const sufficient = hasSufficientInfo(rec);
-    const rows = sufficient ? await this.retrieve(u.orgId, q, nidHash) : [];
+    const rows = sufficient ? await this.retrieve(orgId, q, nidHash) : [];
     const probe = nid && nidHash ? { nid: nid.nid, hash: nidHash } : undefined;
     const ranked = rankCandidates(rec, rows.map((r) => candidateRecord(r, probe)), undefined, { now: new Date() }).filter((r) => r.outcome !== "NO_MATCH");
     const byId = new Map(rows.map((r) => [r.id, r]));
@@ -186,7 +196,6 @@ export class PatientIdentityService {
     });
     const outcome: MatchOutcome = !sufficient ? "INSUFFICIENT_INFO" : candidates[0]?.outcome ?? "NO_MATCH";
     const completeness = assessCompleteness(rec, DEFAULT_ONBOARDING_POLICIES.lab, q.workflow);
-    await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "patient.identity_match", entityType: "PatientRef", entityId: "match", meta: { outcome, candidates: candidates.length } });
     return { outcome, candidates, completeness: { level: completeness.level, blocking: completeness.blocking, provisional: completeness.provisional, missingRequired: completeness.missingRequired } };
   }
 }
