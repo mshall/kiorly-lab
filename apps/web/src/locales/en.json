@@ -1188,7 +1188,8 @@
     "SIMULATOR_ONLY_IN_MOCK_MODE": "The simulator works only in mock mode.",
     "PERIOD_TOO_LONG": "The period is too long.",
     "ORDER_NOT_FOUND": "Order not found.",
-    "LAB_NOT_FOUND": "Branch not found."
+    "LAB_NOT_FOUND": "Branch not found.",
+    "NATIONAL_ID_INVALID": "This is not a valid Egyptian National ID (14 digits: century, birth date, governorate)."
   },
   "theme": {
     "label": "Theme",
@@ -1353,6 +1354,25 @@
       "NATIONAL_ID": "Same national ID",
       "PHONE_DOB": "Same phone and date of birth",
       "NAME_DOB": "Same name and date of birth"
+    },
+    "pe": {
+      "title": "Possible existing patients",
+      "hint": "Check before creating a new record. A shared phone number alone is not the same person.",
+      "open": "Open record",
+      "outcome": {
+        "VERIFIED_EXISTING": "Same person",
+        "POSSIBLE_MATCH": "Possible match",
+        "CONFLICT": "Conflicting details",
+        "NO_MATCH": "No match",
+        "INSUFFICIENT_INFO": "Not enough details"
+      },
+      "attr": {
+        "nationalId": "National ID",
+        "mobile": "Phone",
+        "name": "Name",
+        "dob": "Date of birth",
+        "sex": "Sex"
+      }
     }
   },
   "ref": {

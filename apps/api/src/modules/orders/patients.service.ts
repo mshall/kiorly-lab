@@ -7,6 +7,7 @@ import { hashNationalId } from "../../common/identity";
 import { nextSequence, pad } from "../../common/db";
 import { page } from "../../common/pagination";
 import { PrismaService } from "../../prisma/prisma.service";
+import { PatientIdentityService, nidApplies, validateNationalIdOrThrow } from "./patient-identity";
 
 export interface PatientInput {
   fullName: string;
@@ -30,30 +31,35 @@ export class PatientsService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(PatientIdentityService) private readonly identity: PatientIdentityService,
   ) {}
 
-  /** Finds an existing patient (external id, else phone + date of birth) or creates one. */
-  async upsert(db: Db, orgId: string, p: PatientInput) {
+  /**
+   * Finds an existing patient or creates one. Reuse only on external id, national-id hash (no dob/sex conflict) or phone AND the same full name
+   * (never phone or name alone, never phone + date of birth alone): see patient-identity.ts. A shared phone that is not the same person creates a
+   * new record and audits SHARED_PHONE_NEW_RECORD. A non-Egyptian-format national id is a 400 NATIONAL_ID_INVALID.
+   */
+  async upsert(db: Db, orgId: string, p: PatientInput, actorId: string | null = null) {
     if (p.dateOfBirth && Number.isNaN(Date.parse(p.dateOfBirth))) throw new BadRequestException({ code: "DOB_INVALID" });
     const dob = p.dateOfBirth ? new Date(p.dateOfBirth) : null;
-    const live = { active: true, mergedIntoId: null };
-    let found = p.externalId ? await db.patientRef.findFirst({ where: { orgId, externalId: p.externalId, ...live } }) : null;
-    if (!found && p.nationalId) found = await db.patientRef.findFirst({ where: { orgId, nationalIdHash: hashNationalId(p.nationalId), ...live } });
-    if (!found && p.phone && dob) found = await db.patientRef.findFirst({ where: { orgId, phone: p.phone, dateOfBirth: dob, ...live } });
-    if (found) return found;
+    const nid = p.nationalId ? (nidApplies(p.nationality) ? validateNationalIdOrThrow(p.nationalId).nid : p.nationalId.replace(/\s+/g, "")) : null;
+    const r = await this.identity.resolveExisting(db, orgId, { externalId: p.externalId, nationalId: nid, phone: p.phone, name: p.fullName, dateOfBirth: p.dateOfBirth, sex: p.sex, nationality: p.nationality });
+    if (r.patient) return r.patient;
     const mrn = `MRN-${pad(await nextSequence(db, orgId, "mrn"), 6)}`;
-    return db.patientRef.create({
+    const row = await db.patientRef.create({
       data: {
         orgId, mrn, fullName: p.fullName, dateOfBirth: dob, sex: p.sex ?? "UNKNOWN", phone: p.phone, externalId: p.externalId,
         email: p.email, address: p.address, city: p.city, nationality: p.nationality, bloodGroup: p.bloodGroup, notes: p.notes, conditions: p.conditions ?? [],
-        nationalIdHash: p.nationalId ? hashNationalId(p.nationalId) : null, nationalIdLast4: p.nationalId ? p.nationalId.replace(/\s+/g, "").slice(-4) : null,
+        nationalIdHash: nid ? hashNationalId(nid) : null, nationalIdLast4: nid ? nid.slice(-4) : null,
         preferredLocale: p.preferredLocale ?? "ar",
       },
     });
+    await this.identity.auditSharedPhone(db, orgId, actorId, row.id, r.sharedPhoneWith, "registration");
+    return row;
   }
 
   async create(u: AuthUser, p: PatientInput) {
-    const row = await this.upsert(this.prisma, u.orgId, p);
+    const row = await this.upsert(this.prisma, u.orgId, p, u.staffId);
     await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "patient.upsert", entityType: "PatientRef", entityId: row.id });
     return this.strip(row);
   }

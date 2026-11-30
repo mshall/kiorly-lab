@@ -10,6 +10,7 @@ import { Badge, Button, Card, Field, Input, focusOnMount, Modal, Select, Table, 
 import { SearchBox } from "@/components/kit";
 import { EmptyState, Surface, TableSkeleton } from "@/brand/ui-kit";
 import { ErrorNote, PageHeader } from "@/components/common";
+import { PossibleExistingPatients } from "@/components/PossibleExistingPatients";
 
 const BLOOD = ["", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
@@ -77,6 +78,7 @@ export function PatientsPage() {
           <Field label={t("orders.sex")}><Select value={f.sex} onChange={(e) => setF({ ...f, sex: e.target.value })}>{["F", "M", "OTHER", "UNKNOWN"].map((s) => <option key={s} value={s}>{t(`orders.sexes.${s}`)}</option>)}</Select></Field>
           <Field label={t("orders.phone")}><Input value={f.phone} inputMode="tel" onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
           <Field label={t("orders.nationalId")}><Input value={f.nationalId} inputMode="numeric" onChange={(e) => setF({ ...f, nationalId: e.target.value })} /></Field>
+          <PossibleExistingPatients form={f} onOpen={(id) => { setOpen(false); nav(`/patients/${id}`); }} />
           <Field label={t("pat.email")}><Input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
           <Field label={t("pat.city")}><Input value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></Field>
           <Field label={t("pat.blood")}><Select value={f.bloodGroup} onChange={(e) => setF({ ...f, bloodGroup: e.target.value })}>{BLOOD.map((b) => <option key={b} value={b}>{b || "-"}</option>)}</Select></Field>

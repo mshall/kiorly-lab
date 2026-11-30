@@ -705,6 +705,7 @@ model PatientRef {
   @@index([orgId, phone])
   @@index([orgId, externalId])
   @@index([orgId, nationalIdHash])
+  @@index([orgId, fullName])
 }
 
 model LabOrder {

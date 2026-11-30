@@ -7,6 +7,7 @@ import { RequiresEntitlement } from "../../kernel-adapter/entitlement.guard";
 import { ZBody, z } from "../../common/zod";
 import { HomeCollectionService } from "./home-collection.service";
 import { OrdersService } from "./orders.service";
+import { PatientIdentityService } from "./patient-identity";
 import { PatientsService } from "./patients.service";
 
 const Channels = z.array(z.enum(["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT", "KIOREX_VAULT", "REFERRER_PORTAL"]));
@@ -15,6 +16,11 @@ const PatientBody = z.object({
   nationalId: z.string().min(5).max(32).optional(), externalId: z.string().optional(), preferredLocale: z.enum(["ar", "en"]).optional(),
   email: z.string().email().optional(), address: z.string().max(300).optional(), city: z.string().max(80).optional(), nationality: z.string().max(60).optional(),
   bloodGroup: z.enum(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]).optional(), notes: z.string().max(1000).optional(), conditions: z.array(z.string().max(40)).max(10).optional(),
+}).strict();
+const IdentityMatchBody = z.object({
+  name: z.string().min(1).max(160).optional(), phone: z.string().max(24).optional(), nationalId: z.string().max(32).optional(), dateOfBirth: z.string().optional(),
+  sex: z.enum(["M", "F", "OTHER", "UNKNOWN"]).optional(), mrn: z.string().max(40).optional(), externalId: z.string().max(80).optional(), nationality: z.string().max(60).optional(),
+  workflow: z.enum(["standard", "emergency"]).optional(),
 }).strict();
 const HomeBody = z.object({ slotId: z.string().optional(), address: z.string().min(5), districtId: z.string().min(2).max(80).optional(), contactPhone: z.string().optional(), geo: z.object({ lat: z.number(), lng: z.number() }).optional() }).strict();
 const Geo = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), districtId: z.string().optional() }).strict();
@@ -43,11 +49,14 @@ export class OrdersController {
   constructor(
     @Inject(OrdersService) private readonly orders: OrdersService,
     @Inject(PatientsService) private readonly patients: PatientsService,
+    @Inject(PatientIdentityService) private readonly identity: PatientIdentityService,
     @Inject(HomeCollectionService) private readonly home: HomeCollectionService,
   ) {}
 
   @Get("patients") @Perm("patients.read") listPatients(@CurrentUser() u: AuthUser, @Query() q: { search?: string; limit?: string; offset?: string }) { return this.patients.list(u, q); }
   @Post("patients") @Perm("patients.write") @RequiresFlag("lab.module") @ZBody(PatientBody) createPatient(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof PatientBody>) { return this.patients.create(u, b); }
+  /** Possible existing patients for a registration form: org scoped, indexed, ranked by @kiorex/patient-identity, identifiers masked. */
+  @Post("patients/identity/match") @Perm("patients.read") @RequiresFlag("lab.module") @ZBody(IdentityMatchBody) matchPatients(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof IdentityMatchBody>) { return this.identity.match(u, b); }
   @Get("patients/:id") @Perm("patients.read") getPatient(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.patients.get(u, id); }
 
   @Get("orders") @Perm("orders.read") @ApiOperation({ summary: "Orders worklist" }) list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) { return this.orders.list(u, q); }
