@@ -943,7 +943,7 @@
     "LOGIN_FAILED": "Sign-in failed.",
     "DEV_AUTH_DISABLED": "Development sign-in is disabled.",
     "SLUG_TAKEN": "That workspace id is taken.",
-    "UNKNOWN_TESTS": "Some tests are not in the catalogue.",
+    "UNKNOWN_TESTS": "Some test codes are not in your catalogue.",
     "OTP_INVALID": "Wrong code.",
     "OTP_LOCKED": "Too many attempts. Request a new code later.",
     "OTP_RECENTLY_SENT": "A code was just sent. Please wait.",
@@ -2538,7 +2538,7 @@
       "CONFIRMED": "Confirmed",
       "CLOSED": "Closed",
       "RECEIVED": "Received",
-      "RETURNED": "Returned",
+      "RETURNED": "Results returned",
       "CREDITED": "Credited",
       "COMPETENT": "Competent",
       "AVAILABLE": "Available",
@@ -2813,7 +2813,7 @@
       "noActive": "You have no active partner. Invite a lab first.",
       "findOrder": "Find the order",
       "findOrderHint": "Order number or patient name or phone.",
-      "find": "Find",
+      "find": "Look up",
       "orderNone": "No order matches.",
       "mapTests": "Which partner test performs each of our tests?",
       "partnerTest": "Partner test for",
@@ -2941,7 +2941,9 @@
       "weAreOwed": "We are owed",
       "weOwe": "We owe",
       "net": "Net",
-      "settlementNote": "Confirmed payments and credit notes only. No Kiorex commission applies to lab-to-lab referrals."
+      "settlementNote": "Confirmed payments and credit notes only. No Kiorex commission applies to lab-to-lab referrals.",
+      "withdraw": "Withdraw",
+      "onlyIssuer": "Only the issuing lab can resolve"
     },
     "cf": {
       "title": "Critical results fallback",
@@ -3022,7 +3024,13 @@
       "escalated": "Alert escalated.",
       "noIssues": "No delivery problems.",
       "when": "When",
-      "detail": "Detail"
+      "detail": "Detail",
+      "lvl": {
+        "0": "First contact (notified at once)",
+        "1": "Second level (on escalation)",
+        "2": "Third level (on escalation)"
+      },
+      "onCallNow": "On call now"
     },
     "dev": {
       "title": "Devices and gateways",
@@ -3320,7 +3328,10 @@
       "submit": "Send booking request",
       "submitDisabled": "Send booking request (disabled in preview)",
       "bookingOff": "Booking is not open right now",
-      "bookingDone": "Your request was received. Reference: {{ref}}. The laboratory will contact you to confirm."
+      "bookingDone": "Your request was received. Reference: {{ref}}. The laboratory will contact you to confirm.",
+      "slugBad": "Use 3 to 40 lowercase letters, numbers or hyphens.",
+      "needTerms": "To go live, write the terms the patient accepts.",
+      "needTests": "To go live, list at least one test."
     },
     "ib": {
       "title": "Conversations",

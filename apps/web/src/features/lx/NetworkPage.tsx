@@ -242,7 +242,7 @@ function ReferralDetail({ id, onClose }: { id: string; onClose: () => void }) {
               <div data-testid="received-results">
                 <h4 className="mb-1 text-xs font-semibold uppercase text-muted-foreground rtl:normal-case">{t("lx.net.results")}</h4>
                 <Note>{t("lx.net.resultsReadOnly")}</Note>
-                <div className="mt-2"><QState q={results} empty={t("lx.net.noResults")}>{(rs) => <><p className="mb-2 text-xs">{t("lx.net.performingLab")}: {rs.performingLab?.name} {rs.performingLab?.branch ? `· ${rs.performingLab.branch}` : ""} · {dt(rs.releasedAt, i18n.language)}</p>{rs.items?.length ? <Table head={[t("lx.net.testName"), t("lx.net.value"), t("lx.net.unit"), t("lx.net.range"), t("lx.net.flag")]}>{rs.items.map((it: any, i: number) => <tr key={i}><Td>{it.analyte ?? it.testName ?? it.nameEn ?? it.name}</Td><Td className="tabular-nums">{it.value ?? it.valueText ?? it.valueNumeric ?? "-"}</Td><Td>{it.unit ?? "-"}</Td><Td>{it.range ?? it.referenceRange ?? "-"}</Td><Td>{it.flag ?? "-"}</Td></tr>)}</Table> : <p>{t("lx.net.noResults")}</p>}</>}</QState></div>
+                <div className="mt-2"><QState q={results} empty={t("lx.net.noResults")}>{(rs) => <><p className="mb-2 text-xs">{t("lx.net.performingLab")}: {rs.performingLab?.name} {rs.performingLab?.branch ? `· ${rs.performingLab.branch}` : ""} · {dt(rs.releasedAt, i18n.language)}</p>{rs.items?.length ? <Table head={[t("lx.net.testName"), t("lx.net.value"), t("lx.net.unit"), t("lx.net.range"), t("lx.net.flag")]}>{rs.items.map((it: any, i: number) => <tr key={i} data-testid="received-result-row"><Td>{it.analyteName ?? it.senderTestCode}{it.method ? <div className="text-xs text-muted-foreground">{it.method}</div> : null}</Td><Td className="tabular-nums">{it.value ?? it.valueText ?? "-"}</Td><Td>{it.unit ?? "-"}</Td><Td className="tabular-nums" dir="ltr">{it.refLow != null || it.refHigh != null ? `${it.refLow ?? ""} - ${it.refHigh ?? ""}` : "-"}</Td><Td>{it.flag ?? "-"}</Td></tr>)}</Table> : <p>{t("lx.net.noResults")}</p>}</>}</QState></div>
               </div>
             ) : null}
             <div className="flex flex-wrap justify-end gap-2">
@@ -300,7 +300,7 @@ function Invoices() {
   return (
     <div className="space-y-3">
       <Note>{t("lx.net.noRail")}</Note>
-      <Field label={t("lx.net.role")} className="max-w-xs"><Select value={role} onChange={(e) => setRole(e.target.value)}><option value="">{t("lx.all")}</option><option value="ISSUER">{t("lx.net.roles.ISSUER")}</option><option value="PAYER">{t("lx.net.roles.PAYER")}</option></Select></Field>
+      <Field label={t("lx.net.role")} className="max-w-xs"><Select value={role} onChange={(e) => setRole(e.target.value)}><option value="">{t("lx.all")}</option><option value="issued">{t("lx.net.roles.ISSUER")}</option><option value="payable">{t("lx.net.roles.PAYER")}</option></Select></Field>
       <QState q={q} empty={t("lx.net.noInvoices")}>
         {(rows) => (
           <Table head={[t("lx.net.number"), t("lx.net.role"), t("common.status"), t("lx.net.total"), t("lx.net.paid"), t("lx.net.credited"), t("lx.net.outstanding"), t("lx.net.issued"), ""]}>
@@ -361,8 +361,9 @@ function DisputeForm({ inv, onClose }: { inv: any; onClose: () => void }) {
 
 function Disputes() {
   const { t, i18n } = useTranslation();
-  const { can } = useAuth();
+  const { can, me } = useAuth();
   const q = useGet<any[]>(["net-disputes"], "/network/disputes");
+  const invs = useGet<any[]>(["net-invoices", ""], "/network/invoices");
   const [res, setRes] = useState<any>(null);
   return (
     <div className="space-y-3">
@@ -371,8 +372,8 @@ function Disputes() {
           <Table head={[t("lx.net.number"), t("lx.net.reason"), t("lx.net.disputedAmount"), t("common.status"), t("lx.net.resolution"), t("lx.net.issued"), ""]}>
             {rows.map((d) => (
               <tr key={d.id} data-testid="dispute-row">
-                <Td className="font-mono text-xs">{d.invoice?.number ?? d.invoiceId}</Td><Td>{t(`lx.net.reasons.${d.reasonCode}`, { defaultValue: d.reasonCode })}<div className="text-xs text-muted-foreground">{d.note}</div></Td><Td>{money(d.disputedAmount, d.invoice?.currency)}</Td><Td><Pill value={d.status} /></Td><Td>{d.resolution ?? "-"}{d.creditAmount != null ? ` · ${money(d.creditAmount, d.invoice?.currency)}` : ""}</Td><Td>{dOnly(d.createdAt, i18n.language)}</Td>
-                <Td className="text-end">{d.status === "OPEN" && can("billing.invoice") ? <Button size="sm" onClick={() => setRes(d)}>{t("lx.net.resolve")}</Button> : null}</Td>
+                <Td className="font-mono text-xs">{invs.data?.find((i) => i.id === d.invoiceId)?.number ?? String(d.invoiceId).slice(-8)}</Td><Td>{t(`lx.net.reasons.${d.reasonCode}`, { defaultValue: d.reasonCode })}<div className="text-xs text-muted-foreground">{d.note}</div></Td><Td>{money(d.disputedAmount, invs.data?.find((i) => i.id === d.invoiceId)?.currency)}</Td><Td><Pill value={d.status} /></Td><Td>{d.resolution ?? "-"}{d.creditAmount != null ? ` · ${money(d.creditAmount, invs.data?.find((i) => i.id === d.invoiceId)?.currency)}` : ""}</Td><Td>{dOnly(d.createdAt, i18n.language)}</Td>
+                <Td className="text-end">{d.status === "OPEN" ? (d.raisedByOrgId === me?.tenant.id ? (can("billing.payment") ? <Button size="sm" variant="outline" onClick={() => setRes({ ...d, mode: "payer" })}>{t("lx.net.withdraw")}</Button> : <span className="text-xs text-muted-foreground">{t("lx.net.onlyIssuer")}</span>) : can("billing.invoice") ? <Button size="sm" onClick={() => setRes({ ...d, mode: "issuer" })}>{t("lx.net.resolve")}</Button> : null) : null}</Td>
               </tr>
             ))}
           </Table>
@@ -385,12 +386,12 @@ function Disputes() {
 
 function ResolveForm({ d, onClose }: { d: any; onClose: () => void }) {
   const { t } = useTranslation();
-  const x = useFields({ action: "CREDIT", creditAmount: String(d.disputedAmount ?? ""), resolution: "" });
+  const x = useFields({ action: d.mode === "payer" ? "WITHDRAW" : "CREDIT", creditAmount: String(d.disputedAmount ?? ""), resolution: "" });
   const save = useAct(() => call(`/network/disputes/${d.id}/resolve`, { action: x.f.action, creditAmount: x.f.action === "CREDIT" ? Number(x.f.creditAmount) : undefined, resolution: x.f.resolution }), { done: onClose });
   return (
     <Modal open onClose={onClose} title={t("lx.net.resolve")}>
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (!x.missing(["resolution"]).length) save.mutate(); }}>
-        <Field label={t("lx.net.action")}><Select value={x.f.action} onChange={x.set("action")}>{["CREDIT", "REJECT", "WITHDRAW"].map((m) => <option key={m} value={m}>{t(`lx.net.resActions.${m}`)}</option>)}</Select></Field>
+        <Field label={t("lx.net.action")}><Select value={x.f.action} onChange={x.set("action")}>{(d.mode === "payer" ? ["WITHDRAW"] : ["CREDIT", "REJECT"]).map((m) => <option key={m} value={m}>{t(`lx.net.resActions.${m}`)}</option>)}</Select></Field>
         {x.f.action === "CREDIT" ? <Field label={t("lx.net.creditAmount")}><Input type="number" min={0} step="0.01" value={x.f.creditAmount} onChange={x.set("creditAmount")} /></Field> : null}
         <Field label={t("lx.net.resolution")} error={x.err("resolution", true, t("lx.required"))}><Textarea rows={3} value={x.f.resolution} onChange={x.set("resolution")} /></Field>
         <ErrorNote error={save.error} />

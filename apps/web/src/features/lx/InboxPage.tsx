@@ -9,6 +9,7 @@ import { Note, Pill, QState, call, put, useAct, useFields, useGet } from "./lx";
 /** ADR-090: conversation inbox. MOCK ONLY: no WhatsApp Business account is connected (NH-LB-061); messages come only from the simulator. Free-form replies are limited to 24 hours after the contact's last message; report links never travel through this inbox. */
 export function InboxPage() {
   const { t, i18n } = useTranslation();
+  const { can } = useAuth();
   const [status, setStatus] = useState("");
   const q = useGet<any[]>(["inbox", status], `/inbox/conversations${status ? `?status=${status}` : ""}`);
   const [sel, setSel] = useState<string | null>(null);
@@ -21,7 +22,7 @@ export function InboxPage() {
         <div className="space-y-3">
           <div className="flex flex-wrap items-end gap-2">
             <Field label={t("common.status")}><Select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">{t("lx.ib.notClosed")}</option>{["OPEN", "SNOOZED", "CLOSED"].map((s) => <option key={s} value={s}>{t(`lx.st.${s}`)}</option>)}</Select></Field>
-            <Button variant="outline" size="sm" onClick={() => setSim((v) => !v)}>{t("lx.ib.simulate")}</Button>
+            {can("settings.manage") ? <Button variant="outline" size="sm" onClick={() => setSim((v) => !v)}>{t("lx.ib.simulate")}</Button> : null}
           </div>
           {sim ? <Simulator onDone={(id) => { setSim(false); setSel(id); }} /> : null}
           <QState q={q} empty={t("lx.ib.none")}>

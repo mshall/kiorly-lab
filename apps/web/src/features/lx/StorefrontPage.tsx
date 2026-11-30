@@ -41,17 +41,20 @@ function SettingsForm({ initial, canEdit }: { initial: any; canEdit: boolean }) 
   const save = useAct(() => put("/storefront", { slug: x.f.slug.trim().toLowerCase(), displayName: x.f.displayName, displayNameAr: x.f.displayNameAr || undefined, brandColor: /^#[0-9a-fA-F]{6}$/.test(x.f.brandColor) ? x.f.brandColor : undefined, welcomeText: x.f.welcomeText || undefined, terms: x.f.terms || undefined, testCodes: csv(x.f.testCodes).map((c) => c.toUpperCase()), ...flags }));
   const r = t("lx.required");
   const badColor = !/^#[0-9a-fA-F]{6}$/.test(x.f.brandColor);
+  const needTerms = x.shown && flags.enabled && !x.f.terms.trim();
+  const needTests = x.shown && flags.enabled && csv(x.f.testCodes).length === 0;
+  const badSlug = x.shown && !/^[a-z0-9][a-z0-9-]{2,39}$/.test(x.f.slug.trim().toLowerCase());
   return (
     <Card>
-      <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); if (!x.missing(["slug", "displayName"]).length && !badColor) save.mutate(); }}>
+      <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); if (!x.missing(["slug", "displayName"]).length && !badColor && !(flags.enabled && (!x.f.terms.trim() || csv(x.f.testCodes).length === 0)) && /^[a-z0-9][a-z0-9-]{2,39}$/.test(x.f.slug.trim().toLowerCase())) save.mutate(); }}>
         <Note>{t("lx.sf.honesty")}</Note><span className="hidden sm:block" />
-        <Field label={t("lx.sf.slug")} hint={t("lx.sf.slugHint")} error={x.err("slug", true, r)}><Input dir="ltr" disabled={!canEdit} value={x.f.slug} onChange={x.set("slug")} /></Field>
+        <Field label={t("lx.sf.slug")} hint={t("lx.sf.slugHint")} error={x.err("slug", true, r) ?? (badSlug ? t("lx.sf.slugBad") : undefined)}><Input dir="ltr" disabled={!canEdit} value={x.f.slug} onChange={x.set("slug")} /></Field>
         <Field label={t("lx.sf.brandColor")} error={badColor ? t("lx.sf.colorBad") : undefined}><div className="flex items-center gap-2"><Input dir="ltr" disabled={!canEdit} value={x.f.brandColor} onChange={x.set("brandColor")} /><span aria-hidden className="size-9 shrink-0 rounded-md border border-border" style={{ background: badColor ? "transparent" : x.f.brandColor }} /></div></Field>
         <Field label={t("lx.sf.nameEn")} error={x.err("displayName", true, r)}><Input disabled={!canEdit} value={x.f.displayName} onChange={x.set("displayName")} /></Field>
         <Field label={t("lx.sf.nameAr")}><Input dir="rtl" disabled={!canEdit} value={x.f.displayNameAr} onChange={x.set("displayNameAr")} /></Field>
         <Field label={t("lx.sf.welcome")} className="sm:col-span-2"><Textarea rows={2} disabled={!canEdit} value={x.f.welcomeText} onChange={x.set("welcomeText")} /></Field>
-        <Field label={t("lx.sf.terms")} className="sm:col-span-2"><Textarea rows={3} disabled={!canEdit} value={x.f.terms} onChange={x.set("terms")} /></Field>
-        <Field label={t("lx.sf.tests")} hint={t("lx.sf.testsHint")} className="sm:col-span-2"><Input dir="ltr" disabled={!canEdit} value={x.f.testCodes} onChange={x.set("testCodes")} /></Field>
+        <Field label={t("lx.sf.terms")} className="sm:col-span-2" error={needTerms ? t("lx.sf.needTerms") : undefined}><Textarea rows={3} disabled={!canEdit} value={x.f.terms} onChange={x.set("terms")} /></Field>
+        <Field label={t("lx.sf.tests")} hint={t("lx.sf.testsHint")} className="sm:col-span-2" error={needTests ? t("lx.sf.needTests") : undefined}><Input dir="ltr" disabled={!canEdit} value={x.f.testCodes} onChange={x.set("testCodes")} /></Field>
         <fieldset className="flex flex-wrap gap-4 text-sm sm:col-span-2"><legend className="sr-only">{t("lx.sf.switches")}</legend>
           {([["enabled", "lx.sf.enabled"], ["bookingEnabled", "lx.sf.bookingEnabled"], ["homeCollectionEnabled", "lx.sf.homeEnabled"]] as const).map(([k, l]) => <label key={k} className="flex items-center gap-2"><input type="checkbox" disabled={!canEdit} checked={flags[k]} onChange={(e) => setFlags((f) => ({ ...f, [k]: e.target.checked }))} />{t(l)}</label>)}
         </fieldset>

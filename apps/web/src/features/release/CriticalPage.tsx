@@ -32,9 +32,11 @@ export function CriticalPage() {
   const analytes = useQuery({ queryKey: ["analytes"], queryFn: () => api<any[]>("/catalogue/analytes"), enabled: can("critical.configure") });
   const doAck = useMutation({ mutationFn: () => api(`/critical-alerts/${ack.id}/ack`, { body: { note: note || undefined } }), onSuccess: () => { setAck(null); setNote(""); void qc.invalidateQueries(); toast(t("crit.acked")); } });
   const save = useMutation({ mutationFn: () => api(`/analytes/${edit.id}/critical-rule`, { method: "PUT", body: { criticalLow: form.low === "" ? null : Number(form.low), criticalHigh: form.high === "" ? null : Number(form.high), ackWithinMinutes: Number(form.minutes) } }), onSuccess: () => { setEdit(null); void qc.invalidateQueries(); toast(t("common.saved")); } });
+  const outage = useQuery({ queryKey: ["lx", "outage-current"], queryFn: () => api<{ outage: any }>("/critical/outages/current"), refetchInterval: 60_000 });
   return (
     <>
-      <PageHeader title={t("crit.title")} sub={t("crit.sub")} />
+      <PageHeader title={t("crit.title")} sub={t("crit.sub")} actions={<Link to="/critical-fallback" className="text-sm font-medium text-primary underline-offset-2 hover:underline">{t("lx.cf.title")}</Link>} />
+      {outage.data?.outage ? <div role="alert" data-testid="outage-banner-alerts" className="mb-4 rounded-xl border-2 border-[hsl(var(--danger-text))] bg-[hsl(var(--danger-text)/0.08)] px-4 py-3 text-[hsl(var(--danger-text))]"><p className="font-bold">{t("lx.cf.outageActive", { kind: t(`lx.cf.kinds.${outage.data.outage.kind}`) })}</p><p className="text-sm">{t("lx.cf.procedure")}: {outage.data.outage.procedure}</p></div> : null}
       {!!q.data?.length && <div role="alert" className="mb-4 flex items-center gap-3 rounded-xl border-2 border-[hsl(var(--danger-text))] bg-[hsl(var(--danger-text)/0.08)] px-4 py-3 text-[hsl(var(--danger-text))]"><span className="kx-pulse-dot" aria-hidden="true" /><span className="text-base font-bold">{t("crit.banner", { n: q.data.length })}</span>{q.data.some((a) => a.status === "ESCALATED") && <Badge tone="crit">{t("crit.hasEscalated")}</Badge>}</div>}
       {q.isLoading ? <Spinner /> : !q.data?.length ? <Empty>{t("crit.none")}</Empty> : (
         <>

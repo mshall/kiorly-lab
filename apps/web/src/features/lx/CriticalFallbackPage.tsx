@@ -17,7 +17,7 @@ export function CriticalFallbackPage() {
   const cur = useGet<any>(["outage-current"], "/critical/outages/current", can("critical.read"));
   const tabs = [{ id: "outage", label: t("lx.cf.outages") }, { id: "oncall", label: t("lx.cf.onCall") }, { id: "manual", label: t("lx.cf.manual") }, { id: "issues", label: t("lx.cf.issues") }];
   const [tab, setTab] = useState("outage");
-  const outage = cur.data && cur.data.id ? cur.data : null;
+  const outage = cur.data?.outage ?? null;
   return (
     <>
       <PageHeader title={t("lx.cf.title")} sub={t("lx.cf.sub")} actions={<Link to="/critical" className="text-sm font-medium text-primary underline-offset-2 hover:underline">{t("lx.cf.backToAlerts")}</Link>} />
@@ -44,9 +44,9 @@ function OnCall() {
           <Table head={[t("lx.cf.name"), t("lx.cf.roleLabel"), t("lx.cf.phone"), t("lx.cf.channels"), t("lx.cf.level"), t("lx.cf.schedule"), t("common.status"), ""]}>
             {rows.map((c) => (
               <tr key={c.id} data-testid="oncall-row">
-                <Td className="font-medium">{c.name}</Td><Td>{c.roleLabel}</Td><Td dir="ltr" className="text-start">{c.phone ?? "-"}</Td><Td>{c.channels?.map((x: string) => t(`lx.cf.ch.${x}`)).join(", ")}</Td><Td>{c.level}</Td>
+                <Td className="font-medium">{c.name}</Td><Td>{c.roleLabel}</Td><Td dir="ltr" className="text-start">{c.phone ?? "-"}</Td><Td>{c.channels?.map((x: string) => t(`lx.cf.ch.${x}`)).join(", ")}</Td><Td>{t(`lx.cf.lvl.${c.level}`)}</Td>
                 <Td className="text-xs">{c.daysOfWeek?.length ? c.daysOfWeek.map((d: number) => t(`lx.cf.day.${d}`)).join(" ") : t("lx.cf.always")}{c.startHour != null ? ` · ${c.startHour}:00-${c.endHour ?? 24}:00` : ""}</Td>
-                <Td><Badge tone={c.active ? "ok" : "muted"}>{c.active ? t("lx.par.on") : t("lx.par.off")}</Badge></Td>
+                <Td><Badge tone={c.active ? "ok" : "muted"}>{c.active ? t("lx.par.on") : t("lx.par.off")}</Badge>{c.onCallNow ? <Badge tone="info" className="ms-1">{t("lx.cf.onCallNow")}</Badge> : null}</Td>
                 <Td className="text-end">{can("critical.configure") ? <Button size="sm" variant="outline" onClick={() => toggle.mutate({ id: c.id, active: !c.active })}>{c.active ? t("lx.net.deactivate") : t("lx.net.activate")}</Button> : null}</Td>
               </tr>
             ))}
@@ -60,18 +60,18 @@ function OnCall() {
 
 function ContactForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
-  const x = useFields({ name: "", roleLabel: "", phone: "", level: "1", startHour: "", endHour: "" });
+  const x = useFields({ name: "", roleLabel: "", phone: "", level: "0", startHour: "", endHour: "" });
   const [ch, setCh] = useState<string[]>(["SMS"]);
   const [days, setDays] = useState<number[]>([]);
   const save = useAct(() => call("/critical/on-call", { name: x.f.name, roleLabel: x.f.roleLabel, phone: x.f.phone || undefined, channels: ch, level: Number(x.f.level), daysOfWeek: days.length ? days : undefined, startHour: x.f.startHour === "" ? undefined : Number(x.f.startHour), endHour: x.f.endHour === "" ? undefined : Number(x.f.endHour) }), { done: onClose });
   const r = t("lx.required");
   return (
     <Modal open onClose={onClose} title={t("lx.cf.addContact")} wide>
-      <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); if (!x.missing(["name", "roleLabel"]).length && ch.length) save.mutate(); }}>
+      <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); if (!x.missing(["name", "roleLabel", "phone"]).length && ch.length) save.mutate(); }}>
         <Field label={t("lx.cf.name")} error={x.err("name", true, r)}><Input value={x.f.name} onChange={x.set("name")} /></Field>
         <Field label={t("lx.cf.roleLabel")} error={x.err("roleLabel", true, r)}><Input value={x.f.roleLabel} onChange={x.set("roleLabel")} /></Field>
-        <Field label={t("lx.cf.phone")} hint={t("lx.cf.phoneHint")}><Input dir="ltr" value={x.f.phone} onChange={x.set("phone")} /></Field>
-        <Field label={t("lx.cf.level")}><Input type="number" min={1} max={9} value={x.f.level} onChange={x.set("level")} /></Field>
+        <Field label={t("lx.cf.phone")} hint={t("lx.cf.phoneHint")} error={x.err("phone", true, r)}><Input dir="ltr" value={x.f.phone} onChange={x.set("phone")} /></Field>
+        <Field label={t("lx.cf.level")}><Select value={x.f.level} onChange={x.set("level")}>{["0", "1", "2"].map((l) => <option key={l} value={l}>{t(`lx.cf.lvl.${l}`)}</option>)}</Select></Field>
         <fieldset className="sm:col-span-2"><legend className="mb-1 text-xs font-medium text-muted-foreground">{t("lx.cf.channels")}</legend><div className="flex flex-wrap gap-3 text-sm">{CHANNELS.map((c) => <label key={c} className="flex items-center gap-1.5"><input type="checkbox" checked={ch.includes(c)} onChange={(e) => setCh((v) => e.target.checked ? [...v, c] : v.filter((i) => i !== c))} />{t(`lx.cf.ch.${c}`)}</label>)}</div>{!ch.length ? <p role="alert" className="mt-1 text-xs text-[hsl(var(--danger-text))]">{t("lx.cf.channelRequired")}</p> : null}</fieldset>
         <fieldset className="sm:col-span-2"><legend className="mb-1 text-xs font-medium text-muted-foreground">{t("lx.cf.days")}</legend><div className="flex flex-wrap gap-3 text-sm">{DAYS.map((d) => <label key={d} className="flex items-center gap-1.5"><input type="checkbox" checked={days.includes(d)} onChange={(e) => setDays((v) => e.target.checked ? [...v, d] : v.filter((i) => i !== d))} />{t(`lx.cf.day.${d}`)}</label>)}</div><p className="mt-1 text-xs text-muted-foreground">{t("lx.cf.daysHint")}</p></fieldset>
         <Field label={t("lx.cf.startHour")}><Input type="number" min={0} max={23} value={x.f.startHour} onChange={x.set("startHour")} /></Field>

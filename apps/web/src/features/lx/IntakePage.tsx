@@ -43,7 +43,7 @@ function Queue() {
         {(rows) => (
           <Table head={[t("lx.eo.order"), t("common.status"), t("lx.eo.prescriber"), t("lx.eo.tests"), t("lx.eo.issued"), t("lx.eo.notice"), ""]}>
             {rows.map((o) => (
-              <tr key={o.id} data-testid="eo-row" className={["CANCELLED", "SUPERSEDED", "REJECTED"].includes(o.status) ? "opacity-80" : ""}>
+              <tr key={o.id} data-testid="eo-row">
                 <Td className="font-mono text-xs" dir="ltr">{o.labOrderId}</Td><Td><Pill value={o.status} /></Td><Td><div>{o.prescriber?.name ?? "-"}</div><TrustBadge o={o} /></Td><Td>{o.tests?.length ?? 0}</Td><Td>{dt(o.issuedAt, i18n.language)}</Td>
                 <Td className="max-w-56 text-xs">
                   {o.status === "CANCELLED" ? <Badge tone="crit">{t("lx.eo.cancelledNotice")}</Badge> : null}
@@ -74,7 +74,7 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
       <QState q={q}>
         {(o) => (
           <div className="space-y-4 text-sm" data-testid="eo-detail">
-            <div className="flex flex-wrap items-center gap-2"><Pill value={o.status} /><TrustBadge o={o} />{o.prescriber?.licenceNo ? <span className="text-xs text-muted-foreground">{t("lx.eo.licence")}: {o.prescriber.licenceNo}</span> : null}</div>
+            <div className="flex flex-wrap items-center gap-2"><Pill value={o.status} /><span className="font-medium">{o.prescriber?.name ?? "-"}{o.prescriber?.specialty ? ` · ${o.prescriber.specialty}` : ""}</span><TrustBadge o={o} />{o.prescriber?.licenceNo ? <span className="text-xs text-muted-foreground">{t("lx.eo.licence")}: {o.prescriber.licenceNo}</span> : null}</div>
             {o.status === "CANCELLED" ? <Note tone="warn">{t("lx.eo.cancelledBody")}</Note> : null}
             {o.status === "SUPERSEDED" ? <Note tone="warn">{t("lx.eo.supersededBody", { n: o.supersededByVersion ?? "?" })}</Note> : null}
             {o.status === "EXPIRED" ? <Note tone="warn">{t("lx.eo.expiredBody", { at: dt(o.validUntil, i18n.language) })}</Note> : null}

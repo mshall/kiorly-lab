@@ -10,9 +10,9 @@ const unitOf = (u?: string) => (u === "percent" ? "%" : u === "minutes" ? "min" 
 export function KpiPage() {
   const { t } = useTranslation();
   const [hours, setHours] = useState("24");
-  const defs = useGet<any[]>(["sli-defs"], "/ops/sli/definitions");
+  const defs = useGet<{ definitions: any[] }>(["sli-defs"], "/ops/sli/definitions");
   const q = useGet<any>(["sli", hours], `/ops/sli?windowHours=${hours}`);
-  const def = (id: string) => (defs.data ?? []).find((d) => d.id === id);
+  const def = (id: string) => (defs.data?.definitions ?? []).find((d) => d.id === id);
   return (
     <>
       <PageHeader title={t("lx.kpi.title")} sub={t("lx.kpi.sub")} />

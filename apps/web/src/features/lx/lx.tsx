@@ -68,8 +68,7 @@ export function Note({ tone = "info", children, testId }: { tone?: "info" | "war
   return <div data-testid={testId} role="note" className={`rounded-lg border px-3 py-2 text-sm ${tone === "warn" ? "border-[hsl(var(--warning)/0.4)] bg-[hsl(var(--warning)/0.1)]" : "border-border bg-muted/50 text-muted-foreground"}`}>{children}</div>;
 }
 
-export const toIso = (d: string): string | undefined => (d ? new Date(`${d}T00:00:00.000Z`).toISOString() : undefined);
-export const csv = (s: string): string[] => s.split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
+export { csv, toIso } from "./lx-pure";
 
 /** Small controlled-form helper: values by name, plus a required-field check that returns the missing names. */
 export function useFields<T extends Record<string, string>>(init: T) {
