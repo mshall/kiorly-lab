@@ -12,10 +12,10 @@ export const get = async (r: APIRequestContext, path: string, token: string) => 
 export interface Lab { slug: string; name: string; labId: string; tok: Record<string, string>; ids: Record<string, string>; client?: { key: string; secret: string } }
 const ROLES: [string, string, string | undefined][] = [["rec", "RECEPTION", undefined], ["tech", "TECHNOLOGIST", undefined], ["tech2", "TECHNOLOGIST", undefined], ["sig", "AUTHORIZED_SIGNATORY", "LX-LIC-1"], ["sig2", "AUTHORIZED_SIGNATORY", "LX-LIC-2"], ["fin", "FINANCE", undefined], ["dir", "LAB_DIRECTOR", "LX-LIC-3"]];
 let n = 0;
-export async function seedLab(request: APIRequestContext, tag: string): Promise<Lab> {
+export async function seedLab(request: APIRequestContext, tag: string, edition = "PRO"): Promise<Lab> {
   const slug = `${tag}${Date.now().toString(36)}${n++}`;
   const name = `Lx ${tag} Lab`;
-  const onb = await post(request, "/onboarding/tenants", null, { name, slug, labName: `${name} Main`, labCode: "LX", ownerName: "Owner", ownerEmail: `owner@${slug}.test`, edition: "PRO", loadStarterCatalogue: true });
+  const onb = await post(request, "/onboarding/tenants", null, { name, slug, labName: `${name} Main`, labCode: "LX", ownerName: "Owner", ownerEmail: `owner@${slug}.test`, edition, loadStarterCatalogue: true });
   const lab: Lab = { slug, name, labId: onb.labs?.[0]?.id ?? onb.lab?.id, tok: { owner: onb.token }, ids: {} };
   if (!lab.labId) lab.labId = (await get(request, "/auth/me", onb.token)).labs[0].id;
   lab.ids.owner = (await get(request, "/auth/me", onb.token)).user.id;

@@ -2,7 +2,7 @@ import { usePageTitle } from "@/lib/page-title";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Boxes, Cpu, FileX2, Gauge, Inbox, Landmark, Layers, MessagesSquare, Network, PhoneCall, Store, Tags, ClipboardCheck, Megaphone, Activity, AlertTriangle, BadgeCheck, BarChart3, BookOpen, BriefcaseMedical, Bug, ClipboardList, CreditCard, FileCheck2, FlaskConical, LayoutDashboard, EllipsisVertical, ArrowLeftRight, LineChart, Link2, LogOut, Menu, Microscope, Package, ScanBarcode, Settings, ShieldCheck, Smartphone, Snowflake, Ticket, Users, Wallet } from "lucide-react";
+import { Boxes, Cpu, FileJson, Scale, ShoppingCart, FileX2, Gauge, Inbox, Landmark, Layers, MessagesSquare, Network, PhoneCall, Store, Tags, ClipboardCheck, Megaphone, Activity, AlertTriangle, BadgeCheck, BarChart3, BookOpen, BriefcaseMedical, Bug, ClipboardList, CreditCard, FileCheck2, FlaskConical, LayoutDashboard, EllipsisVertical, ArrowLeftRight, LineChart, Link2, LogOut, Menu, Microscope, Package, ScanBarcode, Settings, ShieldCheck, Smartphone, Snowflake, Ticket, Users, Wallet } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { SetupBar, SetupChecklist } from "@/setup/setup-core";
@@ -13,6 +13,7 @@ import { cn } from "@/lib/cn";
 import "@/features/topbar/topbar-strings";
 import { Badge, Button } from "@/components/ui";
 import { routeDenied, type GuardedNavItem } from "@/lib/route-access";
+import { moduleNavVisible } from "@/features/lx/chain-pure";
 import { OrgIdentityBar } from "@/components/org-identity-bar";
 import { FindTest } from "@/components/find-test";
 import { KiorlyBrandLockup, KxControlPair, LanguageToggle, ThemeToggle } from "@/brand/ui-kit";
@@ -54,12 +55,15 @@ const NAV_GROUPS = [
     { to: "/growth", key: "growth", icon: Megaphone, perm: "referrers.read" },
     { to: "/kpi", key: "kpi", icon: Gauge, perm: "analytics.read" },
     { to: "/consolidated", key: "consolidated", icon: Layers, perm: "analytics.read" },
+    { to: "/procurement", key: "procurement", icon: ShoppingCart, perm: "inventory.read", flag: "chain" },
+    { to: "/chain-accounting", key: "chainAccounting", icon: Scale, perm: "billing.read", flag: "chain" },
     { to: "/storefront", key: "storefront", icon: Store, perm: "dashboard.read" },
     { to: "/inbox", key: "inbox", icon: MessagesSquare, perm: "queue.manage" },
   ] },
   { key: "network", items: [
     { to: "/compliance", key: "compliance", icon: Landmark, perm: "dashboard.read" },
     { to: "/network", key: "network", icon: Network, perm: "dashboard.read" },
+    { to: "/fhir-export", key: "fhirExport", icon: FileJson, perm: "fhir.read", flag: "fhir" },
   ] },
   { key: "admin", items: [
     { to: "/catalogue", key: "catalogue", icon: BookOpen, perm: "catalogue.read" },
@@ -68,6 +72,8 @@ const NAV_GROUPS = [
     { to: "/settings", key: "settings", icon: Settings, perm: "staff.manage" },
   ] },
 ] as const;
+
+const useSwitch = (kind: "fhir" | "chain", path: string, enabled: boolean) => useQuery({ queryKey: ["lx", "switch", kind], queryFn: () => api<{ enabled: boolean }>(path), enabled, retry: false, staleTime: 30_000 }).data?.enabled;
 
 export function AppShell() {
   const { t } = useTranslation();
@@ -80,6 +86,9 @@ export function AppShell() {
   useEffect(() => { applyTenantDefault(me?.tenant.defaultLocale); }, [me?.tenant.defaultLocale]);
   const alerts = useQuery({ queryKey: ["critical-count"], queryFn: () => api<any[]>("/critical-alerts"), enabled: can("critical.read"), refetchInterval: 30_000 });
   const openAlerts = alerts.data?.length ?? 0;
+  // Per-organisation module switches (default OFF): a module is hidden while its switch is OFF, except for people who can change settings (they need the screen to turn it on).
+  const switches = { fhir: useSwitch("fhir", "/fhir-export/settings", can("dashboard.read")), chain: useSwitch("chain", "/chain-management/settings", can("dashboard.read")) };
+  const navVisible = (n: { perm: string; flag?: "fhir" | "chain" }) => can(n.perm) && (!n.flag || moduleNavVisible(switches[n.flag], can("settings.manage")));
   // Direct-URL guard: a page whose nav entry is hidden for this role says so instead of sitting on a 403-fed skeleton.
   const { pathname } = useLocation();
   const routeBlocked = Boolean(me) && routeDenied(pathname, NAV_GROUPS.flatMap((g): readonly GuardedNavItem[] => g.items), can);
@@ -93,7 +102,7 @@ export function AppShell() {
         <div className="mb-4 lg:hidden"><KxControlPair><ThemeToggle labels={{ theme: t("theme.label"), light: t("theme.light"), dark: t("theme.dark"), system: t("theme.system") }} /><LanguageToggle onChange={setLang} /></KxControlPair></div>
         <nav className="space-y-4" aria-label="main">
           {NAV_GROUPS.map((g) => {
-            const items = g.items.filter((n) => can(n.perm));
+            const items = g.items.filter((n) => navVisible(n));
             if (!items.length) return null;
             return (
               <div key={g.key} role="group" aria-label={t(`nav.groups.${g.key}`)} className="space-y-1">

@@ -54,6 +54,9 @@ const KpiPage = lazy(() => import("@/features/lx/KpiPage").then((m) => ({ defaul
 const StorefrontPage = lazy(() => import("@/features/lx/StorefrontPage").then((m) => ({ default: m.StorefrontPage })));
 const PublicStorefrontPage = lazy(() => import("@/features/lx/StorefrontPage").then((m) => ({ default: m.PublicStorefrontPage })));
 const InboxPage = lazy(() => import("@/features/lx/InboxPage").then((m) => ({ default: m.InboxPage })));
+const FhirPage = lazy(() => import("@/features/lx/FhirPage").then((m) => ({ default: m.FhirPage })));
+const ProcurementPage = lazy(() => import("@/features/lx/ProcurementPage").then((m) => ({ default: m.ProcurementPage })));
+const ChainAccountingPage = lazy(() => import("@/features/lx/ChainAccountingPage").then((m) => ({ default: m.ChainAccountingPage })));
 const ConsolidatedPage = lazy(() => import("@/features/lx/ConsolidatedPage").then((m) => ({ default: m.ConsolidatedPage })));
 const InventoryExtrasPage = lazy(() => import("@/features/lx/InventoryExtrasPage").then((m) => ({ default: m.InventoryExtrasPage })));
 const QualityExtrasPage = lazy(() => import("@/features/lx/QualityExtrasPage").then((m) => ({ default: m.QualityExtrasPage })));
@@ -120,6 +123,9 @@ export function App() {
           <Route path="storefront" element={<StorefrontPage />} />
           <Route path="inbox" element={<InboxPage />} />
           <Route path="consolidated" element={<ConsolidatedPage />} />
+          <Route path="procurement" element={<ProcurementPage />} />
+          <Route path="chain-accounting" element={<ChainAccountingPage />} />
+          <Route path="fhir-export" element={<FhirPage />} />
           <Route path="inventory-extras" element={<InventoryExtrasPage />} />
           <Route path="quality-extras" element={<QualityExtrasPage />} />
           <Route path="kiorex-connect" element={<KiorexFrontDoor />} />

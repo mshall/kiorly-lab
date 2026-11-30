@@ -22,11 +22,13 @@ describe("lab programme screens: helpers", () => {
 
 /** Enum values the API can return, per dynamic key family (from the Prisma enums and the service code). A value without a key would show raw to the user. */
 const FAMILIES: Record<string, string[]> = {
-  "lx.st": ["VERIFIED", "EVIDENCE_VERIFIED", "ACTIVE", "APPROVED", "ACCEPTED", "PAID", "RESOLVED", "CONFIRMED", "CLOSED", "RECEIVED", "RETURNED", "CREDITED", "COMPETENT", "AVAILABLE", "FULFILLED", "REACHED", "HARDWARE_VALIDATED", "PENDING", "UNDER_REVIEW", "PENDING_APPROVAL", "INVITED", "SENT", "IN_TRANSIT", "REQUESTED", "CLAIMED", "ISSUED", "PARTIALLY_PAID", "OPEN", "SNOOZED", "PLANNED", "IN_PROGRESS", "COMPLETED", "QUARANTINE", "PROTOCOL_TESTED", "SIMULATED", "UNREGISTERED", "LEFT_MESSAGE", "MINOR", "MAJOR", "OBSERVATION", "REJECTED", "REVOKED", "SUSPENDED", "EXPIRED", "FAILED", "DISPUTED", "NOT_REACHED", "NOT_YET_COMPETENT", "NOT_ASSESSED", "DECLINED", "DRAFT", "CANCELLED", "ENDED", "SUPERSEDED", "VOID", "WITHDRAWN", "DEPLETED", "NONE", "NO_DATA", "NOT_MEASURABLE_HERE", "MEASURED", "USED", "ASSIGNED", "DISMISSED", "COVERED", "MISSING", "ACCREDITED_EVIDENCE_VERIFIED", "CLAIMED_BY_THE_LAB", "PENDING", "UNDER_REVIEW"],
+  "lx.st": ["VERIFIED", "EVIDENCE_VERIFIED", "ACTIVE", "APPROVED", "ACCEPTED", "PAID", "RESOLVED", "CONFIRMED", "CLOSED", "RECEIVED", "RETURNED", "CREDITED", "COMPETENT", "AVAILABLE", "FULFILLED", "REACHED", "HARDWARE_VALIDATED", "PENDING", "UNDER_REVIEW", "PENDING_APPROVAL", "INVITED", "SENT", "IN_TRANSIT", "REQUESTED", "CLAIMED", "ISSUED", "PARTIALLY_PAID", "OPEN", "SNOOZED", "PLANNED", "IN_PROGRESS", "COMPLETED", "QUARANTINE", "PROTOCOL_TESTED", "SIMULATED", "UNREGISTERED", "LEFT_MESSAGE", "MINOR", "MAJOR", "OBSERVATION", "REJECTED", "REVOKED", "SUSPENDED", "EXPIRED", "FAILED", "DISPUTED", "NOT_REACHED", "NOT_YET_COMPETENT", "NOT_ASSESSED", "DECLINED", "DRAFT", "CANCELLED", "ENDED", "SUPERSEDED", "VOID", "SUBMITTED", "ORDERED", "WITHDRAWN", "DEPLETED", "NONE", "NO_DATA", "NOT_MEASURABLE_HERE", "MEASURED", "USED", "ASSIGNED", "DISMISSED", "COVERED", "MISSING", "ACCREDITED_EVIDENCE_VERIFIED", "CLAIMED_BY_THE_LAB", "PENDING", "UNDER_REVIEW"],
   "lx.fac.scope": ["FACILITY", "BRANCH", "TEST_SCOPE"], "lx.fac.actor": ["STAFF", "PLATFORM", "SYSTEM"],
   "lx.pol.kinds": ["RESTRICTED_TEST", "HOME_COLLECTION_ALLOWED", "RETENTION", "CRITICAL_WINDOW"],
   "lx.net.ev": ["CREATED", "SENT", "ACCEPTED", "REJECTED", "RECEIVED", "FAILED", "FAILED_AT_RECEIPT", "CANCELLED", "RECOLLECTION_REQUESTED", "RESULTS_RETURNED"],
   "lx.net.roles": ["SENDER", "PERFORMER", "ISSUER", "PAYER"], "lx.net.dir": ["INVITED_BY_ME", "INVITED_ME"], "lx.net.by": ["us", "partner"],
+  "lx.ac.cols": ["invoices", "grossSales", "discounts", "revenue", "vatLines", "refunds", "collectedTotal", "reagentCost", "expenses", "netBeforeUnallocated", "procurementCommitted"], "lx.fhir.map": ["released", "withdrawn", "units", "ids", "excluded", "scope", "audit"],
+  "errors": ["CENTRAL_PROCUREMENT_DISABLED", "SELF_APPROVAL_NOT_ALLOWED", "ITEM_HAS_NO_SUPPLIER", "REQUESTS_NOT_APPROVED", "NOTHING_TO_ORDER", "PROCUREMENT_ILLEGAL_TRANSITION", "PROCUREMENT_REQUEST_NOT_FOUND", "ITEM_NOT_FOUND", "NOT_YOUR_REQUEST"],
   "lx.net.reasons": ["WRONG_PRICE", "TEST_NOT_PERFORMED", "DUPLICATE_BILLING", "QUALITY", "OTHER"], "lx.net.resActions": ["CREDIT", "REJECT", "WITHDRAW"],
   "lx.cf.kinds": ["MESSAGING_PROVIDER", "INTERNET", "SYSTEM", "OTHER"], "lx.cf.methods": ["PHONE_CALL", "IN_PERSON", "SMS_MANUAL", "OTHER"], "lx.cf.ch": ["SMS", "WHATSAPP", "PUSH", "VOICE"], "lx.cf.lvl": ["0", "1", "2"], "lx.cf.day": ["0", "1", "2", "3", "4", "5", "6"],
   "lx.dev.valLabel": ["SIMULATED", "PROTOCOL_TESTED", "HARDWARE_VALIDATED", "UNREGISTERED"],
@@ -93,7 +95,7 @@ describe("lab programme screens: navigation and routes", () => {
     }
   });
   it("the new screens are all in the navigation and the public storefront page needs no sign-in", () => {
-    for (const to of ["/compliance", "/network", "/intake", "/critical-fallback", "/revocations", "/specimen-exceptions", "/devices", "/kpi", "/consolidated", "/storefront", "/inbox", "/inventory-extras", "/quality-extras"]) assert.ok(paths.some((p) => p[1] === to), to);
+    for (const to of ["/procurement", "/chain-accounting", "/fhir-export", "/compliance", "/network", "/intake", "/critical-fallback", "/revocations", "/specimen-exceptions", "/devices", "/kpi", "/consolidated", "/storefront", "/inbox", "/inventory-extras", "/quality-extras"]) assert.ok(paths.some((p) => p[1] === to), to);
     const publicRoute = app.indexOf('path="/s/:slug"'), privateShell = app.indexOf("<AppShell />");
     assert.ok(publicRoute > 0 && publicRoute < privateShell, "storefront route is outside the signed-in shell");
   });
