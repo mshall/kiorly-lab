@@ -120,7 +120,7 @@ API = `apps/api/src/modules/...`, web = `apps/web/src/features/...`, tests in `a
 - **Date back-shifting in the seed** needs a superuser (`session_replication_role`); on a restricted role the seed still completes with current dates.
 
 ## 11. Laboratory programme additions (stage 2, 30 Nov 2026)
-Status key as above; "API only" = routes, rules and tests exist, no web screen yet. Detail and switches: `LAB_ENGINE.md`.
+Status key as above; "API only" = routes, rules and tests existed at the end of the API stage; since then every one of them also has a staff screen (see the last row and `LAB_STAFF_SCREENS.md`). Detail and switches: `LAB_ENGINE.md`.
 | Item | Status | Files | Tests |
 |---|---|---|---|
 | Report revocation event, maker-checker, structured results to vault | Done (API; vault side elsewhere) | `release/reports.service.ts`, `release/revoke-policy.ts` | `report-revocation.e2e`, `revoke-policy.node` |
@@ -142,3 +142,4 @@ Status key as above; "API only" = routes, rules and tests exist, no web screen y
 | Consolidated report, scheduled CSV export | Done (API only) | `consolidated/*` | `consolidated.e2e` |
 | White-label storefront, public booking API | Done (API only) | `storefront/*` | `storefront-inbox.e2e` |
 | Conversation inbox | Done (mock) | `inbox/*` | `storefront-inbox.e2e` |
+| Staff screens for all of the above (facility, policy, switches, Lab Network, critical fallback, devices, electronic order intake, revocations, specimen exceptions, KPI, storefront, inbox (mock), consolidated reports, stock safety, audits) | Done (web); Arabic machine-drafted | `web/src/features/lx/*`, `web/e2e/lx-*.spec.ts` | web unit `lx.node.test.ts`, Playwright `lx-*` on a private stack (EN/AR, light/dark, 360/1280, axe) |

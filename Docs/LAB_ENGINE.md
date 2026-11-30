@@ -14,7 +14,7 @@ What was added to `kiorly-lab` for the Laboratory programme, where it lives, how
 | Facility verification, policy, switches (ADR-087) | `/facility`, `/participation`, `/policy/rules`; platform side `/integration/v1/facility/*` | nothing verified without evidence and two reviewers; three switches off for standalone | no Egyptian rule list is shipped (needs counsel) |
 | Electronic lab orders (ADR-088) | `POST /integration/v1/lab-order-events`, `/electronic-orders/*`, reflex authorisations | prescriber must be marked verified by the issuer | issuer side is in other repositories |
 | Lab Network (ADR-089) | `/network/*` | B2B referral switch on both sides | no payment rail; no merge of received results into the sender's patient report |
-| Inventory, quality, AI assist, consolidated reports, storefront, inbox (ADR-090) | `/inventory/*` additions, `/quality/*` additions, `/ai-assist/*`, `/reports/consolidated`, `/scheduled-reports`, `/storefront`, `/public/storefront/*`, `/inbox/*` | AI assist: both `AI_ASSIST_ENABLED=true` and the lab setting; inbox mock only | no model, no real WhatsApp, no web screens yet |
+| Inventory, quality, AI assist, consolidated reports, storefront, inbox (ADR-090) | `/inventory/*` additions, `/quality/*` additions, `/ai-assist/*`, `/reports/consolidated`, `/scheduled-reports`, `/storefront`, `/public/storefront/*`, `/inbox/*` | AI assist: both `AI_ASSIST_ENABLED=true` and the lab setting; inbox mock only | no model, no real WhatsApp; the staff screens are described in `LAB_STAFF_SCREENS.md` |
 
 ## Environment
 `AI_ASSIST_ENABLED` (default unset = off). All existing variables unchanged. `REPORT_ATTESTATION_KEY` is still required before deployment (NH-LB-050).
