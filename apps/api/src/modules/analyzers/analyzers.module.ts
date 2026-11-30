@@ -5,7 +5,8 @@ import { AnalyzerSimulatorService, MockAnalyzerTransport } from "./analyzer-simu
 import { AnalyzersController } from "./analyzers.controller";
 import { DeviceRegistryService } from "./device-registry.service";
 import { GatewayService } from "./gateway.service";
+import { GatewayWorklistService } from "./gateway-worklist.service";
 
 /** KLQC01 analyzer connectivity (flag lab.analyzer_interfaces). */
-@Module({ imports: [AnalysisQcModule], controllers: [AnalyzersController], providers: [GatewayService, DeviceRegistryService, AnalyzerIngestService, AnalyzerSimulatorService, MockAnalyzerTransport], exports: [GatewayService, DeviceRegistryService, AnalyzerIngestService, AnalyzerSimulatorService] })
+@Module({ imports: [AnalysisQcModule], controllers: [AnalyzersController], providers: [GatewayService, GatewayWorklistService, DeviceRegistryService, AnalyzerIngestService, AnalyzerSimulatorService, MockAnalyzerTransport], exports: [GatewayService, DeviceRegistryService, AnalyzerIngestService, AnalyzerSimulatorService] })
 export class AnalyzersModule {}

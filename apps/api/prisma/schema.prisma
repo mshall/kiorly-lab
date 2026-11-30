@@ -373,6 +373,10 @@ model Tenant {
   participationSetAt        DateTime?
   /// AI-assist helpers (deterministic suggestions for humans). Off by default and also off unless the platform kill switch AI_ASSIST_ENABLED=true is set.
   aiAssistEnabled           Boolean         @default(false)
+  /// L-P1-13: read-only FHIR R4 export (mapping only, never certified). Off by default; turning it off deletes nothing.
+  fhirExportEnabled         Boolean         @default(false)
+  /// L-P1-11 (second half): central procurement across branches. Off by default; turning it off deletes nothing.
+  centralProcurementEnabled Boolean         @default(false)
   createdAt                 DateTime        @default(now())
 
   labs  Lab[]
@@ -3354,6 +3358,23 @@ model LabGateway {
   @@index([orgId, labId])
 }
 
+/// One-time code that lets a Lab Gateway agent fetch its credential (POST /analyzers/gateway/enrol). Only a hash is stored; the code is shown once, expires, is used once, and can be revoked.
+model GatewayEnrolmentCode {
+  id         String    @id @default(cuid())
+  orgId      String
+  gatewayId  String
+  codeHash   String    @unique
+  /// First characters, to recognise the code in the list. Not secret.
+  codePrefix String
+  expiresAt  DateTime
+  usedAt     DateTime?
+  revokedAt  DateTime?
+  createdBy  String
+  createdAt  DateTime  @default(now())
+
+  @@index([orgId, gatewayId])
+}
+
 /// ADR-081: an analyzer observation whose specimen barcode matched nothing. Never dropped: a person assigns it to a specimen (audited) or dismisses it with a reason.
 model UnmatchedResult {
   id                 String          @id @default(cuid())
@@ -4298,4 +4319,53 @@ model ConversationMessage {
   conversation Conversation @relation(fields: [conversationId], references: [id])
 
   @@index([conversationId, at])
+}
+
+
+// ------------------------------------------------- Central procurement (L-P1-11, second half) ----
+
+enum ProcurementStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  /// Every line is on a purchase order.
+  ORDERED
+  CANCELLED
+}
+
+/// A branch asks head office to buy stock. Maker-checker: the approver is never the requester. Approved requests are consolidated into ordinary purchase orders (one per supplier).
+model ProcurementRequest {
+  id           String            @id @default(cuid())
+  orgId        String
+  /// Requesting branch.
+  labId        String
+  number       String
+  status       ProcurementStatus @default(DRAFT)
+  note         String?
+  requestedBy  String
+  submittedAt  DateTime?
+  decidedBy    String?
+  decidedAt    DateTime?
+  decisionNote String?
+  createdAt    DateTime          @default(now())
+
+  lines ProcurementRequestLine[]
+
+  @@unique([orgId, number])
+  @@index([orgId, status])
+}
+
+model ProcurementRequestLine {
+  id              String  @id @default(cuid())
+  orgId           String
+  requestId       String
+  itemId          String
+  qty             Decimal @db.Decimal(14, 3)
+  /// Purchase order this line was consolidated into (null until ordered).
+  purchaseOrderId String?
+
+  request ProcurementRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, requestId])
 }

@@ -178,12 +178,14 @@ export class InventoryService {
   }
 
   // ======================================================== purchase orders
-  async createPo(u: AuthUser, b: { labId?: string; supplierId: string; expectedAt?: string; notes?: string; lines: { itemId: string; qty: number; unitCost: number }[] }) {
+  /** `outer`: run inside the caller's transaction (central procurement creates several purchase orders and links requests atomically). */
+  async createPo(u: AuthUser, b: { labId?: string; supplierId: string; expectedAt?: string; notes?: string; lines: { itemId: string; qty: number; unitCost: number }[] }, outer?: Prisma.TransactionClient) {
     const labId = await resolveLabId(this.prisma, u, b.labId);
     if (!(await this.prisma.supplier.findFirst({ where: { id: b.supplierId, orgId: u.orgId } }))) throw new NotFoundException({ code: "SUPPLIER_NOT_FOUND" });
     const items = await this.prisma.inventoryItem.findMany({ where: { orgId: u.orgId, id: { in: b.lines.map((l) => l.itemId) } } });
     if (items.length !== new Set(b.lines.map((l) => l.itemId)).size) throw new NotFoundException({ code: "ITEM_NOT_FOUND" });
-    return this.prisma.$transaction(async (tx) => {
+    const run = <T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> => (outer ? fn(outer) : this.prisma.$transaction(fn));
+    return run(async (tx) => {
       const number = await yearSeq(tx, u.orgId, "po", "PO");
       const total = round2(b.lines.reduce((a, l) => a + l.qty * l.unitCost, 0));
       const po = await tx.purchaseOrder.create({ data: { orgId: u.orgId, labId, number, supplierId: b.supplierId, expectedAt: b.expectedAt ? new Date(b.expectedAt) : null, notes: b.notes, total, createdBy: u.staffId, lines: { create: b.lines.map((l) => ({ orgId: u.orgId, itemId: l.itemId, qtyOrdered: l.qty, unitCost: l.unitCost })) } } });

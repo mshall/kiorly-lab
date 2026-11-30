@@ -14,10 +14,13 @@ import { AnalyzerIngestService } from "./analyzer-ingest.service";
 import { AnalyzerSimulatorService } from "./analyzer-simulator.service";
 import { DeviceRegistryService } from "./device-registry.service";
 import { GatewayService } from "./gateway.service";
+import { GatewayWorklistService } from "./gateway-worklist.service";
 
 const Ingest = z.object({ instrumentId: z.string(), protocol: z.enum(["ASTM_E1394", "HL7_V2"]).optional(), payload: z.string().min(1).max(200_000) }).strict();
 const GatewayIngest = z.object({ instrumentId: z.string(), protocol: z.enum(["ASTM_E1394", "HL7_V2"]).optional(), payload: z.string().min(1).max(200_000), idempotencyKey: z.string().min(8).max(120).optional() }).strict();
 const GatewayCreate = z.object({ labId: z.string(), name: z.string().min(2).max(80), validDays: z.number().int().min(1).max(365).optional() }).strict();
+const Enrol = z.object({ code: z.string().min(8).max(200), agentVersion: z.string().max(40).optional() }).strict();
+const EnrolCode = z.object({ minutes: z.number().int().min(5).max(10_080).optional() }).strict();
 const Rotate = z.object({ graceMinutes: z.number().int().min(0).max(1440).optional() }).strict();
 const DeviceModelBody = z.object({ manufacturer: z.string().min(2).max(80), model: z.string().min(1).max(80), protocol: z.enum(["ASTM_E1394", "HL7_V2"]), notes: z.string().max(500).optional() }).strict();
 const DeviceStatus = z.object({ status: z.enum(["SIMULATED", "PROTOCOL_TESTED", "HARDWARE_VALIDATED"]), evidenceRef: z.string().min(3).max(300).optional(), note: z.string().max(300).optional() }).strict();
@@ -37,6 +40,7 @@ export class AnalyzersController {
     @Inject(AnalyzerIngestService) private readonly ingest: AnalyzerIngestService,
     @Inject(AnalyzerSimulatorService) private readonly sim: AnalyzerSimulatorService,
     @Inject(GatewayService) private readonly gateways: GatewayService,
+    @Inject(GatewayWorklistService) private readonly worklists: GatewayWorklistService,
     @Inject(DeviceRegistryService) private readonly devices: DeviceRegistryService,
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(FeatureFlagsService) private readonly flags: FeatureFlagsService,
@@ -78,6 +82,38 @@ export class AnalyzersController {
     const gw = await this.gateways.authenticate(gid, key);
     return { ok: true, gatewayId: gw.id, usedPreviousKey: gw.usedPreviousKey, serverTime: new Date().toISOString() };
   }
+
+  /** One-time enrolment: the agent trades a short-lived code (issued by staff, shown once) for its credential. Not authenticated by a key because it has none yet; every failure is the same 401. */
+  @Public()
+  @Post("gateway/enrol")
+  @ApiOperation({ summary: "Exchange a one-time enrolment code for the gateway credential" })
+  @ZBody(Enrol)
+  async enrol(@Body() b: z.infer<typeof Enrol>) {
+    return this.gateways.redeemEnrolmentCode(b.code, async (orgId) => {
+      const tenant = await this.prisma.tenant.findUniqueOrThrow({ where: { id: orgId } });
+      assertFlagOn(this.flags, "lab.analyzer_interfaces", { orgId, market: tenant.marketCode });
+    });
+  }
+
+  /** Pending orders for one instrument of the gateway's site, so a host query can be answered locally. Opaque patient reference only. */
+  @Public()
+  @Get("gateway/worklist")
+  @ApiOperation({ summary: "Pending orders for an instrument (Lab Gateway)" })
+  async gatewayWorklist(@Query("instrumentId") instrumentId?: string, @Headers("x-gateway-id") gid?: string, @Headers("x-gateway-key") key?: string) {
+    const gw = await this.gateways.authenticate(gid, key);
+    if (!instrumentId) throw new HttpException({ code: "INSTRUMENT_REQUIRED" }, 400);
+    const inst = await this.prisma.instrument.findFirst({ where: { id: instrumentId, orgId: gw.orgId } });
+    if (!inst) throw new HttpException({ code: "INSTRUMENT_NOT_FOUND" }, 404);
+    this.gateways.assertInstrumentOfLab(inst, gw);
+    const tenant = await this.prisma.tenant.findUniqueOrThrow({ where: { id: gw.orgId } });
+    assertFlagOn(this.flags, "lab.analyzer_interfaces", { orgId: gw.orgId, market: tenant.marketCode });
+    if (!(await this.ent.has(gw.orgId, "analyzer_interfaces"))) throw new HttpException({ code: "PLAN_REQUIRED", capability: "analyzer_interfaces" }, 402);
+    return this.worklists.forInstrument(inst);
+  }
+
+  @ApiBearerAuth() @Get("gateways/:id/enrolment-codes") @Perm("instruments.manage") listEnrolCodes(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.gateways.listEnrolmentCodes(u.orgId, id); }
+  @ApiBearerAuth() @Post("gateways/:id/enrolment-codes") @Perm("instruments.manage") @ZBody(EnrolCode) createEnrolCode(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof EnrolCode>) { return this.gateways.createEnrolmentCode(u, id, b.minutes); }
+  @ApiBearerAuth() @Post("gateways/:id/enrolment-codes/:codeId/revoke") @Perm("instruments.manage") revokeEnrolCode(@CurrentUser() u: AuthUser, @Param("id") id: string, @Param("codeId") codeId: string) { return this.gateways.revokeEnrolmentCode(u, id, codeId); }
 
   @ApiBearerAuth() @Get("gateways") @Perm("instruments.manage") listGateways(@CurrentUser() u: AuthUser) { return this.gateways.list(u.orgId); }
   @ApiBearerAuth() @Post("gateways") @Perm("instruments.manage") @ZBody(GatewayCreate) createGateway(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof GatewayCreate>) { return this.gateways.create(u, b); }
