@@ -1,3 +1,4 @@
+import { flagGate } from "@kiorex/engines";
 import { SAFETY_CONTROLS } from "@kiorly/lab-shared";
 
 /**
@@ -8,13 +9,5 @@ import { SAFETY_CONTROLS } from "@kiorly/lab-shared";
 export const SAFETY_CONTROL_IDS: readonly string[] = SAFETY_CONTROLS.map((c) => c.id);
 export const SAFETY_PATH_DIRS: readonly string[] = ["specimens", "analysis-qc", "release", "critical", "field-safety", "preanalytics", "mobile-alerts"];
 
-export class SafetyControlNotAFlagError extends Error {
-  constructor(public readonly key: string) {
-    super(`"${key}" is a safety control (ADR-025); it can never be evaluated as a feature flag.`);
-    this.name = "SafetyControlNotAFlagError";
-  }
-}
-
-export function isSafetyControlKey(key: string): boolean {
-  return key.startsWith("safety.") || SAFETY_CONTROL_IDS.includes(key);
-}
+export const SafetyControlNotAFlagError = flagGate.SafetyControlNotAFlagError;
+export const isSafetyControlKey = (key: string): boolean => flagGate.isSafetyControlKey(key, SAFETY_CONTROL_IDS);

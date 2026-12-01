@@ -1,21 +1,14 @@
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from "@nestjs/common";
 import type { Prisma } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
-import { ENTITLEMENT_KEYS, FLAG_DEFINITIONS, isKnownFlagKey } from "./feature-flag-keys";
+import { flagGate } from "@kiorex/engines";
+import { ENTITLEMENT_KEYS, FLAG_DEFINITIONS } from "./feature-flag-keys";
 import { signControlPlaneRequest, verifySnapshot } from "@kiorex/contracts";
-import { type FlagSnapshot, type SnapshotFlag } from "./flag-snapshot";
-import { SafetyControlNotAFlagError, isSafetyControlKey } from "./safety-controls";
+import type { FlagSnapshot } from "./flag-snapshot";
+import { SAFETY_CONTROL_IDS } from "./safety-controls";
 
-export interface FlagContext {
-  orgId?: string;
-  market?: string;
-}
-export interface FlagDecision {
-  enabled: boolean;
-  /** Which layer turned it OFF (for the 403 FEATURE_DISABLED body). */
-  scope?: "global" | "market" | "org" | "dependency" | "launch-locked";
-  key: string;
-}
+export type FlagContext = flagGate.FlagContext;
+export type FlagDecision = flagGate.FlagDecision;
 
 /**
  * STUB evaluator over the Kiorex snapshot. Local evaluation only; missing snapshot => code defaults
@@ -108,36 +101,14 @@ export class FeatureFlagsService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  /** The decision (dependency first, launch lock, expiry, then global, market, org) is @kiorex/engines flagGate.evaluate; Lab supplies the snapshot, the definitions and the safety-control ids. */
   evaluate(key: string, ctx: FlagContext = {}): FlagDecision {
-    if (isSafetyControlKey(key)) throw new SafetyControlNotAFlagError(key);
-    if (!isKnownFlagKey(key)) throw new Error(`Unknown flag key "${key}"`);
-    const def = FLAG_DEFINITIONS.find((f) => f.key === key)!;
-    for (const dep of def.dependsOn) {
-      const d = this.evaluate(dep, ctx);
-      if (!d.enabled) return { key, enabled: false, scope: "dependency" };
-    }
-    const row: SnapshotFlag | undefined = this.snapshot?.flags.find((f) => f.key === key);
-    const launchLocked = row?.launchLocked ?? def.launchLocked;
-    if (launchLocked && !(row?.gateSatisfied ?? false)) return { key, enabled: false, scope: "launch-locked" };
-    if (row?.expiresAt && Date.parse(row.expiresAt) < Date.now()) return { key, enabled: true };
-    const v = row?.values;
-    if (v?.global === "OFF") return { key, enabled: false, scope: "global" };
-    if (ctx.market && v?.markets?.[ctx.market] === "OFF") return { key, enabled: false, scope: "market" };
-    if (ctx.orgId && v?.orgs?.[ctx.orgId] === "OFF") return { key, enabled: false, scope: "org" };
-    return { key, enabled: true };
+    return flagGate.evaluate(this.snapshot, FLAG_DEFINITIONS, key, ctx, { safetyKeys: SAFETY_CONTROL_IDS });
   }
 
-  /**
-   * Entitlement keys outside the shared catalogue (see ENTITLEMENT_KEYS): same snapshot layers (global/market/org), default ON; the plan default
-   * is applied by the caller. Never a safety control (ADR-025).
-   */
+  /** Entitlement keys outside the shared catalogue (see ENTITLEMENT_KEYS): same snapshot layers, default ON; the plan default is applied by the caller. Never a safety control (ADR-025). */
   evaluateEntitlement(key: (typeof ENTITLEMENT_KEYS)[number], ctx: FlagContext = {}): FlagDecision {
-    if (isSafetyControlKey(key) || !ENTITLEMENT_KEYS.includes(key)) throw new Error(`"${key}" is not an entitlement key`);
-    const v = this.snapshot?.flags.find((f) => f.key === key)?.values;
-    if (v?.global === "OFF") return { key, enabled: false, scope: "global" };
-    if (ctx.market && v?.markets?.[ctx.market] === "OFF") return { key, enabled: false, scope: "market" };
-    if (ctx.orgId && v?.orgs?.[ctx.orgId] === "OFF") return { key, enabled: false, scope: "org" };
-    return { key, enabled: true };
+    return flagGate.evaluateEntitlement(this.snapshot, ENTITLEMENT_KEYS, key, ctx, { safetyKeys: SAFETY_CONTROL_IDS });
   }
 
   isEnabled(key: string, ctx: FlagContext = {}): boolean {
