@@ -9,11 +9,11 @@ Governing doc: KX-07. Status: **MVP built with mock providers**; discovery, coun
 | [DEPLOYMENT.md](./DEPLOYMENT.md) | Runtime Docker images (API, web), entrypoint and migrations, health routes, prefix and CORS settings, storage volume, VITE build args |
 | [NEEDS_HUMAN.md](./NEEDS_HUMAN.md) | Discovery interviews, regulatory/legal items, pricing, templates, hardware, decisions, defaults shipped, **Provider go-live** |
 | [API.md](./API.md) / [openapi.json](./openapi.json) | Auth, errors, idempotency, outbox events, module map; generated OpenAPI |
-| [FIELD_VISIT.md](./FIELD_VISIT.md) | KLORD04: home collection on `@kiorly/field-visit` (vendored tarball), coverage, buffers, address privacy, phlebotomist safety protocol (never switchable) |
-| [NURSE_SAMPLES.md](./NURSE_SAMPLES.md) | KLORD05 / KNLAB01: nurse-collected samples, custody from collection time, `LabOrderPlaced` mapping, release to Kiorly Nurse |
+| [PRODUCT_AREAS.md](./PRODUCT_AREAS.md) | KLORD04: home collection on `@kiorly/field-visit` (vendored tarball), coverage, buffers, address privacy, phlebotomist safety protocol (never switchable) |
+| [PRODUCT_AREAS.md](./PRODUCT_AREAS.md) | KLORD05 / KNLAB01: nurse-collected samples, custody from collection time, `LabOrderPlaced` mapping, release to Kiorly Nurse |
 | [FEATURE_MATRIX.md](./FEATURE_MATRIX.md) | The 10-point standalone-LIS checklist: each item, its status, the files and the tests that prove it |
 | [DESIGN_NOTES_FROM_2025.md](./DESIGN_NOTES_FROM_2025.md) | Entity ideas harvested from the 2025 prototypes (design only, no code) |
-| [REPORT_VERIFICATION.md](./REPORT_VERIFICATION.md) | ADR-064: opaque QR reference, typed code, platform integrity attestation, document check, revocation, legacy honesty |
+| [PRODUCT_AREAS.md](./PRODUCT_AREAS.md) | ADR-064: opaque QR reference, typed code, platform integrity attestation, document check, revocation, legacy honesty |
 | [ADR_REFERENCE.md](./ADR_REFERENCE.md) | Binding ADRs and the ADR-025 safety controls that are never flags |
 
 ## Conventions
@@ -31,7 +31,7 @@ Kiorly Lab is a **complete laboratory information system on its own**: registry,
 | Setting | `Settings > General > Operating mode` (`PUT /settings {integrationMode}`); new self-serve tenants start here | existing tenants keep this (migration default), switch any time |
 | Orders in | reception, referring doctors, home collection, appointments | the same, plus Kiorex bookings, Kiorly Clinic hand-off, Kiorly Nurse samples (KNLAB01) over HMAC `/integration/v1/*` |
 | Results out | printed / secure patient link / doctor portal / email-WhatsApp-SMS delivery | the same, plus `LabResultReleased` and the other outbox events to Kiorex, clinic and nurse import channels |
-| External traffic | none: integration requests get `403 INTEGRATION_DISABLED`, no outbox rows are written, mock providers only | HMAC partners + outbox webhooks (see `RUNBOOK.md`) |
+| External traffic | none: integration requests get `403 INTEGRATION_DISABLED`, no outbox rows are written, mock providers only | HMAC partners + outbox webhooks (see `OPERATIONS.md`) |
 | Safety controls | identical in both modes (QC block, medical validation, critical escalation, label match, consent, audit) and never switchable |
 
 Local work never depends on the mode. Flags (`lab.module`, `lab.analyzer_interfaces`, `lab.home_collection`, `lab.kiorex_bookings`) still apply as before.
@@ -42,8 +42,8 @@ Patients and referrers (`/patient-registry`, `/patients/:id/profile|history|tren
 ## No tax authority
 Nothing in this repo talks to any tax authority (ADR-011). VAT is a display/export line only; `no-tax-authority.node.test.ts` enforces it.
 
-- [UPGRADE_NOTES.md](UPGRADE_NOTES.md): dependency and toolchain upgrade log (Nov 2026), pins and what unblocks them
-- `REFERENCE_TESTS.md`: reference tests (LOINC): read-only mirror, adopt, link (ADR-063).
-- `CATALOGUE_RESET_IMPORT.md`: reset the lab's own test catalogue (soft delete, 30 day undo) and import tests from CSV or Excel.
+- [OPERATIONS.md](OPERATIONS.md): dependency and toolchain upgrade log (Nov 2026), pins and what unblocks them
+- `PRODUCT_AREAS.md`: reference tests (LOINC): read-only mirror, adopt, link (ADR-063).
+- `PRODUCT_AREAS.md`: reset the lab's own test catalogue (soft delete, 30 day undo) and import tests from CSV or Excel.
 
-- `LAB_ENGINE.md`: Laboratory programme additions of 30 Nov 2026 (routes, switches, migrations, what is not claimed). `KPI_DEFINITIONS.md`: service level indicators of spec section 43.
+- `PRODUCT_AREAS.md`: Laboratory programme additions of 30 Nov 2026 (routes, switches, migrations, what is not claimed). `KPI_DEFINITIONS.md`: service level indicators of spec section 43.

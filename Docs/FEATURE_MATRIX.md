@@ -79,7 +79,7 @@ API = `apps/api/src/modules/...`, web = `apps/web/src/features/...`, tests in `a
 | Cumulative reports | Done | `registry/cumulative-pdf.ts` | `reporting.e2e` |
 | Delivery via email / WhatsApp / SMS | Done (mock) | `release/delivery.service.ts` (mock messaging adapter, consent-checked, links only) | `reporting.e2e` |
 | Doctor portal view | Done | see section 1 | `registry.e2e` |
-| QR verification page | Done (v2, ADR-064) | `reports.service` (`verifyByRef`, `checkDocument`, `revoke`), `report-verification.ts`, web `/verify/:id`; see `REPORT_VERIFICATION.md` | `report-verification.e2e` (10), `report-verification.node.test` (4), `reporting.e2e` |
+| QR verification page | Done (v2, ADR-064) | `reports.service` (`verifyByRef`, `checkDocument`, `revoke`), `report-verification.ts`, web `/verify/:id`; see `PRODUCT_AREAS.md` | `report-verification.e2e` (10), `report-verification.node.test` (4), `reporting.e2e` |
 
 ## 8. Billing and finance
 | Item | Status | Files | Tests |
@@ -110,7 +110,7 @@ API = `apps/api/src/modules/...`, web = `apps/web/src/features/...`, tests in `a
 |---|---|---|---|
 | Standalone mode first-class, integrated optional behind a setting | Done | `Tenant.integrationMode`, `outbox.service.ts`, `integration-auth.service.ts`; web Settings > Operating mode | `admin-analytics.e2e` (standalone refuses partners, produces no outbox rows, full flow works; integrated unchanged), `integration.e2e`, `nurse-samples.e2e` |
 | Orders in / results out / nurse-collected samples (KNLAB01) | Done (existing, unchanged when integrated) | `integration/*` | `integration.e2e`, `nurse-samples.e2e` |
-| Documented standalone vs integrated | Done | `Docs/README.md`, `Docs/RUNBOOK.md` | `npm run docs:check` |
+| Documented standalone vs integrated | Done | `Docs/README.md`, `Docs/OPERATIONS.md` | `npm run docs:check` |
 
 ## Not possible / out of scope (and why)
 - **CLSI / EUCAST antimicrobial breakpoints and automatic S/I/R interpretation**: licensed material. The bench enters S/I/R from its own tables (`NEEDS_HUMAN`).
@@ -120,7 +120,7 @@ API = `apps/api/src/modules/...`, web = `apps/web/src/features/...`, tests in `a
 - **Date back-shifting in the seed** needs a superuser (`session_replication_role`); on a restricted role the seed still completes with current dates.
 
 ## 11. Laboratory programme additions (stage 2, 30 Nov 2026)
-Status key as above; "API only" = routes, rules and tests existed at the end of the API stage; since then every one of them also has a staff screen (see the last row and `LAB_STAFF_SCREENS.md`). Detail and switches: `LAB_ENGINE.md`.
+Status key as above; "API only" = routes, rules and tests existed at the end of the API stage; since then every one of them also has a staff screen (see the last row and `PRODUCT_AREAS.md`). Detail and switches: `PRODUCT_AREAS.md`.
 | Item | Status | Files | Tests |
 |---|---|---|---|
 | Report revocation event, maker-checker, structured results to vault | Done (API; vault side elsewhere) | `release/reports.service.ts`, `release/revoke-policy.ts` | `report-revocation.e2e`, `revoke-policy.node` |

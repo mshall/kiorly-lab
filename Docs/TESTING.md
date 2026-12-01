@@ -1,9 +1,23 @@
-# Kiorly Lab test guide (DEV ONLY)
+# Testing guide
+
+How to run, seed and test. Synthetic data index: TEST_DATA.md.
+
+> Consolidated 1 Dec 2026 from 1 documents; the earlier files stay in git history. Status labels are unchanged.
+
+## Contents
+
+1. Kiorly Lab test guide (DEV ONLY)
+
+---
+
+## Kiorly Lab test guide (DEV ONLY)
+
+_Former file: `Docs/TESTING.md`_
 
 > **DEV ONLY / synthetic.** All names, phones, e-mails, passwords, OTPs and TOTP seeds below are fake values for the local stack; they are refused when `NODE_ENV=production`; the web app shows no test-user panel or demo hints in any build. Providers are mocked (dev inbox / logs, PSP `sandbox-fake`, video `mock`). No tax-authority integration.
-> This guide is the repo's slice of the workspace guide `TEST_GUIDE.md` (parent folder `kiorex-v2/`, not part of this repository). Facts verified against the seeds and dev databases on 23 Nov 2026.
+> This guide is the repo's slice of the workspace guide `TESTING.md` (parent folder `kiorex-v2/`, not part of this repository). Facts verified against the seeds and dev databases on 23 Nov 2026.
 
-## Run the stack and seed it
+### Run the stack and seed it
 
 ```bash
 # from the workspace root (kiorex-v2/): Postgres :5433 + the five APIs (Passport :4400, Kiorly :3010, Kiorex :4000, Pharmacy :3100, Lab :3200)
@@ -21,17 +35,17 @@ cd apps/web && npm run check:dev-test-users
 
 URL: http://localhost:5193/login (API http://localhost:3200/api/v1, `POST /auth/dev-login {orgSlug,email}`, AUTH_MODE=dev only).
 
-## No test users in the UI
+### No test users in the UI
 
 The web app shows no test-user panel, quick-pick or demo hints in any build. In dev auth mode the sign-in form takes the lab slug and e-mail you type (seeded values are in the Test users section below, or sign in via `POST /auth/dev-login`); `scripts/check-no-dev-test-users.mjs` (also `src/lib/no-demo-ui.node.test.ts`) asserts none of them is in the production or development bundle.
 
-## Test users: 3.5 Kiorly Lab web (:5193, dev-login, no password)
+### Test users: 3.5 Kiorly Lab web (:5193, dev-login, no password)
 
 Three labs times nine roles = 27: `demo-lab` (Cairo Diagnostics Lab, Pro, full demo data), `chain-lab` (Delta Diagnostics Group, Enterprise), `basic-lab` (Starter Lab, Lite). Logins are `<role>@<slug>.test` with role in `owner`, `director`, `signatory` (pathologist), `tech`, `phleb`, `reception`, `manager`, `supervisor`, `finance`. All 27 verified.
 
-## Flows
+### Flows
 
-### 4.7 Kiorly Lab (L1-L9)
+#### 4.7 Kiorly Lab (L1-L9)
 
 http://localhost:5193/login.
 
