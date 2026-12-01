@@ -1,5 +1,5 @@
 import { INACTIVE_RESULT_STATUSES } from "../../common/result-status";
-import { BadRequestException, Inject, Injectable } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Inject, Injectable } from "@nestjs/common";
 import type { AuthUser } from "../../auth/auth.types";
 import { hasPermission, type Permission } from "../../auth/rbac";
 import { ageInDays } from "../../common/age";
@@ -122,6 +122,7 @@ export class ReportsService {
     const from = q.from ? new Date(`${q.from}T00:00:00.000Z`) : new Date(Date.now() - 30 * 86_400_000);
     const to = q.to ? new Date(`${q.to}T23:59:59.999Z`) : new Date();
     if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || from > to) throw new BadRequestException({ code: "PERIOD_INVALID" });
+    if (q.labId && u.labIds.length && !u.labIds.includes(q.labId)) throw new ForbiddenException({ code: "LAB_NOT_ALLOWED" }); // E49: a lab-restricted user cannot widen the report to another lab
     const labFilter = q.labId ? { labId: q.labId } : u.labIds.length ? { labId: { in: u.labIds } } : {};
     const rows = await d.run({ u, from, to, labId: q.labId, labFilter });
     return { kind: d.kind, title: d.title, titleAr: d.titleAr, group: d.group, columns: d.columns, rows, totals: d.totals ? { [d.columns[0]!.key]: "Total", ...sumRows(rows, d.totals) } : undefined, chart: d.chart, period: { from, to } };
