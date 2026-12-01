@@ -26,7 +26,7 @@ Notes for a pilot, not a certified installer. **Not tested on any lab PC yet.** 
 `docker build -f deploy/Dockerfile -t kiorly-lab-gateway:dev .` from this directory. Mount `/data` (writable volume) and `/config/gateway.config.json` (read-only), pass the key with a secret file and `KIORLY_GATEWAY_QUEUE_KEY_FILE`. Publish only the analyzer listener ports, bound to the analyzer-network address, with `-p <lab-ip>:2575:2575`. The status page listens on loopback inside the container; to read it, use `docker exec ... node -e "fetch('http://127.0.0.1:8787/status.json')..."` or `--network host` on a host that has no other exposure. Serial devices need `--device`. The image has not been built or run in this change.
 
 ## Day two
-- Rotate the credential every 90 days or on suspicion: see `_docs/lab/LAB_GATEWAY.md` section 4.
+- Rotate the credential every 90 days or on suspicion: see `_docs/lab/LAB_ENGINE.md` section 4.
 - Dead letters: `dead` lists them; fix the cause in the Lab app (for example register the instrument) then `dead requeue <seq>`.
 - Queue growing: the status page shows depth and the uploader's message; the most common causes are a revoked or expired credential and an unreachable cloud. Data is kept either way.
 - Never copy `dataDir` to another machine without the key plan; never put the key in the same backup as the data.
