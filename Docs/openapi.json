@@ -18716,7 +18716,44 @@
     "/api/v1/ops/slo": {
       "get": {
         "operationId": "ObservabilityController_slo",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "windowHours",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "observability"
+        ]
+      }
+    },
+    "/api/v1/ops/slo/metrics": {
+      "get": {
+        "operationId": "ObservabilityController_sloMetrics",
+        "parameters": [
+          {
+            "name": "windowHours",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""

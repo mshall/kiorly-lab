@@ -29,6 +29,12 @@ export class ApiStats {
     for (const [k, arr] of this.routes) if (match(k)) for (const b of arr) if (b.t >= now - windowMin * BUCKET_MS) { n += b.n; err5xx += b.err5xx; err4xx += b.err4xx; ms.push(...b.ms); }
     return { requests: n, serverErrors: err5xx, clientErrors: err4xx, successRate: n ? round((n - err5xx) / n, 4) : null, p50Ms: pct(ms, 50), p95Ms: pct(ms, 95), p99Ms: pct(ms, 99) };
   }
+  /** Share of the retained latency samples at or under `thresholdMs` for routes matching `match` (a sample is the first 500 requests of a route per minute, so this is a sampled SLI). */
+  latencyCounts(match: (k: string) => boolean, thresholdMs: number, windowMin = 60, now = Date.now()): { good: number; total: number } {
+    let good = 0, total = 0;
+    for (const [k, arr] of this.routes) if (match(k)) for (const b of arr) if (b.t >= now - windowMin * BUCKET_MS) for (const v of b.ms) { total++; if (v <= thresholdMs) good++; }
+    return { good, total };
+  }
   routeKeys() { return [...this.routes.keys()]; }
 }
 export const apiStats = new ApiStats();
