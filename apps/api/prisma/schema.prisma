@@ -4570,3 +4570,22 @@ model PriceChangeRequest {
 
   @@index([orgId, state])
 }
+
+/// E07 layered configuration (organisation and lab levels; global defaults and locks live in code). Resolution and validation: @kiorex/engines configStore.
+/// Nothing reads it until a feature opts in by key.
+model ConfigEntry {
+  id        String   @id @default(cuid())
+  orgId     String
+  key       String
+  /// org | branch (a branch is a Lab)
+  level     String
+  /// the organisation id or the lab id
+  scope     String
+  value     Json
+  lock      Boolean  @default(false)
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+
+  @@unique([orgId, key, level, scope])
+  @@index([orgId, key])
+}
