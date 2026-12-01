@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, ForbiddenException, HttpException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, HttpException, Inject, Injectable, NotFoundException, Optional } from "@nestjs/common";
 import { ucumFor } from "../../common/ucum";
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import type { ReleaseChannel, RevokeReasonCode, RevokeRequestStatus } from "../../generated/prisma/client";
@@ -19,6 +19,7 @@ import { DeliveryService } from "./delivery.service";
 import { TemplatesService } from "./templates.service";
 import { creditLinkOnce } from "../growth/acquisition-fact";
 import { INACTIVE_RESULT_STATUSES } from "../../common/result-status";
+import { ConsentService } from "../consent/consent.service";
 import { returnReferralResults } from "../lab-network/network.service";
 import { resolveRevokePolicy } from "./revoke-policy";
 import { attest, attestationMatches, formatShortCode, isVerificationRef, newShortCode, newVerificationRef, normalizeShortCode, sameSha256, type AttestationInput, type VerificationStatus } from "./report-verification";
@@ -48,6 +49,7 @@ export class ReportsService {
     @Inject(MessagingAdapter) private readonly messaging: MessagingAdapter,
     @Inject(TemplatesService) private readonly templates: TemplatesService,
     @Inject(DeliveryService) private readonly delivery: DeliveryService,
+    @Optional() @Inject(ConsentService) private readonly consent?: ConsentService,
   ) {}
 
   // ------------------------------------------------------------ readiness
@@ -210,7 +212,7 @@ export class ReportsService {
       return { reportId: rv.id, version: rv.version, channels: [...new Set(allChannels)], secureLink, newlyReleased: recs.map((r) => r.channel) };
     });
     void tenant;
-    await returnReferralResults(this.prisma, { id: rv.id, orgId: u.orgId, orderId: rv.orderId, version: rv.version, signedAt: rv.signedAt }); // L-P1-5: a referred order sends its results home
+    await returnReferralResults(this.prisma, { id: rv.id, orgId: u.orgId, orderId: rv.orderId, version: rv.version, signedAt: rv.signedAt }, this.consent?.enabled() ? async (ref) => { const o = await this.prisma.labOrder.findFirst({ where: { id: ref.fromOrderId, orgId: ref.fromOrgId }, select: { patientId: true } }); return o ? this.consent!.gate(ref.fromOrgId, o.patientId, ref.toOrgId, "results") : { allowed: false, reason: "sending order not found" }; } : undefined); // L-P1-5: a referred order sends its results home (E19: only with the patient's consent when the check is on)
     await this.prisma.electronicLabOrder.updateMany({ where: { orgId: u.orgId, linkedLabOrderId: rv.orderId, status: "ACCEPTED" }, data: { status: "FULFILLED" } }); // L-P1-1: the issuer's order is done once a report is released
     // referrer delivery preferences (consent-checked, best effort: never fails the release)
     await this.delivery.autoDeliverToReferrer(u, rv.id);

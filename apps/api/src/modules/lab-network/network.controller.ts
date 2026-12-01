@@ -39,6 +39,7 @@ export class NetworkController {
   @Post("referrals/:id/receive") @Perm("specimens.receive") @ZBody(Receive) receive(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Receive>) { return this.svc.receive(u, id, b); }
   @Post("referrals/:id/fail") @Perm("specimens.receive") @ZBody(Reason) fail(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Reason>) { return this.svc.fail(u, id, b.reason ?? ""); }
   @Post("referrals/:id/recollect") @Perm("specimens.reject") recollect(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.svc.recollect(u, id); }
+  @Post("referrals/:id/return-results") @Perm("reports.release") returnResults(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.svc.retryReturn(u, id); }
   @Get("referrals/:id/results") @Perm("results.read") results(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.svc.results(u.orgId, id); }
   @Get("invoices") @Perm("billing.read") invoices(@CurrentUser() u: AuthUser, @Query("role") role?: string) { return this.svc.invoices(u.orgId, role); }
   @Post("invoices/:id/payments") @Perm("billing.payment") @ZBody(Pay) pay(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Pay>) { return this.svc.reportPayment(u, id, b); }

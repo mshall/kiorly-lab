@@ -22355,6 +22355,34 @@
         ]
       }
     },
+    "/api/v1/network/referrals/{id}/return-results": {
+      "post": {
+        "operationId": "NetworkController_returnResults",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "lab-network"
+        ]
+      }
+    },
     "/api/v1/network/referrals/{id}/results": {
       "get": {
         "operationId": "NetworkController_results",
@@ -24440,6 +24468,147 @@
         ],
         "tags": [
           "safety-rules"
+        ]
+      }
+    },
+    "/api/v1/consent/patients/{patientId}": {
+      "get": {
+        "operationId": "ConsentController_list",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "consent"
+        ]
+      }
+    },
+    "/api/v1/consent/grants": {
+      "post": {
+        "operationId": "ConsentController_grant",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "patientId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "granteeOrgId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scopes": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "source": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "patientId",
+                  "granteeOrgId",
+                  "scopes"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "consent"
+        ]
+      }
+    },
+    "/api/v1/consent/grants/{grantId}/revoke": {
+      "post": {
+        "operationId": "ConsentController_revoke",
+        "parameters": [
+          {
+            "name": "grantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "consent"
+        ]
+      }
+    },
+    "/api/v1/consent/status": {
+      "get": {
+        "operationId": "ConsentController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "consent"
         ]
       }
     }

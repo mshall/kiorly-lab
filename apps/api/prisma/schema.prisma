@@ -4501,3 +4501,25 @@ model SafetyRuleVersion {
   @@unique([orgId, kind, analyteId, version])
   @@index([orgId, state])
 }
+
+/// E19 (contract platform/engines/consent.ts): purpose-bound, expiring, revocable consent. Append-only ledger of GRANTED and REVOKED entries; absent consent = deny.
+/// orgId is the tenant that holds the patient and grants; granteeId is the partner organisation. GRANTED: `at` = effective from. REVOKED: `at` = revoked at, grantId names the grant.
+model ConsentLedgerEntry {
+  id        String    @id @default(cuid())
+  orgId     String
+  kind      String
+  grantId   String
+  patientId String
+  granteeId String
+  purpose   String
+  scopes    String[]
+  at        DateTime
+  expiresAt DateTime?
+  actorId   String
+  /// How the consent was obtained (free label, no PHI): WRITTEN_FORM, VERBAL_RECORDED, PATIENT_LINK.
+  source    String?
+  createdAt DateTime  @default(now())
+
+  @@unique([orgId, grantId, kind])
+  @@index([orgId, patientId, granteeId, purpose])
+}

@@ -69,6 +69,8 @@ export const appConfig = {
   inboxElectronicOrders: () => process.env.LAB_INBOX_ELECTRONIC_ORDERS === "on",
   /** E22: critical-value and delta-check rules change only through approved versions (maker-checker). OFF unless exactly "on". */
   safetyRuleApproval: () => process.env.LAB_SAFETY_RULE_APPROVAL === "on",
+  /** E19: purpose-bound patient consent in front of lab-to-lab sharing (referral data out, results back). OFF unless exactly "on". */
+  consentCheck: () => process.env.LAB_CONSENT_CHECK === "on",
   timersEnabled: () => process.env.TIMERS_ENABLED !== "false" && process.env.NODE_ENV !== "test",
   reportLinkTtlDays: () => Number(process.env.REPORT_LINK_TTL_DAYS ?? 30),
 };

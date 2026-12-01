@@ -1,4 +1,5 @@
-import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
+import { ConsentService } from "../consent/consent.service";
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, Optional, UnprocessableEntityException } from "@nestjs/common";
 import type { Prisma } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
@@ -29,6 +30,7 @@ export class NetworkService {
     @Inject(OrdersService) private readonly orders: OrdersService,
     @Inject(SpecimensService) private readonly specimens: SpecimensService,
     @Inject(CustodyService) private readonly custody: CustodyService,
+    @Optional() @Inject(ConsentService) private readonly consent?: ConsentService,
   ) {}
 
   private async orgName(orgId: string) { return (await this.prisma.tenant.findUnique({ where: { id: orgId }, select: { name: true } }))?.name ?? "?"; }
@@ -124,6 +126,7 @@ export class NetworkService {
     const order = await this.prisma.labOrder.findFirst({ where: { id: b.orderId, orgId: u.orgId }, include: { patient: true, items: { include: { test: true } } } });
     if (!order) throw new NotFoundException({ code: "ORDER_NOT_FOUND" });
     if (order.status === "CANCELLED") throw new ConflictException({ code: "ORDER_CANCELLED" });
+    await this.consent?.assert(u.orgId, order.patientId, other, "demographics"); // E19: purpose-bound consent for this patient and partner (off by default)
     const qLines = q.lines as unknown as { senderTestCode: string; partnerTestCode: string; nameEn: string; price: number }[];
     const lines: Line[] = [];
     for (const ql of qLines) {
@@ -158,6 +161,10 @@ export class NetworkService {
   }
   async send(u: AuthUser, id: string) {
     const { r, to } = await this.step(u, id, "SEND");
+    if (this.consent?.enabled()) { // E19: consent can be revoked between draft and send
+      const o = await this.prisma.labOrder.findFirst({ where: { id: r.fromOrderId, orgId: u.orgId }, select: { patientId: true } });
+      if (o) await this.consent.assert(u.orgId, o.patientId, r.toOrgId, "demographics");
+    }
     await this.prisma.$transaction(async (tx) => {
       await tx.referralOrder.update({ where: { id }, data: { status: to, sentAt: new Date() } });
       const items = (r.lines as unknown as Line[]).map((l) => l.fromOrderItemId);
@@ -261,6 +268,32 @@ export class NetworkService {
   }
 
   // ------------------------------------------------------------------ views
+  /** E19: the performing laboratory sends results home again (after the patient's consent was granted, or after a failed return). Idempotent: a referral already RETURNED is left alone. */
+  async retryReturn(u: AuthUser, id: string) {
+    const r = await this.prisma.referralOrder.findFirst({ where: { id, toOrgId: u.orgId } });
+    if (!r) throw new NotFoundException({ code: "REFERRAL_NOT_FOUND" });
+    if (r.status === "RETURNED") return { returned: true, replayed: true };
+    if (r.status !== "RECEIVED") throw new ConflictException({ code: "REFERRAL_NOT_AWAITING_RESULTS", status: r.status });
+    const order = r.receivingOrderId ? await this.prisma.labOrder.findFirst({ where: { id: r.receivingOrderId, orgId: u.orgId } }) : null;
+    const rv = order ? await this.prisma.reportVersion.findFirst({ where: { orgId: u.orgId, orderId: order.id, releases: { some: {} } }, orderBy: { version: "desc" } }) : null;
+    if (!rv) throw new ConflictException({ code: "NO_RELEASED_REPORT", message: "the receiving order has no released report to return yet" });
+    const out = await returnReferralResults(this.prisma, { id: rv.id, orgId: u.orgId, orderId: rv.orderId, version: rv.version, signedAt: rv.signedAt }, this.returnGate());
+    await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "network.return_retry", entityType: "ReferralOrder", entityId: id, meta: { held: Boolean(out && out.held) } });
+    const now = await this.prisma.referralOrder.findUniqueOrThrow({ where: { id } });
+    return { returned: now.status === "RETURNED", held: Boolean(out && out.held) };
+  }
+
+  /** The consent gate for returning results, or undefined when the check is off (the original behaviour, untouched). */
+  returnGate(): ReturnGate | undefined {
+    const c = this.consent;
+    if (!c?.enabled()) return undefined;
+    return async (ref) => {
+      const o = await this.prisma.labOrder.findFirst({ where: { id: ref.fromOrderId, orgId: ref.fromOrgId }, select: { patientId: true } });
+      if (!o) return { allowed: false, reason: "sending order not found" };
+      return c.gate(ref.fromOrgId, o.patientId, ref.toOrgId, "results");
+    };
+  }
+
   async view(me: string, id: string) {
     const r = await this.prisma.referralOrder.findFirst({ where: { id, OR: [{ fromOrgId: me }, { toOrgId: me, status: { not: "DRAFT" } }] }, include: { specimens: true, events: { orderBy: { at: "asc" } } } });
     if (!r) throw new NotFoundException({ code: "REFERRAL_NOT_FOUND" });
@@ -378,12 +411,21 @@ export class NetworkService {
  * Called after a report of a receiving order is released (ReportsService). Sends the structured results back to the sending laboratory with performing-lab attribution,
  * marks the referral RETURNED and issues the B2B invoice to the sender. Never throws into the release: a failure is audited and can be repeated.
  */
-export async function returnReferralResults(prisma: PrismaService, rv: { id: string; orgId: string; orderId: string; version: number; signedAt: Date }) {
+export type ReturnGate = (ref: { fromOrgId: string; toOrgId: string; fromOrderId: string }) => Promise<{ allowed: boolean; reason: string }>;
+export async function returnReferralResults(prisma: PrismaService, rv: { id: string; orgId: string; orderId: string; version: number; signedAt: Date }, gate?: ReturnGate): Promise<{ held: boolean } | void> {
   try {
     const order = await prisma.labOrder.findFirst({ where: { id: rv.orderId, orgId: rv.orgId, referralId: { not: null } } });
     if (!order?.referralId) return;
     const ref = await prisma.referralOrder.findUnique({ where: { id: order.referralId } });
     if (!ref || ref.status !== "RECEIVED" || ref.toOrgId !== rv.orgId) return;
+    if (gate) { // E19: the patient's consent to share RESULTS with this partner; without it the results stay here and the hold is recorded
+      const d = await gate(ref);
+      if (!d.allowed) {
+        await prisma.auditLog.create({ data: { orgId: ref.toOrgId, action: "network.return_held_no_consent", entityType: "ReferralOrder", entityId: ref.id, meta: { reason: d.reason, reportVersion: rv.version } } });
+        await prisma.referralEvent.create({ data: { referralId: ref.id, orgId: ref.toOrgId, type: "RESULTS_HELD", note: "no active patient consent to return results" } });
+        return { held: true };
+      }
+    }
     const [rows, tenant, lab, ver] = await Promise.all([
       prisma.result.findMany({ where: { orgId: rv.orgId, releasedReportVersionId: rv.id, status: "RELEASED" }, include: { analyte: true, orderItem: { include: { test: true } }, instrument: true }, orderBy: { enteredAt: "asc" } }),
       prisma.tenant.findUniqueOrThrow({ where: { id: rv.orgId }, select: { name: true } }), prisma.lab.findUniqueOrThrow({ where: { id: order.labId } }), prisma.reportVerification.findUnique({ where: { reportVersionId: rv.id }, select: { ref: true } }),

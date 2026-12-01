@@ -31,6 +31,8 @@ export const PERMISSIONS = [
   "audit.verify",
   // E22 critical-value and delta-check rule approval (maker-checker): propose a version, approve it as a different clinical user
   "safety.rules.read", "safety.rules.propose", "safety.rules.approve",
+  // E19 purpose-bound consent for lab-to-lab sharing
+  "consent.read", "consent.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -54,20 +56,20 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
   RECEPTION: [
     "catalogue.read", "patients.read", "patients.write", "orders.read", "orders.create", "orders.cancel", "collection.manage", "specimens.read",
     "specimens.label", "specimens.collect", "reports.read", "reports.release", "billing.read", "billing.invoice", "billing.payment", "billing.cashclose", "dashboard.read",
-    "referrers.read", "orders.edit", "queue.manage", "appointments.manage", "reports.deliver",
+    "referrers.read", "orders.edit", "queue.manage", "appointments.manage", "reports.deliver", "consent.read", "consent.manage",
   ],
   BRANCH_MANAGER: [
     ...clinicalRead, "orders.create", "orders.cancel", "collection.manage", "billing.read", "billing.invoice", "billing.payment", "billing.cashclose",
     "billing.pricing", "exports.run", "staff.manage", "audit.read", "catalogue.write", "instruments.manage", "finance.reconcile.approve",
     "patients.write", "patients.merge", "referrers.read", "referrers.write", "orders.edit", "queue.manage", "appointments.manage", "storage.manage", "manifests.manage",
-    "quality.read", "quality.log", "inventory.read", "inventory.manage", "finance.commissions", "expenses.manage", "analytics.read", "reports.deliver", "templates.manage",
+    "quality.read", "quality.log", "inventory.read", "inventory.manage", "finance.commissions", "expenses.manage", "analytics.read", "reports.deliver", "templates.manage", "consent.read", "consent.manage",
   ],
   /** Shift/bench supervisor: runs the floor, approves quality records, merges duplicates; cannot sign reports or touch finance. */
   SUPERVISOR: [
     ...clinicalRead, "patients.write", "patients.merge", "orders.create", "orders.cancel", "orders.edit", "collection.manage", "queue.manage", "appointments.manage",
     "specimens.label", "specimens.collect", "specimens.receive", "specimens.process", "specimens.reject", "specimens.exception", "storage.manage", "manifests.manage",
     "results.enter", "results.second_entry", "results.tech_validate", "results.correct", "results.rerun", "micro.enter", "qc.run", "qc.clear_block", "instruments.manage", "analyzers.ingest",
-    "critical.ack", "critical.configure", "safety.rules.read", "safety.rules.propose", "quality.read", "quality.log", "quality.manage", "inventory.read", "inventory.manage", "referrers.read", "analytics.read", "audit.read", "exports.run", "reports.deliver",
+    "critical.ack", "critical.configure", "safety.rules.read", "safety.rules.propose", "consent.read", "consent.manage", "quality.read", "quality.log", "quality.manage", "inventory.read", "inventory.manage", "referrers.read", "analytics.read", "audit.read", "exports.run", "reports.deliver",
   ],
   /** Finance officer: billing, receivables, commissions, expenses, analytics; no clinical entry. */
   FINANCE: [
