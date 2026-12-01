@@ -1,5 +1,6 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { ledger as L } from "@kiorex/engines/testkit";
 import { type Lab, type TestApp, PATIENT, bootApp, call, makeLab, makeOrder } from "./helpers/app";
 
 /**
@@ -17,6 +18,10 @@ import { type Lab, type TestApp, PATIENT, bootApp, call, makeLab, makeOrder } fr
  */
 
 const minor = (n: unknown) => Math.round(Number(n) * 100);
+/** Exact decimal helpers from the shared kit (@kiorex/engines/testkit ledger): sums and comparisons on decimal strings, no float. */
+const neg = (x: unknown) => `-${x}`;
+const S = (xs: unknown[]) => L.sum(xs.map(String));
+const EQ = (a: unknown, b: unknown) => L.eq(String(a), String(b));
 
 describe("E31 ledger invariants over the Lab money paths", () => {
   let t: TestApp;
@@ -41,30 +46,32 @@ describe("E31 ledger invariants over the Lab money paths", () => {
     const bal: any[] = await t.prisma.$queryRawUnsafe(`select coalesce(sum(case when a.k='d' then amount else -amount end),0)::text as net from (select amount, 'd' as k from "LedgerEntry" where "orgId"=$1 union all select amount, 'c' from "LedgerEntry" where "orgId"=$1) a`, org);
     assert.equal(Number(bal[0].net), 0, `${label}: debits equal credits`);
     const accounts = await t.prisma.ledgerEntry.findMany({ where: { orgId: org } });
-    const net = new Map<string, number>();
-    for (const e of accounts) { net.set(e.debit, (net.get(e.debit) ?? 0) + minor(e.amount)); net.set(e.credit, (net.get(e.credit) ?? 0) - minor(e.amount)); }
-    assert.equal([...net.values()].reduce((a, b) => a + b, 0), 0, `${label}: account balances sum to zero (minor units)`);
+    L.assertExactMoney(`${label}: ledger amounts`, accounts.map((e) => String(e.amount)), 2);
+    const parts = new Map<string, string[]>();
+    for (const e of accounts) { parts.set(e.debit, [...(parts.get(e.debit) ?? []), String(e.amount)]); parts.set(e.credit, [...(parts.get(e.credit) ?? []), neg(e.amount)]); }
+    const net = new Map([...parts].map(([acc, xs]) => [acc, S(xs)] as const));
+    assert.ok(EQ(S([...net.values()]), 0), `${label}: account balances sum to zero (exact decimals)`);
     // I3 balances equal the sum of entries and the tables
     const rec = await call(t, "GET", "/billing/reconciliation", { token: T().FINANCE });
     assert.equal(rec.body.reconciled, true, `${label}: ledger equals tables ${JSON.stringify(rec.body.diffs)}`);
-    for (const [acc, v] of net) assert.equal(minor(rec.body.balances[acc] ?? 0), v, `${label}: API balance for ${acc} equals the sum of entries`);
+    for (const [acc, v] of net) assert.ok(EQ(rec.body.balances[acc] ?? 0, v), `${label}: API balance for ${acc} equals the sum of entries`);
     // I4 invoice headers equal lines; I5 paid totals
     const invs = await t.prisma.invoice.findMany({ where: { orgId: org }, include: { lines: true, payments: true } });
     for (const i of invs) {
-      assert.equal(minor(i.subtotal) + minor(i.vatTotal), minor(i.total), `${label}: ${i.number} total = subtotal + VAT`);
-      assert.equal(minor(i.grossSubtotal) - minor(i.discountTotal), minor(i.subtotal), `${label}: ${i.number} gross - discount = subtotal`);
-      assert.equal(i.lines.reduce((a, l) => a + minor(l.vatAmount), 0), minor(i.vatTotal), `${label}: ${i.number} line VAT = header VAT`);
-      assert.equal(i.lines.reduce((a, l) => a + minor(l.discountAmount), 0), minor(i.discountTotal), `${label}: ${i.number} line discounts = header discount`);
-      assert.equal(i.lines.reduce((a, l) => a + minor(l.unitPrice) - minor(l.discountAmount), 0), minor(i.subtotal), `${label}: ${i.number} line nets = subtotal`);
-      assert.equal(i.lines.reduce((a, l) => a + minor(l.lineTotal), 0), minor(i.total), `${label}: ${i.number} line totals = total`);
+      assert.ok(EQ(S([i.subtotal, i.vatTotal]), i.total), `${label}: ${i.number} total = subtotal + VAT`);
+      assert.ok(EQ(S([i.grossSubtotal, neg(i.discountTotal)]), i.subtotal), `${label}: ${i.number} gross - discount = subtotal`);
+      assert.ok(EQ(S(i.lines.map((l) => l.vatAmount)), i.vatTotal), `${label}: ${i.number} line VAT = header VAT`);
+      assert.ok(EQ(S(i.lines.map((l) => l.discountAmount)), i.discountTotal), `${label}: ${i.number} line discounts = header discount`);
+      assert.ok(EQ(S(i.lines.flatMap((l) => [l.unitPrice, neg(l.discountAmount)])), i.subtotal), `${label}: ${i.number} line nets = subtotal`);
+      assert.ok(EQ(S(i.lines.map((l) => l.lineTotal)), i.total), `${label}: ${i.number} line totals = total`);
       const ok = i.payments.filter((p) => p.status === "SUCCEEDED" || p.status === "REFUNDED");
-      const paid = ok.reduce((a, p) => a + minor(p.amount) - minor(p.refundedAmount), 0);
-      assert.equal(minor(i.paidTotal), paid, `${label}: ${i.number} paidTotal = payments net of refunds`);
-      assert.ok(minor(i.paidTotal) <= minor(i.total), `${label}: ${i.number} never overpaid`);
-      const share = (w: string) => ok.filter((p) => p.payer === w).reduce((a, p) => a + minor(p.amount) - minor(p.refundedAmount), 0);
-      assert.ok(share("PAYER") <= minor(i.payerAmount), `${label}: ${i.number} payer share not overpaid`);
-      assert.ok(share("PATIENT") <= minor(i.total) - minor(i.payerAmount), `${label}: ${i.number} patient share not overpaid`);
-      if (i.status === "VOID") assert.equal(minor(i.paidTotal), 0, `${label}: void invoice carries no payments`);
+      const paid = S(ok.flatMap((p) => [p.amount, neg(p.refundedAmount)]));
+      assert.ok(EQ(i.paidTotal, paid), `${label}: ${i.number} paidTotal = payments net of refunds`);
+      assert.ok(L.cmp(String(i.paidTotal), String(i.total)) <= 0, `${label}: ${i.number} never overpaid`);
+      const share = (w: string) => S(ok.filter((p) => p.payer === w).flatMap((p) => [p.amount, neg(p.refundedAmount)]));
+      assert.ok(L.cmp(share("PAYER"), String(i.payerAmount)) <= 0, `${label}: ${i.number} payer share not overpaid`);
+      assert.ok(L.cmp(share("PATIENT"), S([i.total, neg(i.payerAmount)])) <= 0, `${label}: ${i.number} patient share not overpaid`);
+      if (i.status === "VOID") assert.ok(EQ(i.paidTotal, 0), `${label}: void invoice carries no payments`);
     }
     // I6 one ledger entry per payment and per refund
     const entries = await t.prisma.ledgerEntry.findMany({ where: { orgId: org } });
@@ -73,16 +80,16 @@ describe("E31 ledger invariants over the Lab money paths", () => {
     for (const p of pays) {
       const es = entries.filter((e) => e.refType === "Payment" && e.refId === p.id);
       if (p.status === "FAILED" || p.status === "PENDING") assert.equal(es.length, 0, `${label}: ${p.status} payment ${p.id} has no ledger entry`);
-      else { assert.equal(es.length, 1, `${label}: payment ${p.id} has exactly one ledger entry`); assert.equal(minor(es[0]!.amount), minor(p.amount)); }
+      else { assert.equal(es.length, 1, `${label}: payment ${p.id} has exactly one ledger entry`); assert.ok(EQ(es[0]!.amount, p.amount)); }
       const rs = refunds.filter((r) => r.paymentId === p.id);
-      assert.equal(rs.reduce((a, r) => a + minor(r.amount), 0), minor(p.refundedAmount), `${label}: payment ${p.id} refundedAmount = sum of refunds`);
-      assert.ok(minor(p.refundedAmount) <= minor(p.amount), `${label}: payment ${p.id} never refunded above its amount`);
-      assert.equal(p.status === "REFUNDED", minor(p.refundedAmount) === minor(p.amount) && p.status !== "FAILED", `${label}: payment ${p.id} status follows refunds`);
+      assert.ok(EQ(S(rs.map((r) => r.amount)), p.refundedAmount), `${label}: payment ${p.id} refundedAmount = sum of refunds`);
+      assert.ok(L.cmp(String(p.refundedAmount), String(p.amount)) <= 0, `${label}: payment ${p.id} never refunded above its amount`);
+      assert.equal(p.status === "REFUNDED", EQ(p.refundedAmount, p.amount) && p.status !== "FAILED", `${label}: payment ${p.id} status follows refunds`);
     }
     for (const r of refunds) {
       const es = entries.filter((e) => e.refType === "PaymentRefund" && e.refId === r.id);
       assert.equal(es.length, 1, `${label}: refund ${r.id} has exactly one ledger entry`);
-      assert.equal(minor(es[0]!.amount), minor(r.amount));
+      assert.ok(EQ(es[0]!.amount, r.amount));
     }
     // every ledger entry belongs to something that exists (no orphan postings)
     const known = new Set<string>([...pays.map((p) => p.id), ...refunds.map((r) => r.id), ...invs.map((i) => i.id)]);
