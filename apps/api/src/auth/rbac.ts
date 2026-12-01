@@ -35,6 +35,8 @@ export const PERMISSIONS = [
   "consent.read", "consent.manage",
   // E27 purchase-order approval tiers: set the policy, approve a PO (never its creator)
   "po.approve",
+  // E24 price-list approval: set the policy, approve a parked price change (never the requester)
+  "price.approve",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -62,7 +64,7 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
   ],
   BRANCH_MANAGER: [
     ...clinicalRead, "orders.create", "orders.cancel", "collection.manage", "billing.read", "billing.invoice", "billing.payment", "billing.cashclose",
-    "billing.pricing", "exports.run", "staff.manage", "audit.read", "catalogue.write", "instruments.manage", "finance.reconcile.approve",
+    "billing.pricing", "exports.run", "staff.manage", "audit.read", "catalogue.write", "instruments.manage", "finance.reconcile.approve", "price.approve",
     "patients.write", "patients.merge", "referrers.read", "referrers.write", "orders.edit", "queue.manage", "appointments.manage", "storage.manage", "manifests.manage",
     "quality.read", "quality.log", "inventory.read", "inventory.manage", "finance.commissions", "expenses.manage", "analytics.read", "reports.deliver", "templates.manage", "consent.read", "consent.manage",
   ],
@@ -76,7 +78,7 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
   /** Finance officer: billing, receivables, commissions, expenses, analytics; no clinical entry. */
   FINANCE: [
     "catalogue.read", "patients.read", "orders.read", "reports.read", "dashboard.read", "billing.read", "billing.invoice", "billing.payment", "billing.cashclose", "billing.pricing",
-    "referrers.read", "referrers.write", "finance.commissions", "expenses.manage", "exports.run", "analytics.read", "inventory.read", "procurement.approve", "finance.reconcile", "po.approve",
+    "referrers.read", "referrers.write", "finance.commissions", "expenses.manage", "exports.run", "analytics.read", "inventory.read", "procurement.approve", "finance.reconcile", "po.approve", "price.approve",
   ],
 };
 

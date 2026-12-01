@@ -4545,3 +4545,28 @@ model PurchaseOrderApproval {
   @@unique([purchaseOrderId, approverId])
   @@index([orgId, purchaseOrderId])
 }
+
+/// E24 price-list approval (off by default): while on, a price change is parked as a request and applied only when a different person with price.approve approves it.
+model PriceApprovalPolicy {
+  orgId     String   @id
+  enabled   Boolean  @default(false)
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
+
+model PriceChangeRequest {
+  id          String    @id @default(cuid())
+  orgId       String
+  priceListId String
+  testId      String?
+  packageId   String?
+  amount      Decimal   @db.Decimal(14, 2)
+  /// PENDING | APPROVED | REJECTED
+  state       String    @default("PENDING")
+  requestedBy String
+  decidedBy   String?
+  decidedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([orgId, state])
+}

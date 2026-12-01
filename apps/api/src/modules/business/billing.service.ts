@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
+import { PriceApprovalService } from "./price-approval.service";
 import type { InvoiceStatus, PaymentMethod } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
@@ -45,6 +46,7 @@ export class BillingService {
     @Inject(OutboxService) private readonly outbox: OutboxService,
     @Inject(CatalogueService) private readonly catalogue: CatalogueService,
     @Inject(IdempotencyService) private readonly idem: IdempotencyService,
+    @Inject(PriceApprovalService) private readonly priceApproval: PriceApprovalService,
     @Inject(ReferrersService) private readonly referrers: ReferrersService,
   ) {}
 
@@ -65,6 +67,7 @@ export class BillingService {
     if (!b.testId === !b.packageId) throw new BadRequestException({ code: "TEST_OR_PACKAGE" });
     const pl = await this.prisma.priceList.findFirst({ where: { id: priceListId, orgId: u.orgId } });
     if (!pl) throw new NotFoundException({ code: "PRICE_LIST_NOT_FOUND" });
+    if (await this.priceApproval.required(u.orgId)) return this.priceApproval.park(u, priceListId, b); // E24: parked until a different person approves (policy off = unchanged)
     return this.prisma.$transaction(async (tx) => {
       const r = await this.prices.set({ orgId: u.orgId, priceListId, testId: b.testId, packageId: b.packageId, amount: b.amount, actorId: u.staffId }, tx);
       await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "price.set", entityType: "PriceList", entityId: priceListId, meta: { version: r.version } }, tx);

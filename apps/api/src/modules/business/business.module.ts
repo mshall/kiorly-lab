@@ -2,6 +2,8 @@ import { Module } from "@nestjs/common";
 import { CatalogueModule } from "../catalogue/catalogue.module";
 import { RegistryModule } from "../registry/registry.module";
 import { PayLinksService } from "./paylinks.service";
+import { PriceApprovalController } from "./price-approval.controller";
+import { PriceApprovalService } from "./price-approval.service";
 import { BillingService } from "./billing.service";
 import { BusinessController } from "./business.controller";
 import { FinanceService } from "./finance.service";
@@ -11,5 +13,5 @@ import { ReconciliationController } from "./reconciliation.controller";
 import { ReconciliationService } from "./reconciliation.service";
 
 /** KLBIZ bounded context: price lists, B2B, invoices (VAT lines only), payments (mock PSP), cash close, TAT, exports. */
-@Module({ imports: [CatalogueModule, RegistryModule], controllers: [BusinessController, ReconciliationController], providers: [ReconciliationService, BillingService, PayLinksService, InsightsService, ExportsService, FinanceService], exports: [BillingService, PayLinksService, InsightsService, FinanceService] })
+@Module({ imports: [CatalogueModule, RegistryModule], controllers: [BusinessController, ReconciliationController, PriceApprovalController], providers: [PriceApprovalService, ReconciliationService, BillingService, PayLinksService, InsightsService, ExportsService, FinanceService], exports: [BillingService, PayLinksService, InsightsService, FinanceService] })
 export class BusinessModule {}
