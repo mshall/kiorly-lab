@@ -2,7 +2,6 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { type Lab, type TestApp, bootApp, call, makeLab, makeOrder } from "./helpers/app";
 import { AuditIntegrityService } from "../src/audit/audit-integrity.service";
-import { sealHashOf } from "../src/audit/audit-chain";
 
 /** E48: the audit log is tamper-EVIDENT. A DB administrator can still change rows (we simulate that by switching the append-only trigger off); the chain shows it. */
 describe("E48 audit tamper-evidence: hash chain, seals, verification", () => {
@@ -47,7 +46,7 @@ describe("E48 audit tamper-evidence: hash chain, seals, verification", () => {
     await asAdmin("AuditLog", "audit_log_append_only", () => t.prisma.auditLog.update({ where: { id: rows[1]!.id }, data: { action: "nothing.to.see" } }));
     const v = (await verify(lab)).body;
     assert.equal(v.ok, false);
-    assert.deepEqual([v.failure.kind, v.failure.seq], ["ROWS_MODIFIED_REMOVED_OR_INSERTED", 1]);
+    assert.deepEqual([v.failure.kind, v.failure.seq], ["HASH_MISMATCH", 1]);
   });
 
   it("an edit inside a later segment is pinned to that segment, earlier seals still hold", async () => {
@@ -65,13 +64,13 @@ describe("E48 audit tamper-evidence: hash chain, seals, verification", () => {
     await asAdmin("AuditLog", "audit_log_append_only", () => t.prisma.auditLog.delete({ where: { id: d0.id } }));
     const vd = (await verify(del)).body;
     assert.equal(vd.ok, false);
-    assert.ok(["ROWS_MODIFIED_REMOVED_OR_INSERTED", "FEWER_ROWS_THAN_SEALED"].includes(vd.failure.kind), vd.failure.kind);
+    assert.ok(["HASH_MISMATCH", "ROW_COUNT_MISMATCH"].includes(vd.failure.kind), vd.failure.kind);
 
     const ins = await makeLab(t); await busy(ins); await sealNow(ins);
     const first = (await rowsOf(ins))[0]!;
     await t.prisma.auditLog.create({ data: { orgId: ins.orgId, actorId: null, action: "forged.entry", entityType: "X", entityId: "x", at: new Date(first.at.getTime() - 60_000) } });
     const vi = (await verify(ins)).body;
-    assert.deepEqual([vi.ok, vi.failure.kind], [false, "ROWS_MODIFIED_REMOVED_OR_INSERTED"]);
+    assert.equal(vi.ok, false); assert.ok(["HASH_MISMATCH", "ROW_COUNT_MISMATCH"].includes(vi.failure.kind), vi.failure.kind);
   });
 
   it("a rewritten seal is caught (hash mismatch), and a consistent rewrite of one seal breaks the link or the rows", async () => {
@@ -80,12 +79,12 @@ describe("E48 audit tamper-evidence: hash chain, seals, verification", () => {
     // 1) change a seal field without fixing its hash
     await asAdmin("AuditChainSeal", "audit_chain_seal_append_only", () => t.prisma.auditChainSeal.update({ where: { id: s1!.id }, data: { rowCount: s1!.rowCount - 1 } }));
     let v = (await verify(lab)).body;
-    assert.deepEqual([v.ok, v.failure.kind, v.failure.seq], [false, "SEAL_TAMPERED", 1]);
+    assert.deepEqual([v.ok, v.failure.kind, v.failure.seq], [false, "ROW_COUNT_MISMATCH", 1]);
     // 2) restore, then rewrite seal 1 consistently with a fake head: the rows no longer match it
-    const fake = { orgId: lab.orgId, seq: 1, rowCount: s1!.rowCount, lastAuditId: s1!.lastAuditId, lastAt: s1!.lastAt, headHash: "f".repeat(64), prevSealHash: null };
-    await asAdmin("AuditChainSeal", "audit_chain_seal_append_only", () => t.prisma.auditChainSeal.update({ where: { id: s1!.id }, data: { ...fake, sealHash: sealHashOf(fake) } }));
+    const fake = { orgId: lab.orgId, seq: 1, rowCount: s1!.rowCount, lastAuditId: s1!.lastAuditId, lastAt: s1!.lastAt, headHash: "f".repeat(64), prevSealHash: s1!.prevSealHash };
+    await asAdmin("AuditChainSeal", "audit_chain_seal_append_only", () => t.prisma.auditChainSeal.update({ where: { id: s1!.id }, data: { ...fake, sealHash: fake.headHash } }));
     v = (await verify(lab)).body;
-    assert.deepEqual([v.ok, v.failure.kind], [false, "ROWS_MODIFIED_REMOVED_OR_INSERTED"]);
+    assert.deepEqual([v.ok, v.failure.kind], [false, "HASH_MISMATCH"]);
     assert.ok(s2);
   });
 

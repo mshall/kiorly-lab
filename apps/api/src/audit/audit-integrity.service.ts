@@ -1,19 +1,14 @@
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { appConfig } from "../config/app-config";
-import { GENESIS, nextChain, sealHashOf, type ChainRow } from "./audit-chain";
+import { auditChain } from "@kiorex/engines";
 
 const BATCH = 2000;
 /** Rows younger than this are not sealed yet, so a slow transaction that commits late cannot land behind a seal (clock and commit skew). */
 export const SEAL_LAG_MS = 120_000;
 
-export type IntegrityFailure =
-  | { kind: "SEAL_SEQUENCE_GAP"; seq: number }
-  | { kind: "SEAL_TAMPERED"; seq: number }
-  | { kind: "SEAL_LINK_BROKEN"; seq: number }
-  | { kind: "ROWS_MODIFIED_REMOVED_OR_INSERTED"; seq: number; message: string }
-  | { kind: "FEWER_ROWS_THAN_SEALED"; seq: number; sealedRows: number; foundRows: number }
-  | { kind: "APPEND_ONLY_TRIGGER_MISSING_OR_DISABLED" };
+/** Failure kinds are the engine's (auditChain.VerifyFailure["reason"]) plus the one check that is Lab storage: the append-only trigger. */
+export type IntegrityFailure = auditChain.VerifyFailure | { kind: "APPEND_ONLY_TRIGGER_MISSING_OR_DISABLED" };
 
 export interface IntegrityReport {
   ok: boolean;
@@ -23,8 +18,40 @@ export interface IntegrityReport {
   headHash: string | null;
   lastSealedAt: string | null;
   appendOnlyTrigger: boolean;
-  failure?: IntegrityFailure;
+  failure?: { kind: string; seq?: number };
+  failures: auditChain.VerifyFailure[];
   note: string;
+}
+
+const toCheckpoint = (r: { seq: number; lastAt: Date; lastAuditId: string; rowCount: number; headHash: string; prevSealHash: string | null }): auditChain.Checkpoint =>
+  ({ seq: r.seq, upToAt: r.lastAt, upToId: r.lastAuditId, rowCount: r.rowCount, chainHash: r.headHash, prevChainHash: r.prevSealHash ?? auditChain.GENESIS });
+
+/**
+ * Prisma adapter for the E48 `AuditStore` port (@kiorex/engines auditChain). Storage only: chain, seal and verify live in the engine.
+ * AuditChainSeal columns map: lastAt = upToAt, lastAuditId = upToId, headHash = chainHash, prevSealHash = prevChainHash; sealHash repeats chainHash (column is NOT NULL, kept for the table shape).
+ */
+export class PrismaAuditStore implements auditChain.AuditStore {
+  constructor(private readonly prisma: PrismaService, private readonly sealedBy: string | null = null) {}
+  async checkpoints(orgId: string) { return (await this.prisma.auditChainSeal.findMany({ where: { orgId }, orderBy: { seq: "asc" } })).map(toCheckpoint); }
+  async latestCheckpoint(orgId: string) { const r = await this.prisma.auditChainSeal.findFirst({ where: { orgId }, orderBy: { seq: "desc" } }); return r ? toCheckpoint(r) : null; }
+  async *rows(orgId: string, after: auditChain.Cursor | null, upTo: auditChain.Cursor | null): AsyncGenerator<auditChain.ChainRow> {
+    let cursor = after;
+    for (;;) {
+      const batch = await this.prisma.auditLog.findMany({
+        where: { orgId, ...(cursor ? { OR: [{ at: { gt: cursor.at } }, { at: cursor.at, id: { gt: cursor.id } }] } : {}), ...(upTo ? { AND: [{ OR: [{ at: { lt: upTo.at } }, { at: upTo.at, id: { lte: upTo.id } }] }] } : {}) },
+        orderBy: [{ at: "asc" }, { id: "asc" }], take: BATCH,
+      });
+      for (const r of batch) yield r as unknown as auditChain.ChainRow;
+      if (batch.length < BATCH) return;
+      const last = batch[batch.length - 1]!; cursor = { at: last.at, id: last.id };
+    }
+  }
+  async insertCheckpoint(orgId: string, cp: auditChain.Checkpoint) {
+    try {
+      await this.prisma.auditChainSeal.create({ data: { orgId, seq: cp.seq, rowCount: cp.rowCount, lastAuditId: cp.upToId, lastAt: cp.upToAt, headHash: cp.chainHash, prevSealHash: cp.prevChainHash, sealHash: cp.chainHash, sealedBy: this.sealedBy } });
+      return "CREATED" as const;
+    } catch (e) { if ((e as { code?: string }).code === "P2002") return "CONFLICT" as const; throw e; }
+  }
 }
 
 @Injectable()
@@ -50,72 +77,29 @@ export class AuditIntegrityService implements OnModuleInit, OnModuleDestroy {
     return { orgs: orgs.length, sealed };
   }
 
-  private async *rowsAfter(orgId: string, after: { at: Date; id: string } | null, upTo?: Date): AsyncGenerator<ChainRow[]> {
-    let cursor = after;
-    for (;;) {
-      const rows = await this.prisma.auditLog.findMany({
-        where: { orgId, ...(upTo ? { at: { lte: upTo } } : {}), ...(cursor ? { OR: [{ at: { gt: cursor.at } }, { at: cursor.at, id: { gt: cursor.id } }] } : {}) },
-        orderBy: [{ at: "asc" }, { id: "asc" }], take: BATCH,
-      });
-      if (!rows.length) return;
-      yield rows.map((r) => ({ id: r.id, orgId: r.orgId, actorId: r.actorId, action: r.action, entityType: r.entityType, entityId: r.entityId, meta: r.meta, at: r.at }));
-      cursor = { at: rows[rows.length - 1]!.at, id: rows[rows.length - 1]!.id };
-      if (rows.length < BATCH) return;
-    }
-  }
-
-  /** Seals every audit row of the organisation older than lagMs that is not sealed yet. Serialised per organisation. */
+  /** Seals every audit row of the organisation older than lagMs that is not sealed yet. A concurrent seal of the same organisation is resolved by the engine (unique seq, recompute). */
   async seal(orgId: string, actorId: string | null, lagMs = SEAL_LAG_MS): Promise<{ sealed: boolean; seq?: number; newRows?: number; rowCount?: number; headHash?: string; reason?: string }> {
-    return this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"auditseal:" + orgId}))`;
-      const last = await tx.auditChainSeal.findFirst({ where: { orgId }, orderBy: { seq: "desc" } });
-      const cutoff = new Date(Date.now() - lagMs);
-      let head = last?.headHash ?? GENESIS;
-      let added = 0;
-      let tail: ChainRow | null = null;
-      for await (const batch of this.rowsAfter(orgId, last ? { at: last.lastAt, id: last.lastAuditId } : null, cutoff)) {
-        for (const r of batch) { head = nextChain(head, r); added++; tail = r; }
-      }
-      if (!tail) return { sealed: false, reason: "NOTHING_NEW_TO_SEAL" };
-      const core = { orgId, seq: (last?.seq ?? 0) + 1, rowCount: (last?.rowCount ?? 0) + added, lastAuditId: tail.id, lastAt: tail.at, headHash: head, prevSealHash: last?.sealHash ?? null };
-      await tx.auditChainSeal.create({ data: { ...core, sealHash: sealHashOf(core), sealedBy: actorId } });
-      return { sealed: true, seq: core.seq, newRows: added, rowCount: core.rowCount, headHash: head };
-    }, { timeout: 120_000 });
+    const r = await auditChain.sealAudit(new PrismaAuditStore(this.prisma, actorId), orgId, { marginMs: lagMs });
+    if (r.sealed) {
+      const all = await this.prisma.auditChainSeal.aggregate({ where: { orgId }, _sum: { rowCount: true } });
+      return { sealed: true, seq: r.seq, newRows: r.rows, rowCount: all._sum.rowCount ?? r.rows, headHash: r.chainHash };
+    }
+    return { sealed: false, reason: r.reason === "NOTHING_TO_SEAL" ? "NOTHING_NEW_TO_SEAL" : r.reason };
   }
 
-  /** Recomputes the whole chain and compares it with every seal. Read-only. */
+  /** Recomputes every sealed segment and compares (engine), plus the one Lab-storage check: the append-only trigger is present and enabled. Read-only. */
   async verify(orgId: string): Promise<IntegrityReport> {
     const trig: { tgenabled: string }[] = await this.prisma.$queryRaw`SELECT t.tgenabled::text AS tgenabled FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid WHERE c.relname = 'AuditLog' AND t.tgname = 'audit_log_append_only'`;
     const appendOnlyTrigger = trig.length === 1 && trig[0]!.tgenabled !== "D";
-    const seals = await this.prisma.auditChainSeal.findMany({ where: { orgId }, orderBy: { seq: "asc" } });
-    const total = await this.prisma.auditLog.count({ where: { orgId } });
-    const base = { seals: seals.length, appendOnlyTrigger };
-    const finish = (r: Omit<IntegrityReport, "seals" | "appendOnlyTrigger" | "note">): IntegrityReport => ({
-      ...base, ...r, ok: r.ok && appendOnlyTrigger, failure: r.failure ?? (appendOnlyTrigger ? undefined : { kind: "APPEND_ONLY_TRIGGER_MISSING_OR_DISABLED" }),
+    const r = await auditChain.verifyAudit(new PrismaAuditStore(this.prisma), orgId);
+    const last = await this.prisma.auditChainSeal.findFirst({ where: { orgId }, orderBy: { seq: "desc" } });
+    const first = r.failures[0];
+    return {
+      ok: r.ok && appendOnlyTrigger, seals: r.checkpoints, sealedRows: r.sealedRows, unsealedRows: r.unsealedRows, headHash: last?.headHash ?? null,
+      lastSealedAt: r.lastSealedAt?.toISOString() ?? null, appendOnlyTrigger,
+      failure: first ? { kind: first.reason, seq: first.seq } : appendOnlyTrigger ? undefined : { kind: "APPEND_ONLY_TRIGGER_MISSING_OR_DISABLED" },
+      failures: r.failures,
       note: "Detects edits, removals and back-dated inserts before the last seal. An attacker who can rewrite the seal table too is only caught by comparing headHash with a copy kept outside the database.",
-    });
-    let head = GENESIS, counted = 0, prevSealHash: string | null = null;
-    const it = this.rowsAfter(orgId, null);
-    let buf: ChainRow[] = [];
-    let done = false;
-    const take = async (): Promise<ChainRow | null> => {
-      if (!buf.length && !done) { const n = await it.next(); if (n.done) done = true; else buf = n.value; }
-      return buf.shift() ?? null;
     };
-    for (const [i, s] of seals.entries()) {
-      if (s.seq !== i + 1) return finish({ ok: false, sealedRows: counted, unsealedRows: total - counted, headHash: head, lastSealedAt: null, failure: { kind: "SEAL_SEQUENCE_GAP", seq: s.seq } });
-      if (sealHashOf({ orgId: s.orgId, seq: s.seq, rowCount: s.rowCount, lastAuditId: s.lastAuditId, lastAt: s.lastAt, headHash: s.headHash, prevSealHash: s.prevSealHash }) !== s.sealHash) return finish({ ok: false, sealedRows: counted, unsealedRows: total - counted, headHash: head, lastSealedAt: null, failure: { kind: "SEAL_TAMPERED", seq: s.seq } });
-      if ((s.prevSealHash ?? null) !== prevSealHash) return finish({ ok: false, sealedRows: counted, unsealedRows: total - counted, headHash: head, lastSealedAt: null, failure: { kind: "SEAL_LINK_BROKEN", seq: s.seq } });
-      let lastRow: ChainRow | null = null;
-      while (counted < s.rowCount) {
-        const r = await take();
-        if (!r) return finish({ ok: false, sealedRows: counted, unsealedRows: 0, headHash: head, lastSealedAt: null, failure: { kind: "FEWER_ROWS_THAN_SEALED", seq: s.seq, sealedRows: s.rowCount, foundRows: counted } });
-        head = nextChain(head, r); counted++; lastRow = r;
-      }
-      if (head !== s.headHash || lastRow?.id !== s.lastAuditId) return finish({ ok: false, sealedRows: counted, unsealedRows: total - counted, headHash: head, lastSealedAt: null, failure: { kind: "ROWS_MODIFIED_REMOVED_OR_INSERTED", seq: s.seq, message: `rows up to seal ${s.seq} no longer match the sealed chain` } });
-      prevSealHash = s.sealHash;
-    }
-    const lastSeal = seals[seals.length - 1];
-    return finish({ ok: true, sealedRows: counted, unsealedRows: total - counted, headHash: lastSeal?.headHash ?? null, lastSealedAt: lastSeal?.lastAt.toISOString() ?? null });
   }
 }
