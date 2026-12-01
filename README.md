@@ -45,11 +45,17 @@ Kiorly Lab: the Unified Laboratory Engine (device registry, policy layer, Lab Ne
 | FHIR R4 export, procurement, chain accounting | **BUILT**, flags **OFF**, no certification claimed |
 | Dr Ahmed gate rollout | **NOT APPLIED** (`_docs/lab/LAB_STATUS.md`) |
 | Bank reconciliation (E32) | **BUILT**: CSV statement import (idempotent), auto and manual match to non-cash payments, ignore with a reason, close prepared by one person and approved by another; permissions `finance.reconcile` and `finance.reconcile.approve`; moves no money, no bank feed |
-| SLO and burn-rate alert (E50) | **BUILT**: `GET /ops/slo` from the process-local request stats (this process, one hour; not fleet availability) |
+| SLO per route class (E50) | **BUILT**: `GET /ops/slo` keeps its fields and adds availability and latency P95 under 500 ms per route class plus release-of-results TAT from the database; `GET /ops/slo/metrics` is Prometheus text. Process-local (this process, one hour), targets are proposals, not validated by a load test |
+| Tenant isolation sweep (E03) | **BUILT** (test): every one of the 616 routes is called as a second organisation with the first one's ids, with a leak scan, a row checksum and a pinned public-route list; no leak found (`test/tenant-isolation-sweep.e2e.test.ts`). Not run on kx-test |
+| Ledger invariants (E31) | **BUILT** (test) and **FIXED**: parallel payments could overpay an invoice, parallel invoicing duplicated invoices, parallel refunds were not bounded; row locks added, optional `Idempotency-Key` on refunds (additive column) |
+| Inbound inbox and dead-letter (E46) | **BUILT**, **OFF**: electronic-order intake through the inbox with `LAB_INBOX_ELECTRONIC_ORDERS=on`; `/ops/inbox`, audited org-scoped replay (`ops.inbox.read`, `ops.inbox.replay`). Retry is the sender's re-delivery, no background worker |
+| Audit tamper evidence (E48) | **BUILT**: hash chain with append-only seals, `GET /audit-logs/integrity` and `POST /audit-logs/integrity/seal` (`audit.verify`), optional sweep `LAB_AUDIT_SEAL_INTERVAL_MIN`; an attacker who also rewrites the seals needs an external copy of the head hash |
+| Safety rule approval (E22) | **BUILT**, **OFF**: critical-value and delta-check limits change only through an approved version by a different clinical user (`LAB_SAFETY_RULE_APPROVAL=on`); named approvers and clinical sign-off are **UNVERIFIED** |
+| Purpose-bound consent (E19) | **BUILT**, **OFF**: lab-to-lab referral data and returned results need an active, unexpired, unrevoked patient grant (`LAB_CONSENT_CHECK=on`, `@kiorex/engines` ConsentLedger); counsel review of consent law **UNVERIFIED** |
 | Shared engines package | **BUILT**: matching and SLO maths come from `@kiorex/engines` (vendored tarball, ADR-099) |
 | Containers | API image and web image run as a non-root user (web: nginx-unprivileged, port 8080) |
 | Deployment state | kx-test runs API image `dafeba0` (1 Dec 2026, additive migration `bank_reconciliation`); not deployed anywhere else |
-| Tests (last reported) | API 441 unit and 387 e2e (1 Dec 2026, local), gateway 174/174, web unit 162 (`_docs/lab/LAB_STATUS.md`) |
+| Tests (last reported) | API 452 unit and 442 e2e (1 Dec 2026, local throwaway Postgres), gateway 174/174, web unit 162 (`_docs/lab/LAB_STATUS.md`) |
 | Real analyzers, LOINC licence review, legal-signature provider, pathologist and regulator review | **UNVERIFIED** |
 
 Run and test: see the sections above; start from `_docs/lab/LAB_STATUS.md`.
