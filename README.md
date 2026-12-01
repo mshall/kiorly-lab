@@ -389,7 +389,12 @@ Kiorly Lab: the Unified Laboratory Engine (device registry, policy layer, Lab Ne
 | Report verification v2 (ADR-064) | **BUILT**; HMAC attestation is not a legal signature |
 | FHIR R4 export, procurement, chain accounting | **BUILT**, flags **OFF**, no certification claimed |
 | Dr Ahmed gate rollout | **NOT APPLIED** (`_docs/lab/LAB_DR_AHMED_GATE_ROLLOUT.md`) |
-| Tests (last reported) | API 412 unit and 371 e2e, gateway 172/172, web unit 162 (`_docs/lab/LAB_FINAL_REPORT.md`) |
+| Bank reconciliation (E32) | **BUILT**: CSV statement import (idempotent), auto and manual match to non-cash payments, ignore with a reason, close prepared by one person and approved by another; permissions `finance.reconcile` and `finance.reconcile.approve`; moves no money, no bank feed |
+| SLO and burn-rate alert (E50) | **BUILT**: `GET /ops/slo` from the process-local request stats (this process, one hour; not fleet availability) |
+| Shared engines package | **BUILT**: matching and SLO maths come from `@kiorex/engines` (vendored tarball, ADR-099) |
+| Containers | API image and web image run as a non-root user (web: nginx-unprivileged, port 8080) |
+| Deployment state | kx-test runs API image `dafeba0` (1 Dec 2026, additive migration `bank_reconciliation`); not deployed anywhere else |
+| Tests (last reported) | API 441 unit and 387 e2e (1 Dec 2026, local), gateway 174/174, web unit 162 (`_docs/lab/LAB_FINAL_REPORT.md`) |
 | Real analyzers, LOINC licence review, legal-signature provider, pathologist and regulator review | **UNVERIFIED** |
 
 Run and test: see the sections above; start from `_docs/lab/LAB_FINAL_REPORT.md`.
