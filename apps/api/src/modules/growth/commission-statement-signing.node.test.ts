@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { signKiorlyRequest, verifyKiorlyRequest } from "@kiorex/contracts";
-import { canonicalQuery, signStatementQuery, statementSigningSecret } from "./commission-statement-signing";
+import { assertStatementUrl, canonicalQuery, signStatementQuery, statementSigningSecret, statementWireHeaders } from "./commission-statement-signing";
 
 // Vector produced by the platform verifier (kiorex-platform apps/api/src/commissions/commission-partner-signing.ts, signStatementQuery) for these inputs.
 const V = { secret: "0123456789abcdef-secret", timestamp: "1790000000000", nonce: "nonce-abc-123", method: "GET", path: "/api/v1/partner/commissions/settlement-statement", query: "to=2026-12-31T22%3A00%3A00.000Z&from=2026-11-30T22%3A00%3A00.000Z&q=a b&q=a+%26" };
@@ -41,4 +41,23 @@ test("per-organisation secret from config wins, shared registered secret is the 
   assert.equal(statementSigningSecret("registered-secret", {}), "registered-secret");
   assert.equal(statementSigningSecret("registered-secret", { KIOREX_STATEMENT_ORG_SECRET: "short" }), "registered-secret");
   assert.equal(statementSigningSecret("registered-secret", { KIOREX_STATEMENT_ORG_SECRET: "  per-org-secret-0123456  " }), "per-org-secret-0123456");
+});
+
+test("the statement wire headers never carry the raw client secret but keep the signature set", () => {
+  const signed = signKiorlyRequest({ clientKey: "kp_k1", clientSecret: "s".repeat(32), method: "GET", path: "/api/v1/partner/commissions/settlement-statement", body: "" });
+  assert.ok(Object.keys(signed.headers).some((k) => k.toLowerCase() === "x-kiorly-client-secret"), "the signer returns it");
+  const wire = statementWireHeaders(signed.headers as Record<string, string>);
+  assert.ok(!Object.keys(wire).some((k) => k.toLowerCase() === "x-kiorly-client-secret"));
+  assert.ok(!Object.values(wire).includes("s".repeat(32)));
+  for (const k of ["X-Kiorly-Client-Key", "X-Kiorly-Timestamp", "X-Kiorly-Nonce", "X-Kiorly-Signature"]) assert.ok(wire[k], k);
+  assert.ok(verifyKiorlyRequest({ headers: wire, method: "GET", path: "/api/v1/partner/commissions/settlement-statement", body: "", secret: "s".repeat(32) }).ok, "still verifies without the secret header");
+});
+
+test("statement URL: https always; http only for loopback or outside production", () => {
+  const prod = { NODE_ENV: "production" };
+  assert.doesNotThrow(() => assertStatementUrl(new URL("https://kiorex.example/x"), prod));
+  assert.doesNotThrow(() => assertStatementUrl(new URL("http://localhost:4000/x"), prod));
+  assert.throws(() => assertStatementUrl(new URL("http://kiorex.example/x"), prod));
+  assert.doesNotThrow(() => assertStatementUrl(new URL("http://kiorex.example/x"), { NODE_ENV: "test" }));
+  assert.throws(() => assertStatementUrl(new URL("ftp://kiorex.example/x"), {}));
 });

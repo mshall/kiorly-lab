@@ -28,3 +28,19 @@ export function statementSigningSecret(registered: string, env: Record<string, s
   const own = env.KIOREX_STATEMENT_ORG_SECRET?.trim();
   return own && own.length >= 16 ? own : registered;
 }
+
+/**
+ * Wire headers of a statement request: the contract signer also returns the raw client secret as `X-Kiorly-Client-Secret`, but the platform verifies the HMAC with the secret it already holds and never reads that header,
+ * so it is dropped here (the secret only signs; it is never sent, like the passport, consent and reference-feed clients). Case-insensitive.
+ */
+export function statementWireHeaders(signed: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(Object.entries(signed).filter(([k]) => k.toLowerCase() !== "x-kiorly-client-secret"));
+}
+
+/** The statement request leaves only over HTTPS in production (plain HTTP is allowed only for a loopback host or outside production), so a mis-set base URL cannot expose the signature, org ref or statement. */
+export function assertStatementUrl(url: URL, env: Record<string, string | undefined> = process.env): void {
+  if (url.protocol === "https:") return;
+  const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) || url.hostname.endsWith(".localhost");
+  if (url.protocol === "http:" && (env.NODE_ENV !== "production" || loopback)) return;
+  throw new Error("statement base URL must be https");
+}

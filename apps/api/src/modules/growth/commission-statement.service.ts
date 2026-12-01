@@ -1,6 +1,6 @@
 import { ForbiddenException, Inject, Injectable, Logger, BadRequestException, ServiceUnavailableException } from "@nestjs/common";
 import { signKiorlyRequest } from "@kiorex/contracts";
-import { QUERY_SIGNATURE_HEADER, signStatementQuery, statementSigningSecret } from "./commission-statement-signing";
+import { QUERY_SIGNATURE_HEADER, assertStatementUrl, signStatementQuery, statementSigningSecret, statementWireHeaders } from "./commission-statement-signing";
 import type { AuthUser } from "../../auth/auth.types";
 import { open } from "../../common/secret-box";
 import { appConfig } from "../../config/app-config";
@@ -41,7 +41,9 @@ export class CommissionStatementService {
     // the query string is signed separately with the request's own timestamp and nonce (X-Kiorly-Query-Signature)
     const querySignature = signStatementQuery(secret, { timestamp: signed.timestamp, nonce: signed.nonce, method: "GET", path: url.pathname, query: url.searchParams });
     try {
-      const res = await fetch(url, { headers: { ...signed.headers, [QUERY_SIGNATURE_HEADER]: querySignature, "x-kiorly-org-ref": ref, accept }, signal: AbortSignal.timeout(8000) });
+      assertStatementUrl(url);
+      // redirect "error": a redirect would carry the signed headers to another host, so it fails closed instead of being followed
+      const res = await fetch(url, { redirect: "error", headers: { ...statementWireHeaders(signed.headers as Record<string, string>), [QUERY_SIGNATURE_HEADER]: querySignature, "x-kiorly-org-ref": ref, accept }, signal: AbortSignal.timeout(8000) });
       if (!res.ok) throw new ServiceUnavailableException({ code: "STATEMENT_UNAVAILABLE", message: `Kiorex answered ${res.status}` });
       return res;
     } catch (e) {
