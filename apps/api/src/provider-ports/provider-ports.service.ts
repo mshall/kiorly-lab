@@ -11,16 +11,17 @@ export type PortMode = "off" | "simulated";
 /** Prisma store for the engine's idempotency port (tenant-scoped). */
 export class PrismaIdempotency implements providers.IdempotencyStore {
   constructor(private readonly prisma: PrismaService) {}
+  private key = (k: { tenantId: string; family: string; adapterId: string; keyHash: string }) => ({ orgId: k.tenantId, family: k.family, adapterId: k.adapterId, keyHash: k.keyHash });
   async begin(k: { tenantId: string; family: string; adapterId: string; keyHash: string }) {
-    try { await this.prisma.providerIdempotency.create({ data: k }); return { isNew: true as const }; }
+    try { await this.prisma.providerIdempotency.create({ data: this.key(k) }); return { isNew: true as const }; }
     catch (e) {
       if ((e as { code?: string }).code !== "P2002") throw e;
-      const r = await this.prisma.providerIdempotency.findUniqueOrThrow({ where: { tenantId_family_adapterId_keyHash: k } });
+      const r = await this.prisma.providerIdempotency.findUniqueOrThrow({ where: { orgId_family_adapterId_keyHash: this.key(k) } });
       return { isNew: false as const, record: { state: r.state as providers.IdemRecord["state"], vendorRef: r.vendorRef ?? undefined } };
     }
   }
   async finish(k: { tenantId: string; family: string; adapterId: string; keyHash: string }, state: "DONE" | "FAILED", vendorRef?: string) {
-    await this.prisma.providerIdempotency.update({ where: { tenantId_family_adapterId_keyHash: k }, data: { state, vendorRef: vendorRef ?? null } });
+    await this.prisma.providerIdempotency.update({ where: { orgId_family_adapterId_keyHash: this.key(k) }, data: { state, vendorRef: vendorRef ?? null } });
   }
 }
 

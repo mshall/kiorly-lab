@@ -4593,7 +4593,7 @@ model ConfigEntry {
 /// Provider-port idempotency ledger (@kiorex/engines providers.IdempotencyStore): one row per tenant, family, adapter and hashed business key. Additive.
 model ProviderIdempotency {
   id        String   @id @default(cuid())
-  tenantId  String
+  orgId     String
   family    String
   adapterId String
   keyHash   String
@@ -4603,5 +4603,5 @@ model ProviderIdempotency {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([tenantId, family, adapterId, keyHash])
+  @@unique([orgId, family, adapterId, keyHash])
 }

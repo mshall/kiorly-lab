@@ -144,6 +144,6 @@ describe("provider ports in Lab (E32, E45, E47, E38)", () => {
     process.env.LAB_PROVIDER_BANK_FEED = "simulated";
     assert.equal((await call(t, "GET", "/ops/providers", { token: T().OWNER })).body.find((s: any) => s.family === "bank_feed").mode, "simulated");
     assert.equal((await call(t, "GET", "/ops/providers", { token: other.tokens.OWNER })).body.length, 4);
-    assert.equal(await t.prisma.providerIdempotency.count({ where: { tenantId: other.orgId } }), 0);
+    assert.equal(await t.prisma.providerIdempotency.count({ where: { orgId: other.orgId } }), 0);
   });
 });

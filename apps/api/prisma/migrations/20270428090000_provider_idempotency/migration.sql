@@ -1,7 +1,7 @@
 -- Provider-port idempotency ledger: additive new table only.
 CREATE TABLE "ProviderIdempotency" (
     "id" TEXT NOT NULL,
-    "tenantId" TEXT NOT NULL,
+    "orgId" TEXT NOT NULL,
     "family" TEXT NOT NULL,
     "adapterId" TEXT NOT NULL,
     "keyHash" TEXT NOT NULL,
@@ -13,4 +13,4 @@ CREATE TABLE "ProviderIdempotency" (
     CONSTRAINT "ProviderIdempotency_pkey" PRIMARY KEY ("id")
 );
 
-CREATE UNIQUE INDEX "ProviderIdempotency_tenantId_family_adapterId_keyHash_key" ON "ProviderIdempotency"("tenantId", "family", "adapterId", "keyHash");
+CREATE UNIQUE INDEX "ProviderIdempotency_orgId_family_adapterId_keyHash_key" ON "ProviderIdempotency"("orgId", "family", "adapterId", "keyHash");
