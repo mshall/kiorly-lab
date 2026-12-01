@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
+import { UploadScanService } from "../../../provider-ports/upload-scan.service";
 import type { Prisma } from "../../../generated/prisma/client";
 import type { AuthUser } from "../../../auth/auth.types";
 import { hasPermission } from "../../../auth/rbac";
@@ -47,6 +48,7 @@ export class CatalogueBulkService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(CatalogueService) private readonly catalogue: CatalogueService,
+    @Inject(UploadScanService) private readonly scan: UploadScanService,
     @Inject(CatalogueResetService) private readonly reset: CatalogueResetService,
     @Inject(IdempotencyService) private readonly idem: IdempotencyService,
     @Inject(KERNEL_PRICE_BOOK) private readonly prices: PriceBookPort,
@@ -66,6 +68,7 @@ export class CatalogueBulkService {
     await catalogueLimit(this.prisma, u.orgId, "upload");
     if (b.contentBase64.length > Math.ceil((LIMITS.maxFileBytes * 4) / 3) + 8) throw err(413, "FILE_TOO_LARGE", `The file is larger than ${Math.round(LIMITS.maxFileBytes / 1_000_000)} MB`, { maxBytes: LIMITS.maxFileBytes });
     const buf = Buffer.from(b.contentBase64, "base64");
+    await this.scan.assertClean(u, b.filename, buf); // E47: no-op while LAB_PROVIDER_MALWARE_SCAN is off; fail-closed when on
     let sheet: Sheet;
     try { sheet = readSheet(b.filename, buf); } catch (e) {
       if (e instanceof ImportFileError) throw err(e.code === "FILE_TOO_LARGE" ? 413 : e.code === "FILE_TYPE_UNSUPPORTED" ? 415 : 422, e.code, e.message, e.extra);

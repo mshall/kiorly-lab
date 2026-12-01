@@ -1,4 +1,7 @@
-import { Inject, Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger, Optional } from "@nestjs/common";
+import { createHash } from "node:crypto";
+import { providers } from "@kiorex/engines";
+import { ProviderPortsService } from "../provider-ports/provider-ports.service";
 import type { StaffRole } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import type { Db } from "../common/db";
@@ -40,7 +43,7 @@ const PURPOSE_TEMPLATE: Record<string, string> = { CRITICAL_ALERT: "CRITICAL_ALE
 @Injectable()
 export class MobilePushService {
   private readonly log = new Logger(MobilePushService.name);
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Optional() @Inject(ProviderPortsService) private readonly ports?: ProviderPortsService) {}
 
   /** Test seam for the real push gateway. */
   static fetchImpl?: FetchLike;
@@ -66,10 +69,18 @@ export class MobilePushService {
     const row = await db.mobilePush.create({
       data: { orgId: input.orgId, staffId: input.staffId, kind: tpl.kind, templateId: input.templateId, title: fill(tpl.title, params), titleAr: fill(tpl.titleAr, params), body: fill(tpl.body, params), bodyAr: fill(tpl.bodyAr, params), data: (input.data ?? {}) as never, status: real ? "SENT" : "DELIVERED", provider: real ? "push" : "mock", deliveredAt: real ? null : now },
     });
-    if (real) {
+    const viaPort = !!this.ports?.enabled("push"); // E38: LAB_PROVIDER_PUSH=simulated routes delivery through the shared push port (fixture adapter, audited, idempotent); OFF = the path below, unchanged
+    if (real || viaPort) {
       const tokens = (await db.mobileDevice.findMany({ where: { orgId: input.orgId, staffId: input.staffId, status: "ACTIVE", pushToken: { not: null } }, select: { pushToken: true } })).map((d) => d.pushToken!).filter((t) => t && !t.startsWith("mock-"));
       try {
-        if (tokens.length) {
+        if (tokens.length && viaPort) {
+          const invalid: string[] = [];
+          for (const to of tokens) {
+            const out = await this.ports!.run("push", providers.push.pushFamily, { tenantId: input.orgId, actor: input.staffId }, "send", { idempotencyKey: `${row.id}:${createHash("sha256").update(to).digest("hex").slice(0, 16)}` }, (p) => p.send({ idempotencyKey: `${row.id}:${createHash("sha256").update(to).digest("hex").slice(0, 16)}`, token: to, title: row.title, body: row.body, data: { ...(input.data ?? {}), pushId: row.id } }));
+            if (out.value.invalidToken) invalid.push(to);
+          }
+          if (invalid.length) await db.mobileDevice.updateMany({ where: { orgId: input.orgId, staffId: input.staffId, pushToken: { in: invalid } }, data: { pushToken: null, pushProvider: null } });
+        } else if (tokens.length) {
           const r = await sendPush(tokens.map((to) => ({ to, title: row.title, body: row.body, data: { ...(input.data ?? {}), pushId: row.id }, channelId: MobilePushService.channelFor(tpl.kind) })), process.env, MobilePushService.fetchImpl);
           if (r.invalid.length) await db.mobileDevice.updateMany({ where: { orgId: input.orgId, staffId: input.staffId, pushToken: { in: r.invalid } }, data: { pushToken: null, pushProvider: null } }); // dead token (uninstalled): stop pushing to it
         }

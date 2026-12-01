@@ -13,5 +13,5 @@ import { ReconciliationController } from "./reconciliation.controller";
 import { ReconciliationService } from "./reconciliation.service";
 
 /** KLBIZ bounded context: price lists, B2B, invoices (VAT lines only), payments (mock PSP), cash close, TAT, exports. */
-@Module({ imports: [CatalogueModule, RegistryModule], controllers: [BusinessController, ReconciliationController, PriceApprovalController], providers: [PriceApprovalService, ReconciliationService, BillingService, PayLinksService, InsightsService, ExportsService, FinanceService], exports: [BillingService, PayLinksService, InsightsService, FinanceService] })
+@Module({ imports: [CatalogueModule, RegistryModule], controllers: [BusinessController, ReconciliationController, PriceApprovalController], providers: [PriceApprovalService, ReconciliationService, BillingService, PayLinksService, InsightsService, ExportsService, FinanceService], exports: [ReconciliationService, BillingService, PayLinksService, InsightsService, FinanceService] })
 export class BusinessModule {}

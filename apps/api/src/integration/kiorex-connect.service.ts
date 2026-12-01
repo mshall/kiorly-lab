@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { UploadScanService } from "../provider-ports/upload-scan.service";
 import { ConflictException, BadRequestException } from "@nestjs/common";
 import { AuditService } from "../audit/audit.service";
 import type { AuthUser } from "../auth/auth.types";
@@ -19,7 +20,7 @@ const ENTITY = "KiorexConnect";
  */
 @Injectable()
 export class KiorexConnectService {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Inject(AuditService) private readonly audit: AuditService, @Inject(StorageAdapter) private readonly storage: StorageAdapter) {}
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Inject(AuditService) private readonly audit: AuditService, @Inject(StorageAdapter) private readonly storage: StorageAdapter, @Inject(UploadScanService) private readonly scan: UploadScanService) {}
 
   private async doc(orgId: string): Promise<Doc | undefined> {
     const row = await this.prisma.auditLog.findFirst({ where: { orgId, entityType: ENTITY, action: "kiorex_connect.state" }, orderBy: { at: "desc" } });
@@ -71,6 +72,7 @@ export class KiorexConnectService {
   async uploadLicence(u: AuthUser, name: string, contentBase64: string) {
     const bytes = Buffer.from(contentBase64, "base64");
     if (!bytes.length || bytes.length > 5 * 1024 * 1024) throw err(BadRequestException, "LICENCE_FILE_INVALID", "The licence file must be 1 byte to 5 MB");
+    await this.scan.assertClean(u, name, bytes); // E47: no-op while LAB_PROVIDER_MALWARE_SCAN is off; fail-closed when on
     const ext = /\.pdf$/i.test(name) ? "pdf" : /\.png$/i.test(name) ? "png" : "jpg";
     await this.storage.put(`tenants/${u.orgId}/kiorex-connect/licence.${ext}`, bytes);
     await this.save(u.orgId, u.staffId, (d) => ({ ...d, licenceDocument: { at: new Date().toISOString(), bytes: bytes.length } }));
