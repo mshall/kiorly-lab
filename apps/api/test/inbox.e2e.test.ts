@@ -130,7 +130,7 @@ describe("E46 inbound inbox and dead-letter on the electronic-order intake", () 
   });
 
   it("the backoff is exponential, capped and jittered, and the retry budget is five", async () => {
-    const { inboxBackoffMs, defaultInboxRetry } = await import("../src/inbound/inbound-inbox.service");
+    const { backoffMs: inboxBackoffMs, defaultRetry: defaultInboxRetry } = (await import("@kiorex/engines")).eventInbox;
     const hi = defaultInboxRetry(() => 0.999999);
     assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => inboxBackoffMs(n, hi)), [999, 1999, 3999, 7999, 15999, 31999, 59999, 59999, 59999]);
     assert.equal(inboxBackoffMs(3, defaultInboxRetry(() => 0)), 0);

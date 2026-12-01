@@ -1,90 +1,93 @@
 import { HttpException, Inject, Injectable } from "@nestjs/common";
+import { eventInbox, inboxRunner } from "@kiorex/engines";
 import type { Prisma } from "../generated/prisma/client";
 import { AuditService } from "../audit/audit.service";
 import { PrismaService } from "../prisma/prisma.service";
 
 /**
- * E46 idempotent inbound consumer with retry and dead-letter (ADR-096 G-02; contract platform/engines/event-inbox.ts; reference
- * kiorly-pharmacy/apps/api/src/outbox/inbox.service.ts, here org-scoped because Lab is multi-tenant).
- *
- * The business effect and the inbox row are written in ONE transaction, and the row is claimed first, so a duplicate, a parallel duplicate
- * or a crash never applies an effect twice. Handler failures:
- *   - an HttpException below 500 is a PERMANENT answer (bad or conflicting event): rethrown unchanged to the sender, nothing recorded (the sender sees today's behaviour);
- *   - anything else (database down, timeout, bug) is TRANSIENT: the row is stored FAILED with exponential backoff and jitter; after maxAttempts it is DEAD;
- *   - DEAD rows are only revived by an operator through replay(), scoped to one organisation, audited by the caller.
+ * E46 idempotent inbound consumer with retry, dead-letter and controlled replay (ADR-096 G-02). The state machine is the shared
+ * @kiorex/engines `inboxRunner.InboxRunner` (claim-then-handle in ONE transaction, backoff with jitter, dead letter, replay); this file is only the
+ * Prisma store for it, Lab's permanent-answer rule and the operator list. Organisation-scoped (Lab is multi-tenant).
+ *   - an HttpException below 500 is a PERMANENT answer (bad or conflicting event): rethrown unchanged to the sender, nothing recorded;
+ *   - anything else is TRANSIENT: stored FAILED with exponential backoff and jitter; after maxAttempts it is DEAD (audited);
+ *   - DEAD rows are revived only by an operator replay, scoped to one organisation, audited by the caller.
  * Nothing uses this until a flow opts in behind its own switch.
  */
-export type InboxOutcome = "APPLIED" | "DUPLICATE_IGNORED" | "RETRY_SCHEDULED" | "DEAD_LETTERED" | "NOT_DUE";
-export interface InboxEventIn { orgId: string; consumer: string; eventId: string; eventType: string; payload: unknown }
-export interface InboxRetry { maxAttempts: number; baseMs: number; capMs: number; random: () => number }
-export const defaultInboxRetry = (random: () => number = Math.random): InboxRetry => ({ maxAttempts: 5, baseMs: 1000, capMs: 60_000, random });
-/** Full-jitter exponential backoff: random in [0, min(cap, base * 2^(attempt-1))). */
-export const inboxBackoffMs = (attempt: number, p: InboxRetry): number => Math.floor(p.random() * Math.min(p.capMs, p.baseMs * 2 ** (attempt - 1)));
+export type InboxOutcome = inboxRunner.InboxOutcome;
+export type InboxEventIn = inboxRunner.InboxEventIn;
 export type InboxTx = Prisma.TransactionClient;
 export type InboxHandler = (tx: InboxTx, row: { orgId: string; eventId: string; eventType: string; payload: unknown }) => Promise<unknown>;
 
-class DuplicateClaim extends Error {}
-const isPermanent = (err: unknown): err is HttpException => err instanceof HttpException && err.getStatus() < 500;
+const isPermanent = (err: unknown): boolean => err instanceof HttpException && err.getStatus() < 500;
+const keyOf = (orgId: string, consumer: string, eventId: string) => ({ orgId_consumer_eventId: { orgId, consumer, eventId } });
 
-@Injectable()
-export class InboundInboxService {
-  private readonly handlers = new Map<string, InboxHandler>();
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Inject(AuditService) private readonly audit: AuditService) {}
-
-  /** A consumer registers the handler that replay() uses to re-run a stored event. */
-  register(consumer: string, handler: InboxHandler): void { this.handlers.set(consumer, handler); }
-
-  async deliver(e: InboxEventIn, handler: InboxHandler, opts: { retry?: InboxRetry; now?: () => Date; onPermanent?: "throw" | "dead" } = {}): Promise<{ outcome: InboxOutcome; result?: unknown; attempts?: number; nextAttemptAt?: Date }> {
-    const retry = opts.retry ?? defaultInboxRetry();
-    const now = opts.now ?? (() => new Date());
-    const key = { orgId_consumer_eventId: { orgId: e.orgId, consumer: e.consumer, eventId: e.eventId } };
-    const prev = await this.prisma.inboxEvent.findUnique({ where: key });
-    if (prev?.state === "PROCESSED") return { outcome: "DUPLICATE_IGNORED" };
-    if (prev?.state === "DEAD") return { outcome: "DEAD_LETTERED", attempts: prev.attempts };
-    if (prev && prev.nextAttemptAt.getTime() > now().getTime()) return { outcome: "NOT_DUE", attempts: prev.attempts, nextAttemptAt: prev.nextAttemptAt };
-    const attempts = (prev?.attempts ?? 0) + 1;
+/** Prisma adapter for the engine's `InboxStore` port (unique key: organisation, consumer, event). */
+export class PrismaInboxStore implements inboxRunner.InboxStore<InboxTx> {
+  constructor(private readonly prisma: PrismaService) {}
+  async find(orgId: string, consumer: string, eventId: string): Promise<inboxRunner.InboxRecord | null> {
+    const r = await this.prisma.inboxEvent.findUnique({ where: keyOf(orgId, consumer, eventId) });
+    return r ? { orgId: r.orgId, consumer: r.consumer, eventId: r.eventId, eventType: r.eventType, state: r.state as inboxRunner.InboxRecordState, attempts: r.attempts, nextAttemptAt: r.nextAttemptAt, lastError: r.lastError, payload: r.payload } : null;
+  }
+  async save(r: inboxRunner.InboxRecord): Promise<void> {
+    const data = { state: r.state, attempts: r.attempts, nextAttemptAt: r.nextAttemptAt, lastError: r.lastError };
+    await this.prisma.inboxEvent.upsert({ where: keyOf(r.orgId, r.consumer, r.eventId), create: { orgId: r.orgId, consumer: r.consumer, eventId: r.eventId, eventType: r.eventType, payload: r.payload as Prisma.InputJsonValue, ...data }, update: data });
+  }
+  async applyOnce(e: inboxRunner.InboxEventIn, prev: inboxRunner.InboxRecord | null, attempts: number, handler: (tx: InboxTx) => Promise<unknown>) {
+    class Lost extends Error {}
     try {
       const result = await this.prisma.$transaction(async (tx) => {
         // claim FIRST inside the transaction: the unique (org, consumer, eventId) index serialises parallel duplicates, so the handler runs for exactly one of them
         if (prev) {
           const claimed = await tx.inboxEvent.updateMany({ where: { orgId: e.orgId, consumer: e.consumer, eventId: e.eventId, state: "FAILED", attempts: prev.attempts }, data: { state: "PROCESSED", attempts, lastError: null } });
-          if (claimed.count === 0) throw new DuplicateClaim();
+          if (claimed.count === 0) throw new Lost();
         } else {
           await tx.inboxEvent.create({ data: { orgId: e.orgId, consumer: e.consumer, eventId: e.eventId, eventType: e.eventType, state: "PROCESSED", attempts, payload: e.payload as Prisma.InputJsonValue } });
         }
-        return handler(tx, e);
+        return handler(tx);
       });
-      return { outcome: "APPLIED", result, attempts };
+      return { status: "APPLIED" as const, result };
     } catch (err) {
-      if (err instanceof DuplicateClaim || (err as { code?: string })?.code === "P2002") return { outcome: "DUPLICATE_IGNORED" };
-      const permanent = isPermanent(err);
-      if (permanent && (opts.onPermanent ?? "throw") === "throw") throw err;
-      const msg = `${(err as Error)?.name ?? "Error"}: ${(err instanceof Error ? err.message : String(err))}`.slice(0, 300);
-      const dead = permanent || attempts >= retry.maxAttempts;
-      const next = new Date(now().getTime() + inboxBackoffMs(attempts, retry));
-      await this.prisma.inboxEvent.upsert({
-        where: key,
-        create: { orgId: e.orgId, consumer: e.consumer, eventId: e.eventId, eventType: e.eventType, state: dead ? "DEAD" : "FAILED", attempts, nextAttemptAt: next, lastError: msg, payload: e.payload as Prisma.InputJsonValue },
-        update: { state: dead ? "DEAD" : "FAILED", attempts, nextAttemptAt: next, lastError: msg },
-      });
-      if (dead) await this.audit.record({ orgId: e.orgId, actorId: null, action: "inbox.dead_lettered", entityType: "InboxEvent", entityId: e.eventId, meta: { consumer: e.consumer, attempts, permanent } });
-      return { outcome: dead ? "DEAD_LETTERED" : "RETRY_SCHEDULED", attempts, nextAttemptAt: next };
+      if (err instanceof Lost) return { status: "DUPLICATE" as const };
+      throw err;
     }
+  }
+  async resetDead(orgId: string, consumer: string, eventIds: string[]): Promise<number> {
+    return (await this.prisma.inboxEvent.updateMany({ where: { orgId, consumer, eventId: { in: eventIds }, state: "DEAD" }, data: { state: "FAILED", attempts: 0, nextAttemptAt: new Date(), lastError: null } })).count;
+  }
+  isDuplicateError(err: unknown): boolean { return (err as { code?: string })?.code === "P2002"; }
+}
+
+@Injectable()
+export class InboundInboxService {
+  private readonly handlers = new Map<string, InboxHandler>();
+  private readonly runner: inboxRunner.InboxRunner<InboxTx>;
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Inject(AuditService) private readonly audit: AuditService) {
+    this.runner = new inboxRunner.InboxRunner<InboxTx>(new PrismaInboxStore(prisma), {
+      permanent: isPermanent,
+      onDead: (e, info) => this.audit.record({ orgId: e.orgId, actorId: null, action: "inbox.dead_lettered", entityType: "InboxEvent", entityId: e.eventId, meta: { consumer: e.consumer, attempts: info.attempts, permanent: info.permanent } }),
+    });
+  }
+
+  /** A consumer registers the handler that replay() uses to re-run a stored event. */
+  register(consumer: string, handler: InboxHandler): void { this.handlers.set(consumer, handler); }
+
+  deliver(e: InboxEventIn, handler: InboxHandler, opts: { retry?: eventInbox.RetryPolicy; now?: () => Date; onPermanent?: "throw" | "dead" } = {}) {
+    return this.runner.deliverDetailed(e, (tx, ev) => handler(tx, ev), opts);
   }
 
   /**
-   * Controlled replay: an operator names event ids of ONE organisation and consumer; DEAD (and due-or-not FAILED) rows are reset and re-run through the
-   * consumer's registered handler from the stored payload. Rows of other organisations are never touched. The caller audits who did it.
+   * Controlled replay: an operator names event ids of ONE organisation and consumer; DEAD and FAILED rows are reset and re-run through the consumer's
+   * registered handler from the stored payload (a permanent rejection dead-letters at once). Rows of other organisations are never touched. The caller audits who did it.
    */
   async replay(orgId: string, consumer: string, eventIds: string[], now: () => Date = () => new Date()): Promise<{ eventId: string; outcome: InboxOutcome | "NOT_FOUND" | "NO_HANDLER" }[]> {
     const handler = this.handlers.get(consumer);
     const out: { eventId: string; outcome: InboxOutcome | "NOT_FOUND" | "NO_HANDLER" }[] = [];
     for (const eventId of [...new Set(eventIds)]) {
-      const row = await this.prisma.inboxEvent.findUnique({ where: { orgId_consumer_eventId: { orgId, consumer, eventId } } });
+      const row = await this.prisma.inboxEvent.findUnique({ where: keyOf(orgId, consumer, eventId) });
       if (!row || row.state === "PROCESSED") { out.push({ eventId, outcome: row ? "DUPLICATE_IGNORED" : "NOT_FOUND" }); continue; }
       if (!handler) { out.push({ eventId, outcome: "NO_HANDLER" }); continue; }
       await this.prisma.inboxEvent.updateMany({ where: { orgId, consumer, eventId, state: { in: ["DEAD", "FAILED"] } }, data: { state: "FAILED", attempts: 0, nextAttemptAt: now(), lastError: null } });
-      const r = await this.deliver({ orgId, consumer, eventId, eventType: row.eventType, payload: row.payload }, handler, { now, onPermanent: "dead" });
+      const r = await this.runner.deliverDetailed({ orgId, consumer, eventId, eventType: row.eventType, payload: row.payload }, (tx, ev) => handler(tx, ev), { now, onPermanent: "dead" });
       out.push({ eventId, outcome: r.outcome });
     }
     return out;
