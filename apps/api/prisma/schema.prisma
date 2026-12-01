@@ -4435,3 +4435,24 @@ model ReconciliationClose {
 
   statement BankStatement @relation(fields: [statementId], references: [id], onDelete: Cascade)
 }
+
+/// E46: idempotent inbound consumer with retry and dead-letter (pattern of kiorly-pharmacy outbox/inbox.service.ts, org-scoped).
+/// state: PROCESSED (handled once, in the same transaction as its effect) | FAILED (retry due at nextAttemptAt) | DEAD (retries exhausted; org-scoped replay only).
+model InboxEvent {
+  id            String   @id @default(cuid())
+  orgId         String
+  consumer      String
+  eventId       String
+  eventType     String
+  state         String   @default("FAILED")
+  attempts      Int      @default(0)
+  nextAttemptAt DateTime @default(now())
+  lastError     String?
+  payload       Json
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([orgId, consumer, eventId])
+  @@index([orgId, state])
+  @@index([state, nextAttemptAt])
+}

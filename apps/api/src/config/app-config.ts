@@ -65,6 +65,8 @@ export const appConfig = {
   flagsWebhookSecret: () => process.env.KIOREX_FLAGS_WEBHOOK_SECRET ?? process.env.KIOREX_PRODUCT_SECRET ?? "ff_dev_secret_change_me",
   /** Platform key-encryption-key for integration client secrets (dev default only). */
   kek: () => process.env.INTEGRATION_KEK ?? "dev-kek-change-me-dev-kek-change-me!",
+  /** E46: electronic-order intake through the inbound inbox (retry, dead-letter, replay). OFF unless exactly "on". */
+  inboxElectronicOrders: () => process.env.LAB_INBOX_ELECTRONIC_ORDERS === "on",
   timersEnabled: () => process.env.TIMERS_ENABLED !== "false" && process.env.NODE_ENV !== "test",
   reportLinkTtlDays: () => Number(process.env.REPORT_LINK_TTL_DAYS ?? 30),
 };

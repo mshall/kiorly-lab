@@ -25,6 +25,8 @@ export const PERMISSIONS = [
   "procurement.approve", "fhir.read",
   // E32 bank reconciliation: prepare (finance) and approve the close (a different person)
   "finance.reconcile", "finance.reconcile.approve",
+  // E46 inbound inbox: see dead letters, replay them (owner and director only)
+  "ops.inbox.read", "ops.inbox.replay",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

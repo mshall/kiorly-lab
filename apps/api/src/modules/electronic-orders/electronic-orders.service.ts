@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, OnModuleInit, ServiceUnavailableException, UnprocessableEntityException } from "@nestjs/common";
 import { createHash } from "node:crypto";
 import { validateEvent } from "@kiorex/contracts";
 import type { Prisma } from "../../generated/prisma/client";
@@ -6,6 +6,7 @@ import type { AuthUser } from "../../auth/auth.types";
 import { SIGNATORY_ROLES, signatoryLicenceExpired } from "../../auth/rbac";
 import { AuditService } from "../../audit/audit.service";
 import { PrismaService } from "../../prisma/prisma.service";
+import { InboundInboxService } from "../../inbound/inbound-inbox.service";
 import { OutboxService } from "../../outbox/outbox.service";
 import { eventSource } from "../../common/order-source";
 import { OrderEditService } from "../reception/order-edit.service";
@@ -14,37 +15,68 @@ import { DUPLICATE_WINDOW_MS, diffTests, rootOf, sameTestSet, testKey, trustLabe
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 type Env = { eventId: string; type: string; data: any };
+/** Inbox consumer name of this intake (E46). */
+export const INBOX_CONSUMER = "lab.electronic_orders";
 
 /**
  * Lab-side intake of electronic lab orders (contracts 1.17.0), ADR-088. Received over the signed integration API. The order is stored immutably per version; it is
  * NOT a booking and starts nothing chargeable by itself: a person at the lab accepts it for a patient who presents, with two identifiers, and only the ordered tests are created.
  */
 @Injectable()
-export class ElectronicOrdersService {
+export class ElectronicOrdersService implements OnModuleInit {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(OrdersService) private readonly orders: OrdersService,
     @Inject(OrderEditService) private readonly edit: OrderEditService,
     @Inject(OutboxService) private readonly outbox: OutboxService,
+    @Inject(InboundInboxService) private readonly inbox: InboundInboxService,
   ) {}
 
   // ------------------------------------------------------------------ intake
-  async receive(orgId: string, clientRef: string, env: Env) {
+  /** Contract checks shared by both intake paths. Bad events are a permanent 400 for the sender; they are never queued for retry. */
+  private checkEnvelope(env: Env) {
     if (!["LabOrderIssued", "LabOrderCancelled", "LabOrderSuperseded"].includes(env.type)) throw new BadRequestException({ code: "UNSUPPORTED_EVENT", type: env.type });
     const v = validateEvent(env.type as never, env);
     if (!v.valid) throw new BadRequestException({ code: "EVENT_CONTRACT_VIOLATION", errors: v.errors });
+  }
+
+  async receive(orgId: string, clientRef: string, env: Env) {
+    this.checkEnvelope(env);
+    if (await this.prisma.electronicOrderEvent.findUnique({ where: { orgId_eventId: { orgId, eventId: env.eventId } } })) return { duplicate: true as const, eventId: env.eventId };
+    return this.prisma.$transaction((tx) => this.apply(tx, orgId, clientRef, env));
+  }
+
+  /**
+   * E46: the same intake, consumed through the inbound inbox (flag LAB_INBOX_ELECTRONIC_ORDERS=on). A transient failure (database, timeout) is stored,
+   * answered 503 so the sender's outbox retries with the same event id, backed off, and dead-lettered after the retry budget; a permanent answer
+   * (409 DIGEST_CONFLICT, 400) is returned exactly as before and nothing is queued.
+   */
+  async receiveViaInbox(orgId: string, clientRef: string, env: Env) {
+    this.checkEnvelope(env);
+    if (await this.prisma.electronicOrderEvent.findUnique({ where: { orgId_eventId: { orgId, eventId: env.eventId } } })) return { duplicate: true as const, eventId: env.eventId };
+    const r = await this.inbox.deliver({ orgId, consumer: INBOX_CONSUMER, eventId: env.eventId, eventType: env.type, payload: { clientRef, envelope: env } }, (tx, row) => this.handleInbox(tx, row));
+    if (r.outcome === "APPLIED") return r.result;
+    if (r.outcome === "DUPLICATE_IGNORED") return { duplicate: true as const, eventId: env.eventId };
+    if (r.outcome === "DEAD_LETTERED") return { duplicate: false as const, deadLettered: true as const, code: "INBOX_DEAD_LETTERED", eventId: env.eventId };
+    throw new ServiceUnavailableException({ code: "INBOX_RETRY_SCHEDULED", eventId: env.eventId, attempts: r.attempts, retryNotBefore: r.nextAttemptAt?.toISOString() });
+  }
+
+  private handleInbox(tx: Prisma.TransactionClient, row: { orgId: string; payload: unknown }) {
+    const p = row.payload as { clientRef: string; envelope: Env };
+    return this.apply(tx, row.orgId, p.clientRef, p.envelope);
+  }
+
+  onModuleInit() { this.inbox.register(INBOX_CONSUMER, (tx, row) => this.handleInbox(tx, row)); }
+
+  private async apply(tx: Prisma.TransactionClient, orgId: string, clientRef: string, env: Env) {
     const d = env.data;
     const root = rootOf(d.labOrderId);
-    if (await this.prisma.electronicOrderEvent.findUnique({ where: { orgId_eventId: { orgId, eventId: env.eventId } } })) return { duplicate: true as const, eventId: env.eventId };
-    const out = await this.prisma.$transaction(async (tx) => {
-      try { await tx.electronicOrderEvent.create({ data: { orgId, eventId: env.eventId, type: env.type, labOrderId: d.labOrderId, rootOrderId: root, version: d.version, payload: d as Prisma.InputJsonValue } }); }
-      catch (e) { if ((e as { code?: string }).code === "P2002") return { duplicate: true as const, eventId: env.eventId }; throw e; }
-      if (env.type === "LabOrderIssued") return this.issued(tx, orgId, clientRef, d, root);
-      if (env.type === "LabOrderCancelled") return this.cancelled(tx, orgId, d, root);
-      return this.superseded(tx, orgId, d, root);
-    });
-    return out;
+    try { await tx.electronicOrderEvent.create({ data: { orgId, eventId: env.eventId, type: env.type, labOrderId: d.labOrderId, rootOrderId: root, version: d.version, payload: d as Prisma.InputJsonValue } }); }
+    catch (e) { if ((e as { code?: string }).code === "P2002") return { duplicate: true as const, eventId: env.eventId }; throw e; }
+    if (env.type === "LabOrderIssued") return this.issued(tx, orgId, clientRef, d, root);
+    if (env.type === "LabOrderCancelled") return this.cancelled(tx, orgId, d, root);
+    return this.superseded(tx, orgId, d, root);
   }
 
   private async issued(tx: Prisma.TransactionClient, orgId: string, clientRef: string, d: any, root: string) {

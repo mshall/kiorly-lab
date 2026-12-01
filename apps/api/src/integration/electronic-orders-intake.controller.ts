@@ -1,6 +1,7 @@
 import { Controller, HttpCode, Inject, NotFoundException, Post, Req } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { Public } from "../auth/decorators";
+import { appConfig } from "../config/app-config";
 import type { AuthedRequest } from "../auth/auth.types";
 import { CriticalService } from "../modules/critical/critical.service";
 import { ElectronicOrdersService } from "../modules/electronic-orders/electronic-orders.service";
@@ -18,7 +19,9 @@ export class ElectronicOrdersIntakeController {
   async intake(@Req() req: AuthedRequest & { body: any }) {
     const c = await this.auth.authenticate(req);
     if (c.source !== "KIORLY_CLINIC" && c.source !== "KIOREX_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
-    return this.svc.receive(c.orgId, `${c.source}:${c.id}`, req.body);
+    const clientRef = `${c.source}:${c.id}`;
+    // E46: OFF by default (LAB_INBOX_ELECTRONIC_ORDERS=on turns on retry, dead-letter and replay for this intake)
+    return appConfig.inboxElectronicOrders() ? this.svc.receiveViaInbox(c.orgId, clientRef, req.body) : this.svc.receive(c.orgId, clientRef, req.body);
   }
 }
 
