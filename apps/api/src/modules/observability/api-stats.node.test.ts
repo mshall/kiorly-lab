@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { ApiStats, pct } from "./api-stats";
+import { requestStats } from "@kiorex/engines";
+const { ApiStats, pct } = requestStats;
 import { SLI_DEFINITIONS } from "./kpi-definitions";
 
 describe("api stats and definitions", () => {

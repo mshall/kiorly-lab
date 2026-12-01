@@ -5,7 +5,7 @@ import type { AuthUser } from "../../auth/auth.types";
 import { SliService } from "./sli.service";
 import { SloStateService } from "./slo-state.service";
 import { LATENCY_TARGET, LATENCY_THRESHOLD_MS, RELEASE_TAT, ROUTE_CLASSES } from "./slo-definitions";
-import { apiStats } from "./api-stats";
+import { apiStats } from "./process-stats";
 import { evaluate } from "./slo";
 
 @ApiTags("observability")

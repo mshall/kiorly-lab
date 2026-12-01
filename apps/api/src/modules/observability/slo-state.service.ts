@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
-import { apiStats } from "./api-stats";
+import { apiStats } from "./process-stats";
 import { LATENCY_TARGET, LATENCY_THRESHOLD_MS, RELEASE_TAT, ROUTE_CLASSES } from "./slo-definitions";
 import { burnRate, evaluate, sli, type Counts } from "./slo";
 

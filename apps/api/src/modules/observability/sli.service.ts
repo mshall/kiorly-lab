@@ -1,6 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
-import { apiStats, median, pct } from "./api-stats";
+import { requestStats } from "@kiorex/engines";
+import { apiStats } from "./process-stats";
+
+const { median, pct } = requestStats;
 import { SLI_DEFINITIONS } from "./kpi-definitions";
 
 const mins = (a: Date, b: Date) => (b.getTime() - a.getTime()) / 60_000;

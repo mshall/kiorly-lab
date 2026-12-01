@@ -5,7 +5,7 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { applyHttpHardening, swaggerEnabled } from "./common/http-hardening";
 import { PrismaExceptionFilter } from "./common/prisma-exception.filter";
 import { apiPrefix } from "./config/runtime-env";
-import { apiStats } from "./modules/observability/api-stats";
+import { apiStats } from "./modules/observability/process-stats";
 
 /** Shared by main.ts and e2e tests so they boot identically. */
 export function configureApp(app: INestApplication): void {

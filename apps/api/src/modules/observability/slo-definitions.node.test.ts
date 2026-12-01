@@ -1,7 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { ROUTE_CLASSES, classOf } from "./slo-definitions";
-import { ApiStats } from "./api-stats";
+import { requestStats } from "@kiorex/engines";
+const { ApiStats } = requestStats;
 import { SloStateService } from "./slo-state.service";
 
 describe("E50 route classes and SLO state", () => {
