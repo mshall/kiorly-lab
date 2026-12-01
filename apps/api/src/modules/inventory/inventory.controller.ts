@@ -4,6 +4,7 @@ import { CurrentUser, Perm } from "../../auth/decorators";
 import type { AuthUser } from "../../auth/auth.types";
 import { ZBody, z } from "../../common/zod";
 import { InventoryService } from "./inventory.service";
+import { PoApprovalService } from "./po-approval.service";
 
 const num = z.coerce.number();
 const Supplier = z.object({ name: z.string().min(2).max(120), contactName: z.string().max(80).optional(), phone: z.string().max(24).optional(), email: z.string().email().optional(), address: z.string().max(300).optional(), leadTimeDays: z.number().int().min(0).max(365).optional(), paymentTermsDays: z.number().int().min(0).max(365).optional() }).strict();
@@ -17,6 +18,7 @@ const Po = z.object({ labId: z.string().optional(), supplierId: z.string(), expe
 const Receipt = z.object({ labId: z.string().optional(), poId: z.string().optional(), supplierId: z.string().optional(), invoiceRef: z.string().max(60).optional(), note: z.string().max(300).optional(), lines: z.array(z.object({ itemId: z.string(), lotNumber: z.string().min(1).max(40), expiryDate: z.string().optional(), qty: num.positive(), unitCost: num.nonnegative(), location: z.string().max(60).optional() }).strict()).min(1).max(100) }).strict();
 const Count = z.object({ labId: z.string().optional(), note: z.string().max(200).optional() }).strict();
 const Counted = z.object({ lines: z.array(z.object({ lotId: z.string(), countedQty: num.nonnegative() }).strict()).min(1).max(500) }).strict();
+const PoPolicy = z.object({ enabled: z.boolean(), tiers: z.array(z.object({ upToMinor: z.number().int().positive(), approvers: z.number().int().min(1).max(5) }).strict()).min(1).max(10).optional() }).strict();
 const Lab = z.object({ labId: z.string().optional() }).strict();
 
 /** M6 (KLINV): reagent & consumable inventory. Not flag-gated. */
@@ -24,7 +26,7 @@ const Lab = z.object({ labId: z.string().optional() }).strict();
 @ApiBearerAuth()
 @Controller("inventory")
 export class InventoryController {
-  constructor(@Inject(InventoryService) private readonly svc: InventoryService) {}
+  constructor(@Inject(InventoryService) private readonly svc: InventoryService, @Inject(PoApprovalService) private readonly poApproval: PoApprovalService) {}
 
   @Get("summary") @Perm("inventory.read") summary(@CurrentUser() u: AuthUser) { return this.svc.summary(u); }
   @Get("stock") @Perm("inventory.read") stock(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) { return this.svc.stock(u, q); }
@@ -44,6 +46,11 @@ export class InventoryController {
   @Get("cost-per-test") @Perm("inventory.read") cost(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string }) { return this.svc.costPerTest(u, q); }
 
   @Get("reorder-suggestions") @Perm("inventory.read") suggestions(@CurrentUser() u: AuthUser, @Query("labId") labId?: string) { return this.svc.reorderSuggestions(u, labId); }
+  // E27 approval tiers (off by default)
+  @Get("po-approval-policy") @Perm("inventory.read") poPolicy(@CurrentUser() u: AuthUser) { return this.poApproval.getPolicy(u.orgId); }
+  @Put("po-approval-policy") @Perm("po.approve") @ZBody(PoPolicy) setPoPolicy(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof PoPolicy>) { return this.poApproval.setPolicy(u, b); }
+  @Get("purchase-orders/:id/approvals") @Perm("inventory.read") poApprovals(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.poApproval.status(u.orgId, id); }
+  @Post("purchase-orders/:id/approve") @Perm("po.approve") poApprove(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.poApproval.approve(u, id); }
   @Get("purchase-orders") @Perm("inventory.read") pos(@CurrentUser() u: AuthUser, @Query() q: { status?: string }) { return this.svc.pos(u, q); }
   @Post("purchase-orders") @Perm("inventory.manage") @ZBody(Po) createPo(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof Po>) { return this.svc.createPo(u, b); }
   @Get("purchase-orders/:id") @Perm("inventory.read") po(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.svc.getPo(u, id); }

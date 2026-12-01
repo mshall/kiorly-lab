@@ -33,6 +33,8 @@ export const PERMISSIONS = [
   "safety.rules.read", "safety.rules.propose", "safety.rules.approve",
   // E19 purpose-bound consent for lab-to-lab sharing
   "consent.read", "consent.manage",
+  // E27 purchase-order approval tiers: set the policy, approve a PO (never its creator)
+  "po.approve",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -74,7 +76,7 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
   /** Finance officer: billing, receivables, commissions, expenses, analytics; no clinical entry. */
   FINANCE: [
     "catalogue.read", "patients.read", "orders.read", "reports.read", "dashboard.read", "billing.read", "billing.invoice", "billing.payment", "billing.cashclose", "billing.pricing",
-    "referrers.read", "referrers.write", "finance.commissions", "expenses.manage", "exports.run", "analytics.read", "inventory.read", "procurement.approve", "finance.reconcile",
+    "referrers.read", "referrers.write", "finance.commissions", "expenses.manage", "exports.run", "analytics.read", "inventory.read", "procurement.approve", "finance.reconcile", "po.approve",
   ],
 };
 

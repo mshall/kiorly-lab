@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException, Optional, UnprocessableEntityException } from "@nestjs/common";
+import { PoApprovalService } from "./po-approval.service";
 import { MobilePushService } from "../../adapters/mobile-push.adapter";
 import type { InventoryCategory, InventoryLotStatus, Prisma } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
@@ -18,6 +19,7 @@ export class InventoryService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(PoApprovalService) private readonly poApprovals: PoApprovalService,
     @Optional() @Inject(MobilePushService) private readonly mobilePush?: MobilePushService,
   ) {}
 
@@ -208,6 +210,7 @@ export class InventoryService {
     if (!po) throw new NotFoundException({ code: "PO_NOT_FOUND" });
     const ok = to === "SENT" ? po.status === "DRAFT" : ["DRAFT", "SENT"].includes(po.status);
     if (!ok) throw new ConflictException({ code: "PO_ILLEGAL_TRANSITION", from: po.status, to });
+    if (to === "SENT") await this.poApprovals.assertSendable(u.orgId, po); // E27: no-op while the org policy is off
     await this.prisma.purchaseOrder.update({ where: { id }, data: { status: to, ...(to === "SENT" ? { sentAt: new Date() } : {}) } });
     await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: `po.${to.toLowerCase()}`, entityType: "PurchaseOrder", entityId: id });
     return this.poView(this.prisma, u.orgId, id);

@@ -4523,3 +4523,25 @@ model ConsentLedgerEntry {
   @@unique([orgId, grantId, kind])
   @@index([orgId, patientId, granteeId, purpose])
 }
+
+/// E27 purchase-order approval tiers (off by default): one row per organisation. `tiers` is the engine's list [{ "upToMinor": 500000, "approvers": 1 }, ...] in minor units
+/// (piastres), ascending; the last tier is open-ended (upToMinor = Number.MAX_SAFE_INTEGER). While disabled, purchase orders are sent exactly as before.
+model PoApprovalPolicy {
+  orgId     String   @id
+  enabled   Boolean  @default(false)
+  tiers     Json
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
+
+/// One approval of one purchase order by one person (a person approves a PO once; its creator never approves it).
+model PurchaseOrderApproval {
+  id              String   @id @default(cuid())
+  orgId           String
+  purchaseOrderId String
+  approverId      String
+  approvedAt      DateTime @default(now())
+
+  @@unique([purchaseOrderId, approverId])
+  @@index([orgId, purchaseOrderId])
+}
