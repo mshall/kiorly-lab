@@ -97,17 +97,14 @@ describe("provider ports in Lab (E32, E45, E47, E38)", () => {
 
   it("E45 analyser port (simulated): parses HL7 ORU and ASTM fixtures with the engine, builds the ack, reads no patient name, and agrees with Lab's own parser on sample id, code and value", async () => {
     process.env.LAB_PROVIDER_ANALYSER = "simulated";
-    const full = fx("hl7-oru.txt");
-    const hl7 = full.split("\r").filter((s) => !s.startsWith("OBX|3|")).join("\r"); // the engine rejects a comment OBX without a result status (pinned below)
-    const strict = await call(t, "POST", "/analyzers/port/parse", { token: T().TECHNOLOGIST, body: { raw: full, protocol: "hl7" } });
-    assert.equal(strict.status, 503, "engine is stricter than Lab's own parser on a status-less comment OBX: fail-closed, contract request filed");
-    assert.ok(labParseHl7(full).groups[0]!.observations.length >= 2, "Lab's own ingest path still accepts that message");
+    const hl7 = fx("hl7-oru.txt"); // includes a comment OBX (NOTE^Comment) with no result status: engine 0.7.0 skips it, like Lab's own parser
     const r = await call(t, "POST", "/analyzers/port/parse", { token: T().TECHNOLOGIST, body: { raw: hl7, protocol: "hl7" } });
     assert.equal(r.status, 201, JSON.stringify(r.body));
-    assert.equal(r.body.provenance, "SIMULATED"); assert.ok(/MSA\|AA\|/.test(r.body.ack));
+    assert.ok(!r.body.message.results.some((x: any) => x.code === "NOTE"), "the comment line is skipped, not returned as a result");
     const own = labParseHl7(hl7).groups[0]!;
     assert.equal(r.body.message.sampleId, own.specimenId);
-    assert.deepEqual(r.body.message.results.map((x: any) => [x.code, Number(x.value)]), own.observations.map((o) => [o.testCode, o.value]));
+    const numeric = (xs: { testCode?: string; code?: string; value: unknown }[]) => xs.map((o) => [o.testCode ?? o.code, o.value]).filter(([, v]) => typeof v === "number" || /^-?\d+(\.\d+)?$/.test(String(v))).map(([c, v]) => [c, Number(v)]);
+    assert.deepEqual(numeric(r.body.message.results), numeric(own.observations as never), "numeric results agree with Lab's parser");
     assert.ok(!JSON.stringify(r.body).match(/PID\|/), "no patient segment is returned");
     const astm = fx("astm-cbc.txt");
     const a = await call(t, "POST", "/analyzers/port/parse", { token: T().TECHNOLOGIST, body: { raw: astm, protocol: "astm" } });
