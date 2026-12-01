@@ -20,10 +20,14 @@ ARG VITE_BUILD_ID=""
 ENV VITE_KIORLY_HOME_URL=$VITE_KIORLY_HOME_URL VITE_SESSION_IDLE_MINUTES=$VITE_SESSION_IDLE_MINUTES VITE_BUILD_ID=$VITE_BUILD_ID
 RUN npm run build -w web
 
-FROM nginx:1.29-alpine AS web
+# nginx-unprivileged: same entrypoint/templating, runs as uid 101, already listens on 8080 (no root, no privileged port).
+FROM nginxinc/nginx-unprivileged:1.29-alpine AS web
+USER root
 COPY --from=build /repo/apps/web/dist /usr/share/nginx/html
 COPY apps/web/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --chmod=755 apps/web/nginx-resolver.sh /docker-entrypoint.d/15-resolver.sh
+RUN touch /etc/nginx/resolver.conf && chown nginx:nginx /etc/nginx/resolver.conf
 ENV API_UPSTREAM=http://api:3200 NGINX_PORT=8080
+USER nginx
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1
