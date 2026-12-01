@@ -27,6 +27,8 @@ export const PERMISSIONS = [
   "finance.reconcile", "finance.reconcile.approve",
   // E46 inbound inbox: see dead letters, replay them (owner and director only)
   "ops.inbox.read", "ops.inbox.replay",
+  // E48 audit tamper evidence: verify the chain, seal a checkpoint
+  "audit.verify",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

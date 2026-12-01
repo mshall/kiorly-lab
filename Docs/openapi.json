@@ -362,6 +362,44 @@
         ]
       }
     },
+    "/api/v1/audit-logs/integrity": {
+      "get": {
+        "operationId": "AuditIntegrityController_verify",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/api/v1/audit-logs/integrity/seal": {
+      "post": {
+        "operationId": "AuditIntegrityController_seal",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "audit"
+        ]
+      }
+    },
     "/api/v1/subscription": {
       "get": {
         "operationId": "SubscriptionController_state",

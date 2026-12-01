@@ -4456,3 +4456,22 @@ model InboxEvent {
   @@index([orgId, state])
   @@index([state, nextAttemptAt])
 }
+
+/// E48: a checkpoint of the audit hash chain of one organisation (append-only). headHash = chain hash after the row lastAuditId;
+/// sealHash covers the whole record and links to the previous seal. See src/audit/audit-integrity.ts.
+model AuditChainSeal {
+  id           String   @id @default(cuid())
+  orgId        String
+  seq          Int
+  rowCount     Int
+  lastAuditId  String
+  lastAt       DateTime
+  headHash     String
+  prevSealHash String?
+  sealHash     String
+  sealedBy     String?
+  createdAt    DateTime @default(now())
+
+  @@unique([orgId, seq])
+  @@index([orgId, createdAt])
+}
