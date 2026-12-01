@@ -29,6 +29,8 @@ export const PERMISSIONS = [
   "ops.inbox.read", "ops.inbox.replay",
   // E48 audit tamper evidence: verify the chain, seal a checkpoint
   "audit.verify",
+  // E22 critical-value and delta-check rule approval (maker-checker): propose a version, approve it as a different clinical user
+  "safety.rules.read", "safety.rules.propose", "safety.rules.approve",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -41,6 +43,7 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
   AUTHORIZED_SIGNATORY: [
     ...clinicalRead, "results.medical_validate", "results.correct", "reports.sign", "reports.release", "critical.ack", "qc.clear_block", "audit.read",
     "histo.report", "micro.enter", "quality.read", "documents.approve", "analytics.read", "referrers.read", "reports.deliver", "results.rerun",
+    "safety.rules.read", "safety.rules.approve",
   ],
   TECHNOLOGIST: [
     ...clinicalRead, "specimens.label", "specimens.receive", "specimens.process", "specimens.reject", "results.enter", "results.second_entry",
@@ -64,7 +67,7 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
     ...clinicalRead, "patients.write", "patients.merge", "orders.create", "orders.cancel", "orders.edit", "collection.manage", "queue.manage", "appointments.manage",
     "specimens.label", "specimens.collect", "specimens.receive", "specimens.process", "specimens.reject", "specimens.exception", "storage.manage", "manifests.manage",
     "results.enter", "results.second_entry", "results.tech_validate", "results.correct", "results.rerun", "micro.enter", "qc.run", "qc.clear_block", "instruments.manage", "analyzers.ingest",
-    "critical.ack", "critical.configure", "quality.read", "quality.log", "quality.manage", "inventory.read", "inventory.manage", "referrers.read", "analytics.read", "audit.read", "exports.run", "reports.deliver",
+    "critical.ack", "critical.configure", "safety.rules.read", "safety.rules.propose", "quality.read", "quality.log", "quality.manage", "inventory.read", "inventory.manage", "referrers.read", "analytics.read", "audit.read", "exports.run", "reports.deliver",
   ],
   /** Finance officer: billing, receivables, commissions, expenses, analytics; no clinical entry. */
   FINANCE: [

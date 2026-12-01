@@ -1,7 +1,8 @@
-import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, Optional, NotFoundException } from "@nestjs/common";
 import { isValidLoincNum } from "@kiorex/contracts";
 import type { AnalyteValueType, LabSection, Sex } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
+import { SafetyRulesService } from "../safety-rules/safety-rules.service";
 import { AuditService } from "../../audit/audit.service";
 import { D, type Db } from "../../common/db";
 import { PrismaService } from "../../prisma/prisma.service";
@@ -15,6 +16,7 @@ export class CatalogueService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(KERNEL_PRICE_BOOK) private readonly prices: PriceBookPort,
+    @Optional() @Inject(SafetyRulesService) private readonly safety?: SafetyRulesService,
   ) {}
 
   // ------------------------------------------------------------ analytes
@@ -223,6 +225,7 @@ export class CatalogueService {
     if (b.criticalLow == null && b.criticalHigh == null) throw new BadRequestException({ code: "CRITICAL_LIMIT_REQUIRED" });
     if (b.criticalLow != null && b.criticalHigh != null && b.criticalLow >= b.criticalHigh) throw new BadRequestException({ code: "CRITICAL_RANGE_INVALID" });
     if (!(await this.prisma.analyte.findFirst({ where: { id: analyteId, orgId: u.orgId } }))) throw new NotFoundException({ code: "ANALYTE_NOT_FOUND" });
+    await this.safety?.assertDirectChangeAllowed(u.orgId, "CRITICAL_VALUE", analyteId, b); // E22: with LAB_SAFETY_RULE_APPROVAL=on a change needs an approved version
     return this.prisma.$transaction(async (tx) => {
       await tx.criticalRule.updateMany({ where: { orgId: u.orgId, analyteId, active: true }, data: { active: false } });
       const r = await tx.criticalRule.create({ data: { orgId: u.orgId, analyteId, criticalLow: b.criticalLow ?? null, criticalHigh: b.criticalHigh ?? null, ackWithinMinutes: b.ackWithinMinutes } });

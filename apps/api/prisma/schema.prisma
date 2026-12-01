@@ -4475,3 +4475,29 @@ model AuditChainSeal {
   @@unique([orgId, seq])
   @@index([orgId, createdAt])
 }
+
+/// E22 (contract platform/engines/safety-rules.ts): a clinical safety rule is versioned and fires only when an APPROVED version exists, approved by a
+/// different person holding a clinical role (maker-checker). kind: CRITICAL_VALUE (CriticalRule) | DELTA_CHECK (AutoVerificationRule delta limits).
+/// state: DRAFT -> APPROVED (older approved -> RETIRED) | REJECTED | WITHDRAWN. Only used when LAB_SAFETY_RULE_APPROVAL=on.
+model SafetyRuleVersion {
+  id           String    @id @default(cuid())
+  orgId        String
+  kind         String
+  analyteId    String
+  version      Int
+  state        String    @default("DRAFT")
+  payload      Json
+  reason       String
+  authorId     String
+  approverId   String?
+  approverRole String?
+  approvedAt   DateTime?
+  decisionNote String?
+  /// true when the version was created by the one-time baseline of rules that already existed before approval was switched on.
+  baseline     Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([orgId, kind, analyteId, version])
+  @@index([orgId, state])
+}

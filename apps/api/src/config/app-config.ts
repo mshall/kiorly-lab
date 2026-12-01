@@ -67,6 +67,8 @@ export const appConfig = {
   kek: () => process.env.INTEGRATION_KEK ?? "dev-kek-change-me-dev-kek-change-me!",
   /** E46: electronic-order intake through the inbound inbox (retry, dead-letter, replay). OFF unless exactly "on". */
   inboxElectronicOrders: () => process.env.LAB_INBOX_ELECTRONIC_ORDERS === "on",
+  /** E22: critical-value and delta-check rules change only through approved versions (maker-checker). OFF unless exactly "on". */
+  safetyRuleApproval: () => process.env.LAB_SAFETY_RULE_APPROVAL === "on",
   timersEnabled: () => process.env.TIMERS_ENABLED !== "false" && process.env.NODE_ENV !== "test",
   reportLinkTtlDays: () => Number(process.env.REPORT_LINK_TTL_DAYS ?? 30),
 };

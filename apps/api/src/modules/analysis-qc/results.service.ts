@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Inject, Inj
 import type { LabSection, Prisma, Result, ResultSource } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { SIGNATORY_ROLES, signatoryLicenceExpired } from "../../auth/rbac";
+import { SafetyRulesService } from "../safety-rules/safety-rules.service";
 import { AuditService } from "../../audit/audit.service";
 import { MobilePushService } from "../../adapters/mobile-push.adapter";
 import { ageInDays } from "../../common/age";
@@ -52,6 +53,7 @@ export class ResultsService {
     @Inject(OrderStatusService) private readonly orderStatus: OrderStatusService,
     @Inject(InventoryService) private readonly inventory: InventoryService,
     @Optional() @Inject(MobilePushService) private readonly mobilePush?: MobilePushService,
+    @Optional() @Inject(SafetyRulesService) private readonly safety?: SafetyRulesService,
   ) {}
 
   // ------------------------------------------------------------- entry
@@ -522,6 +524,7 @@ export class ResultsService {
   }
   async setAutoVerification(u: AuthUser, analyteId: string, b: { enabled: boolean; maxDeltaPercent?: number | null; requireNormal?: boolean; maxDeltaAbsolute?: number | null; deltaWindowDays?: number | null }) {
     if (!(await this.prisma.analyte.findFirst({ where: { id: analyteId, orgId: u.orgId } }))) throw new NotFoundException({ code: "ANALYTE_NOT_FOUND" });
+    await this.safety?.assertDirectChangeAllowed(u.orgId, "DELTA_CHECK", analyteId, { maxDeltaPercent: b.maxDeltaPercent, maxDeltaAbsolute: b.maxDeltaAbsolute, deltaWindowDays: b.deltaWindowDays }); // E22
     const data = { enabled: b.enabled, maxDeltaPercent: b.maxDeltaPercent ?? null, requireNormal: b.requireNormal ?? true, maxDeltaAbsolute: b.maxDeltaAbsolute ?? null, deltaWindowDays: b.deltaWindowDays ?? null };
     const row = await this.prisma.autoVerificationRule.upsert({ where: { orgId_analyteId: { orgId: u.orgId, analyteId } }, create: { orgId: u.orgId, analyteId, ...data }, update: data });
     await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "auto_verification.set", entityType: "AutoVerificationRule", entityId: row.id, meta: { enabled: b.enabled } });

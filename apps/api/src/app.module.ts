@@ -48,6 +48,7 @@ import { AiAssistModule } from "./modules/ai-assist/ai-assist.module";
 import { LabNetworkModule } from "./modules/lab-network/lab-network.module";
 import { ElectronicOrdersModule } from "./modules/electronic-orders/electronic-orders.module";
 import { ComplianceModule } from "./modules/compliance/compliance.module";
+import { SafetyRulesModule } from "./modules/safety-rules/safety-rules.module";
 import { InboundModule } from "./inbound/inbound.module";
 import { ObservabilityModule } from "./modules/observability/observability.module";
 import { OutboxModule } from "./outbox/outbox.module";
@@ -56,7 +57,7 @@ import { PrismaModule } from "./prisma/prisma.module";
 @Module({
   imports: [
     PrismaModule, AuthModule, AuditModule, OutboxModule, AdaptersModule, KernelModule, SubscriptionModule, PlanPricesModule, CoreModule, FeatureFlagsModule, HealthModule,
-    AdminModule, CatalogueModule, OrdersModule, SpecimensModule, AnalysisQcModule, AnalyzersModule, CriticalModule, FieldSafetyModule, ReleaseModule, BusinessModule, ProvidersModule, RegistryModule, ReceptionModule, PreanalyticsModule, MicrobiologyModule, HistopathologyModule, QualityModule, InventoryModule, AnalyticsModule, MobileAlertsModule, MobileModule, IntegrationModule, SetupModule, GrowthModule, ObservabilityModule, ComplianceModule, ElectronicOrdersModule, LabNetworkModule, AiAssistModule, ConsolidatedModule, FhirModule, CentralProcurementModule, StorefrontModule, InboxModule, InboundModule,
+    AdminModule, CatalogueModule, OrdersModule, SpecimensModule, AnalysisQcModule, AnalyzersModule, CriticalModule, FieldSafetyModule, ReleaseModule, BusinessModule, ProvidersModule, RegistryModule, ReceptionModule, PreanalyticsModule, MicrobiologyModule, HistopathologyModule, QualityModule, InventoryModule, AnalyticsModule, MobileAlertsModule, MobileModule, IntegrationModule, SetupModule, GrowthModule, ObservabilityModule, ComplianceModule, ElectronicOrdersModule, LabNetworkModule, AiAssistModule, ConsolidatedModule, FhirModule, CentralProcurementModule, StorefrontModule, InboxModule, InboundModule, SafetyRulesModule,
   ],
   providers: [
     // order matters: authenticate first, then flag, then plan entitlement
