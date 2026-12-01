@@ -19,7 +19,7 @@ export function open(key: Buffer, blob: Buffer, aad: string): Buffer {
   if (key.length !== 32) throw new SealError("key must be 32 bytes");
   if (blob.length < 29 || blob[0] !== VERSION) throw new SealError("unknown or truncated envelope");
   try {
-    const d = createDecipheriv("aes-256-gcm", key, blob.subarray(1, 13));
+    const d = createDecipheriv("aes-256-gcm", key, blob.subarray(1, 13), { authTagLength: 16 });
     d.setAAD(Buffer.from(aad));
     d.setAuthTag(blob.subarray(13, 29));
     return Buffer.concat([d.update(blob.subarray(29)), d.final()]);
