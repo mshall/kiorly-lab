@@ -4373,3 +4373,62 @@ model ProcurementRequestLine {
 
   @@index([orgId, requestId])
 }
+
+/// E32 bank reconciliation: an uploaded bank statement (idempotent by content hash), its lines, and the maker-checker close.
+model BankStatement {
+  id          String   @id @default(cuid())
+  orgId       String
+  uploadedBy  String
+  filename    String?
+  contentHash String
+  fromDate    DateTime
+  toDate      DateTime
+  lineCount   Int
+  createdAt   DateTime @default(now())
+
+  lines BankStatementLine[]
+  close ReconciliationClose?
+
+  @@unique([orgId, contentHash])
+  @@index([orgId, createdAt])
+}
+
+model BankStatementLine {
+  id          String    @id @default(cuid())
+  orgId       String
+  statementId String
+  lineNo      Int
+  date        DateTime
+  /// Money in (credits) positive, money out negative; only credits are matched against payments.
+  amount      Decimal   @db.Decimal(14, 2)
+  reference   String    @default("")
+  description String    @default("")
+  /// UNMATCHED | MATCHED | IGNORED
+  state       String    @default("UNMATCHED")
+  paymentId   String?
+  matchKind   String?
+  ignoreReason String?
+  decidedBy   String?
+  decidedAt   DateTime?
+
+  statement BankStatement @relation(fields: [statementId], references: [id], onDelete: Cascade)
+
+  @@unique([statementId, lineNo])
+  @@unique([orgId, paymentId])
+  @@index([orgId, state])
+}
+
+/// Maker-checker close of a reconciled statement: a different person approves, and only with no unmatched line left.
+model ReconciliationClose {
+  id             String    @id @default(cuid())
+  orgId          String
+  statementId    String    @unique
+  preparedBy     String
+  preparedAt     DateTime  @default(now())
+  approvedBy     String?
+  approvedAt     DateTime?
+  matchedCount   Int
+  ignoredCount   Int
+
+  statement BankStatement @relation(fields: [statementId], references: [id], onDelete: Cascade)
+}

@@ -23,6 +23,8 @@ export const PERMISSIONS = [
   "inventory.read", "inventory.manage", "finance.commissions", "expenses.manage", "analytics.read", "reports.deliver", "templates.manage",
   // L-P1-11 central procurement approval, L-P1-13 FHIR export
   "procurement.approve", "fhir.read",
+  // E32 bank reconciliation: prepare (finance) and approve the close (a different person)
+  "finance.reconcile", "finance.reconcile.approve",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -49,7 +51,7 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
   ],
   BRANCH_MANAGER: [
     ...clinicalRead, "orders.create", "orders.cancel", "collection.manage", "billing.read", "billing.invoice", "billing.payment", "billing.cashclose",
-    "billing.pricing", "exports.run", "staff.manage", "audit.read", "catalogue.write", "instruments.manage",
+    "billing.pricing", "exports.run", "staff.manage", "audit.read", "catalogue.write", "instruments.manage", "finance.reconcile.approve",
     "patients.write", "patients.merge", "referrers.read", "referrers.write", "orders.edit", "queue.manage", "appointments.manage", "storage.manage", "manifests.manage",
     "quality.read", "quality.log", "inventory.read", "inventory.manage", "finance.commissions", "expenses.manage", "analytics.read", "reports.deliver", "templates.manage",
   ],
@@ -63,7 +65,7 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
   /** Finance officer: billing, receivables, commissions, expenses, analytics; no clinical entry. */
   FINANCE: [
     "catalogue.read", "patients.read", "orders.read", "reports.read", "dashboard.read", "billing.read", "billing.invoice", "billing.payment", "billing.cashclose", "billing.pricing",
-    "referrers.read", "referrers.write", "finance.commissions", "expenses.manage", "exports.run", "analytics.read", "inventory.read", "procurement.approve",
+    "referrers.read", "referrers.write", "finance.commissions", "expenses.manage", "exports.run", "analytics.read", "inventory.read", "procurement.approve", "finance.reconcile",
   ],
 };
 
