@@ -8,6 +8,9 @@ import type { FlagSnapshot } from "./flag-snapshot";
 import { SAFETY_CONTROL_IDS } from "./safety-controls";
 
 export type FlagContext = flagGate.FlagContext;
+
+/** E06-G1: the control plane writes market codes upper-case and the contract compares them case-insensitively; the shared gate compares exactly, so a lower-case context market would skip an OFF (fail-open). Normalised here until the shared engine does it. */
+const normaliseCtx = (ctx: FlagContext): FlagContext => (ctx.market ? { ...ctx, market: ctx.market.toUpperCase() } : ctx);
 export type FlagDecision = flagGate.FlagDecision;
 
 /**
@@ -103,12 +106,12 @@ export class FeatureFlagsService implements OnModuleInit, OnModuleDestroy {
 
   /** The decision (dependency first, launch lock, expiry, then global, market, org) is @kiorex/engines flagGate.evaluate; Lab supplies the snapshot, the definitions and the safety-control ids. */
   evaluate(key: string, ctx: FlagContext = {}): FlagDecision {
-    return flagGate.evaluate(this.snapshot, FLAG_DEFINITIONS, key, ctx, { safetyKeys: SAFETY_CONTROL_IDS });
+    return flagGate.evaluate(this.snapshot, FLAG_DEFINITIONS, key, normaliseCtx(ctx), { safetyKeys: SAFETY_CONTROL_IDS });
   }
 
   /** Entitlement keys outside the shared catalogue (see ENTITLEMENT_KEYS): same snapshot layers, default ON; the plan default is applied by the caller. Never a safety control (ADR-025). */
   evaluateEntitlement(key: (typeof ENTITLEMENT_KEYS)[number], ctx: FlagContext = {}): FlagDecision {
-    return flagGate.evaluateEntitlement(this.snapshot, ENTITLEMENT_KEYS, key, ctx, { safetyKeys: SAFETY_CONTROL_IDS });
+    return flagGate.evaluateEntitlement(this.snapshot, ENTITLEMENT_KEYS, key, normaliseCtx(ctx), { safetyKeys: SAFETY_CONTROL_IDS });
   }
 
   isEnabled(key: string, ctx: FlagContext = {}): boolean {
