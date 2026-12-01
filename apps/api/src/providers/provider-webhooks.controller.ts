@@ -28,6 +28,7 @@ export class ProviderWebhooksController {
   @Get(":kind")
   handshake(@Param("kind") kindParam: string, @Query() query: Record<string, unknown>) {
     const kind = kindParam.toUpperCase() as ProviderKind;
+    if (!WEBHOOK_KINDS.includes(kind)) throw new NotFoundException(); // an unknown kind answered 500 (found by the E03 sweep)
     const vendor = providerConfig(kind).mode === "real" ? vendorOf(kind) : undefined;
     const challenge = vendor ? VENDOR_WEBHOOKS[vendor].challenge?.(query, process.env.WHATSAPP_VERIFY_TOKEN ?? "") : null;
     if (challenge === null || challenge === undefined) throw new ForbiddenException({ code: "INVALID_VERIFY_TOKEN" });

@@ -1,6 +1,8 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { tenantSweep as ts } from "@kiorex/engines/testkit";
 import { type Lab, type TestApp, bootApp, call, makeLab, makeOrder, releaseOrder } from "./helpers/app";
 import { post } from "./helpers/hmac";
 
@@ -14,7 +16,9 @@ import { post } from "./helpers/hmac";
  *   - any binary 2xx response is served for an A identifier,
  *   - any A row (every table that carries an orgId) changed after B's whole sweep (writes cannot cross tenants),
  *   - an unauthenticated request reaches a route that is not on the pinned public-route list (a new public route forces a review).
- * Route discovery is dynamic (the Express router), so a route added tomorrow is covered without editing this file.
+ * Route discovery is dynamic, so a route added tomorrow is covered without editing this file. The generic sweep (route expansion, leak detector, cross-tenant,
+ * low-privilege and widening sweeps, coverage guard, detector sensitivity) is @kiorex/engines/testkit tenantSweep; this file supplies the Lab fixtures,
+ * the pinned public-route list, the HMAC machine API probes and the positive controls.
  */
 
 interface RouteDef { method: string; path: string }
@@ -64,11 +68,12 @@ describe("E03 tenant isolation sweep: every route, two organisations", () => {
   let idsByTable: Map<string, string[]>;
   let aIds: Set<string>;
   let markers: string[];
-  let aChecksum: Record<string, string>;
   let aClients: { kx: { key: string; secret: string }; clinic: { key: string; secret: string } };
   let bClients: { kx: { key: string; secret: string }; clinic: { key: string; secret: string } };
   let aSourceRef: string;
   let aReportId: string;
+  let cfg: ts.SweepConfig;
+  const binaryServed: string[] = [];
 
   const PATIENT_A = { fullName: "Zqleakmark Alpha", dateOfBirth: "1971-02-03", sex: "F", phone: "+201099900111" };
 
@@ -120,7 +125,9 @@ describe("E03 tenant isolation sweep: every route, two organisations", () => {
     }
     markers = [a.orgId, a.slug, "Zqleakmark", "+201099900", "1099900111"];
     routes = listRoutes(t);
-    aChecksum = await snapshotA();
+    const inventory = ts.buildInventory(idsByTable, [a.orgId, ...a.analytes ? Object.values(a.analytes) : []], [a.labId]);
+    const doc = SwaggerModule.createDocument(t.app, new DocumentBuilder().build());
+    cfg = { routes: ts.routesFromOpenApi(doc as never), inventory, skip: /^\/api\/v1\/(auth|integration\/v1)\b|\/docs/, leaks: ts.makeLeakDetector(markers, inventory) };
   });
   after(async () => t.close());
 
@@ -152,6 +159,15 @@ describe("E03 tenant isolation sweep: every route, two organisations", () => {
     if (requestedId && bodyText.includes(requestedId)) return `2xx body echoes the A id ${requestedId}`;
     return null;
   }
+
+
+  /** A kit Caller bound to one actor's bearer token; binary 2xx answers for an A identifier are recorded (the kit's leak detector reads bodies only). */
+  const as = (token: string): ts.Caller => async (method, url, opts) => {
+    const res = await call(t, method.toUpperCase(), url.replace(/^\/api\/v1/, ""), { token, headers: opts?.headers, body: method === "get" || method === "delete" ? undefined : (opts?.body ?? {}) });
+    if (res.status >= 200 && res.status < 300 && !isText(res.headers) && res.raw.length > 0 && [...aIds].some((i) => url.includes(i))) binaryServed.push(`${method.toUpperCase()} ${url}`);
+    return { status: res.status, body: isText(res.headers) ? (res.headers.get("content-type")?.includes("json") ? res.body : res.raw.toString("utf8")) : "" };
+  };
+  const anonymous: ts.Caller = async (method, url) => { const res = await call(t, method.toUpperCase(), url.replace(/^\/api\/v1/, ""), { body: method === "get" || method === "delete" ? undefined : {} }); return { status: res.status, body: res.status < 300 && isText(res.headers) ? res.raw.toString("utf8") : "" }; };
 
   it("discovers the full route table", () => {
     assert.ok(routes.length > 500, `routes found: ${routes.length}`);
@@ -197,33 +213,28 @@ describe("E03 tenant isolation sweep: every route, two organisations", () => {
     } finally { if (prev === undefined) delete process.env.AUTH_MODE; else process.env.AUTH_MODE = prev; }
   });
 
-  it("organisation B sweeps every route with A's identifiers: no A data in any response", async () => {
-    const bad: string[] = [];
-    let n = 0;
-    for (const r of routes) {
-      const key = `${r.method} ${r.path}`;
-      if (SKIP_ROUTES.has(key) || stripPrefix(r.path) === "/auth/dev/orgs") continue;
-      if (stripPrefix(r.path).startsWith("/integration/v1")) continue; // machine API swept below with HMAC
-      const hasParam = /:/.test(r.path);
-      const write = ["POST", "PUT", "PATCH", "DELETE"].includes(r.method);
-      const cands = hasParam ? candidatesFor(r) : [""];
-      for (const id of cands) {
-        const path = hasParam ? fill(r.path, id) : stripPrefix(r.path);
-        const res = await call(t, r.method, path, { token: b.tokens.OWNER, body: write && r.method !== "DELETE" ? {} : undefined });
-        n++;
-        const why = leaks(res.status, isText(res.headers) ? res.raw.toString("utf8") : "", res.headers, res.raw.length, hasParam ? id : undefined);
-        if (why) bad.push(`${r.method} ${path} -> ${res.status}: ${why}`);
-      }
-    }
-    assert.ok(n > 1000, `requests issued: ${n}`);
-    assert.deepEqual(bad, []);
+  it("coverage: the sweep reaches every route class and the detector sees A's own data (a green sweep is not vacuous)", async () => {
+    console.log("E03 sweep classes", JSON.stringify(ts.assertCoverage(cfg, { routes: 400, exportOrPrint: 5, byId: 100, list: 40, tables: 10, ids: 40 })));
+    const seen = await ts.detectorSeesOwnData(cfg, as(a.tokens.OWNER));
+    assert.ok(seen >= 5, `the detector found A's own data on only ${seen} routes`);
   });
 
-  it("organisation B's sweep did not change any row of organisation A (writes cannot cross tenants)", async () => {
-    const after = await snapshotA();
-    const changed = Object.keys(after).filter((k) => after[k] !== aChecksum[k]);
-    // tables that legitimately move without B acting on them (background jobs of A itself) are not expected in this short window
-    assert.deepEqual(changed, []);
+  it("organisation B (owner, every permission) sweeps every route with A's identifiers: no A data, no 500, no binary served", async () => {
+    await ts.assertUnchanged(snapshotA, async () => {
+      const r = await ts.crossTenantSweep(cfg, as(b.tokens.OWNER));
+      console.log(`E03 sweep issued ${r.calls} cross-tenant requests`);
+      assert.ok(r.calls > 1000, `requests issued: ${r.calls}`);
+      assert.deepEqual(r.failures, [], r.failures.join("\n"));
+      assert.deepEqual(binaryServed, [], "binary responses served for an A identifier");
+    }, "a row of organisation A changed during B's sweep (writes crossed tenants)");
+  });
+
+  it("lower-privilege roles of B are equally blind to A, and tenant ids in query or header never switch tenant", async () => {
+    const who = (["RECEPTION", "TECHNOLOGIST", "FINANCE", "AUTHORIZED_SIGNATORY"] as const).map((r) => ({ name: r, call: as(b.tokens[r]) }));
+    const low = await ts.lowPrivilegeSweep(cfg, who);
+    assert.deepEqual(low, [], low.join("\n"));
+    const wide = await ts.wideningSweep(cfg, as(b.tokens.OWNER), `orgId=${a.orgId}&tenantId=${a.orgId}&labId=${a.labId}`, { "x-org-id": a.orgId, "x-tenant-id": a.orgId });
+    assert.deepEqual(wide, [], wide.join("\n"));
   });
 
   it("machine API: B's HMAC clients cannot read or cancel A's orders, custody or report PDFs", async () => {
