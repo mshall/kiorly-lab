@@ -1,4 +1,5 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac } from 'node:crypto';
+import { providers } from '@kiorex/engines';
 
 /**
  * Meta WhatsApp Business Cloud API (Graph API). Pure wire-format helpers, no I/O.
@@ -25,14 +26,13 @@ export function parseMetaSend(json: any): { providerRef: string } {
   return { providerRef: id };
 }
 
-const eq = (a: string, b: string) => { const x = Buffer.from(a); const y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
 const h = (headers: Record<string, unknown>, n: string) => { const v = headers[n]; return Array.isArray(v) ? String(v[0] ?? '') : String(v ?? ''); };
 
 export function verifyMetaSignature(appSecret: string, rawBody: string, headers: Record<string, unknown>): boolean {
   if (!appSecret) return false;
   const sig = h(headers, 'x-hub-signature-256');
   if (!sig.startsWith('sha256=')) return false;
-  return eq(sig, `sha256=${createHmac('sha256', appSecret).update(rawBody, 'utf8').digest('hex')}`);
+  return providers.verifySignature({ scheme: 'hmac-sha256-prefixed', secret: appSecret, signed: rawBody, received: sig });
 }
 export const signMetaBody = (appSecret: string, rawBody: string) => `sha256=${createHmac('sha256', appSecret).update(rawBody, 'utf8').digest('hex')}`;
 

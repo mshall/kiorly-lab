@@ -1,4 +1,6 @@
-import { signV4, awsRegionFromHost } from './sigv4';
+import { providers } from '@kiorex/engines';
+
+const { signV4, awsRegionFromHost } = providers.sigv4;
 
 /**
  * Amazon SES v2 over HTTPS (SigV4, no SDK).  EMAIL_API_URL=https://email.<region>.amazonaws.com
