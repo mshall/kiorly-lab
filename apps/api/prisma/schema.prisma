@@ -2776,7 +2776,10 @@ model Refund {
   reason    String?
   createdBy String
   createdAt DateTime @default(now())
+  /// E31: optional client Idempotency-Key; a replay returns the original refund instead of refunding again.
+  idempotencyKey String?
 
+  @@unique([orgId, idempotencyKey])
   @@index([orgId, createdAt])
   @@index([paymentId])
 }

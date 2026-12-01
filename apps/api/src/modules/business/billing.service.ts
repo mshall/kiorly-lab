@@ -112,6 +112,8 @@ export class BillingService {
    */
   async invoiceOrder(u: AuthUser, orderId: string, opts: InvoiceOptions = {}) {
     return this.prisma.$transaction(async (tx) => {
+      // E31: serialise invoicing of one order, so parallel requests cannot each pass the "already invoiced" check
+      await tx.$queryRaw`SELECT id FROM "LabOrder" WHERE id = ${orderId} AND "orgId" = ${u.orgId} FOR UPDATE`;
       const order = await tx.labOrder.findFirst({ where: { id: orderId, orgId: u.orgId }, include: { b2bAccount: true, items: { where: { status: { not: "CANCELLED" } }, include: { test: true } } } });
       if (!order) throw new NotFoundException({ code: "ORDER_NOT_FOUND" });
       if (await tx.invoice.findFirst({ where: { orderId, status: { not: "VOID" } } })) throw new ConflictException({ code: "INVOICE_EXISTS" });
@@ -185,6 +187,7 @@ export class BillingService {
 
   async voidInvoice(u: AuthUser, id: string, reason: string) {
     return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Invoice" WHERE id = ${id} AND "orgId" = ${u.orgId} FOR UPDATE`; // E31: void and pay on one invoice are serialised
       const inv = await tx.invoice.findFirst({ where: { id, orgId: u.orgId } });
       if (!inv) throw new NotFoundException({ code: "INVOICE_NOT_FOUND" });
       if (inv.status === "VOID") return this.getInvoiceIn(tx, u.orgId, id);
@@ -235,7 +238,10 @@ export class BillingService {
     }
     try {
       return await this.prisma.$transaction(async (tx) => {
+        // E31: lock the invoice row so parallel payments (different keys) are serialised and cannot jointly overpay or lose an update of paidTotal
+        await tx.$queryRaw`SELECT id FROM "Invoice" WHERE id = ${invoiceId} AND "orgId" = ${u.orgId} FOR UPDATE`;
         const fresh = await tx.invoice.findUniqueOrThrow({ where: { id: invoiceId } });
+        if (fresh.status === "VOID" || fresh.status === "DRAFT") throw new ConflictException({ code: "INVOICE_NOT_PAYABLE", status: fresh.status });
         const sh = await this.shares(tx, fresh);
         if (amount > (payer === "PAYER" ? sh.payerOutstanding : sh.patientOutstanding)) throw new UnprocessableEntityException({ code: "OVERPAYMENT" });
         const p = await tx.payment.create({ data: { orgId: u.orgId, labId: inv.labId, invoiceId, method: b.method, status: "SUCCEEDED", amount, idempotencyKey: idemKey, pspRef, receivedBy: u.staffId, payer, reference: b.reference } });
@@ -265,10 +271,21 @@ export class BillingService {
   }
 
   /** Full refund (legacy endpoint): refunds whatever is left of the payment. */
-  async refund(u: AuthUser, paymentId: string, b: { amount?: number; reason?: string } = {}) {
+  async refund(u: AuthUser, paymentId: string, b: { amount?: number; reason?: string } = {}, idemKey?: string) {
     return this.prisma.$transaction(async (tx) => {
+      // E31: lock the invoice (same order as pay and void) and re-read, so parallel refunds cannot jointly refund more than was paid
+      const head = await tx.payment.findFirst({ where: { id: paymentId, orgId: u.orgId }, select: { invoiceId: true } });
+      if (!head) throw new NotFoundException({ code: "PAYMENT_NOT_FOUND" });
+      await tx.$queryRaw`SELECT id FROM "Invoice" WHERE id = ${head.invoiceId} AND "orgId" = ${u.orgId} FOR UPDATE`;
       const p = await tx.payment.findFirst({ where: { id: paymentId, orgId: u.orgId }, include: { invoice: true } });
       if (!p) throw new NotFoundException({ code: "PAYMENT_NOT_FOUND" });
+      if (idemKey) {
+        const prior = await tx.refund.findUnique({ where: { orgId_idempotencyKey: { orgId: u.orgId, idempotencyKey: idemKey } } });
+        if (prior) {
+          if (prior.paymentId !== p.id || (b.amount != null && round2(b.amount) !== D(prior.amount))) throw new ConflictException({ code: "IDEMPOTENCY_KEY_REUSED" });
+          return { id: p.id, status: p.status, refunded: D(prior.amount), refundedTotal: D(p.refundedAmount), refundId: prior.id, replayed: true };
+        }
+      }
       if (p.status !== "SUCCEEDED") throw new ConflictException({ code: "PAYMENT_NOT_REFUNDABLE", status: p.status });
       const left = round2(D(p.amount) - D(p.refundedAmount));
       const amount = round2(b.amount ?? left);
@@ -279,7 +296,7 @@ export class BillingService {
       await tx.payment.update({ where: { id: p.id }, data: { refundedAmount: refunded, status: full ? "REFUNDED" : "SUCCEEDED" } });
       const paid = round2(D(p.invoice.paidTotal) - amount);
       await tx.invoice.update({ where: { id: p.invoiceId }, data: { paidTotal: paid, status: paid <= 0 ? "ISSUED" : "PARTIALLY_PAID" } });
-      const r = await tx.refund.create({ data: { orgId: u.orgId, labId: p.labId, paymentId: p.id, invoiceId: p.invoiceId, amount, reason: b.reason, createdBy: u.staffId } });
+      const r = await tx.refund.create({ data: { orgId: u.orgId, labId: p.labId, paymentId: p.id, invoiceId: p.invoiceId, amount, reason: b.reason, createdBy: u.staffId, idempotencyKey: idemKey ?? null } });
       await this.ledger.post({ orgId: u.orgId, refType: "PaymentRefund", refId: r.id, debit: "RECEIVABLES", credit: cashAccount(p.method), amount, currency: p.invoice.currency, memo: `refund ${p.invoice.number}` }, tx);
       await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "payment.refund", entityType: "Payment", entityId: p.id, meta: { amount, full, reasonProvided: Boolean(b.reason) } }, tx);
       return { id: p.id, status: full ? "REFUNDED" : "SUCCEEDED", refunded: amount, refundedTotal: refunded, refundId: r.id };
