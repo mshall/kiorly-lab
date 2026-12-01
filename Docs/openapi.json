@@ -24503,6 +24503,130 @@
         ]
       }
     },
+    "/api/v1/ops/providers": {
+      "get": {
+        "operationId": "ProviderPortsController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/reconciliation/feed/pull": {
+      "post": {
+        "operationId": "ProviderPortsController_pull",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accountRef": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:#-]{1,64}$"
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "import": {
+                    "type": "boolean"
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "accountRef",
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/analyzers/port/parse": {
+      "post": {
+        "operationId": "ProviderPortsController_parse",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "raw": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 200000
+                  },
+                  "protocol": {
+                    "type": "string",
+                    "enum": [
+                      "hl7",
+                      "astm"
+                    ]
+                  }
+                },
+                "required": [
+                  "raw",
+                  "protocol"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ops"
+        ]
+      }
+    },
     "/api/v1/config/keys": {
       "get": {
         "operationId": "ConfigController_keys",

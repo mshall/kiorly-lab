@@ -13,7 +13,9 @@
  * The only per-vendor code lives in `mapping/<kind>.mapping.ts`.
  */
 import { derivedWebhookSecret, vendorApiUrl, vendorOf, vendorProblems } from "./vendor-kit";
-import { pushProblems } from "./vendors/push";
+import { providers } from "@kiorex/engines";
+
+const { pushProblems } = providers.pushSender;
 
 export type ProviderKind = "SMS" | "EMAIL" | "WHATSAPP" | "PAYMENT" | "PUSH" | "STORAGE";
 export type ProviderMode = "mock" | "real";

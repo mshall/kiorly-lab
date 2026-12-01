@@ -1,6 +1,11 @@
 import { ProviderError, providerRequest, type FetchLike } from "./http";
 import { providerConfig } from "./provider-env";
-import { PushSender, pushConfigFromEnv, pushProblems } from "./vendors/push";
+import { providers } from "@kiorex/engines";
+
+/** Push delivery (FCM v1, Expo, APNs) is the shared @kiorex/engines providers.pushSender; Lab owns the env mapping, the FetchLike adapter and its extra data keys. */
+const { PushSender, pushConfigFromEnv, pushProblems } = providers.pushSender;
+/** Lab's staff app reads these routing keys from the push data besides the engine's closed list (alertKey opens a critical alert; pushId marks the inbox row read). Values still pass the engine's SAFE_VALUE check. */
+export const LAB_PUSH_DATA_KEYS = ["alertKey", "relatedType", "relatedId", "pushId"] as const;
 
 export interface PushMessage { to: string; title: string; body: string; data?: Record<string, unknown>; channelId?: string }
 
@@ -27,7 +32,7 @@ export async function sendPush(msgs: PushMessage[], env: Record<string, string |
     return { accepted: tickets.length ? tickets.filter((t) => t?.status !== "error").length : msgs.length, invalid: [] };
   }
   if (pushProblems(env).length) throw new ProviderError("NOT_CONFIGURED", "push credentials are not set (PUSH_FCM_SERVICE_ACCOUNT_JSON and/or PUSH_EXPO_ENABLED, or PUSH_API_URL)");
-  const sender = new PushSender(pushConfigFromEnv(env), fetchImpl ? asResponseFetch(fetchImpl) : fetch);
+  const sender = new PushSender({ ...pushConfigFromEnv(env), extraDataKeys: LAB_PUSH_DATA_KEYS }, fetchImpl ? asResponseFetch(fetchImpl) : fetch);
   let accepted = 0; const invalid: string[] = []; let lastError: string | undefined;
   for (const m of msgs) {
     const r = await sender.send({ token: m.to, title: m.title, body: m.body, data: m.data, channelId: m.channelId });
