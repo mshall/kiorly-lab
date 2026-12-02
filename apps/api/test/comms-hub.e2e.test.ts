@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { verifyKiorlyRequest } from "@kiorex/contracts";
+import { checkTemplateVariables, templateKeyFor, verifyKiorlyRequest } from "@kiorex/contracts";
+import { MessagingAdapter } from "../src/adapters/messaging.adapter";
 import { MobilePushService } from "../src/adapters/mobile-push.adapter";
 import { CommsHubService } from "../src/comms-hub/comms-hub.service";
 import { OnCallService } from "../src/modules/critical/on-call.service";
@@ -91,6 +92,10 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
     const r = (await rows({ idempotencyKey: a.id }))[0]!;
     const body = r.request as any;
     assert.equal(body.purpose, "RESULT_READY"); assert.equal(body.templateKey, "lab.result_ready"); assert.equal(body.consent.basis, "TRANSACTIONAL");
+    const tenant = await t.prisma.tenant.findUniqueOrThrow({ where: { id: lab.orgId } });
+    assert.deepEqual(body.variables, { org: tenant.name }, "catalogue variables only (contracts 1.33.0)");
+    assert.equal(checkTemplateVariables(body.templateKey, body.purpose, body.variables), null, "what the hub itself checks");
+    assert.deepEqual([body.deepLink.kind, body.deepLink.ref], ["REPORT", a.relatedId], "internal ids travel in deepLink.ref");
     assert.ok(!("text" in body) && !("body" in body) && !("attemptRef" in body));
     assert.ok(!/Hub Primary Synthetic|GLU|85/.test(JSON.stringify(body.variables ?? {})), "no name, test or value in variables");
     assert.equal(body.recipient.phone, "+201000006603"); assert.match(body.recipient.ref, /^nr_/);
@@ -158,7 +163,9 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
     const r = (await rows({ idempotencyKey: `push.${row.id}` }))[0]!;
     assert.ok(r, "hub request queued");
     const body = r.request as any;
-    assert.deepEqual([body.purpose, body.recipient.kind, body.recipient.push[0].deviceRef], ["SAFETY_ALERT", "STAFF", dev.id]);
+    assert.deepEqual([body.purpose, body.templateKey, body.recipient.kind, body.recipient.push[0].deviceRef], ["SAFETY_ALERT", "lab.safety_alert", "STAFF", dev.id]);
+    assert.deepEqual(Object.keys(body.variables), ["org"]); assert.deepEqual(body.deepLink, { kind: "ALERT", ref: row.id });
+    assert.ok(!JSON.stringify(body).includes("ORD-SYN-1"), "the order number is not a catalogue variable and is not sent");
   });
 
   it("retention: 7 days after a row is final, request.recipient and request.variables are cleared; pending and recent rows keep them", async () => {
@@ -178,6 +185,29 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
     for (const r of [recent, pending]) assert.equal(((await t.prisma.commsOutbox.findUniqueOrThrow({ where: { id: r.id } })).request as any).recipient.phone, "+201000006699");
     assert.equal(await hub().purgeFinalRecipients(), 0, "idempotent: nothing left to clear");
     assert.ok(await t.prisma.auditLog.findFirst({ where: { action: "comms.retention_purge" } }));
+  });
+
+  it("template catalogue (contracts 1.33.0): every Lab purpose maps to the ONE catalogue key and passes the hub's variable check; the old per-purpose and push keys were unknown to the hub", () => {
+    const purposes = ["REPORT_EXPORT", "CONVERSATION", "CRITICAL_ALERT", "CRITICAL_ESCALATION", "RESULT_READY", "REPORT_CORRECTED", "COLLECTION_REMINDER", "RECOLLECTION", "REPORT_OTP", "SLA_ALERT", "SAFETY_ALERT"] as const;
+    const keys = new Set<string>();
+    for (const p of purposes) {
+      const req = CommsHubService.toRequest({ orgId: "org_x", orgName: "Synthetic Lab", idempotencyKey: `cat.${p}.0001`, purpose: p as never, channel: "WHATSAPP", recipientRef: "+201000006690", recipientKind: "PATIENT", deepLink: { kind: "NONE" } });
+      if (p === "CONVERSATION") { assert.equal(req, null, "ops-registered CONVERSATIONAL_REPLY has no catalogue template: stays on the existing sender"); continue; }
+      assert.ok(req, p);
+      assert.equal(req!.templateKey, templateKeyFor("kiorly-lab", req!.purpose), p);
+      assert.equal(checkTemplateVariables(req!.templateKey, req!.purpose, req!.variables), null, p);
+      keys.add(req!.templateKey);
+    }
+    assert.deepEqual([...keys].sort(), ["lab.account_security", "lab.order_update", "lab.report_delivery", "lab.result_ready", "lab.safety_alert", "lab.staff_alert"]);
+    for (const old of ["lab.critical_alert", "lab.report_corrected", "lab.push_critical_alert", "lab.sla_alert"]) assert.equal(checkTemplateVariables(old, "SAFETY_ALERT", { org: "x" })?.code, "TEMPLATE_UNKNOWN", old);
+  });
+
+  it("primary: a conversation reply (no catalogue template) still goes through the existing sender", async () => {
+    flagsOn(); await setMode("primary");
+    const r = await t.app.get(MessagingAdapter).send({ orgId: lab.orgId, channel: "WHATSAPP", purpose: "CONVERSATION", recipientRef: "+201000006691", templateId: "TODO_NEEDS_HUMAN_CONVERSATION", params: { orderNumber: "ORD-SYN-2" } });
+    const a = await t.prisma.notificationAttempt.findUniqueOrThrow({ where: { id: r.id } });
+    assert.match(a.providerMessageId ?? "", /^mock_/);
+    assert.equal((await rows({ attemptRef: r.id })).length, 0);
   });
 
   it("a standalone lab never uses the hub even with the flag on", async () => {

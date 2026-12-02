@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import { commsClient } from "@kiorex/engines";
+import { checkTemplateVariables, templateKeyFor, templateOfKey } from "@kiorex/contracts";
 import type { NotificationChannel, NotificationPurpose, Prisma } from "../generated/prisma/client";
 import { appConfig } from "../config/app-config";
 import type { Db } from "../common/db";
@@ -11,6 +12,8 @@ import { PrismaService } from "../prisma/prisma.service";
 type Row = commsClient.CommsOutboxRow;
 type Req = commsClient.CommsRequest;
 export type HubMode = "off" | "shadow" | "primary";
+export type DeepLinkKind = "NONE" | "APPOINTMENT" | "RESULT" | "REPORT" | "ORDER" | "PRESCRIPTION" | "INVOICE" | "ALERT" | "CONVERSATION" | "ACCOUNT";
+export const LAB_PRODUCT = "kiorly-lab";
 export const HUB_FLAG = "lab.comms_via_hub";
 export const HUB_MODE_KEY = "comms_hub.mode";
 /** Lab notification purpose -> hub purpose (ADR-101 part D). Critical values are SAFETY_ALERT; nothing here carries a value or a test name. */
@@ -153,20 +156,46 @@ export class CommsHubService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** Builds the contract request for one notification. Variables pass through the adapter's no-values check first; at most 20, 200 characters each. */
-  static toRequest(i: { orgId: string; idempotencyKey: string; purpose: NotificationPurpose; templateId: string; channel: NotificationChannel; recipientRef: string; recipientKind: "PATIENT" | "STAFF" | "DOCTOR"; params?: Record<string, string | number>; push?: { deviceRef: string; token: string; platform: string }[]; attemptRef?: string; dryRun?: boolean; market?: string }): Req & { attemptRef?: string } {
+  /**
+   * Builds the contract request for one notification (contracts 1.33.0 template catalogue). The key is the ONE catalogue template for the purpose
+   * (`templateKeyFor("kiorly-lab", purpose)`, e.g. lab.result_ready); the only variable is the organisation's public name (`org`, where the template declares it); internal ids (report,
+   * alert, order, inbox row) travel in `deepLink.ref`, never as variables. Checked with `checkTemplateVariables` (the hub's own rules) before it is queued.
+   * Returns null when the purpose has no catalogue template (CONVERSATIONAL_REPLY is ops-registered): that notification stays on the existing sender.
+   */
+  static toRequest(i: { orgId: string; orgName: string; idempotencyKey: string; purpose: NotificationPurpose; channel: NotificationChannel; recipientRef: string; recipientKind: "PATIENT" | "STAFF" | "DOCTOR"; locale?: unknown; deepLink?: { kind: DeepLinkKind; ref?: string }; push?: { deviceRef: string; token: string; platform: string }[]; attemptRef?: string; dryRun?: boolean; market?: string }): (Req & { attemptRef?: string }) | null {
     const purpose = HUB_PURPOSE[i.purpose] ?? "STAFF_ALERT";
-    const params = Object.entries(i.params ?? {}).filter(([k]) => k !== "locale").slice(0, 20).map(([k, v]) => [k, typeof v === "string" ? v.slice(0, 200) : v] as const);
+    const templateKey = templateKeyFor(LAB_PRODUCT, purpose);
+    if (!templateKey) return null;
+    // only what the template declares: `org` where the catalogue has it (ACCOUNT_SECURITY declares only an optional `at`, which the Lab does not send)
+    const declared = (templateOfKey(templateKey)?.variables ?? {}) as Record<string, string>;
+    const variables: Record<string, string> = "org" in declared ? { org: i.orgName.slice(0, 120) } : {};
+    const problem = checkTemplateVariables(templateKey, purpose, variables);
+    if (problem) throw new Error(`COMMS_${problem.code}:${problem.paths.join(",")}`);
     const ch = HUB_CHANNEL[i.channel];
     const recipient: Req["recipient"] = { ref: i.recipientKind === "STAFF" ? i.recipientRef : `nr_${i.attemptRef ?? i.idempotencyKey}`, kind: i.recipientKind };
     if (i.channel === "EMAIL") recipient.email = i.recipientRef;
     else if (i.channel === "SMS" || i.channel === "WHATSAPP") recipient.phone = i.recipientRef;
     if (i.push?.length) recipient.push = i.push.map((p) => ({ ...p, app: "kiorly" }));
     return {
-      idempotencyKey: i.idempotencyKey, orgId: i.orgId, ...(i.market ? { market: i.market } : {}), purpose, templateKey: `lab.${i.purpose.toLowerCase()}`,
-      locale: i.params?.locale === "ar" ? "ar" : "en", recipient, ...(params.length ? { variables: Object.fromEntries(params) } : {}),
+      idempotencyKey: i.idempotencyKey, orgId: i.orgId, ...(i.market ? { market: i.market } : {}), purpose, templateKey,
+      locale: i.locale === "ar" ? "ar" : "en", recipient, ...(Object.keys(variables).length ? { variables } : {}),
       consent: { basis: CONSENT_BASIS[purpose] ?? "TRANSACTIONAL" }, ...(ch ? { channels: [ch] } : {}), correlationId: i.attemptRef ?? i.idempotencyKey,
+      ...(i.deepLink ? { deepLink: i.deepLink.ref ? { kind: i.deepLink.kind, ref: i.deepLink.ref.slice(0, 128) } : { kind: i.deepLink.kind } } : {}),
       ...(i.dryRun ? { dryRun: true } : {}), ...(i.attemptRef ? { attemptRef: i.attemptRef } : {}),
     };
+  }
+
+  /** True when the purpose has a catalogue template for the Lab (otherwise it stays on the existing sender). */
+  static hasTemplate(purpose: NotificationPurpose): boolean { return Boolean(templateKeyFor(LAB_PRODUCT, HUB_PURPOSE[purpose] ?? "STAFF_ALERT")); }
+
+  /** deepLink.kind for a notification's related record (contract enum). */
+  static deepLinkKind(relatedType?: string | null): DeepLinkKind {
+    return relatedType === "ReportVersion" ? "REPORT" : relatedType === "CriticalAlert" ? "ALERT" : relatedType === "LabOrder" ? "ORDER" : relatedType === "Invoice" ? "INVOICE" : relatedType === "Conversation" ? "CONVERSATION" : "NONE";
+  }
+
+  /** Public name of the organisation (the catalogue's `org` variable). */
+  async orgName(orgId: string, db: Db = this.prisma): Promise<string> {
+    return (await db.tenant.findUnique({ where: { id: orgId }, select: { name: true } }))?.name ?? "Kiorly Lab";
   }
 
   /** Queues one request inside the caller's transaction. Writes a row; never calls the network. */

@@ -78,9 +78,11 @@ export class MobilePushService {
       const devices = await db.mobileDevice.findMany({ where: { orgId: input.orgId, staffId: input.staffId, status: "ACTIVE", pushToken: { not: null } }, select: { id: true, pushToken: true, platform: true } });
       const push = devices.filter((d) => d.pushToken && !d.pushToken.startsWith("mock-")).map((d) => ({ deviceRef: d.id, token: d.pushToken!, platform: d.platform }));
       const purpose = (input.templateId in { CRITICAL_ALERT: 1, CRITICAL_ESCALATION: 1, SAFETY_ALERT: 1 } ? input.templateId : "SLA_ALERT") as NotificationPurpose;
-      const req = CommsHubService.toRequest({ orgId: input.orgId, idempotencyKey: hubMode === "primary" ? `push.${row.id}` : `shadow.push.${row.id}`, purpose, templateId: input.templateId, channel: "PUSH", recipientRef: input.staffId, recipientKind: "STAFF", params, push, ...(hubMode === "shadow" ? { dryRun: true } : {}) });
-      req.templateKey = `lab.push_${input.templateId.toLowerCase()}`;
-      if (push.length) {
+      let req: ReturnType<typeof CommsHubService.toRequest> = null;
+      try {
+        req = CommsHubService.toRequest({ orgId: input.orgId, orgName: await this.hub!.orgName(input.orgId, db), idempotencyKey: hubMode === "primary" ? `push.${row.id}` : `shadow.push.${row.id}`, purpose, channel: "PUSH", recipientRef: input.staffId, recipientKind: "STAFF", deepLink: { kind: "ALERT", ref: row.id }, push, ...(hubMode === "shadow" ? { dryRun: true } : {}) });
+      } catch (e) { this.log.warn(`hub push request not built: ${(e as Error).message}`); }
+      if (req && push.length) {
         try { await this.hub!.enqueue(req, db); } catch (e) { this.log.warn(`hub push request not queued: ${(e as Error).message}`); }
       }
       if (hubMode === "primary") return row; // the local inbox row stands; no second device delivery
