@@ -31,6 +31,11 @@ export class OutboxDispatcher implements OnModuleInit, OnModuleDestroy {
     let sent = 0;
     let failed = 0;
     for (const r of rows) {
+      // E39-G1: claim with a lease so parallel dispatchers (two instances, overlapping sweeps) cannot deliver the same event; a crash lets the lease expire. OUTBOX_CLAIM_LEASE=off restores the old behaviour.
+      if ((process.env.OUTBOX_CLAIM_LEASE ?? "").trim().toLowerCase() !== "off") {
+        const claim = await this.prisma.outboxEvent.updateMany({ where: { id: r.id, status: "PENDING", nextAttemptAt: { lte: now } }, data: { nextAttemptAt: new Date(now.getTime() + 120_000) } });
+        if (claim.count === 0) continue;
+      }
       const res = await this.transport.deliver({ orgId: r.orgId, body: JSON.stringify(r.payload), eventId: r.id, eventType: r.type });
       if (res.ok) {
         await this.prisma.outboxEvent.update({ where: { id: r.id }, data: { status: "SENT", sentAt: new Date(), attempts: { increment: 1 }, lastError: null } });
