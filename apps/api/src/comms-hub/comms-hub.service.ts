@@ -85,6 +85,7 @@ export class CommsHubService implements OnModuleInit, OnModuleDestroy {
   private dispatcher: commsClient.CommsDispatcher | null = null;
   private client: commsClient.CommsClient | null = null;
   private timer?: NodeJS.Timeout;
+  private purgeTimer?: NodeJS.Timeout;
   /** Test seam: the HTTP function the client uses (default: fetch with a timeout). */
   static http?: commsClient.CommsHttp;
 
@@ -100,9 +101,29 @@ export class CommsHubService implements OnModuleInit, OnModuleDestroy {
     if (appConfig.timersEnabled()) {
       this.timer = setInterval(() => void this.tick().catch((e) => this.log.warn(`comms tick failed: ${(e as Error).message}`)), 5_000);
       this.timer.unref();
+      this.purgeTimer = setInterval(() => void this.purgeFinalRecipients().catch((e) => this.log.warn(`comms retention purge failed: ${(e as Error).message}`)), 6 * 3_600_000);
+      this.purgeTimer.unref();
     }
   }
-  onModuleDestroy() { if (this.timer) clearInterval(this.timer); }
+  onModuleDestroy() { if (this.timer) clearInterval(this.timer); if (this.purgeTimer) clearInterval(this.purgeTimer); }
+
+  /**
+   * ADR-101 retention: 7 days after a row reached a final state (SENT, FAILED, EXPIRED; `updatedAt` is the time of that last change), the contact points and
+   * variables are cleared from the stored request (`recipient` and `variables` set to null). The rest of the row (purpose, template key, ids, outcome) stays for
+   * audit. Idempotent; one audit row per organisation and run. Returns the number of rows cleared.
+   */
+  async purgeFinalRecipients(now = new Date(), olderThanDays = 7): Promise<number> {
+    const cutoff = new Date(now.getTime() - olderThanDays * 86_400_000);
+    const rows = await this.prisma.$queryRaw<{ orgId: string }[]>`
+      UPDATE "CommsOutbox" SET request = jsonb_set(jsonb_set(request, '{recipient}', 'null'::jsonb), '{variables}', 'null'::jsonb)
+      WHERE state IN ('SENT', 'FAILED', 'EXPIRED') AND "updatedAt" < ${cutoff}
+        AND (COALESCE(request->'recipient', 'null'::jsonb) <> 'null'::jsonb OR COALESCE(request->'variables', 'null'::jsonb) <> 'null'::jsonb)
+      RETURNING "orgId"`;
+    const perOrg = new Map<string, number>();
+    for (const r of rows) perOrg.set(r.orgId, (perOrg.get(r.orgId) ?? 0) + 1);
+    for (const [orgId, count] of perOrg) await this.audit.record({ orgId, actorId: null, action: "comms.retention_purge", entityType: "CommsOutbox", entityId: orgId, meta: { rows: count, olderThanDays } });
+    return rows.length;
+  }
 
   static configured(env = process.env): boolean { return Boolean(env.KIOREX_COMMS_URL && (env.KIOREX_COMMS_PRODUCT_KEY || env.KIOREX_PRODUCT_KEY) && env.KIOREX_COMMS_REQUEST_SECRET); }
   static callbackSecrets(env = process.env): string[] { return (env.KIOREX_COMMS_CALLBACK_SECRETS ?? "").split(",").map((s) => s.trim()).filter(Boolean); }

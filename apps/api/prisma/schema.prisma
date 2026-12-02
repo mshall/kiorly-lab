@@ -4672,7 +4672,7 @@ model CommsOutbox {
   orgId           String
   idempotencyKey  String
   purpose         String
-  /// CommunicationRequest body (no rendered text). recipient and variables are purged 7 days after a final state (retention job: not built yet, see README).
+  /// CommunicationRequest body (no rendered text). recipient and variables are cleared 7 days after a final state (CommsHubService.purgeFinalRecipients).
   request         Json
   /// PENDING | SENT | FAILED | EXPIRED
   state           String   @default("PENDING")

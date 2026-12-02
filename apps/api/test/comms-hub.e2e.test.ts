@@ -161,6 +161,25 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
     assert.deepEqual([body.purpose, body.recipient.kind, body.recipient.push[0].deviceRef], ["SAFETY_ALERT", "STAFF", dev.id]);
   });
 
+  it("retention: 7 days after a row is final, request.recipient and request.variables are cleared; pending and recent rows keep them", async () => {
+    const mk = (key: string, state: string, ageDays: number) => t.prisma.commsOutbox.create({ data: { id: randomUUID(), orgId: lab.orgId, idempotencyKey: key, purpose: "RESULT_READY", state, expiresAt: new Date(Date.now() + 86_400_000), request: { idempotencyKey: key, orgId: lab.orgId, purpose: "RESULT_READY", templateKey: "lab.result_ready", recipient: { ref: "nr_x", kind: "PATIENT", phone: "+201000006699" }, variables: { orderNumber: "ORD-SYN-9" }, consent: { basis: "TRANSACTIONAL" } }, updatedAt: new Date(Date.now() - ageDays * 86_400_000) } });
+    const p = Date.now().toString(36);
+    const old = await Promise.all(["SENT", "FAILED", "EXPIRED"].map((s) => mk(`ret.${p}.${s}`, s, 8)));
+    const recent = await mk(`ret.${p}.recent`, "SENT", 6);
+    const pending = await mk(`ret.${p}.pending`, "PENDING", 30);
+    const n = await hub().purgeFinalRecipients();
+    assert.ok(n >= 3, `purged ${n}`);
+    for (const r of old) {
+      const req = (await t.prisma.commsOutbox.findUniqueOrThrow({ where: { id: r.id } })).request as any;
+      assert.equal(req.recipient, null); assert.equal(req.variables, null);
+      assert.equal(req.templateKey, "lab.result_ready", "the rest of the record stays for audit");
+      assert.ok(!JSON.stringify(req).includes("+201000006699"));
+    }
+    for (const r of [recent, pending]) assert.equal(((await t.prisma.commsOutbox.findUniqueOrThrow({ where: { id: r.id } })).request as any).recipient.phone, "+201000006699");
+    assert.equal(await hub().purgeFinalRecipients(), 0, "idempotent: nothing left to clear");
+    assert.ok(await t.prisma.auditLog.findFirst({ where: { action: "comms.retention_purge" } }));
+  });
+
   it("a standalone lab never uses the hub even with the flag on", async () => {
     const sa = await makeLab(t);
     await t.prisma.tenant.update({ where: { id: sa.orgId }, data: { integrationMode: "STANDALONE" } });
