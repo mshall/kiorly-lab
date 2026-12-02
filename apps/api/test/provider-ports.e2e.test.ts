@@ -21,14 +21,14 @@ describe("provider ports in Lab (E32, E45, E47, E38)", () => {
   const svc = () => t.app.get(ProviderPortsService);
   before(async () => { t = await bootApp(); lab = await makeLab(t); other = await makeLab(t); });
   after(async () => { await t.close(); });
-  afterEach(() => { for (const s of SW) delete process.env[s]; svc().reset(); });
+  afterEach(async () => { for (const s of SW) delete process.env[s]; svc().reset(); await t.prisma.providerSetting.deleteMany({ where: { orgId: { in: [lab.orgId, other.orgId] } } }); });
 
   const licence = (name: string, content: string, token = T().OWNER) => call(t, "POST", "/kiorex-connect/licence", { token, body: { name, contentBase64: Buffer.from(content).toString("base64") } });
   const pull = (body: object, token = T().FINANCE) => call(t, "POST", "/reconciliation/feed/pull", { token, body });
 
   it("all switches OFF by default: status says so, the new routes answer FEATURE_DISABLED, and the old upload path is untouched (even an EICAR file is stored)", async () => {
     const st = (await call(t, "GET", "/ops/providers", { token: T().OWNER })).body;
-    assert.equal(st.length, 4); assert.ok(st.every((s: any) => s.mode === "off" && s.fidelity === "FIXTURE_TESTED" && s.realProviderVerified === false && s.liveAdapterConfigured === false));
+    assert.equal(st.length, 4); assert.ok(st.every((s: any) => s.mode === "off" && s.fidelity === "FIXTURE_TESTED" && s.realProviderVerified === false));
     assert.equal((await call(t, "GET", "/ops/providers", { token: T().RECEPTION })).status, 403);
     assert.equal((await pull({ accountRef: "ACC-1", from: "2026-12-01", to: "2026-12-02" })).body.code, "FEATURE_DISABLED");
     assert.equal((await call(t, "POST", "/analyzers/port/parse", { token: T().TECHNOLOGIST, body: { raw: fx("hl7-oru.txt"), protocol: "hl7" } })).body.code, "FEATURE_DISABLED");
@@ -37,8 +37,8 @@ describe("provider ports in Lab (E32, E45, E47, E38)", () => {
     assert.equal(await t.prisma.auditLog.count({ where: { orgId: lab.orgId, entityType: "ProviderCall" } }), 0, "no provider call was made or audited");
   });
 
-  it("an unsupported switch value (live, typo) fails closed with NOT_CONFIGURED, never silently simulates", async () => {
-    process.env.LAB_PROVIDER_MALWARE_SCAN = "live";
+  it("an unsupported switch value (a typo) fails closed with NOT_CONFIGURED, never silently simulates", async () => {
+    process.env.LAB_PROVIDER_MALWARE_SCAN = "yes";
     const r = await licence("licence.pdf", "hello");
     assert.equal(r.status, 503); assert.equal(r.body.code, "NOT_CONFIGURED");
   });
@@ -76,14 +76,15 @@ describe("provider ports in Lab (E32, E45, E47, E38)", () => {
   });
 
   it("E32 with a vendor adapter built on recorded exchanges (LIVE stamp): the feed imports through the existing CSV import, de-duplicated by content, and stays inside this organisation", async () => {
-    process.env.LAB_PROVIDER_BANK_FEED = "simulated";
+    process.env.LAB_PROVIDER_BANK_FEED = "live"; // the env ceiling must allow what the organisation saved
+    await t.prisma.providerSetting.create({ data: { orgId: lab.orgId, family: "bank_feed", mode: "live", adapter: "berlin_group", settings: { baseUrl: "env:TEST_BANK_BASE", accessToken: "env:TEST_BANK_TOKEN", consentId: "env:TEST_BANK_CONSENT" }, updatedBy: "test" } });
     const ex: providers.Exchange[] = [{ url: "/v1/accounts/ACC-9/transactions", times: 3, reply: { json: { transactions: { booked: [
       { transactionId: "b1", bookingDate: "2026-12-01", transactionAmount: { amount: "250.00", currency: "EGP" }, remittanceInformationUnstructured: "INV-77" },
       { transactionId: "b2", bookingDate: "2026-12-01", transactionAmount: { amount: "-40.50", currency: "EGP" }, remittanceInformationUnstructured: "FEE" },
     ] } } } }];
     // the engine host with a LIVE Berlin Group configuration (secrets as env: references) over recorded exchanges, in a prod-environment runtime (the engine only lets LIVE run there)
     process.env.TEST_BANK_BASE = "https://bank.example"; process.env.TEST_BANK_TOKEN = "tok"; process.env.TEST_BANK_CONSENT = "c1";
-    svc().useTestHost({ environment: "prod", http: new providers.FixtureTransport(ex).transport, resolveConfig: async () => ({ enabled: true, mode: "live", adapter: "berlin_group", settings: { baseUrl: "env:TEST_BANK_BASE", accessToken: "env:TEST_BANK_TOKEN", consentId: "env:TEST_BANK_CONSENT" } }) });
+    svc().useTestHost({ environment: "prod", http: new providers.FixtureTransport(ex).transport });
     const a = await pull({ accountRef: "ACC-9", from: "2026-12-01", to: "2026-12-02", import: true });
     assert.equal(a.status, 201, JSON.stringify(a.body));
     assert.deepEqual([a.body.provenance, a.body.imported, a.body.statement.replayed, a.body.statement.lines], ["LIVE", true, false, 2]);

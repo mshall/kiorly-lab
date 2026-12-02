@@ -41,7 +41,7 @@ describe("E02 live Lab RBAC == @kiorex/engines policy decisions", () => {
     assert.equal(hasPermission("TECHNOLOGIST", "results.enter"), true);
     assert.equal(hasPermission("TECHNOLOGIST", "results.medical_validate"), false);
     // destructive ops stay with owner/director
-    for (const p of ["catalogue.reset", "ops.inbox.replay", "settings.manage", "audit.verify"] as const) for (const r of ROLES.filter((x) => x !== "OWNER" && x !== "LAB_DIRECTOR")) assert.equal(hasPermission(r, p), false, `${r} ${p}`);
+    for (const p of ["catalogue.reset", "ops.inbox.replay", "settings.manage", "audit.verify", "providers.manage"] as const) for (const r of ROLES.filter((x) => x !== "OWNER" && x !== "LAB_DIRECTOR")) assert.equal(hasPermission(r, p), false, `${r} ${p}`);
   });
   it("privileged and signatory role lists are subsets of the role table", () => {
     for (const r of [...PRIVILEGED_ROLES, ...SIGNATORY_ROLES]) assert.ok(ROLES.includes(r), r);

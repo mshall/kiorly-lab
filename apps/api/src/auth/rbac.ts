@@ -37,6 +37,8 @@ export const PERMISSIONS = [
   "po.approve",
   // E24 price-list approval: set the policy, approve a parked price change (never the requester)
   "price.approve",
+  // Provider settings per organisation (mode, adapter, secret references; a move to live needs a second person): owner and lab director only, never granted to another role
+  "providers.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

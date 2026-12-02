@@ -4605,3 +4605,37 @@ model ProviderIdempotency {
 
   @@unique([orgId, family, adapterId, keyHash])
 }
+
+/// Per-organisation provider choice (@kiorex/engines providers.pgConfigStore / savePgSettings read and write this table by its engine column names). Settings hold plain values and `env:NAME` secret references only, never secrets.
+model ProviderSetting {
+  orgId     String   @map("org_id")
+  family    String
+  /// simulated | sandbox | live
+  mode      String
+  adapter   String   @default("")
+  settings  Json     @default("{}")
+  updatedBy String   @map("updated_by")
+  updatedAt DateTime @default(now()) @map("updated_at")
+
+  @@id([orgId, family])
+  @@map("provider_settings")
+}
+
+/// A requested move to LIVE (or a change while LIVE): applied only when a different owner or lab director approves it (maker-checker). The reason is mandatory.
+model ProviderChangeRequest {
+  id          String    @id @default(cuid())
+  orgId       String
+  family      String
+  mode        String
+  adapter     String    @default("")
+  settings    Json      @default("{}")
+  reason      String
+  /// PENDING | APPROVED | REJECTED
+  state       String    @default("PENDING")
+  requestedBy String
+  decidedBy   String?
+  decidedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([orgId, state])
+}
