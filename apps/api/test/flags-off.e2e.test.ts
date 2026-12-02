@@ -172,9 +172,11 @@ describe("LB-SS05 never-flag CI: QC blocks, authorized release and critical esca
     const cat = JSON.parse(readFileSync(require.resolve("@kiorex/contracts/flags/catalogue.json"), "utf8")) as { flags?: { key: string; product: string; dependsOn: string[]; launchLocked: boolean }[] } | { key: string; product: string; dependsOn: string[]; launchLocked: boolean }[];
     const flags = Array.isArray(cat) ? cat : (cat.flags ?? []);
     const lab = flags.filter((f) => f.product === "kiorly-lab");
-    assert.deepEqual(lab.map((f) => f.key).sort(), [...FLAG_KEYS].sort());
+    assert.deepEqual(lab.map((f) => f.key).sort(), FLAG_KEYS.filter((k) => k.startsWith("lab.")).sort());
+    // a Lab flag may depend on another product's flag (lab.comms_via_hub on kiorex.comms_ingress, ADR-101): that definition must match the catalogue too
     for (const def of FLAG_DEFINITIONS) {
-      const c = lab.find((f) => f.key === def.key)!;
+      const c = flags.find((f) => f.key === def.key)!;
+      assert.ok(c, `${def.key} is in the contract catalogue`);
       assert.deepEqual([...c.dependsOn].sort(), [...def.dependsOn].sort(), def.key);
       assert.equal(c.launchLocked, def.launchLocked);
     }

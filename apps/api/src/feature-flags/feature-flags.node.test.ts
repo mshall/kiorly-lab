@@ -9,9 +9,12 @@ import { verifyControlPlaneRequest } from "@kiorex/contracts";
 const snap = (flags: object[]) => ({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: flags as never });
 
 describe("feature flag evaluator (stub)", () => {
-  it("defaults every flag ON when no snapshot is loaded", () => {
+  it("defaults every flag ON when no snapshot is loaded, except launch-locked ones, which stay OFF until Kiorex marks their gate satisfied", () => {
     const s = new FeatureFlagsService();
-    for (const f of FLAG_DEFINITIONS) assert.equal(s.isEnabled(f.key), true, f.key);
+    for (const f of FLAG_DEFINITIONS) assert.equal(s.isEnabled(f.key), !f.launchLocked, f.key);
+    assert.deepEqual(s.evaluate("lab.comms_via_hub"), { key: "lab.comms_via_hub", enabled: false, scope: "dependency" }, "OFF through its launch-locked dependency");
+    s.setSnapshot(snap([{ key: "kiorex.comms_ingress", launchLocked: true, gateSatisfied: true }, { key: "lab.comms_via_hub", launchLocked: true, gateSatisfied: true }]));
+    assert.equal(s.isEnabled("lab.comms_via_hub"), true, "only with both gates satisfied");
   });
 
   it("global OFF reports scope and dependents go OFF with scope dependency", () => {

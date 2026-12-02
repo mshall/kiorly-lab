@@ -9,6 +9,7 @@ import { ProviderError, type FetchLike } from "../providers/http";
 import { messageProvider } from "../providers/messaging-provider";
 import { providerConfig, providerMode } from "../providers/provider-env";
 import type { MessageChannelKind } from "../providers/provider-types";
+import { CommsHubService } from "../comms-hub/comms-hub.service";
 
 export interface SendInput {
   orgId: string;
@@ -45,6 +46,7 @@ export class MessagingAdapter implements OnModuleInit, OnModuleDestroy {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Optional() @Inject(MobilePushService) private readonly mobilePush?: MobilePushService,
+    @Optional() @Inject(CommsHubService) private readonly hub?: CommsHubService,
   ) {}
 
   onModuleInit() {
@@ -69,7 +71,12 @@ export class MessagingAdapter implements OnModuleInit, OnModuleDestroy {
       if (input.channel === "PUSH" && !fail) await this.mobilePush?.mirror({ orgId: input.orgId, recipientRef: input.recipientRef, purpose: input.purpose, params: input.params, relatedType: input.relatedType, relatedId: input.relatedId }, db);
       return { id: row.id, status: fail ? "FAILED" : "SENT" };
     }
+    // ADR-101 part D: with lab.comms_via_hub on for the organisation, primary = the hub sends (one request per attempt, idempotencyKey = attempt id) and the
+    // legacy provider is skipped; shadow = the legacy path below runs unchanged and the hub only gets a dryRun copy. OFF (the default) = exactly the old path.
+    const hubMode = this.hub ? await this.hub.mode(input.orgId, db) : "off";
+    if (hubMode === "primary") return this.sendViaHub(input, db);
     const row = await db.notificationAttempt.create({ data: { ...this.rowData(input), status: "QUEUED" } });
+    if (hubMode === "shadow") await this.shadowCopy(input, row.id, db);
     const real = providerMode(kind) === "real";
     if (real && db !== (this.prisma as unknown)) {
       const t = setTimeout(() => void this.dispatchQueued().catch(() => undefined), 400);
@@ -78,6 +85,39 @@ export class MessagingAdapter implements OnModuleInit, OnModuleDestroy {
     }
     const status = await this.dispatch(row.id, db);
     return { id: row.id, status };
+  }
+
+  /** Critical purposes follow the ADR-101 safety rule: the local alert (CriticalAlert row, dashboard) exists first; the hub request is only queued, never awaited. */
+  private static readonly SAFETY_PURPOSES = new Set(["CRITICAL_ALERT", "CRITICAL_ESCALATION", "SAFETY_ALERT"]);
+
+  private async sendViaHub(input: SendInput, db: Db): Promise<{ id: string; status: "SENT" | "FAILED" }> {
+    const row = await db.notificationAttempt.create({ data: { ...this.rowData(input), status: "SENT", providerMessageId: "hub:queued" } });
+    const kind = input.relatedType === "CriticalAlert" || input.channel === "PUSH" ? (input.channel === "PUSH" ? "STAFF" : "DOCTOR") : "PATIENT";
+    const req = CommsHubService.toRequest({ orgId: input.orgId, idempotencyKey: row.id, purpose: input.purpose, templateId: input.templateId, channel: input.channel, recipientRef: input.recipientRef, recipientKind: kind, params: input.params, attemptRef: row.id });
+    if (MessagingAdapter.SAFETY_PURPOSES.has(input.purpose)) {
+      const r = await this.hub!.sendSafety(req, async () => {
+        if (input.relatedType === "CriticalAlert" && input.relatedId && !(await db.criticalAlert.findUnique({ where: { id: input.relatedId }, select: { id: true } }))) throw new Error("critical alert row missing");
+      }, db);
+      if (!r.queued) {
+        await db.notificationAttempt.update({ where: { id: row.id }, data: { status: "FAILED", error: `HUB_QUEUE_FAILED: ${r.queueError ?? ""}`.slice(0, 200) } });
+        return { id: row.id, status: "FAILED" };
+      }
+      return { id: row.id, status: "SENT" };
+    }
+    try { await this.hub!.enqueue(req, db); }
+    catch (e) {
+      await db.notificationAttempt.update({ where: { id: row.id }, data: { status: "FAILED", error: `HUB_${(e as Error).message}`.slice(0, 200) } });
+      return { id: row.id, status: "FAILED" };
+    }
+    return { id: row.id, status: "SENT" };
+  }
+
+  /** Shadow mode: a dryRun copy with its own key; it can never change what the legacy path does or sends (errors are swallowed and logged). */
+  private async shadowCopy(input: SendInput, attemptId: string, db: Db) {
+    try {
+      const kind = input.relatedType === "CriticalAlert" ? "DOCTOR" : "PATIENT";
+      await this.hub!.enqueue(CommsHubService.toRequest({ orgId: input.orgId, idempotencyKey: `shadow.${attemptId}`, purpose: input.purpose, templateId: input.templateId, channel: input.channel, recipientRef: input.recipientRef, recipientKind: kind, params: input.params, dryRun: true }), db);
+    } catch (e) { this.log.warn(`shadow comms copy skipped: ${(e as Error).message}`); }
   }
 
   private rowData(input: SendInput) {

@@ -1,0 +1,188 @@
+import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
+import { commsClient } from "@kiorex/engines";
+import type { NotificationChannel, NotificationPurpose, Prisma } from "../generated/prisma/client";
+import { appConfig } from "../config/app-config";
+import type { Db } from "../common/db";
+import { AuditService } from "../audit/audit.service";
+import { FeatureFlagsService } from "../feature-flags/feature-flags.service";
+import { PrismaService } from "../prisma/prisma.service";
+
+type Row = commsClient.CommsOutboxRow;
+type Req = commsClient.CommsRequest;
+export type HubMode = "off" | "shadow" | "primary";
+export const HUB_FLAG = "lab.comms_via_hub";
+export const HUB_MODE_KEY = "comms_hub.mode";
+/** Lab notification purpose -> hub purpose (ADR-101 part D). Critical values are SAFETY_ALERT; nothing here carries a value or a test name. */
+export const HUB_PURPOSE: Record<NotificationPurpose, string> = {
+  RESULT_READY: "RESULT_READY", REPORT_CORRECTED: "RESULT_READY", REPORT_OTP: "ACCOUNT_SECURITY", REPORT_EXPORT: "REPORT_DELIVERY",
+  CRITICAL_ALERT: "SAFETY_ALERT", CRITICAL_ESCALATION: "SAFETY_ALERT", SAFETY_ALERT: "SAFETY_ALERT",
+  COLLECTION_REMINDER: "ORDER_UPDATE", RECOLLECTION: "ORDER_UPDATE", SLA_ALERT: "STAFF_ALERT", CONVERSATION: "CONVERSATIONAL_REPLY",
+} as Record<NotificationPurpose, string>;
+const CONSENT_BASIS: Record<string, string> = { SAFETY_ALERT: "SAFETY", ACCOUNT_SECURITY: "SECURITY", STAFF_ALERT: "TRANSACTIONAL" };
+const HUB_CHANNEL: Partial<Record<NotificationChannel, commsClient.CommsChannel>> = { WHATSAPP: "WHATSAPP", SMS: "SMS", EMAIL: "EMAIL", PUSH: "PUSH" };
+/** ADR-101: a critical notification handed to the hub that is not DELIVERED within this time counts as not delivered (the existing CriticalDeliveryIssue path). */
+export const SAFETY_DELIVERY_TIMEOUT_MS = (commsClient.PURPOSE_RUNTIME.SAFETY_ALERT?.ttlSeconds ?? 900) * 1000;
+
+/** Prisma implementation of the engine's CommsOutboxStore port. `enqueueIn` writes inside the caller's transaction (transactional outbox). */
+export class PrismaCommsOutboxStore implements commsClient.CommsOutboxStore {
+  constructor(private readonly prisma: PrismaService) {}
+  /** The next enqueue goes into this transaction client (set by CommsHubService.enqueue, cleared right after). */
+  tx: Db | null = null;
+  async enqueue(row: Row) {
+    const db = this.tx ?? this.prisma;
+    const existing = await db.commsOutbox.findUnique({ where: { orgId_idempotencyKey: { orgId: row.orgId, idempotencyKey: row.idempotencyKey } }, select: { id: true } });
+    if (existing) return { id: existing.id, duplicate: true };
+    const r = row.request as Req & { attemptRef?: string };
+    await db.commsOutbox.create({
+      data: {
+        id: row.id, orgId: row.orgId, idempotencyKey: row.idempotencyKey, purpose: row.purpose, request: stripLocal(r) as unknown as Prisma.InputJsonValue, state: row.state, attempts: row.attempts,
+        nextAttemptAt: new Date(row.nextAttemptAt), expiresAt: new Date(row.expiresAt), leaseUntil: new Date(row.leaseUntil), attemptRef: r.attemptRef ?? null, dryRun: r.dryRun === true,
+      },
+    });
+    return { id: row.id, duplicate: false };
+  }
+  async claimDue(now: number, limit: number, leaseMs: number): Promise<Row[]> {
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      UPDATE "CommsOutbox" SET "leaseUntil" = ${new Date(now + leaseMs)}, "updatedAt" = now()
+      WHERE id IN (SELECT id FROM "CommsOutbox" WHERE state = 'PENDING' AND "nextAttemptAt" <= ${new Date(now)} AND "leaseUntil" <= ${new Date(now)}
+                   ORDER BY "nextAttemptAt", "createdAt" LIMIT ${limit} FOR UPDATE SKIP LOCKED)
+      RETURNING id`;
+    if (!rows.length) return [];
+    const full = await this.prisma.commsOutbox.findMany({ where: { id: { in: rows.map((r) => r.id) } }, orderBy: { nextAttemptAt: "asc" } });
+    return full.map((r) => ({
+      id: r.id, orgId: r.orgId, idempotencyKey: r.idempotencyKey, purpose: r.purpose, request: r.request as unknown as Req, state: r.state as Row["state"], attempts: r.attempts,
+      nextAttemptAt: r.nextAttemptAt.getTime(), expiresAt: r.expiresAt.getTime(), leaseUntil: r.leaseUntil.getTime(), createdAt: r.createdAt.getTime(),
+      ...(r.communicationId ? { communicationId: r.communicationId } : {}), ...(r.acceptStatus ? { acceptStatus: r.acceptStatus } : {}), ...(r.lastError ? { lastError: r.lastError } : {}),
+    }));
+  }
+  async update(id: string, patch: Partial<Row>) {
+    await this.prisma.commsOutbox.update({
+      where: { id },
+      data: {
+        ...(patch.state ? { state: patch.state } : {}), ...(patch.attempts !== undefined ? { attempts: patch.attempts } : {}),
+        ...(patch.nextAttemptAt !== undefined ? { nextAttemptAt: new Date(patch.nextAttemptAt) } : {}), ...(patch.leaseUntil !== undefined ? { leaseUntil: new Date(patch.leaseUntil) } : {}),
+        ...(patch.communicationId !== undefined ? { communicationId: patch.communicationId } : {}), ...(patch.acceptStatus !== undefined ? { acceptStatus: patch.acceptStatus } : {}),
+        ...(patch.lastError !== undefined ? { lastError: patch.lastError?.slice(0, 200) ?? null } : {}),
+      },
+    });
+  }
+}
+/** The local bookkeeping field never travels to the hub (the contract body is closed). */
+function stripLocal(r: Req & { attemptRef?: string }): Req { const { attemptRef: _a, ...rest } = r; return rest; }
+
+/**
+ * ADR-101 part D: the Lab side of the single communication layer. OFF unless `lab.comms_via_hub` (launch-locked, depends on `kiorex.comms_ingress`) is on for the
+ * organisation. Then `comms_hub.mode` (org config) picks `shadow` (default: the legacy sender still sends, the hub gets a dryRun copy) or `primary` (the hub sends,
+ * the legacy provider call is skipped). Requests are written to the CommsOutbox in the caller's transaction; the dispatcher sends them later, so no request path
+ * ever waits on the hub. Configuration: KIOREX_COMMS_URL, KIOREX_COMMS_PRODUCT_KEY (else KIOREX_PRODUCT_KEY), KIOREX_COMMS_REQUEST_SECRET; callbacks are verified
+ * with KIOREX_COMMS_CALLBACK_SECRETS (comma list, current first). No defaults: unconfigured = rows stay PENDING and expire; nothing is sent.
+ */
+@Injectable()
+export class CommsHubService implements OnModuleInit, OnModuleDestroy {
+  private readonly log = new Logger(CommsHubService.name);
+  readonly store: PrismaCommsOutboxStore;
+  private dispatcher: commsClient.CommsDispatcher | null = null;
+  private client: commsClient.CommsClient | null = null;
+  private timer?: NodeJS.Timeout;
+  /** Test seam: the HTTP function the client uses (default: fetch with a timeout). */
+  static http?: commsClient.CommsHttp;
+
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(FeatureFlagsService) private readonly flags: FeatureFlagsService,
+    @Inject(AuditService) private readonly audit: AuditService,
+  ) {
+    this.store = new PrismaCommsOutboxStore(prisma);
+  }
+
+  onModuleInit() {
+    if (appConfig.timersEnabled()) {
+      this.timer = setInterval(() => void this.tick().catch((e) => this.log.warn(`comms tick failed: ${(e as Error).message}`)), 5_000);
+      this.timer.unref();
+    }
+  }
+  onModuleDestroy() { if (this.timer) clearInterval(this.timer); }
+
+  static configured(env = process.env): boolean { return Boolean(env.KIOREX_COMMS_URL && (env.KIOREX_COMMS_PRODUCT_KEY || env.KIOREX_PRODUCT_KEY) && env.KIOREX_COMMS_REQUEST_SECRET); }
+  static callbackSecrets(env = process.env): string[] { return (env.KIOREX_COMMS_CALLBACK_SECRETS ?? "").split(",").map((s) => s.trim()).filter(Boolean); }
+
+  /** Rebuilds the client from the environment (tests change it). */
+  private ensureDispatcher(): commsClient.CommsDispatcher {
+    const key = `${process.env.KIOREX_COMMS_URL}|${process.env.KIOREX_COMMS_PRODUCT_KEY ?? process.env.KIOREX_PRODUCT_KEY}|${process.env.KIOREX_COMMS_REQUEST_SECRET}`;
+    if (!this.dispatcher || (this.dispatcher as unknown as { __key?: string }).__key !== key) {
+      const http: commsClient.CommsHttp = CommsHubService.http ?? (async (r) => {
+        const res = await fetch(r.url, { method: r.method, headers: r.headers, body: r.body, signal: AbortSignal.timeout(r.timeoutMs), redirect: "error" });
+        return { status: res.status, headers: Object.fromEntries(res.headers.entries()), body: await res.text() };
+      });
+      this.client = new commsClient.CommsClient({ baseUrl: process.env.KIOREX_COMMS_URL ?? "http://unconfigured.invalid", productKey: process.env.KIOREX_COMMS_PRODUCT_KEY ?? process.env.KIOREX_PRODUCT_KEY ?? "unconfigured", secret: process.env.KIOREX_COMMS_REQUEST_SECRET ?? "unconfigured", http, timeoutMs: 5000 });
+      this.dispatcher = new commsClient.CommsDispatcher(this.store, this.client, { onFinal: (row, out) => this.onFinal(row, out) });
+      (this.dispatcher as unknown as { __key?: string }).__key = key;
+    }
+    return this.dispatcher;
+  }
+
+  /** off unless the launch-locked flag is on for this organisation; then shadow unless the organisation chose primary. */
+  async mode(orgId: string, db: Db = this.prisma): Promise<HubMode> {
+    const tenant = await db.tenant.findUnique({ where: { id: orgId }, select: { marketCode: true, integrationMode: true } });
+    if (!tenant || tenant.integrationMode === "STANDALONE") return "off"; // a standalone lab talks to no external service
+    if (!this.flags.evaluate(HUB_FLAG, { orgId, market: tenant.marketCode }).enabled) return "off";
+    const e = await db.configEntry.findFirst({ where: { orgId, key: HUB_MODE_KEY, level: "org", scope: orgId }, select: { value: true } });
+    return e?.value === "primary" ? "primary" : "shadow";
+  }
+
+  /** Builds the contract request for one notification. Variables pass through the adapter's no-values check first; at most 20, 200 characters each. */
+  static toRequest(i: { orgId: string; idempotencyKey: string; purpose: NotificationPurpose; templateId: string; channel: NotificationChannel; recipientRef: string; recipientKind: "PATIENT" | "STAFF" | "DOCTOR"; params?: Record<string, string | number>; push?: { deviceRef: string; token: string; platform: string }[]; attemptRef?: string; dryRun?: boolean; market?: string }): Req & { attemptRef?: string } {
+    const purpose = HUB_PURPOSE[i.purpose] ?? "STAFF_ALERT";
+    const params = Object.entries(i.params ?? {}).filter(([k]) => k !== "locale").slice(0, 20).map(([k, v]) => [k, typeof v === "string" ? v.slice(0, 200) : v] as const);
+    const ch = HUB_CHANNEL[i.channel];
+    const recipient: Req["recipient"] = { ref: i.recipientKind === "STAFF" ? i.recipientRef : `nr_${i.attemptRef ?? i.idempotencyKey}`, kind: i.recipientKind };
+    if (i.channel === "EMAIL") recipient.email = i.recipientRef;
+    else if (i.channel === "SMS" || i.channel === "WHATSAPP") recipient.phone = i.recipientRef;
+    if (i.push?.length) recipient.push = i.push.map((p) => ({ ...p, app: "kiorly" }));
+    return {
+      idempotencyKey: i.idempotencyKey, orgId: i.orgId, ...(i.market ? { market: i.market } : {}), purpose, templateKey: `lab.${i.purpose.toLowerCase()}`,
+      locale: i.params?.locale === "ar" ? "ar" : "en", recipient, ...(params.length ? { variables: Object.fromEntries(params) } : {}),
+      consent: { basis: CONSENT_BASIS[purpose] ?? "TRANSACTIONAL" }, ...(ch ? { channels: [ch] } : {}), correlationId: i.attemptRef ?? i.idempotencyKey,
+      ...(i.dryRun ? { dryRun: true } : {}), ...(i.attemptRef ? { attemptRef: i.attemptRef } : {}),
+    };
+  }
+
+  /** Queues one request inside the caller's transaction. Writes a row; never calls the network. */
+  async enqueue(req: Req & { attemptRef?: string }, db: Db = this.prisma): Promise<{ id: string; duplicate: boolean }> {
+    const d = this.ensureDispatcher();
+    this.store.tx = db === (this.prisma as unknown) ? null : db;
+    try { return await d.enqueue(req); } finally { this.store.tx = null; }
+  }
+
+  /**
+   * ADR-101 safety rule for SAFETY_ALERT: the local alert (the CriticalAlert row and dashboard flag, written earlier in the same transaction) is confirmed first,
+   * then the request is only queued. A failure to queue never blocks the clinical path: it returns queued=false and the caller records a FAILED attempt, which the
+   * existing CriticalDeliveryIssue scan picks up.
+   */
+  async sendSafety(req: Req & { attemptRef?: string }, localAlert: () => Promise<void>, db: Db = this.prisma) {
+    return commsClient.sendWithLocalFallback(req, { localAlert, queue: (r) => this.enqueue(r as Req & { attemptRef?: string }, db) });
+  }
+
+  /** One dispatch pass (timer every 5 s; tests call it). Without configuration nothing is attempted and rows wait. */
+  async tick() {
+    if (!CommsHubService.configured()) return { claimed: 0, sent: 0, rejected: 0, retried: 0, expired: 0, skippedCircuitOpen: 0, unconfigured: true };
+    return this.ensureDispatcher().tick();
+  }
+
+  /** Final state of a request: audit, and the notification attempt follows (rejected or expired = FAILED, so a critical one becomes a delivery issue). */
+  private async onFinal(row: Row, out: commsClient.CommsOutcome | { kind: "expired" }) {
+    const ref = (await this.prisma.commsOutbox.findUnique({ where: { id: row.id }, select: { attemptRef: true, dryRun: true } })) ?? { attemptRef: null, dryRun: false };
+    await this.audit.record({ orgId: row.orgId, actorId: null, action: `comms.${out.kind}`, entityType: "CommsOutbox", entityId: row.id, meta: { purpose: row.purpose, dryRun: ref.dryRun, ...(out.kind === "accepted" ? { status: out.status } : out.kind === "expired" ? {} : { code: out.code }) } });
+    if (ref.dryRun || !ref.attemptRef) return;
+    if (out.kind === "accepted") {
+      const suppressed = out.status === "SUPPRESSED";
+      await this.prisma.notificationAttempt.updateMany({ where: { id: ref.attemptRef, orgId: row.orgId, status: { in: ["QUEUED", "SENT"] } }, data: { providerMessageId: `hub:${out.communicationId}`, ...(suppressed ? { status: "FAILED", error: `HUB_SUPPRESSED:${out.suppressedReason ?? ""}`.slice(0, 200) } : {}) } });
+    } else {
+      await this.prisma.notificationAttempt.updateMany({ where: { id: ref.attemptRef, orgId: row.orgId, status: { in: ["QUEUED", "SENT"] } }, data: { status: "FAILED", error: (out.kind === "expired" ? "HUB_EXPIRED" : `HUB_${out.code}`).slice(0, 200) } });
+    }
+  }
+
+  /** New id for an outbox row (the engine dispatcher uses randomUUID too). */
+  static newId() { return randomUUID(); }
+}

@@ -5,6 +5,7 @@ import { AuditService } from "../../audit/audit.service";
 import { MessagingAdapter } from "../../adapters/messaging.adapter";
 import type { Db } from "../../common/db";
 import { PrismaService } from "../../prisma/prisma.service";
+import { SAFETY_DELIVERY_TIMEOUT_MS } from "../../comms-hub/comms-hub.service";
 
 /** Whether a contact is on call at `at` (UTC). Pure and tested. Empty days = every day; both hours null = all day; end <= start wraps midnight. */
 export function isOnCallNow(c: { daysOfWeek: number[]; startHour: number | null; endHour: number | null }, at: Date): boolean {
@@ -95,7 +96,9 @@ export class OnCallService {
    * Finds critical notifications that FAILED, records an issue per attempt, and alerts the on-call contacts at once through their own channels (a failed WhatsApp must
    * never be the end of the chain). Idempotent per attempt. Returns the issues created.
    */
-  async scanFailedDeliveries(orgId?: string): Promise<number> {
+  async scanFailedDeliveries(orgId?: string, now = new Date()): Promise<number> {
+    // ADR-101: a critical notification handed to the Kiorex hub with no CommunicationDelivered within the safety timeout counts as not delivered (never as acknowledged)
+    await this.prisma.notificationAttempt.updateMany({ where: { ...(orgId ? { orgId } : {}), status: "SENT", purpose: { in: [...CRIT_PURPOSES] }, relatedType: "CriticalAlert", providerMessageId: { startsWith: "hub:" }, createdAt: { lt: new Date(now.getTime() - SAFETY_DELIVERY_TIMEOUT_MS) } }, data: { status: "FAILED", error: "HUB_NOT_DELIVERED_IN_TIME" } });
     const failed = await this.prisma.notificationAttempt.findMany({ where: { ...(orgId ? { orgId } : {}), status: "FAILED", purpose: { in: [...CRIT_PURPOSES] }, relatedType: "CriticalAlert", relatedId: { not: null } }, take: 200, orderBy: { createdAt: "desc" } });
     let created = 0;
     for (const f of failed) {

@@ -55,11 +55,12 @@ import { ConsentModule } from "./modules/consent/consent.module";
 import { InboundModule } from "./inbound/inbound.module";
 import { ObservabilityModule } from "./modules/observability/observability.module";
 import { OutboxModule } from "./outbox/outbox.module";
+import { CommsHubModule } from "./comms-hub/comms-hub.module";
 import { PrismaModule } from "./prisma/prisma.module";
 
 @Module({
   imports: [
-    PrismaModule, AuthModule, AuditModule, OutboxModule, AdaptersModule, KernelModule, SubscriptionModule, PlanPricesModule, CoreModule, FeatureFlagsModule, HealthModule,
+    PrismaModule, AuthModule, AuditModule, OutboxModule, CommsHubModule, AdaptersModule, KernelModule, SubscriptionModule, PlanPricesModule, CoreModule, FeatureFlagsModule, HealthModule,
     AdminModule, CatalogueModule, OrdersModule, SpecimensModule, AnalysisQcModule, AnalyzersModule, CriticalModule, FieldSafetyModule, ReleaseModule, BusinessModule, ProvidersModule, RegistryModule, ReceptionModule, PreanalyticsModule, MicrobiologyModule, HistopathologyModule, QualityModule, InventoryModule, AnalyticsModule, MobileAlertsModule, MobileModule, IntegrationModule, SetupModule, GrowthModule, ObservabilityModule, ComplianceModule, ElectronicOrdersModule, LabNetworkModule, AiAssistModule, ConsolidatedModule, FhirModule, CentralProcurementModule, StorefrontModule, InboxModule, InboundModule, ProviderPortsModule, LayeredConfigModule, SafetyRulesModule, ConsentModule,
   ],
   providers: [

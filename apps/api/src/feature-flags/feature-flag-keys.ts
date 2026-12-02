@@ -5,7 +5,7 @@ export interface FlagDefinition {
   key: string;
   cls: FlagClass;
   dependsOn: string[];
-  /** ADR-024: effective only with gate evidence. None of this product's own flags are launch-locked (the Kiorex-side ones are). */
+  /** ADR-024: effective only with gate evidence (ADR-101 added the first launch-locked Lab flag, lab.comms_via_hub). */
   launchLocked: boolean;
   offBehaviour: string;
 }
@@ -15,6 +15,9 @@ export const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
   { key: "lab.analyzer_interfaces", cls: "Integration", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Manual entry with dual control" },
   { key: "lab.home_collection", cls: "Module", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Walk-in collection only" },
   { key: "lab.kiorex_bookings", cls: "Module", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Not bookable from Kiorex" },
+  // ADR-101 (contracts 1.28.0): launch-locked, so effectively OFF until Kiorex marks the gate satisfied. The Kiorex-owned ingress flag is listed because the Lab flag depends on it.
+  { key: "kiorex.comms_ingress", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "The hub refuses product requests; the Lab keeps its existing senders" },
+  { key: "lab.comms_via_hub", cls: "Launch-locked", dependsOn: ["kiorex.comms_ingress"], launchLocked: true, offBehaviour: "Lab sends through its existing messaging adapter (unchanged); critical-value escalation is local either way" },
 ];
 
 export const FLAG_KEYS = FLAG_DEFINITIONS.map((f) => f.key);

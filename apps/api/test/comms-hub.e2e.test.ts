@@ -1,0 +1,180 @@
+import { after, before, beforeEach, describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { createHmac, randomUUID } from "node:crypto";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { verifyKiorlyRequest } from "@kiorex/contracts";
+import { MobilePushService } from "../src/adapters/mobile-push.adapter";
+import { CommsHubService } from "../src/comms-hub/comms-hub.service";
+import { OnCallService } from "../src/modules/critical/on-call.service";
+import { type Lab, type TestApp, NORMAL, bootApp, call, makeLab, makeOrder, qcPass, releaseOrder, toProcessing } from "./helpers/app";
+
+/**
+ * ADR-101 part D: the Lab on the Kiorex communication hub, behind lab.comms_via_hub (launch-locked, OFF). A local fake hub verifies the product-key signature;
+ * synthetic data only, no provider, no credentials. Proves: OFF = no change; shadow = legacy unchanged plus a dryRun copy; primary = the hub sends and the legacy
+ * provider is skipped; signed, replay-safe status callbacks; critical values keep the local alert and escalation with the hub down and never wait on it.
+ */
+describe("ADR-101 Lab communications via the Kiorex hub", () => {
+  let t: TestApp, lab: Lab;
+  const SECRET = "synthetic-comms-request-secret", CB = "synthetic-comms-callback-secret";
+  const seen: { path: string; body: any; ok: boolean }[] = [];
+  let hubDown = false;
+  let srv: Server;
+  const saved: Record<string, string | undefined> = {};
+  const ENV = ["KIOREX_COMMS_URL", "KIOREX_COMMS_PRODUCT_KEY", "KIOREX_COMMS_REQUEST_SECRET", "KIOREX_COMMS_CALLBACK_SECRETS"];
+  const flagsOn = () => t.flags.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: [{ key: "kiorex.comms_ingress", launchLocked: true, gateSatisfied: true }, { key: "lab.comms_via_hub", launchLocked: true, gateSatisfied: true }] } as never);
+  const setMode = (m: string | null) => m === null ? t.prisma.configEntry.deleteMany({ where: { orgId: lab.orgId, key: "comms_hub.mode" } }) : t.prisma.configEntry.upsert({ where: { orgId_key_level_scope: { orgId: lab.orgId, key: "comms_hub.mode", level: "org", scope: lab.orgId } }, create: { orgId: lab.orgId, key: "comms_hub.mode", level: "org", scope: lab.orgId, value: m }, update: { value: m } });
+  const hub = () => t.app.get(CommsHubService);
+  const callback = (ev: object, secret = CB, ts = Math.floor(Date.now() / 1000)) => {
+    const raw = JSON.stringify(ev);
+    return call(t, "POST", "/webhooks/kiorex/communications", { rawBody: raw, headers: { "x-kiorly-timestamp": String(ts), "x-kiorly-signature": `sha256=${createHmac("sha256", secret).update(`${ts}.${raw}`).digest("hex")}`, "x-kiorly-event-id": (ev as any).eventId } });
+  };
+
+  before(async () => {
+    for (const k of ENV) saved[k] = process.env[k];
+    srv = createServer((req, res) => {
+      let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => {
+        if (hubDown) { res.writeHead(503, { "content-type": "application/json" }).end(JSON.stringify({ code: "HUB_UNAVAILABLE" })); return; }
+        const ok = verifyKiorlyRequest({ headers: req.headers as Record<string, string>, method: req.method ?? "POST", path: req.url ?? "/", body: b, secret: SECRET }).ok && req.headers["x-kiorex-product-key"] === "ff_kiorly-lab_synthetic";
+        const body = JSON.parse(b || "{}");
+        seen.push({ path: req.url ?? "", body, ok });
+        if (!ok) { res.writeHead(401, { "content-type": "application/json" }).end(JSON.stringify({ code: "HMAC_BAD_SIGNATURE" })); return; }
+        if (req.headers["idempotency-key"] !== body.idempotencyKey) { res.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ code: "IDEMPOTENCY_KEY_MISMATCH" })); return; }
+        res.writeHead(202, { "content-type": "application/json" }).end(JSON.stringify({ communicationId: `com_${body.idempotencyKey}`, status: "ACCEPTED", plannedChannels: body.channels ?? ["WHATSAPP"], ...(body.dryRun ? { dryRun: true } : {}) }));
+      });
+    });
+    await new Promise<void>((r) => srv.listen(0, "127.0.0.1", r));
+    Object.assign(process.env, { KIOREX_COMMS_URL: `http://127.0.0.1:${(srv.address() as AddressInfo).port}`, KIOREX_COMMS_PRODUCT_KEY: "ff_kiorly-lab_synthetic", KIOREX_COMMS_REQUEST_SECRET: SECRET, KIOREX_COMMS_CALLBACK_SECRETS: CB });
+    t = await bootApp(); lab = await makeLab(t);
+    await qcPass(t, lab, lab.instruments.bench, Object.keys(NORMAL));
+  });
+  after(async () => {
+    t.flags.setSnapshot(null);
+    for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+    srv.close(); await t.close();
+  });
+  beforeEach(async () => { seen.length = 0; hubDown = false; t.flags.setSnapshot(null); await setMode(null); });
+
+  const rows = (where: object = {}) => t.prisma.commsOutbox.findMany({ where: { orgId: lab.orgId, ...where }, orderBy: { createdAt: "asc" } });
+  const resultReady = (since: Date) => t.prisma.notificationAttempt.findMany({ where: { orgId: lab.orgId, purpose: "RESULT_READY", createdAt: { gte: since } } });
+
+  it("OFF by default (launch-locked): a release notification goes through the existing adapter and nothing is queued for the hub", async () => {
+    const since = new Date();
+    await releaseOrder(t, lab, await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Off Synthetic", dateOfBirth: "1990-01-01", phone: "+201000006601" } }));
+    const a = await resultReady(since);
+    assert.equal(a.length, 1); assert.match(a[0]!.providerMessageId ?? "", /^mock_/);
+    assert.equal((await rows()).length, 0);
+    await hub().tick();
+    assert.equal((await rows()).length, 0, "still nothing for this organisation after a dispatch pass");
+  });
+
+  it("shadow (flag on, default mode): the legacy send is unchanged and the hub gets a dryRun copy only", async () => {
+    flagsOn();
+    const since = new Date();
+    await releaseOrder(t, lab, await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Shadow Synthetic", dateOfBirth: "1990-01-01", phone: "+201000006602" } }));
+    const a = (await resultReady(since))[0]!;
+    assert.match(a.providerMessageId ?? "", /^mock_/, "legacy provider still sent");
+    const r = (await rows({ idempotencyKey: `shadow.${a.id}` }))[0];
+    assert.ok(r, "dryRun copy queued"); assert.equal(r!.dryRun, true);
+    await hub().tick();
+    const req = seen.find((x) => x.body.idempotencyKey === `shadow.${a.id}`)!;
+    assert.equal(req.ok, true); assert.equal(req.body.dryRun, true);
+    assert.equal((await t.prisma.notificationAttempt.findUniqueOrThrow({ where: { id: a.id } })).providerMessageId, a.providerMessageId, "the shadow outcome never touches the legacy attempt");
+  });
+
+  it("primary: the hub sends (legacy provider skipped), the request carries no rendered text and no values, signed with the product key; callbacks update the attempt once", async () => {
+    flagsOn(); await setMode("primary");
+    const since = new Date();
+    await releaseOrder(t, lab, await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Primary Synthetic", dateOfBirth: "1990-01-01", phone: "+201000006603" } }));
+    const a = (await resultReady(since))[0]!;
+    assert.deepEqual([a.status, a.providerMessageId], ["SENT", "hub:queued"], "no legacy provider call");
+    const r = (await rows({ idempotencyKey: a.id }))[0]!;
+    const body = r.request as any;
+    assert.equal(body.purpose, "RESULT_READY"); assert.equal(body.templateKey, "lab.result_ready"); assert.equal(body.consent.basis, "TRANSACTIONAL");
+    assert.ok(!("text" in body) && !("body" in body) && !("attemptRef" in body));
+    assert.ok(!/Hub Primary Synthetic|GLU|85/.test(JSON.stringify(body.variables ?? {})), "no name, test or value in variables");
+    assert.equal(body.recipient.phone, "+201000006603"); assert.match(body.recipient.ref, /^nr_/);
+    const st = await hub().tick();
+    assert.ok(st.sent >= 1, JSON.stringify(st));
+    assert.ok(seen.every((x) => x.ok), "every request verified with the product-key signature");
+    assert.equal((await t.prisma.commsOutbox.findUniqueOrThrow({ where: { id: r.id } })).state, "SENT");
+    assert.equal((await t.prisma.notificationAttempt.findUniqueOrThrow({ where: { id: a.id } })).providerMessageId, `hub:com_${a.id}`);
+    // signed status callback: delivered once; a replay is a duplicate; a bad signature or a stale timestamp is refused
+    const ev = { eventId: `evt_${randomUUID()}`, type: "CommunicationDelivered", occurredAt: new Date().toISOString(), data: { communicationId: `com_${a.id}`, idempotencyKey: a.id, orgId: lab.orgId, purpose: "RESULT_READY", channel: "WHATSAPP", attemptNo: 1, fallbackUsed: false, deliveredAt: new Date().toISOString() } };
+    assert.equal((await callback(ev, "wrong-secret")).status, 401);
+    assert.equal((await callback(ev, CB, Math.floor(Date.now() / 1000) - 3600)).status, 401);
+    const ok = await callback(ev);
+    assert.equal(ok.status, 200, JSON.stringify(ok.body)); assert.equal(ok.body.applied, true);
+    assert.equal((await callback(ev)).body.duplicate, true);
+    assert.equal((await t.prisma.notificationAttempt.findUniqueOrThrow({ where: { id: a.id } })).status, "DELIVERED");
+    // an opt-out the hub recorded is kept (opaque reference only)
+    const oo = { eventId: `evt_${randomUUID()}`, type: "CommunicationOptOutRecorded", occurredAt: new Date().toISOString(), data: { orgId: lab.orgId, market: "EG", recipientRef: body.recipient.ref, channel: "WHATSAPP", scope: "ALL_NON_ESSENTIAL", source: "STOP_KEYWORD", lifted: false, recordedAt: new Date().toISOString() } };
+    assert.equal((await callback(oo)).body.applied, true);
+    assert.equal(await t.prisma.commsOptOut.count({ where: { orgId: lab.orgId, recipientRef: body.recipient.ref } }), 1);
+  });
+
+  it("critical value with the hub DOWN: the alert and dashboard are there at once, escalation runs locally, nothing waits on the hub; a hub failure or no delivery in time is a delivery issue, never an acknowledgement", async () => {
+    flagsOn(); await setMode("primary"); hubDown = true;
+    const f = await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Critical Synthetic", dateOfBirth: "1990-01-01", phone: "+201000006604" } });
+    await toProcessing(t, lab, f);
+    const o = (await call(t, "GET", `/orders/${f.orderId}`, { token: lab.tokens.TECHNOLOGIST })).body;
+    const test = (await call(t, "GET", `/catalogue/tests/${o.items[0].testId}`, { token: lab.tokens.TECHNOLOGIST })).body;
+    const started = Date.now();
+    const e = await call(t, "POST", "/results", { token: lab.tokens.TECHNOLOGIST, body: { orderItemId: o.items[0].id, analyteId: test.analytes[0].analyteId, instrumentId: lab.instruments.bench, value: 650 } });
+    assert.equal(e.status, 201, JSON.stringify(e.body));
+    assert.ok(Date.now() - started < 3000, "result entry did not wait on the hub");
+    const alert = await t.prisma.criticalAlert.findFirstOrThrow({ where: { orgId: lab.orgId, resultId: e.body.id } });
+    assert.ok((await call(t, "GET", "/critical-alerts", { token: lab.tokens.LAB_DIRECTOR })).body.some((x: any) => x.id === alert.id), "on the dashboard");
+    const atts = await t.prisma.notificationAttempt.findMany({ where: { orgId: lab.orgId, relatedType: "CriticalAlert", relatedId: alert.id } });
+    const external = atts.filter((x) => x.channel === "WHATSAPP" || x.channel === "SMS");
+    assert.ok(external.length >= 1 && external.every((x) => x.providerMessageId === "hub:queued"), "queued for the hub, legacy skipped");
+    const queued = await rows({ attemptRef: { in: external.map((x) => x.id) } });
+    assert.ok(queued.every((r) => r.purpose === "SAFETY_ALERT" && (r.request as any).consent.basis === "SAFETY"));
+    // the hub is down: the dispatcher retries later, never throws, the rows stay PENDING
+    const st = await hub().tick();
+    assert.equal(st.sent, 0);
+    assert.ok((await rows({ attemptRef: { in: external.map((x) => x.id) } })).every((r) => r.state === "PENDING"));
+    // the local escalation ladder runs regardless
+    await t.critical.sweep(new Date(Date.now() + 24 * 3_600_000), { orgId: lab.orgId });
+    const after1 = await t.prisma.criticalAlert.findUniqueOrThrow({ where: { id: alert.id } });
+    assert.equal(after1.status, "ESCALATED"); assert.equal(after1.acknowledgedAt, null);
+    // CommunicationFailed for the doctor's request = not delivered: attempt FAILED and a delivery issue, the alert stays unacknowledged
+    const wa = external[0]!;
+    const failed = { eventId: `evt_${randomUUID()}`, type: "CommunicationFailed", occurredAt: new Date().toISOString(), data: { communicationId: `com_${wa.id}`, idempotencyKey: wa.id, orgId: lab.orgId, purpose: "SAFETY_ALERT", failureCode: "ALL_CHANNELS_FAILED", channelsTried: ["WHATSAPP"], lastChannel: "WHATSAPP", resubmittable: false, deadDeviceRefs: [], failedAt: new Date().toISOString() } };
+    assert.equal((await callback(failed)).body.applied, true);
+    assert.equal((await t.prisma.notificationAttempt.findUniqueOrThrow({ where: { id: wa.id } })).status, "FAILED");
+    assert.ok(await t.prisma.criticalDeliveryIssue.findFirst({ where: { orgId: lab.orgId, alertId: alert.id, attemptId: wa.id } }), "existing delivery-issue path");
+    assert.equal((await t.prisma.criticalAlert.findUniqueOrThrow({ where: { id: alert.id } })).acknowledgedAt, null, "never treated as acknowledged");
+    // no delivery in time: the other hub-routed critical attempts become FAILED at the safety timeout and get issues too
+    await t.app.get(OnCallService).scanFailedDeliveries(lab.orgId, new Date(Date.now() + 20 * 60_000));
+    for (const x of external.slice(1)) assert.equal((await t.prisma.notificationAttempt.findUniqueOrThrow({ where: { id: x.id } })).error, "HUB_NOT_DELIVERED_IN_TIME");
+  });
+
+  it("staff push in primary: the in-app inbox row is written locally, device delivery is a hub request with the devices, no gateway call", async () => {
+    flagsOn(); await setMode("primary");
+    const dev = await t.prisma.mobileDevice.create({ data: { orgId: lab.orgId, staffId: lab.staff.LAB_DIRECTOR.id, deviceId: randomUUID(), platform: "ios", name: "Synthetic phone", tokenHash: "x".repeat(64), pushToken: "ExponentPushToken[synthetic-001]" } });
+    const row = await t.app.get(MobilePushService).send({ orgId: lab.orgId, staffId: lab.staff.LAB_DIRECTOR.id, templateId: "CRITICAL_ALERT", params: { orderNumber: "ORD-SYN-1" } });
+    assert.ok(await t.prisma.mobilePush.findUnique({ where: { id: row.id } }), "local inbox row");
+    const r = (await rows({ idempotencyKey: `push.${row.id}` }))[0]!;
+    assert.ok(r, "hub request queued");
+    const body = r.request as any;
+    assert.deepEqual([body.purpose, body.recipient.kind, body.recipient.push[0].deviceRef], ["SAFETY_ALERT", "STAFF", dev.id]);
+  });
+
+  it("a standalone lab never uses the hub even with the flag on", async () => {
+    const sa = await makeLab(t);
+    await t.prisma.tenant.update({ where: { id: sa.orgId }, data: { integrationMode: "STANDALONE" } });
+    flagsOn();
+    assert.equal(await hub().mode(sa.orgId), "off");
+    assert.equal(await hub().mode(lab.orgId), "shadow");
+  });
+
+  it("callbacks are refused when no callback secret is configured", async () => {
+    const prev = process.env.KIOREX_COMMS_CALLBACK_SECRETS;
+    delete process.env.KIOREX_COMMS_CALLBACK_SECRETS;
+    try {
+      const r = await callback({ eventId: `evt_${randomUUID()}`, type: "CommunicationRead", occurredAt: new Date().toISOString(), data: { orgId: lab.orgId } });
+      assert.equal(r.status, 401);
+    } finally { process.env.KIOREX_COMMS_CALLBACK_SECRETS = prev; }
+  });
+});

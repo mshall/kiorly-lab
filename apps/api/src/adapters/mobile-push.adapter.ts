@@ -8,6 +8,8 @@ import type { Db } from "../common/db";
 import { ProviderError, type FetchLike } from "../providers/http";
 import { providerMode, validateProviderConfig } from "../providers/provider-env";
 import { sendPush } from "../providers/push-provider";
+import { CommsHubService } from "../comms-hub/comms-hub.service";
+import type { NotificationPurpose } from "../generated/prisma/client";
 
 export type MobileKind = "GENERAL" | "SAFETY" | "CLINICAL" | "OPS";
 
@@ -43,7 +45,7 @@ const PURPOSE_TEMPLATE: Record<string, string> = { CRITICAL_ALERT: "CRITICAL_ALE
 @Injectable()
 export class MobilePushService {
   private readonly log = new Logger(MobilePushService.name);
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Optional() @Inject(ProviderPortsService) private readonly ports?: ProviderPortsService) {}
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Optional() @Inject(ProviderPortsService) private readonly ports?: ProviderPortsService, @Optional() @Inject(CommsHubService) private readonly hub?: CommsHubService) {}
 
   /** Test seam for the real push gateway. */
   static fetchImpl?: FetchLike;
@@ -69,6 +71,20 @@ export class MobilePushService {
     const row = await db.mobilePush.create({
       data: { orgId: input.orgId, staffId: input.staffId, kind: tpl.kind, templateId: input.templateId, title: fill(tpl.title, params), titleAr: fill(tpl.titleAr, params), body: fill(tpl.body, params), bodyAr: fill(tpl.bodyAr, params), data: (input.data ?? {}) as never, status: real ? "SENT" : "DELIVERED", provider: real ? "push" : "mock", deliveredAt: real ? null : now },
     });
+    // ADR-101 part D: the inbox row above is the local (INAPP) delivery and is always written. primary = device delivery goes to the hub (staff devices in
+    // recipient.push, deviceRef = MobileDevice.id) and the gateway below is skipped; shadow = gateway unchanged plus a dryRun copy. OFF = unchanged.
+    const hubMode = this.hub ? await this.hub.mode(input.orgId, db) : "off";
+    if (hubMode !== "off") {
+      const devices = await db.mobileDevice.findMany({ where: { orgId: input.orgId, staffId: input.staffId, status: "ACTIVE", pushToken: { not: null } }, select: { id: true, pushToken: true, platform: true } });
+      const push = devices.filter((d) => d.pushToken && !d.pushToken.startsWith("mock-")).map((d) => ({ deviceRef: d.id, token: d.pushToken!, platform: d.platform }));
+      const purpose = (input.templateId in { CRITICAL_ALERT: 1, CRITICAL_ESCALATION: 1, SAFETY_ALERT: 1 } ? input.templateId : "SLA_ALERT") as NotificationPurpose;
+      const req = CommsHubService.toRequest({ orgId: input.orgId, idempotencyKey: hubMode === "primary" ? `push.${row.id}` : `shadow.push.${row.id}`, purpose, templateId: input.templateId, channel: "PUSH", recipientRef: input.staffId, recipientKind: "STAFF", params, push, ...(hubMode === "shadow" ? { dryRun: true } : {}) });
+      req.templateKey = `lab.push_${input.templateId.toLowerCase()}`;
+      if (push.length) {
+        try { await this.hub!.enqueue(req, db); } catch (e) { this.log.warn(`hub push request not queued: ${(e as Error).message}`); }
+      }
+      if (hubMode === "primary") return row; // the local inbox row stands; no second device delivery
+    }
     const viaPort = !!this.ports?.enabled("push"); // E38: LAB_PROVIDER_PUSH=simulated routes delivery through the shared push port (fixture adapter, audited, idempotent); OFF = the path below, unchanged
     if (real || viaPort) {
       const tokens = (await db.mobileDevice.findMany({ where: { orgId: input.orgId, staffId: input.staffId, status: "ACTIVE", pushToken: { not: null } }, select: { pushToken: true } })).map((d) => d.pushToken!).filter((t) => t && !t.startsWith("mock-"));

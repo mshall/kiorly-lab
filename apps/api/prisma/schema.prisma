@@ -4662,3 +4662,57 @@ model ProviderChangeRequest {
 
   @@index([orgId, state])
 }
+
+// ============================================================ ADR-101 communication hub (part D) ====
+
+/// ADR-101: durable product-side outbox for requests to the Kiorex communication hub (mirrors @kiorex/engines COMMS_OUTBOX_DDL). Written in the same transaction as
+/// the domain change; the CommsDispatcher sends it with backoff and a circuit breaker. Only used when lab.comms_via_hub is on for the organisation (OFF by default).
+model CommsOutbox {
+  id              String   @id
+  orgId           String
+  idempotencyKey  String
+  purpose         String
+  /// CommunicationRequest body (no rendered text). recipient and variables are purged 7 days after a final state (retention job: not built yet, see README).
+  request         Json
+  /// PENDING | SENT | FAILED | EXPIRED
+  state           String   @default("PENDING")
+  attempts        Int      @default(0)
+  nextAttemptAt   DateTime @default(now())
+  expiresAt       DateTime
+  leaseUntil      DateTime @default(dbgenerated("'epoch'::timestamp"))
+  communicationId String?
+  acceptStatus    String?
+  lastError       String?
+  /// The NotificationAttempt or MobilePush row this request delivers (status callbacks update it).
+  attemptRef      String?
+  dryRun          Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([orgId, idempotencyKey])
+  @@index([state, nextAttemptAt])
+}
+
+/// ADR-101: hub status callbacks already applied (replay protection, X-Kiorly-Event-Id / envelope eventId).
+model CommsCallbackReceipt {
+  eventId    String   @id
+  orgId      String?
+  type       String
+  receivedAt DateTime @default(now())
+}
+
+/// ADR-101: opt-outs the hub recorded (STOP keyword, bounce, complaint...). Opaque recipient reference only. Append-only; `lifted` rows lift an earlier one.
+model CommsOptOut {
+  id          String   @id @default(cuid())
+  orgId       String?
+  market      String?
+  recipientRef String?
+  channel     String
+  scope       String
+  source      String
+  lifted      Boolean  @default(false)
+  recordedAt  DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([orgId, recipientRef])
+}
