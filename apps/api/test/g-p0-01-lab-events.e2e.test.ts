@@ -112,6 +112,9 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
       }
     }
     assert.ok(clinicSink.applied.every((e) => e.target === "KIORLY_CLINIC"));
+    // the Clinic places events by its own order id first (labOrderId, Clinic 49f89028): every direct copy carries it, so a correction needs no prior status event
+    for (const e of clinicSink.applied.filter((x) => x.data.orderId === f.orderId)) assert.equal(e.data.labOrderId, "g01_corr_1", `${e.type} carries the Clinic's order id`);
+    assert.ok(kiorexSink.applied.filter((x) => x.data.orderId === f.orderId && x.type !== "LabOrderStatusChanged").every((x) => x.data.labOrderId === undefined), "the Kiorex copy is unchanged (the relay adds it)");
     assert.ok(kiorexSink.applied.every((e) => e.target === "KIOREX"));
     // the same logical event id reaches both consumers
     const CLINIC_TYPES = ["LabOrderStatusChanged", "LabResultReleased", "LabReportCorrected", "LabReportRevoked", "LabCriticalEscalated"];
@@ -178,7 +181,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
     await drain(4);
     const crit = clinicSink.applied.filter((e) => e.type === "LabCriticalEscalated" && e.data.orderId === f.orderId);
     assert.ok(crit.length >= 1, "escalation delivered to the ordering clinic");
-    assert.deepEqual(Object.keys(crit[0]!.data).sort(), ["alertId", "level", "orderId"]);
+    assert.deepEqual(Object.keys(crit[0]!.data).sort(), ["alertId", "labOrderId", "level", "orderId"], "ids and level only (labOrderId = the Clinic's own order id)");
     assert.equal(new Set(crit.map((e) => e.eventId)).size, crit.length);
   });
 

@@ -94,7 +94,7 @@ export class OutboxService {
   private async fanOutToClinic(db: Db, e: EnqueueInput, eventId: string, occurredAt: Date, orderingKey: string | null, sequence: number | null) {
     if (!appConfig.clinicEvents() || !CLINIC_EVENT_TYPES.includes(e.type) || !orderingKey) return;
     const orderId = orderingKey.slice("order:".length);
-    const order = await db.labOrder.findFirst({ where: { id: orderId, orgId: e.orgId }, select: { sourceClientId: true } });
+    const order = await db.labOrder.findFirst({ where: { id: orderId, orgId: e.orgId }, select: { sourceClientId: true, sourceRef: true, electronicOrderId: true } });
     if (!order?.sourceClientId) return;
     const client = await db.integrationClient.findFirst({ where: { id: order.sourceClientId, orgId: e.orgId, active: true, source: { in: ["KIORLY_CLINIC", "KIORLY_NURSE"] } }, select: { id: true, callbackUrl: true } });
     if (!client?.callbackUrl) return;
@@ -109,7 +109,15 @@ export class OutboxService {
     }
     const rowId = `${eventId}~${client.id}`;
     if (await db.outboxEvent.findUnique({ where: { id: rowId }, select: { id: true } })) return;
-    const envelope = OutboxService.buildEnvelope(eventId, e, occurredAt, "KIORLY_CLINIC");
+    // The Clinic places an event by its OWN order id first (`labOrderId`, as the Kiorex relay sends it), else by the lab's id learned from a status event.
+    // Direct delivery carries it too, so a correction or revocation is placed even when no status event reached the Clinic: the issuer's electronic-order id,
+    // else the order's sourceRef (the Clinic's order id on an integration order).
+    const eo = order.electronicOrderId ? await db.electronicLabOrder.findUnique({ where: { id: order.electronicOrderId }, select: { labOrderId: true } }) : null;
+    const clinicOrderRef = eo?.labOrderId ?? order.sourceRef ?? null;
+    const data = clinicOrderRef && e.data.labOrderId === undefined ? { ...e.data, labOrderId: clinicOrderRef } : e.data;
+    const envelope = OutboxService.buildEnvelope(eventId, { ...e, data }, occurredAt, "KIORLY_CLINIC");
+    const v = (CONTRACT_EVENT_TYPES as readonly string[]).includes(e.type) ? validateEvent(e.type, envelope) : { valid: true };
+    if (!v.valid) throw new BadRequestException({ code: "EVENT_CONTRACT_VIOLATION", target: "KIORLY_CLINIC", errors: (v as { errors?: unknown }).errors });
     await db.outboxEvent.create({
       data: { id: rowId, eventId, orgId: e.orgId, type: e.type, aggregateType: e.aggregateType, aggregateId: e.aggregateId, payload: envelope as unknown as Prisma.InputJsonValue, occurredAt, orderingKey, sequence, target },
     });

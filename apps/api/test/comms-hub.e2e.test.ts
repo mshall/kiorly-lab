@@ -20,6 +20,7 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
   const SECRET = "synthetic-comms-request-secret", CB = "synthetic-comms-callback-secret";
   const seen: { path: string; body: any; ok: boolean }[] = [];
   let hubDown = false;
+  let refuseSafety = false;
   let srv: Server;
   const saved: Record<string, string | undefined> = {};
   const ENV = ["KIOREX_COMMS_URL", "KIOREX_COMMS_PRODUCT_KEY", "KIOREX_COMMS_REQUEST_SECRET", "KIOREX_COMMS_CALLBACK_SECRETS"];
@@ -40,6 +41,7 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
         const body = JSON.parse(b || "{}");
         seen.push({ path: req.url ?? "", body, ok });
         if (!ok) { res.writeHead(401, { "content-type": "application/json" }).end(JSON.stringify({ code: "HMAC_BAD_SIGNATURE" })); return; }
+        if (refuseSafety && body.purpose === "SAFETY_ALERT") { res.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ code: "VALIDATION_FAILED" })); return; }
         if (req.headers["idempotency-key"] !== body.idempotencyKey) { res.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ code: "IDEMPOTENCY_KEY_MISMATCH" })); return; }
         res.writeHead(202, { "content-type": "application/json" }).end(JSON.stringify({ communicationId: `com_${body.idempotencyKey}`, status: "ACCEPTED", plannedChannels: body.channels ?? ["WHATSAPP"], ...(body.dryRun ? { dryRun: true } : {}) }));
       });
@@ -54,7 +56,7 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
     for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
     srv.close(); await t.close();
   });
-  beforeEach(async () => { seen.length = 0; hubDown = false; t.flags.setSnapshot(null); await setMode(null); });
+  beforeEach(async () => { seen.length = 0; hubDown = false; refuseSafety = false; t.flags.setSnapshot(null); await setMode(null); });
 
   const rows = (where: object = {}) => t.prisma.commsOutbox.findMany({ where: { orgId: lab.orgId, ...where }, orderBy: { createdAt: "asc" } });
   const resultReady = (since: Date) => t.prisma.notificationAttempt.findMany({ where: { orgId: lab.orgId, purpose: "RESULT_READY", createdAt: { gte: since } } });
@@ -155,6 +157,23 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
     // no delivery in time: the other hub-routed critical attempts become FAILED at the safety timeout and get issues too
     await t.app.get(OnCallService).scanFailedDeliveries(lab.orgId, new Date(Date.now() + 20 * 60_000));
     for (const x of external.slice(1)) assert.equal((await t.prisma.notificationAttempt.findUniqueOrThrow({ where: { id: x.id } })).error, "HUB_NOT_DELIVERED_IN_TIME");
+  });
+
+  it("a hub REFUSAL of a critical request (final, not retried) raises the delivery issue at once, in the same dispatch pass; never an acknowledgement", async () => {
+    flagsOn(); await setMode("primary"); refuseSafety = true;
+    const f = await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Refused Synthetic", dateOfBirth: "1990-01-01", phone: "+201000006605" } });
+    await toProcessing(t, lab, f);
+    const o = (await call(t, "GET", `/orders/${f.orderId}`, { token: lab.tokens.TECHNOLOGIST })).body;
+    const test = (await call(t, "GET", `/catalogue/tests/${o.items[0].testId}`, { token: lab.tokens.TECHNOLOGIST })).body;
+    const e = await call(t, "POST", "/results", { token: lab.tokens.TECHNOLOGIST, body: { orderItemId: o.items[0].id, analyteId: test.analytes[0].analyteId, instrumentId: lab.instruments.bench, value: 650 } });
+    assert.equal(e.status, 201, JSON.stringify(e.body));
+    const alert = await t.prisma.criticalAlert.findFirstOrThrow({ where: { orgId: lab.orgId, resultId: e.body.id } });
+    await hub().tick();
+    const atts = await t.prisma.notificationAttempt.findMany({ where: { orgId: lab.orgId, relatedType: "CriticalAlert", relatedId: alert.id, channel: { in: ["WHATSAPP", "SMS"] } } });
+    assert.ok(atts.length >= 1 && atts.every((a) => a.status === "FAILED" && a.error === "HUB_VALIDATION_FAILED"), JSON.stringify(atts.map((a) => [a.status, a.error])));
+    const issues = await t.prisma.criticalDeliveryIssue.findMany({ where: { orgId: lab.orgId, alertId: alert.id } });
+    assert.ok(issues.length >= 1, "issue raised in the same pass, without waiting for the timed scan");
+    assert.equal((await t.prisma.criticalAlert.findUniqueOrThrow({ where: { id: alert.id } })).acknowledgedAt, null);
   });
 
   it("staff push in primary: the in-app inbox row is written locally, device delivery is a hub request with the devices, no gateway call", async () => {

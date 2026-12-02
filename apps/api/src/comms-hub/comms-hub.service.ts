@@ -89,6 +89,8 @@ export class CommsHubService implements OnModuleInit, OnModuleDestroy {
   private client: commsClient.CommsClient | null = null;
   private timer?: NodeJS.Timeout;
   private purgeTimer?: NodeJS.Timeout;
+  /** Set by OnCallService: a critical (SAFETY_ALERT) request that ended FAILED or EXPIRED turns into a delivery issue at once (the existing fallback path). */
+  onSafetyFailure?: (orgId: string) => Promise<unknown>;
   /** Test seam: the HTTP function the client uses (default: fetch with a timeout). */
   static http?: commsClient.CommsHttp;
 
@@ -237,6 +239,10 @@ export class CommsHubService implements OnModuleInit, OnModuleDestroy {
       await this.prisma.notificationAttempt.updateMany({ where: { id: ref.attemptRef, orgId: row.orgId, status: { in: ["QUEUED", "SENT"] } }, data: { providerMessageId: `hub:${out.communicationId}`, ...(suppressed ? { status: "FAILED", error: `HUB_SUPPRESSED:${out.suppressedReason ?? ""}`.slice(0, 200) } : {}) } });
     } else {
       await this.prisma.notificationAttempt.updateMany({ where: { id: ref.attemptRef, orgId: row.orgId, status: { in: ["QUEUED", "SENT"] } }, data: { status: "FAILED", error: (out.kind === "expired" ? "HUB_EXPIRED" : `HUB_${out.code}`).slice(0, 200) } });
+    }
+    const failed = out.kind !== "accepted" || out.status === "SUPPRESSED";
+    if (failed && row.purpose === "SAFETY_ALERT" && this.onSafetyFailure) {
+      try { await this.onSafetyFailure(row.orgId); } catch (e) { this.log.warn(`critical delivery-issue scan after a hub failure failed: ${(e as Error).message}`); }
     }
   }
 

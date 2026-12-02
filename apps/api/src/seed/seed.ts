@@ -90,6 +90,8 @@ async function main() {
     users[role] = { staffId: s.id, orgId: tenant.id, role, displayName: name, labIds: [], marketCode: "EG", edition: "PRO", signatoryLicenceNo: lic };
   }
   await linkPassportDemoStaff(prisma, tenant.id);
+  // ADR-083: one synthetic on-call contact, so a demo critical alert also reaches someone on call (the lab director: staff push plus SMS to a synthetic number)
+  await prisma.onCallContact.create({ data: { orgId: tenant.id, name: "Dr. Karim Director (on call, synthetic)", roleLabel: "Lab director on call", staffId: users.LAB_DIRECTOR.staffId, phone: "+201000000901", channels: ["PUSH", "SMS"], level: 1, createdBy: users.OWNER.staffId } });
   await app.get(StarterCatalogueService).load(tenant.id);
   const mk = (name: string, kind: "ANALYZER" | "MANUAL_BENCH", protocol?: "ASTM_E1394" | "HL7_V2") => prisma.instrument.create({ data: { orgId: tenant.id, labId: lab.id, name, kind, protocol, simulated: kind === "ANALYZER", model: kind === "ANALYZER" ? "Simulated analyzer" : undefined } });
   const astm = await mk("Sim Hematology (ASTM)", "ANALYZER", "ASTM_E1394");

@@ -1,11 +1,11 @@
-import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException, Optional } from "@nestjs/common";
 import type { ManualEscalationMethod, ManualEscalationOutcome, OnCallChannel, OutageKind } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
 import { MessagingAdapter } from "../../adapters/messaging.adapter";
 import type { Db } from "../../common/db";
 import { PrismaService } from "../../prisma/prisma.service";
-import { SAFETY_DELIVERY_TIMEOUT_MS } from "../../comms-hub/comms-hub.service";
+import { CommsHubService, SAFETY_DELIVERY_TIMEOUT_MS } from "../../comms-hub/comms-hub.service";
 
 /** Whether a contact is on call at `at` (UTC). Pure and tested. Empty days = every day; both hours null = all day; end <= start wraps midnight. */
 export function isOnCallNow(c: { daysOfWeek: number[]; startHour: number | null; endHour: number | null }, at: Date): boolean {
@@ -30,7 +30,11 @@ export class OnCallService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(MessagingAdapter) private readonly messaging: MessagingAdapter,
-  ) {}
+    @Optional() @Inject(CommsHubService) hub?: CommsHubService,
+  ) {
+    // ADR-101: a hub refusal or expiry of a critical request is "not delivered" at that level: record the issue and alert on-call now, not at the next scan
+    if (hub) hub.onSafetyFailure = (orgId) => this.scanFailedDeliveries(orgId);
+  }
 
   // ---- contacts
   async list(orgId: string, reveal: boolean) {
