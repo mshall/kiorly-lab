@@ -34,20 +34,45 @@ export class AuditLogSink implements providers.AuditSink {
   }
 }
 
-interface Override { def: providers.AdapterDef; adapter: providers.ProviderPort; mode: providers.Mode }
-const refuse = async () => { throw new providers.ProviderCallError("NOT_CONFIGURED"); };
-
 /**
- * Lab host for the shared provider ports (@kiorex/engines providers). Thin: the runtime (idempotency, circuit breaker, retries, audit, provenance), the families and the fixture
- * adapters are the engine's. Lab adds the per-family switch, the stores and the HTTP mapping. No vendor adapter is configured here, so nothing is ever LIVE from this service.
+ * Lab host for the shared provider ports. The host itself (adapter choice per organisation, secret references, OFF = never a fallback, the guarded runtime call) is
+ * @kiorex/engines `providers.ProviderHost`; Lab supplies only the configuration source (the per-family switch below, until per-organisation settings exist), the Prisma
+ * stores and the HTTP mapping. No vendor adapter is configured, so nothing is ever LIVE from this service unless a test injects a host configuration.
  */
 @Injectable()
 export class ProviderPortsService {
-  readonly runtime: providers.ProviderRuntime;
-  private readonly overrides = new Map<string, Override>();
+  private host!: providers.ProviderHost;
+  private readonly stores: { audit: providers.AuditSink; idem: providers.IdempotencyStore };
   constructor(@Inject(PrismaService) prisma: PrismaService, @Inject(AuditService) audit: AuditService) {
-    this.runtime = new providers.ProviderRuntime({ audit: new AuditLogSink(audit), idem: new PrismaIdempotency(prisma) });
+    this.stores = { audit: new AuditLogSink(audit), idem: new PrismaIdempotency(prisma) };
+    this.reset();
   }
+
+  /** The default configuration source: the env switch. off = OFF (null), simulated = the engine fixture; anything else fails closed. Simulated is refused in production. */
+  private configFor = async (_orgId: string, family: string): Promise<providers.ProviderConfig | null> => {
+    const key = (Object.keys(PORT_SWITCHES) as PortFamily[]).find((f) => f === family);
+    if (!key) return null;
+    if (this.mode(key) === "off") return null;
+    if (process.env.NODE_ENV === "production") throw new ServiceUnavailableException({ code: "NOT_CONFIGURED", message: "simulated provider ports are refused in production" });
+    return { enabled: true, mode: "simulated", adapter: "", settings: {} };
+  };
+
+  private build(over: Partial<providers.HostOptions> = {}) {
+    return new providers.ProviderHost({
+      tenantSql: (async () => { throw new Error("Lab supplies Prisma stores; the Pg stores are not used"); }) as never,
+      environment: process.env.NODE_ENV === "production" ? "prod" : "test",
+      resolveConfig: this.configFor,
+      env: process.env,
+      audit: this.stores.audit,
+      idem: this.stores.idem,
+      ...over,
+    });
+  }
+  /** Back to the default host (env switches). */
+  reset() { this.host = this.build(); }
+  /** Test seam: a host with an injected configuration source, transport and environment (for example a live vendor adapter over recorded exchanges). Never called by production code. */
+  useTestHost(over: Partial<providers.HostOptions>) { this.host = this.build(over); }
+  get runtime() { return this.host.runtime; }
 
   mode(family: PortFamily): PortMode {
     const v = (process.env[PORT_SWITCHES[family]] ?? "off").trim().toLowerCase();
@@ -55,28 +80,20 @@ export class ProviderPortsService {
     if (v === "simulated") return "simulated";
     throw new ServiceUnavailableException({ code: "NOT_CONFIGURED", message: `${PORT_SWITCHES[family]}=${v}: only off or simulated exist until a real provider adapter is configured` });
   }
-  enabled(family: PortFamily): boolean { return this.mode(family) !== "off" || this.overrides.has(family); }
+  /** Synchronous switch check for hot paths (uploads, push). The host decides the adapter. */
+  enabled(family: PortFamily): boolean { return this.mode(family) !== "off"; }
   assertEnabled(family: PortFamily): void {
     if (!this.enabled(family)) throw new ForbiddenException({ code: "FEATURE_DISABLED", key: PORT_SWITCHES[family] });
-    if (!this.overrides.has(family) && process.env.NODE_ENV === "production") throw new ServiceUnavailableException({ code: "NOT_CONFIGURED", message: "simulated provider ports are refused in production" });
   }
-
-  /** Test seam: a vendor adapter built against recorded exchanges (the engine's own harness), run in the mode the test names. Never used in production code paths. */
-  setOverride(family: PortFamily, def: providers.AdapterDef, adapter: providers.ProviderPort, mode: providers.Mode) { this.overrides.set(family, { def, adapter, mode }); }
-  clearOverrides() { this.overrides.clear(); }
 
   async run<P extends providers.ProviderPort, R>(family: PortFamily, fam: providers.FamilyDef<P>, ctx: providers.TenantCtx, operation: string, input: { idempotencyKey?: string }, call: (port: P) => Promise<R>): Promise<providers.Stamped<R>> {
     this.assertEnabled(family);
-    const o = this.overrides.get(family);
-    const def = (o?.def ?? fam.fixture) as providers.AdapterDef<P>;
-    const mode: providers.Mode = o?.mode ?? "simulated";
-    // the engine only lets a LIVE adapter run in prod: the test seam presents the override as a prod-environment live adapter
-    const environment: providers.Environment = o?.mode === "live" || process.env.NODE_ENV === "production" ? "prod" : "test";
-    const port = (o?.adapter as P | undefined) ?? def.build({ mode, environment, values: {}, transport: refuse as never, stream: refuse as never, http2: refuse as never, now: Date.now, extra: {} });
     try {
-      return await this.runtime.invoke({ meta: def.meta, mode, environment, ctx, operation, idempotencyKey: input.idempotencyKey, readOnly: fam.readOnly.includes(operation) }, () => call(port));
+      return await this.host.call(fam, { orgId: ctx.tenantId, actor: ctx.actor, correlationId: ctx.correlationId }, operation, call, { idempotencyKey: input.idempotencyKey });
     } catch (e) {
       if (e instanceof HttpException) throw e;
+      if (e instanceof providers.ProviderFlagOff) throw new ForbiddenException({ code: "FEATURE_DISABLED", key: PORT_SWITCHES[family] });
+      if (e instanceof providers.ProviderNotConfigured) throw new ServiceUnavailableException({ code: "NOT_CONFIGURED", message: e.message });
       if (e instanceof providers.ProviderCallError) throw new ServiceUnavailableException({ code: e.code, retryable: e.retryable });
       throw e;
     }

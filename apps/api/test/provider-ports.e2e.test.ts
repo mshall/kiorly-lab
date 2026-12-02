@@ -21,7 +21,7 @@ describe("provider ports in Lab (E32, E45, E47, E38)", () => {
   const svc = () => t.app.get(ProviderPortsService);
   before(async () => { t = await bootApp(); lab = await makeLab(t); other = await makeLab(t); });
   after(async () => { await t.close(); });
-  afterEach(() => { for (const s of SW) delete process.env[s]; svc().clearOverrides(); });
+  afterEach(() => { for (const s of SW) delete process.env[s]; svc().reset(); });
 
   const licence = (name: string, content: string, token = T().OWNER) => call(t, "POST", "/kiorex-connect/licence", { token, body: { name, contentBase64: Buffer.from(content).toString("base64") } });
   const pull = (body: object, token = T().FINANCE) => call(t, "POST", "/reconciliation/feed/pull", { token, body });
@@ -77,13 +77,13 @@ describe("provider ports in Lab (E32, E45, E47, E38)", () => {
 
   it("E32 with a vendor adapter built on recorded exchanges (LIVE stamp): the feed imports through the existing CSV import, de-duplicated by content, and stays inside this organisation", async () => {
     process.env.LAB_PROVIDER_BANK_FEED = "simulated";
-    const values = { baseUrl: "https://bank.example", accessToken: "tok", consentId: "c1" };
     const ex: providers.Exchange[] = [{ url: "/v1/accounts/ACC-9/transactions", times: 3, reply: { json: { transactions: { booked: [
       { transactionId: "b1", bookingDate: "2026-12-01", transactionAmount: { amount: "250.00", currency: "EGP" }, remittanceInformationUnstructured: "INV-77" },
       { transactionId: "b2", bookingDate: "2026-12-01", transactionAmount: { amount: "-40.50", currency: "EGP" }, remittanceInformationUnstructured: "FEE" },
     ] } } } }];
-    const { adapter } = providers.build(providers.bank.bankFeedFamily.vendors.berlin_group!, values, ex, "live");
-    svc().setOverride("bank_feed", providers.bank.bankFeedFamily.vendors.berlin_group!, adapter, "live");
+    // the engine host with a LIVE Berlin Group configuration (secrets as env: references) over recorded exchanges, in a prod-environment runtime (the engine only lets LIVE run there)
+    process.env.TEST_BANK_BASE = "https://bank.example"; process.env.TEST_BANK_TOKEN = "tok"; process.env.TEST_BANK_CONSENT = "c1";
+    svc().useTestHost({ environment: "prod", http: new providers.FixtureTransport(ex).transport, resolveConfig: async () => ({ enabled: true, mode: "live", adapter: "berlin_group", settings: { baseUrl: "env:TEST_BANK_BASE", accessToken: "env:TEST_BANK_TOKEN", consentId: "env:TEST_BANK_CONSENT" } }) });
     const a = await pull({ accountRef: "ACC-9", from: "2026-12-01", to: "2026-12-02", import: true });
     assert.equal(a.status, 201, JSON.stringify(a.body));
     assert.deepEqual([a.body.provenance, a.body.imported, a.body.statement.replayed, a.body.statement.lines], ["LIVE", true, false, 2]);
