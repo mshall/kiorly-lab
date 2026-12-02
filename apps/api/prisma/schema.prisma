@@ -328,7 +328,10 @@ enum LedgerAccount {
 enum OutboxStatus {
   PENDING
   SENT
+  /// Dead letter: the attempt budget is spent. Only an authorised, audited replay (ops/outbox/replay) puts it back to PENDING.
   FAILED
+  /// G-P0-01: not delivered on purpose (the patient withdrew the consent for this recipient before dispatch). Audited; never replayed.
+  SUPPRESSED
 }
 
 // ------------------------------------------------------- tenancy / staff ----
@@ -720,6 +723,8 @@ model LabOrder {
   status               OrderStatus      @default(DRAFT)
   /// Idempotency for external orders (Kiorly Clinic CL06 order id / Kiorex booking id).
   sourceRef            String?
+  /// G-P0-01: the integration client that placed the order (the ordering clinic). Results go back only to that client; other clients of the lab get 404.
+  sourceClientId       String?
   /// KLORD03: two identifiers verified at registration.
   identityVerified     Boolean          @default(false)
   identifiersChecked   String[]
@@ -1231,9 +1236,22 @@ model OutboxEvent {
   lastError     String?
   occurredAt    DateTime     @default(now())
   sentAt        DateTime?
+  /// G-P0-01: monotonic insert order; the dispatcher delivers in this order (two events of one transaction can share occurredAt).
+  seq           BigInt       @default(autoincrement())
+  /// Logical event id (envelope eventId, the consumer's de-dup key). Equal to `id` for the Kiorex row; a fan-out row to the ordering Clinic has its own row id and the same eventId.
+  eventId       String?
+  /// Per-order ordering key (`order:<labOrderId>`): a row is not delivered while an earlier row with the same key and target is undelivered.
+  orderingKey   String?
+  /// Report version carried by the event, when it has one.
+  sequence      Int?
+  deadLetteredAt DateTime?
+  replayCount   Int          @default(0)
+  lastReplayedAt DateTime?
+  lastReplayedBy String?
 
   @@index([status, occurredAt])
   @@index([orgId])
+  @@index([orderingKey, target, seq])
 }
 
 /// COM-2: the lab's commission rate as Kiorex reports it (default for labs, this lab's own rate, history). Read-only here: Kiorex super admins set it (maker-checker). One row per tenant, newest `version` wins.
@@ -1605,6 +1623,11 @@ model IntegrationClient {
   kiorexBaseUrl    String?
   /// Per-partner webhook signing secret (AES-GCM sealed). Kiorex verifies it via X-Kiorly-Client-Key.
   webhookSecretEnc String?
+  /// G-P0-01 (KIORLY_CLINIC / KIORLY_NURSE only, opt-in with LAB_CLINIC_EVENTS=on): where the ordering clinic receives lab events (its signed
+  /// `/api/v1/marketplace/v1/lab-order-documents/events`), and the client key and secret the CLINIC issued to this lab for it (secret AES-GCM sealed, never returned).
+  callbackUrl       String?
+  callbackKey       String?
+  callbackSecretEnc String?
 
   @@index([orgId])
 }

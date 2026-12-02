@@ -118,7 +118,7 @@ describe("integration: Kiorex bookings + Kiorly Clinic handoff (HMAC), outbox, f
     await t.outbox.dispatchDue(new Date(Date.now() + 600_000), 500); // drain anything pending from earlier tests
     t.outbox.transport.received.clear();
     const eventId = `evt_retry_${Date.now()}`;
-    const id = await t.app.get((await import("../src/outbox/outbox.service")).OutboxService).enqueue({ orgId: lab.orgId, type: "LabOrderCreated", aggregateType: "LabOrder", aggregateId: "agg1", data: { x: 1 }, eventId });
+    const id = await t.app.get((await import("../src/outbox/outbox.service")).OutboxService).enqueue({ orgId: lab.orgId, type: "LabOrderCreated", aggregateType: "LabOrder", aggregateId: "agg1", data: { orderId: "agg1", orderNumber: "LAB-T-1", source: "KIOREX_BOOKING", sourceRef: "bk_agg1", labId: lab.labId }, eventId });
     t.outbox.transport.failNext = 1;
     const first = await t.outbox.dispatchDue(new Date(Date.now() + 1000));
     assert.equal(first.failed >= 1, true);
@@ -131,7 +131,7 @@ describe("integration: Kiorex bookings + Kiorly Clinic handoff (HMAC), outbox, f
     assert.equal((await t.prisma.outboxEvent.findUniqueOrThrow({ where: { id } })).status, "SENT");
     assert.equal(t.outbox.transport.received.size >= 1, true);
     // enqueue with the same eventId collapses
-    const again = await t.app.get((await import("../src/outbox/outbox.service")).OutboxService).enqueue({ orgId: lab.orgId, type: "LabOrderCreated", aggregateType: "LabOrder", aggregateId: "agg1", data: { x: 1 }, eventId });
+    const again = await t.app.get((await import("../src/outbox/outbox.service")).OutboxService).enqueue({ orgId: lab.orgId, type: "LabOrderCreated", aggregateType: "LabOrder", aggregateId: "agg1", data: { orderId: "agg1", orderNumber: "LAB-T-1", source: "KIOREX_BOOKING", sourceRef: "bk_agg1", labId: lab.labId }, eventId });
     assert.equal(again, id);
     assert.equal(await t.prisma.outboxEvent.count({ where: { id } }), 1);
   });
@@ -213,7 +213,7 @@ describe("integration: Kiorex bookings + Kiorly Clinic handoff (HMAC), outbox, f
       await t.outbox.dispatchDue(new Date(Date.now() + 600_000), 500);
       seen.length = 0;
       const { OutboxService } = await import("../src/outbox/outbox.service");
-      await t.app.get(OutboxService).enqueue({ orgId: lab.orgId, type: "LabOrderCreated", aggregateType: "LabOrder", aggregateId: "agg_real", data: { orderId: "agg_real" }, eventId: `evt_real_${Date.now()}` });
+      await t.app.get(OutboxService).enqueue({ orgId: lab.orgId, type: "LabOrderCreated", aggregateType: "LabOrder", aggregateId: "agg_real", data: { orderId: "agg_real", orderNumber: "LAB-T-2", source: "KIOREX_BOOKING", sourceRef: "bk_agg_real", labId: lab.labId }, eventId: `evt_real_${Date.now()}` });
       const r = await t.outbox.dispatchDue(new Date(Date.now() + 1000), 500);
       assert.equal(r.sent >= 1, true, JSON.stringify(r));
       const hit = seen.find((x) => x.body.includes("agg_real"))!;

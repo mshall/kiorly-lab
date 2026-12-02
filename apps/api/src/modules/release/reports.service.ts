@@ -527,10 +527,18 @@ export class ReportsService {
   }
 
   /** HMAC-authenticated Kiorex vault / Clinic import fetch (consent: a release record for that channel must exist). */
-  async integrationPdf(orgId: string, reportId: string, channel: "KIOREX_VAULT" | "KIORLY_CLINIC_IMPORT" | "KIORLY_NURSE_IMPORT", db: Db = this.prisma): Promise<Buffer> {
-    const rv = await db.reportVersion.findFirst({ where: { id: reportId, orgId } });
+  /**
+   * Scoped retrieval for an integration client (G-P0-01: events carry ids only; content is fetched here). Refused unless: for a clinic or nurse import, the order
+   * was placed by THIS client when the order names one (another partner of the same lab gets 404, the same answer as an unknown id); the version was released on the client's channel;
+   * the order STILL carries that channel's consent (a withdrawal after release stops later fetches: 403 CONSENT_REQUIRED); and the version is not revoked (410).
+   */
+  async integrationPdf(orgId: string, reportId: string, channel: "KIOREX_VAULT" | "KIORLY_CLINIC_IMPORT" | "KIORLY_NURSE_IMPORT", db: Db = this.prisma, clientId?: string): Promise<Buffer> {
+    const rv = await db.reportVersion.findFirst({ where: { id: reportId, orgId }, include: { order: { select: { sourceClientId: true, consentShareChannels: true } }, verification: { select: { revokedAt: true } } } });
     if (!rv) throw new NotFoundException({ code: "REPORT_NOT_FOUND" });
+    if (clientId && channel !== "KIOREX_VAULT" && rv.order.sourceClientId && rv.order.sourceClientId !== clientId) throw new NotFoundException({ code: "REPORT_NOT_FOUND" }); // the vault is governed by its own channel consent
     if (!(await db.releaseRecord.findFirst({ where: { reportVersionId: reportId, channel } }))) throw new ForbiddenException({ code: "CONSENT_REQUIRED" });
+    if (!rv.order.consentShareChannels.includes(channel)) throw new ForbiddenException({ code: "CONSENT_REQUIRED" });
+    if (rv.verification?.revokedAt) throw new HttpException({ code: "REPORT_REVOKED" }, 410);
     return this.storage.get(rv.storageKey);
   }
 }

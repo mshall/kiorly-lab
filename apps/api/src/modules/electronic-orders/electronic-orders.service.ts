@@ -190,8 +190,11 @@ export class ElectronicOrdersService implements OnModuleInit {
 
   /** After the lab order exists: link both ways, record it, and mark the electronic order accepted. Done in the caller's transaction. */
   async linkAccepted(tx: Prisma.TransactionClient, orgId: string, electronicId: string, labOrderId: string, via: string) {
-    const lo = await tx.labOrder.update({ where: { id: labOrderId }, data: { electronicOrderId: electronicId } });
     const eo = await tx.electronicLabOrder.update({ where: { id: electronicId }, data: { status: "ACCEPTED", linkedLabOrderId: labOrderId } });
+    // G-P0-01: the issuing clinic's integration client (receivedBy `KIORLY_CLINIC:<clientId>`) becomes the order's ordering client unless the order already names one
+    const issuerClientId = /^KIORLY_CLINIC:(.+)$/.exec(eo.receivedBy)?.[1];
+    const current = await tx.labOrder.findUniqueOrThrow({ where: { id: labOrderId }, select: { sourceClientId: true } });
+    const lo = await tx.labOrder.update({ where: { id: labOrderId }, data: { electronicOrderId: electronicId, ...(!current.sourceClientId && issuerClientId ? { sourceClientId: issuerClientId } : {}) } });
     // the issuer learns the lab's order id at once (it resolves later results through it); the same event id as the normal status change of that status, so it is sent once
     const source = lo.source === "ELECTRONIC_LAB_ORDER" ? { source: eo.issuerKind === "KIORLY_CLINIC" ? ("KIORLY_CLINIC" as const) : ("KIOREX_BOOKING" as const) } : eventSource(lo.source);
     if (lo.status !== "DRAFT") await this.outbox.enqueue({ orgId, type: "LabOrderStatusChanged", aggregateType: "LabOrder", aggregateId: lo.id, data: { orderId: lo.id, orderNumber: lo.orderNumber, ...source, sourceRef: lo.sourceRef, labOrderId: eo.labOrderId, previousStatus: "DRAFT", nextStatus: lo.status }, eventId: `evt_ordst_${lo.id}_${lo.status}` }, tx);

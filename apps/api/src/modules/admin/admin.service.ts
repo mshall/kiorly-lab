@@ -235,7 +235,7 @@ export class AdminService {
 
   // ---------------------------------------------------- integration clients
   async listClients(orgId: string) {
-    return this.prisma.integrationClient.findMany({ where: { orgId }, select: { id: true, key: true, source: true, kiorexBaseUrl: true, active: true, createdAt: true } });
+    return this.prisma.integrationClient.findMany({ where: { orgId }, select: { id: true, key: true, source: true, kiorexBaseUrl: true, callbackUrl: true, active: true, createdAt: true } });
   }
   /** Issues an HMAC client (key + secret). The secret is returned ONCE and stored encrypted. */
   async createClient(u: AuthUser, source: "KIOREX_BOOKING" | "KIORLY_CLINIC" | "KIORLY_NURSE", kiorexBaseUrl?: string) {
@@ -245,5 +245,28 @@ export class AdminService {
     const c = await this.prisma.integrationClient.create({ data: { orgId: u.orgId, key, secretEnc: seal(secret), source, kiorexBaseUrl, webhookSecretEnc: seal(webhookSecret) } });
     await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "integration_client.create", entityType: "IntegrationClient", entityId: c.id, meta: { source } });
     return { id: c.id, key, secret, webhookSecret, source };
+  }
+
+  /**
+   * G-P0-01: where the ordering clinic receives this lab's events (used only with LAB_CLINIC_EVENTS=on). Clinic clients only. https, or http to a
+   * local host for development. The secret is sealed and never returned; changing the URL or key needs the secret again.
+   */
+  async setClientCallback(u: AuthUser, id: string, b: { callbackUrl: string | null; callbackKey?: string; callbackSecret?: string }) {
+    const c = await this.prisma.integrationClient.findFirst({ where: { id, orgId: u.orgId } });
+    if (!c) throw new NotFoundException({ code: "INTEGRATION_CLIENT_NOT_FOUND" });
+    if (c.source !== "KIORLY_CLINIC" && c.source !== "KIORLY_NURSE") throw new BadRequestException({ code: "CALLBACK_ONLY_FOR_CLINIC_CLIENTS" });
+    if (b.callbackUrl === null) {
+      await this.prisma.integrationClient.update({ where: { id }, data: { callbackUrl: null, callbackKey: null, callbackSecretEnc: null } });
+      await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "integration_client.callback_removed", entityType: "IntegrationClient", entityId: id });
+      return { id, callbackUrl: null, callbackConfigured: false };
+    }
+    const url = new URL(b.callbackUrl);
+    const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if (url.protocol !== "https:" && !(url.protocol === "http:" && local)) throw new BadRequestException({ code: "CALLBACK_URL_NOT_HTTPS", message: "the callback must use https (plain http only to a local host)" });
+    if (url.username || url.password || url.search || url.hash) throw new BadRequestException({ code: "CALLBACK_URL_INVALID", message: "no credentials, query or fragment in the callback URL" });
+    if (!b.callbackKey || !b.callbackSecret) throw new BadRequestException({ code: "CALLBACK_CREDENTIALS_REQUIRED", message: "the client key and secret the clinic issued to this lab are required" });
+    await this.prisma.integrationClient.update({ where: { id }, data: { callbackUrl: url.toString(), callbackKey: b.callbackKey, callbackSecretEnc: seal(b.callbackSecret) } });
+    await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "integration_client.callback_set", entityType: "IntegrationClient", entityId: id, meta: { host: url.host } });
+    return { id, callbackUrl: url.toString(), callbackKey: b.callbackKey, callbackConfigured: true };
   }
 }

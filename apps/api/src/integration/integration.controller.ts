@@ -130,7 +130,7 @@ export class IntegrationController {
       }
     }
     const { order, created } = await this.orders.create(actor, {
-      labId: b.labId, source: client.source as OrderSource, sourceRef: b.sourceRef, patient: b.patient, testCodes, packageCodes: b.packageCodes, priority: b.priority,
+      labId: b.labId, source: client.source as OrderSource, sourceRef: b.sourceRef, sourceClientId: client.id, patient: b.patient, testCodes, packageCodes: b.packageCodes, priority: b.priority,
       referringDoctorName: b.referringDoctor?.name, referringDoctorRef: b.referringDoctor?.ref, referringDoctorPhone: b.referringDoctor?.phone, consentChannels: b.consentChannels, vaultConsentToken: b.vaultConsentToken,
       collectionType: home ? "HOME" : "IN_LAB", identifiersChecked: b.identifiersChecked, nurseCollection: b.nurseCollection,
       homeCollection: home ? { address: b.collection?.address ?? "", districtId: b.collection?.districtId, contactPhone: b.collection?.contactPhone, geo: b.collection?.geo, ...(slot ? { slotId: slot.id } : { slotStart: b.collection?.windowStart, slotEnd: b.collection?.windowEnd }) } : undefined,
@@ -195,6 +195,6 @@ export class IntegrationController {
   async pdf(@Req() req: AuthedRequest, @Param("reportId") reportId: string) {
     const client = await this.auth.authenticate(req);
     const channel = client.source === "KIORLY_CLINIC" ? "KIORLY_CLINIC_IMPORT" : client.source === "KIORLY_NURSE" ? "KIORLY_NURSE_IMPORT" : "KIOREX_VAULT";
-    return new StreamableFile(await this.reports.integrationPdf(client.orgId, reportId, channel));
+    return new StreamableFile(await this.reports.integrationPdf(client.orgId, reportId, channel, undefined, client.id));
   }
 }

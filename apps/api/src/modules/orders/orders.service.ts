@@ -55,6 +55,8 @@ export interface CreateOrderInput {
   packageCodes?: string[];
   source?: OrderSource;
   sourceRef?: string;
+  /** G-P0-01: the integration client (ordering clinic) that placed the order; results and events go back only to it. */
+  sourceClientId?: string;
   referringDoctorName?: string;
   referringDoctorRef?: string;
   referringDoctorPhone?: string;
@@ -207,7 +209,7 @@ export class OrdersService {
     const orderNumber = `ORD-${new Date().getUTCFullYear()}-${pad(await nextSequence(tx, orgId, `ord:${new Date().getUTCFullYear()}`), 6)}`;
     const order = await tx.labOrder.create({
       data: {
-        orgId, labId, patientId: patient.id, source, sourceRef: input.sourceRef, status: "AWAITING_COLLECTION", orderNumber,
+        orgId, labId, patientId: patient.id, source, sourceRef: input.sourceRef, sourceClientId: input.sourceClientId ?? null, status: "AWAITING_COLLECTION", orderNumber,
         identityVerified, identifiersChecked: identityVerified ? [...new Set(checked)] : [],
         referringDoctorName: referrer?.name ?? input.referringDoctorName, referringDoctorRef: input.referringDoctorRef, referringDoctorPhone: referrer?.phone ?? input.referringDoctorPhone, referrerId: referrer?.id, clinicalInfo: input.clinicalInfo, icdCodes: [...new Set(input.icdCodes ?? [])], fastingConfirmed: input.fastingConfirmed,
         consentShareChannels: consent, consentCapturedAt: consent.length ? new Date() : null, vaultConsentToken: consent.includes("KIOREX_VAULT") ? (input.vaultConsentToken ?? null) : null,

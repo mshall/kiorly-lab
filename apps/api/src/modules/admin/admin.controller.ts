@@ -18,6 +18,8 @@ const Settings = z.object({ integrationMode: z.enum(["STANDALONE", "INTEGRATED"]
 const LabPatch = z.object({ name: z.string().min(2).optional(), address: z.string().nullable().optional(), licenceNo: z.string().nullable().optional(), appointmentCapacity: z.number().int().min(1).max(100).optional(), appointmentSlotMinutes: z.number().int().min(10).max(240).optional(), openingHour: z.number().int().min(0).max(23).optional(), closingHour: z.number().int().min(1).max(24).optional() }).strict();
 const Coverage = z.object({ districtIds: z.array(z.string().min(2).max(80)).min(1).max(200), maxTravelMinutes: z.number().int().min(1).max(600).nullable().optional(), startDistrictId: z.string().min(2).max(80).nullable().optional(), travelMatrix: z.record(z.string(), z.record(z.string(), z.number().int().min(0).max(600))).nullable().optional() }).strict();
 const Client = z.object({ source: z.enum(["KIOREX_BOOKING", "KIORLY_CLINIC", "KIORLY_NURSE"]), kiorexBaseUrl: z.string().url().optional() }).strict();
+/** G-P0-01: the ordering clinic's signed callback for lab events. `null` callbackUrl removes it. The secret is the one the CLINIC issued to this lab. */
+const ClientCallback = z.object({ callbackUrl: z.string().url().max(500).nullable(), callbackKey: z.string().min(1).max(120).optional(), callbackSecret: z.string().min(16).max(256).optional() }).strict();
 
 @ApiTags("admin")
 @Controller()
@@ -47,4 +49,5 @@ export class AdminController {
   @ApiBearerAuth() @Get("dev/inbox") @Perm("settings.manage") inbox(@CurrentUser() u: AuthUser, @Query() q: { purpose?: string; limit?: string }) { return this.svc.inbox(u.orgId, q); }
   @ApiBearerAuth() @Get("integration-clients") @Perm("settings.manage") clients(@CurrentUser() u: AuthUser) { return this.svc.listClients(u.orgId); }
   @ApiBearerAuth() @Post("integration-clients") @Perm("settings.manage") @ZBody(Client) createClient(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof Client>) { return this.svc.createClient(u, b.source, b.kiorexBaseUrl); }
+  @ApiBearerAuth() @Put("integration-clients/:id/callback") @Perm("settings.manage") @ZBody(ClientCallback) clientCallback(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof ClientCallback>) { return this.svc.setClientCallback(u, id, b); }
 }

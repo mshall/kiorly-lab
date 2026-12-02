@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { PARTNER_WEBHOOK_PATH, signControlPlaneRequest, signWebhook, verifyControlPlaneRequest, verifyWebhook } from "@kiorex/contracts";
+import { PARTNER_WEBHOOK_PATH, signControlPlaneRequest, signKiorlyRequest, signWebhook, verifyControlPlaneRequest, verifyKiorlyRequest, verifyWebhook } from "@kiorex/contracts";
 import { Inject } from "@nestjs/common";
 import { appConfig } from "../config/app-config";
 import { open } from "../common/secret-box";
@@ -11,6 +11,8 @@ export interface WebhookDelivery {
   body: string;
   eventId: string;
   eventType: string;
+  /** Outbox target: KIOREX (default) or `CLINIC:<integrationClientId>` (G-P0-01, the ordering clinic's signed callback). */
+  target?: string;
 }
 export interface WebhookResult {
   ok: boolean;
@@ -66,7 +68,39 @@ export class WebhookTransport {
     return { ok: true, status: 200 };
   }
 
+  /** Mock sink of the clinic callbacks (key: `<clientId>:<eventId>`). Test/dev inspection only. */
+  readonly receivedByClinic = new Map<string, { type: string; body: string }>();
+
+  /**
+   * G-P0-01: a lab event to the ordering Kiorly Clinic. The body is the same envelope (opaque ids only); it is signed with the Kiorly request scheme
+   * (X-Kiorly-Client-Key, timestamp, nonce, HMAC over method, path and body hash) using the client key and secret that clinic issued to this lab, which is
+   * what the Clinic's marketplace guard verifies. No callback or no secret: the delivery fails and is retried, then dead-lettered; it is never dropped.
+   */
+  private async deliverClinic(d: WebhookDelivery, clientId: string): Promise<WebhookResult> {
+    const c = d.orgId ? await this.prisma.integrationClient.findFirst({ where: { id: clientId, orgId: d.orgId, active: true } }) : null;
+    if (!c?.callbackUrl || !c.callbackKey || !c.callbackSecretEnc) return { ok: false, status: 0, error: "clinic callback not configured" };
+    const url = new URL(c.callbackUrl);
+    const secret = open(c.callbackSecretEnc);
+    const signed = signKiorlyRequest({ clientKey: c.callbackKey, clientSecret: secret, method: "POST", path: url.pathname, body: d.body });
+    const headers: Record<string, string> = { ...signed.headers, "content-type": "application/json", "X-Kiorly-Event-Id": d.eventId };
+    if (appConfig.kiorexMode() === "real") {
+      try {
+        const res = await fetch(url, { method: "POST", headers, body: d.body, signal: AbortSignal.timeout(8000), redirect: "error" });
+        return { ok: res.ok, status: res.status, error: res.ok ? undefined : `HTTP ${res.status}` };
+      } catch (e) {
+        return { ok: false, status: 0, error: (e as Error).message };
+      }
+    }
+    if (this.failNext > 0) { this.failNext--; return { ok: false, status: 503, error: "mock receiver unavailable" }; }
+    const v = verifyKiorlyRequest({ headers, method: "POST", path: url.pathname, body: d.body, secret });
+    if (!v.ok) return { ok: false, status: 401, error: v.reason };
+    const key = `${clientId}:${d.eventId}`;
+    if (!this.receivedByClinic.has(key)) this.receivedByClinic.set(key, { type: d.eventType, body: d.body });
+    return { ok: true, status: 200 };
+  }
+
   async deliver(d: WebhookDelivery): Promise<WebhookResult> {
+    if (d.target?.startsWith("CLINIC:")) return this.deliverClinic(d, d.target.slice("CLINIC:".length));
     if (d.eventType === "LabFacilityRecordUpdated") return this.deliverFacility(d);
     const client = d.orgId ? await this.prisma.integrationClient.findFirst({ where: { orgId: d.orgId, source: "KIOREX_BOOKING", active: true }, orderBy: { createdAt: "asc" } }) : null;
     const secret = client?.webhookSecretEnc ? open(client.webhookSecretEnc) : appConfig.kiorexWebhookSecret();
