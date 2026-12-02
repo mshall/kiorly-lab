@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { checkTemplateVariables, templateKeyFor, verifyKiorlyRequest } from "@kiorex/contracts";
+import { checkTemplateVariables, templateKeyFor, validateCommunicationRequest, verifyKiorlyRequest } from "@kiorex/contracts";
 import { MessagingAdapter } from "../src/adapters/messaging.adapter";
 import { MobilePushService } from "../src/adapters/mobile-push.adapter";
 import { CommsHubService } from "../src/comms-hub/comms-hub.service";
@@ -135,6 +135,8 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
     assert.ok(external.length >= 1 && external.every((x) => x.providerMessageId === "hub:queued"), "queued for the hub, legacy skipped");
     const queued = await rows({ attemptRef: { in: external.map((x) => x.id) } });
     assert.ok(queued.every((r) => r.purpose === "SAFETY_ALERT" && (r.request as any).consent.basis === "SAFETY"));
+    for (const q of queued) assert.deepEqual(validateCommunicationRequest(q.request), { valid: true, errors: [] }, "every queued critical request passes the contract the hub enforces (was recipient.kind DOCTOR: refused after the outage)");
+    assert.ok(queued.every((q) => (q.request as any).recipient.kind === "EXTERNAL_CLINICIAN"));
     // the hub is down: the dispatcher retries later, never throws, the rows stay PENDING
     const st = await hub().tick();
     assert.equal(st.sent, 0);
@@ -191,7 +193,7 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
     const purposes = ["REPORT_EXPORT", "CONVERSATION", "CRITICAL_ALERT", "CRITICAL_ESCALATION", "RESULT_READY", "REPORT_CORRECTED", "COLLECTION_REMINDER", "RECOLLECTION", "REPORT_OTP", "SLA_ALERT", "SAFETY_ALERT"] as const;
     const keys = new Set<string>();
     for (const p of purposes) {
-      const req = CommsHubService.toRequest({ orgId: "org_x", orgName: "Synthetic Lab", idempotencyKey: `cat.${p}.0001`, purpose: p as never, channel: "WHATSAPP", recipientRef: "+201000006690", recipientKind: "PATIENT", deepLink: { kind: "NONE" } });
+      const req = CommsHubService.toRequest({ orgId: "org_x", orgName: "Synthetic Lab", idempotencyKey: `cat.${p}.0001`, purpose: p as never, channel: p === "REPORT_EXPORT" ? "EMAIL" : "WHATSAPP", recipientRef: p === "REPORT_EXPORT" ? "ops@synthetic.test" : "+201000006690", recipientKind: "PATIENT", deepLink: { kind: "NONE" } });
       if (p === "CONVERSATION") { assert.equal(req, null, "ops-registered CONVERSATIONAL_REPLY has no catalogue template: stays on the existing sender"); continue; }
       assert.ok(req, p);
       assert.equal(req!.templateKey, templateKeyFor("kiorly-lab", req!.purpose), p);

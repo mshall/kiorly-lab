@@ -24,6 +24,8 @@ export interface SendInput {
   relatedType?: string;
   relatedId?: string;
   attemptNo?: number;
+  /** Hub recipient kind (contract enum). Default: STAFF for push, EXTERNAL_CLINICIAN for critical messages to the ordering doctor, else PATIENT. */
+  recipientKind?: "PATIENT" | "STAFF" | "EXTERNAL_CLINICIAN";
 }
 
 /** Substrings that must never travel in a notification (KLCRIT03). */
@@ -94,7 +96,7 @@ export class MessagingAdapter implements OnModuleInit, OnModuleDestroy {
 
   private async sendViaHub(input: SendInput, db: Db): Promise<{ id: string; status: "SENT" | "FAILED" }> {
     const row = await db.notificationAttempt.create({ data: { ...this.rowData(input), status: "SENT", providerMessageId: "hub:queued" } });
-    const kind = input.relatedType === "CriticalAlert" || input.channel === "PUSH" ? (input.channel === "PUSH" ? "STAFF" : "DOCTOR") : "PATIENT";
+    const kind = input.recipientKind ?? (input.channel === "PUSH" ? "STAFF" : input.relatedType === "CriticalAlert" ? "EXTERNAL_CLINICIAN" : "PATIENT");
     let req: NonNullable<ReturnType<typeof CommsHubService.toRequest>>;
     try {
       req = CommsHubService.toRequest({ orgId: input.orgId, orgName: await this.hub!.orgName(input.orgId, db), idempotencyKey: row.id, purpose: input.purpose, channel: input.channel, recipientRef: input.recipientRef, recipientKind: kind, locale: input.params?.locale, deepLink: { kind: CommsHubService.deepLinkKind(input.relatedType), ref: input.relatedId }, attemptRef: row.id })!;
@@ -124,7 +126,7 @@ export class MessagingAdapter implements OnModuleInit, OnModuleDestroy {
   /** Shadow mode: a dryRun copy with its own key; it can never change what the legacy path does or sends (errors are swallowed and logged). */
   private async shadowCopy(input: SendInput, attemptId: string, db: Db) {
     try {
-      const kind = input.relatedType === "CriticalAlert" ? "DOCTOR" : "PATIENT";
+      const kind = input.recipientKind ?? (input.relatedType === "CriticalAlert" ? "EXTERNAL_CLINICIAN" : "PATIENT");
       const req = CommsHubService.toRequest({ orgId: input.orgId, orgName: await this.hub!.orgName(input.orgId, db), idempotencyKey: `shadow.${attemptId}`, purpose: input.purpose, channel: input.channel, recipientRef: input.recipientRef, recipientKind: kind, locale: input.params?.locale, deepLink: { kind: CommsHubService.deepLinkKind(input.relatedType), ref: input.relatedId }, dryRun: true });
       if (req) await this.hub!.enqueue(req, db);
     } catch (e) { this.log.warn(`shadow comms copy skipped: ${(e as Error).message}`); }

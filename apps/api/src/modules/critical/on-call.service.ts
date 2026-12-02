@@ -68,7 +68,7 @@ export class OnCallService {
       for (const ch of c.channels) {
         const ref = ch === "PUSH" ? c.staffId : c.phone;
         if (!ref || skipRefs.has(`${ch}|${ref}`)) continue;
-        await this.messaging.send({ orgId, channel: ch, purpose, recipientRef: ref, templateId: purpose === "CRITICAL_ALERT" ? "TODO_NEEDS_HUMAN_CRITICAL_ALERT" : "TODO_NEEDS_HUMAN_CRITICAL_ESCALATION", params: { ...params, oncall: 1 }, relatedType: "CriticalAlert", relatedId: alertId }, db);
+        await this.messaging.send({ orgId, channel: ch, purpose, recipientRef: ref, templateId: purpose === "CRITICAL_ALERT" ? "TODO_NEEDS_HUMAN_CRITICAL_ALERT" : "TODO_NEEDS_HUMAN_CRITICAL_ESCALATION", params: { ...params, oncall: 1 }, relatedType: "CriticalAlert", relatedId: alertId, recipientKind: "STAFF" }, db); // the lab's own on-call people
         n++;
       }
     }

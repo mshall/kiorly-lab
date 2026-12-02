@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import { commsClient } from "@kiorex/engines";
-import { checkTemplateVariables, templateKeyFor, templateOfKey } from "@kiorex/contracts";
+import { checkTemplateVariables, templateKeyFor, templateOfKey, validateCommunicationRequest } from "@kiorex/contracts";
 import type { NotificationChannel, NotificationPurpose, Prisma } from "../generated/prisma/client";
 import { appConfig } from "../config/app-config";
 import type { Db } from "../common/db";
@@ -162,7 +162,7 @@ export class CommsHubService implements OnModuleInit, OnModuleDestroy {
    * alert, order, inbox row) travel in `deepLink.ref`, never as variables. Checked with `checkTemplateVariables` (the hub's own rules) before it is queued.
    * Returns null when the purpose has no catalogue template (CONVERSATIONAL_REPLY is ops-registered): that notification stays on the existing sender.
    */
-  static toRequest(i: { orgId: string; orgName: string; idempotencyKey: string; purpose: NotificationPurpose; channel: NotificationChannel; recipientRef: string; recipientKind: "PATIENT" | "STAFF" | "DOCTOR"; locale?: unknown; deepLink?: { kind: DeepLinkKind; ref?: string }; push?: { deviceRef: string; token: string; platform: string }[]; attemptRef?: string; dryRun?: boolean; market?: string }): (Req & { attemptRef?: string }) | null {
+  static toRequest(i: { orgId: string; orgName: string; idempotencyKey: string; purpose: NotificationPurpose; channel: NotificationChannel; recipientRef: string; recipientKind: "PATIENT" | "STAFF" | "EXTERNAL_CLINICIAN"; locale?: unknown; deepLink?: { kind: DeepLinkKind; ref?: string }; push?: { deviceRef: string; token: string; platform: string }[]; attemptRef?: string; dryRun?: boolean; market?: string }): (Req & { attemptRef?: string }) | null {
     const purpose = HUB_PURPOSE[i.purpose] ?? "STAFF_ALERT";
     const templateKey = templateKeyFor(LAB_PRODUCT, purpose);
     if (!templateKey) return null;
@@ -176,13 +176,20 @@ export class CommsHubService implements OnModuleInit, OnModuleDestroy {
     if (i.channel === "EMAIL") recipient.email = i.recipientRef;
     else if (i.channel === "SMS" || i.channel === "WHATSAPP") recipient.phone = i.recipientRef;
     if (i.push?.length) recipient.push = i.push.map((p) => ({ ...p, app: "kiorly" }));
-    return {
+    const req: Req & { attemptRef?: string } = {
       idempotencyKey: i.idempotencyKey, orgId: i.orgId, ...(i.market ? { market: i.market } : {}), purpose, templateKey,
       locale: i.locale === "ar" ? "ar" : "en", recipient, ...(Object.keys(variables).length ? { variables } : {}),
       consent: { basis: CONSENT_BASIS[purpose] ?? "TRANSACTIONAL" }, ...(ch ? { channels: [ch] } : {}), correlationId: i.attemptRef ?? i.idempotencyKey,
       ...(i.deepLink ? { deepLink: i.deepLink.ref ? { kind: i.deepLink.kind, ref: i.deepLink.ref.slice(0, 128) } : { kind: i.deepLink.kind } } : {}),
       ...(i.dryRun ? { dryRun: true } : {}), ...(i.attemptRef ? { attemptRef: i.attemptRef } : {}),
     };
+    // the full contract check the hub runs: a request it would refuse (e.g. an unknown recipient kind) is never queued
+    let { attemptRef: _a, ...wire } = req;
+    let v = validateCommunicationRequest(wire);
+    // a channel restriction outside the purpose's chain is dropped (the hub routes within the chain); anything else invalid is never queued
+    if (!v.valid && req.channels && (v.errors ?? []).every((e: string) => e.startsWith("/channels"))) { delete req.channels; ({ attemptRef: _a, ...wire } = req); v = validateCommunicationRequest(wire); }
+    if (!v.valid) throw new Error(`COMMS_${v.code ?? "VALIDATION_FAILED"}:${(v.errors ?? []).join(",").slice(0, 150)}`);
+    return req;
   }
 
   /** True when the purpose has a catalogue template for the Lab (otherwise it stays on the existing sender). */
