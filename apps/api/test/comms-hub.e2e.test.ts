@@ -176,6 +176,27 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
     assert.equal((await t.prisma.criticalAlert.findUniqueOrThrow({ where: { id: alert.id } })).acknowledgedAt, null);
   });
 
+  it("recipient.ref is always opaque: an on-call contact reached by SMS is never identified by its phone (the hub stores and echoes ref)", async () => {
+    flagsOn(); await setMode("primary");
+    const c = await call(t, "POST", "/critical/on-call", { token: lab.tokens.OWNER, body: { name: "On-call Synthetic", roleLabel: "Night cover", phone: "+201000006699", channels: ["SMS"], level: 0 } });
+    assert.equal(c.status, 201, JSON.stringify(c.body));
+    const f = await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Ref Synthetic", dateOfBirth: "1990-01-01", phone: "+201000006606" } });
+    await toProcessing(t, lab, f);
+    const o = (await call(t, "GET", `/orders/${f.orderId}`, { token: lab.tokens.TECHNOLOGIST })).body;
+    const test = (await call(t, "GET", `/catalogue/tests/${o.items[0].testId}`, { token: lab.tokens.TECHNOLOGIST })).body;
+    const e = await call(t, "POST", "/results", { token: lab.tokens.TECHNOLOGIST, body: { orderItemId: o.items[0].id, analyteId: test.analytes[0].analyteId, instrumentId: lab.instruments.bench, value: 650 } });
+    assert.equal(e.status, 201);
+    const alert = await t.prisma.criticalAlert.findFirstOrThrow({ where: { orgId: lab.orgId, resultId: e.body.id } });
+    const atts = await t.prisma.notificationAttempt.findMany({ where: { orgId: lab.orgId, relatedType: "CriticalAlert", relatedId: alert.id } });
+    const onCall = atts.find((a) => a.recipientRef === "+201000006699");
+    assert.ok(onCall, "the on-call contact was messaged");
+    const req = (await rows({ attemptRef: onCall!.id }))[0]!.request as any;
+    assert.equal(req.recipient.phone, "+201000006699", "the phone travels only as the contact point");
+    assert.equal(req.recipient.kind, "STAFF");
+    assert.ok(!req.recipient.ref.includes("6699") && !/^\+?\d{6,}$/.test(req.recipient.ref) && !req.recipient.ref.includes("@"), `opaque ref, got ${req.recipient.ref}`);
+    for (const r of await rows()) { const ref = (r.request as any)?.recipient?.ref; if (ref) assert.ok(!/^\+?\d{6,}$/.test(ref) && !ref.includes("@"), `no contact point as ref: ${ref}`); }
+  });
+
   it("staff push in primary: the in-app inbox row is written locally, device delivery is a hub request with the devices, no gateway call", async () => {
     flagsOn(); await setMode("primary");
     const dev = await t.prisma.mobileDevice.create({ data: { orgId: lab.orgId, staffId: lab.staff.LAB_DIRECTOR.id, deviceId: randomUUID(), platform: "ios", name: "Synthetic phone", tokenHash: "x".repeat(64), pushToken: "ExponentPushToken[synthetic-001]" } });

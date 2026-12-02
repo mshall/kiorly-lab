@@ -174,7 +174,9 @@ export class CommsHubService implements OnModuleInit, OnModuleDestroy {
     const problem = checkTemplateVariables(templateKey, purpose, variables);
     if (problem) throw new Error(`COMMS_${problem.code}:${problem.paths.join(",")}`);
     const ch = HUB_CHANNEL[i.channel];
-    const recipient: Req["recipient"] = { ref: i.recipientKind === "STAFF" ? i.recipientRef : `nr_${i.attemptRef ?? i.idempotencyKey}`, kind: i.recipientKind };
+    // `ref` is opaque (the hub stores it and echoes it in every status event): a staff id only for push, where recipientRef IS the staff id; otherwise
+    // (patients, doctors, on-call contacts reached by SMS, WhatsApp or e-mail) recipientRef is a phone or address, which travels only as the contact point.
+    const recipient: Req["recipient"] = { ref: i.channel === "PUSH" && i.recipientKind === "STAFF" ? i.recipientRef : `nr_${i.attemptRef ?? i.idempotencyKey}`, kind: i.recipientKind };
     if (i.channel === "EMAIL") recipient.email = i.recipientRef;
     else if (i.channel === "SMS" || i.channel === "WHATSAPP") recipient.phone = i.recipientRef;
     if (i.push?.length) recipient.push = i.push.map((p) => ({ ...p, app: "kiorly" }));
