@@ -193,7 +193,13 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
     assert.ok(await t.prisma.auditLog.findFirst({ where: { orgId: lab.orgId, action: "outbox.suppressed_no_consent", entityId: row.id } }));
     const pdf = await post(t, clinic, `/integration/v1/reports/${f.v1}/pdf`, undefined, { method: "GET" });
     assert.equal(pdf.status, 403);
-    assert.equal(pdf.body.code, "CONSENT_REQUIRED");
+    assert.equal(pdf.body.code, "CONSENT_REQUIRED");    // a later revocation notice is not sent to a clinic that never received the report
+    await call(t, "PUT", "/settings", { token: T().OWNER, body: { reportRevokeApproval: "SINGLE_SIGNATORY" } });
+    assert.equal((await call(t, "POST", `/reports/${f.v1}/revoke`, { token: T().AUTHORIZED_SIGNATORY, body: { reason: "attached to the wrong patient record", reasonCode: "WRONG_PATIENT" } })).body.status, "REVOKED");
+    await call(t, "PUT", "/settings", { token: T().OWNER, body: { reportRevokeApproval: null } });
+    await drain(3);
+    assert.equal(clinicSink.applied.filter((e) => e.data.orderId === f.orderId && e.type === "LabReportRevoked").length, 0, "no notice about a report the clinic never got");
+    assert.ok(kiorexSink.applied.some((e) => e.data.orderId === f.orderId && e.type === "LabReportRevoked"), "Kiorex still gets it");
   });
 
   it("an order released without the clinic channel is not sent to the clinic at all", async () => {

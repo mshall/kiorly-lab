@@ -8,6 +8,7 @@ import { WebhookTransport } from "./webhook-transport";
 export const MAX_ATTEMPTS = 10;
 /** Events that share report content with the ordering clinic: re-checked against the order's consent at dispatch. */
 const CONSENT_BOUND = new Set(["LabResultReleased"]);
+const FOLLOWS_A_RELEASE = new Set(["LabReportCorrected", "LabReportRevoked"]);
 
 /**
  * At-least-once delivery with exponential backoff. Receivers de-duplicate on the envelope eventId.
@@ -50,6 +51,12 @@ export class OutboxDispatcher implements OnModuleInit, OnModuleDestroy {
     return !order || !order.consentShareChannels.some((c) => c === "KIORLY_CLINIC_IMPORT" || c === "KIORLY_NURSE_IMPORT");
   }
 
+  /** A correction or revocation notice to a clinic follows a release that clinic actually received; if that release was suppressed, the notice is too. */
+  private async noDeliveredRelease(r: { orgId: string; type: string; target: string; orderingKey: string | null }): Promise<boolean> {
+    if (!r.target.startsWith(CLINIC_TARGET_PREFIX) || !FOLLOWS_A_RELEASE.has(r.type) || !r.orderingKey) return false;
+    return !(await this.prisma.outboxEvent.findFirst({ where: { orgId: r.orgId, target: r.target, orderingKey: r.orderingKey, type: "LabResultReleased", status: "SENT" }, select: { id: true } }));
+  }
+
   async dispatchDue(now = new Date(), limit = 50): Promise<{ sent: number; failed: number }> {
     // Rows that wait for an undelivered predecessor are left out of the batch itself: otherwise an order held by a dead letter would fill the window and starve every other order.
     const due = await this.prisma.$queryRaw<{ id: string }[]>`
@@ -72,10 +79,11 @@ export class OutboxDispatcher implements OnModuleInit, OnModuleDestroy {
         const claim = await this.prisma.outboxEvent.updateMany({ where: { id: r.id, status: "PENDING", nextAttemptAt: { lte: now } }, data: { nextAttemptAt: new Date(now.getTime() + 120_000) } });
         if (claim.count === 0) continue;
       }
-      if (await this.consentWithdrawn(r)) {
+      const suppress = (await this.consentWithdrawn(r)) ? "CONSENT_WITHDRAWN" : (await this.noDeliveredRelease(r)) ? "NO_PRIOR_DELIVERY" : null;
+      if (suppress) {
         await this.prisma.$transaction(async (tx) => {
-          await tx.outboxEvent.update({ where: { id: r.id }, data: { status: "SUPPRESSED", lastError: "CONSENT_WITHDRAWN" } });
-          await this.audit.record({ orgId: r.orgId, actorId: null, action: "outbox.suppressed_no_consent", entityType: "OutboxEvent", entityId: r.id, meta: { type: r.type, target: r.target } }, tx);
+          await tx.outboxEvent.update({ where: { id: r.id }, data: { status: "SUPPRESSED", lastError: suppress } });
+          await this.audit.record({ orgId: r.orgId, actorId: null, action: suppress === "CONSENT_WITHDRAWN" ? "outbox.suppressed_no_consent" : "outbox.suppressed_no_prior_delivery", entityType: "OutboxEvent", entityId: r.id, meta: { type: r.type, target: r.target } }, tx);
         });
         continue;
       }
