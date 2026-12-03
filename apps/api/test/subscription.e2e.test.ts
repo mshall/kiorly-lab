@@ -91,4 +91,19 @@ describe("SUB-01 recurring subscription, auto-renew and Lite downgrade (lab)", (
     // tenant isolation: another lab's state is its own
     assert.notEqual((await call(t, "GET", "/subscription", { token: h.tokens.OWNER })).body.currentPeriodEnd, (await call(t, "GET", "/subscription", { token: g.tokens.OWNER })).body.currentPeriodEnd);
   });
+  it("dev trigger POST /dev/subscription/run-daily: owner only, the caller's organisation only, optional as-of instant, 404 when dev tools are off", async () => {
+    const l = await makeLab(t, { edition: "PRO" }); const other = await makeLab(t, { edition: "PRO" });
+    for (const x of [l, other]) { await card(x); await svc.ensure(x.orgId); await expire(x); }
+    assert.equal((await call(t, "POST", "/dev/subscription/run-daily", { token: l.tokens.RECEPTION, body: {} })).status, 403);
+    assert.equal((await call(t, "POST", "/dev/subscription/run-daily", { token: l.tokens.OWNER, body: { now: "not-a-date" } })).body.code, "INVALID_NOW");
+    const r = await call(t, "POST", "/dev/subscription/run-daily", { token: l.tokens.OWNER, body: {} });
+    assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.orgId, l.orgId); assert.equal(r.body.renewed, 1);
+    assert.equal((await t.prisma.subscriptionInvoice.findFirstOrThrow({ where: { orgId: l.orgId } })).status, "PAID");
+    assert.equal(await t.prisma.subscriptionInvoice.count({ where: { orgId: other.orgId } }), 0, "another organisation is never touched");
+    const asOf = await call(t, "POST", "/dev/subscription/run-daily", { token: other.tokens.OWNER, body: { now: new Date(Date.now() + DAY).toISOString() } });
+    assert.equal(asOf.body.renewed, 1);
+    const prev = process.env.PROVIDER_DEV_TOOLS; process.env.PROVIDER_DEV_TOOLS = "false";
+    try { assert.equal((await call(t, "POST", "/dev/subscription/run-daily", { token: l.tokens.OWNER, body: {} })).status, 404); }
+    finally { if (prev === undefined) delete process.env.PROVIDER_DEV_TOOLS; else process.env.PROVIDER_DEV_TOOLS = prev; }
+  });
 });

@@ -3139,6 +3139,25 @@
         ]
       }
     },
+    "/api/v1/dev/subscription/run-daily": {
+      "post": {
+        "operationId": "DevSubscriptionController_runDaily",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "dev-subscription"
+        ]
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "operationId": "HealthController_live",

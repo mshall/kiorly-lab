@@ -4,6 +4,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { KIORLY_PAY_FLAG } from "../providers/kiorly-pay";
 import { BILLING_CHARGE, EnvSelectedBillingCharge } from "./billing.port";
 import { SubscriptionController } from "./subscription.controller";
+import { DevSubscriptionController } from "./dev-subscription.controller";
 import { SubscriptionService } from "./subscription.service";
 
 /** SUB-01: idempotent pass every 6 hours (safe to run many times a day, concurrently). Off in tests and when JOBS_ENABLED=false. */
@@ -21,7 +22,7 @@ export class SubscriptionScheduler implements OnModuleInit, OnModuleDestroy {
 }
 
 @Module({
-  controllers: [SubscriptionController],
+  controllers: [SubscriptionController, DevSubscriptionController],
   providers: [
     { // Kiorly Pay WS5: BILLING_MODE=real charges renewals through Kiorly Pay only while lab.kiorly_pay is on for the organisation
       provide: BILLING_CHARGE, inject: [FeatureFlagsService, PrismaService],
