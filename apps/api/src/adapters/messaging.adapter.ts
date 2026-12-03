@@ -25,7 +25,9 @@ export interface SendInput {
   relatedId?: string;
   attemptNo?: number;
   /** Hub recipient kind (contract enum). Default: STAFF for push, EXTERNAL_CLINICIAN for critical messages to the ordering doctor, else PATIENT. */
-  recipientKind?: "PATIENT" | "STAFF" | "EXTERNAL_CLINICIAN";
+  recipientKind?: "PATIENT" | "STAFF" | "EXTERNAL_CLINICIAN" | "SUPPLIER";
+  /** Hub template variables beyond `org` (only those the catalogue template declares are sent), e.g. a supplier order's reference, link and date. */
+  hubVariables?: Record<string, string>;
 }
 
 /** Substrings that must never travel in a notification (KLCRIT03). */
@@ -99,7 +101,7 @@ export class MessagingAdapter implements OnModuleInit, OnModuleDestroy {
     const kind = input.recipientKind ?? (input.channel === "PUSH" ? "STAFF" : input.relatedType === "CriticalAlert" ? "EXTERNAL_CLINICIAN" : "PATIENT");
     let req: NonNullable<ReturnType<typeof CommsHubService.toRequest>>;
     try {
-      req = CommsHubService.toRequest({ orgId: input.orgId, orgName: await this.hub!.orgName(input.orgId, db), idempotencyKey: row.id, purpose: input.purpose, channel: input.channel, recipientRef: input.recipientRef, recipientKind: kind, locale: input.params?.locale, deepLink: { kind: CommsHubService.deepLinkKind(input.relatedType), ref: input.relatedId }, attemptRef: row.id })!;
+      req = CommsHubService.toRequest({ orgId: input.orgId, orgName: await this.hub!.orgName(input.orgId, db), idempotencyKey: row.id, purpose: input.purpose, channel: input.channel, recipientRef: input.recipientRef, recipientKind: kind, locale: input.params?.locale, deepLink: { kind: CommsHubService.deepLinkKind(input.relatedType), ref: input.relatedId }, attemptRef: row.id, variables: input.hubVariables })!;
     } catch (e) {
       // a request the hub would refuse is never queued; for a critical value this is a FAILED attempt, i.e. the existing delivery-issue path
       await db.notificationAttempt.update({ where: { id: row.id }, data: { status: "FAILED", error: `HUB_${(e as Error).message}`.slice(0, 200) } });
@@ -127,7 +129,7 @@ export class MessagingAdapter implements OnModuleInit, OnModuleDestroy {
   private async shadowCopy(input: SendInput, attemptId: string, db: Db) {
     try {
       const kind = input.recipientKind ?? (input.relatedType === "CriticalAlert" ? "EXTERNAL_CLINICIAN" : "PATIENT");
-      const req = CommsHubService.toRequest({ orgId: input.orgId, orgName: await this.hub!.orgName(input.orgId, db), idempotencyKey: `shadow.${attemptId}`, purpose: input.purpose, channel: input.channel, recipientRef: input.recipientRef, recipientKind: kind, locale: input.params?.locale, deepLink: { kind: CommsHubService.deepLinkKind(input.relatedType), ref: input.relatedId }, dryRun: true });
+      const req = CommsHubService.toRequest({ orgId: input.orgId, orgName: await this.hub!.orgName(input.orgId, db), idempotencyKey: `shadow.${attemptId}`, purpose: input.purpose, channel: input.channel, recipientRef: input.recipientRef, recipientKind: kind, locale: input.params?.locale, deepLink: { kind: CommsHubService.deepLinkKind(input.relatedType), ref: input.relatedId }, dryRun: true, variables: input.hubVariables });
       if (req) await this.hub!.enqueue(req, db);
     } catch (e) { this.log.warn(`shadow comms copy skipped: ${(e as Error).message}`); }
   }

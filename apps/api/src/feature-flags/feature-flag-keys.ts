@@ -21,6 +21,8 @@ export const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
   // G-P1-07 (contracts 1.37.0): launch-locked until PDPL counsel and a consumer that acts on Lab merges.
   // Real analyzer integration (contracts 1.41.0): the Lab Device Gateway endpoints; launch-locked until per-model hardware validation at a pilot lab.
   { key: "lab.device_gateway", cls: "Launch-locked", dependsOn: ["lab.analyzer_interfaces"], launchLocked: true, offBehaviour: "Gateway endpoints answer 403 FEATURE_DISABLED; manual entry or the per-instrument bridge as today" },
+  // Supplier order link (contracts 1.45.0): launch-locked until the hub template renders the link and the public page host is set.
+  { key: "lab.supplier_order_link", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Purchase orders are marked sent as today; no link is issued and the public order page answers FEATURE_DISABLED" },
   { key: "lab.identity_events", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "The Lab registry merges patients as today and publishes nothing about it" },
 ];
 

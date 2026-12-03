@@ -42,6 +42,7 @@ const AnalyticsPage = lazy(() => import("@/features/analytics/AnalyticsPage").th
 const DoctorPortalPage = lazy(() => import("@/features/portal/DoctorPortalPage").then((m) => ({ default: m.DoctorPortalPage })));
 const VerifyReportPage = lazy(() => import("@/features/portal/DoctorPortalPage").then((m) => ({ default: m.VerifyReportPage })));
 const PhlebApp = lazy(() => import("@/features/phleb/PhlebApp").then((m) => ({ default: m.PhlebApp })));
+const SupplierOrderPage = lazy(() => import("@/features/inventory/SupplierOrderPage").then((m) => ({ default: m.SupplierOrderPage })));
 const PublicReportPage = lazy(() => import("@/features/release/PublicReportPage").then((m) => ({ default: m.PublicReportPage })));
 const CompliancePage = lazy(() => import("@/features/lx/CompliancePage").then((m) => ({ default: m.CompliancePage })));
 const NetworkPage = lazy(() => import("@/features/lx/NetworkPage").then((m) => ({ default: m.NetworkPage })));
@@ -79,6 +80,7 @@ export function App() {
         <Route path="/auth/callback" element={<AuthCallback />} />
         <Route path="/onboarding" element={<OnboardingPage />} />
         <Route path="/r/:token" element={<PublicReportPage />} />
+        <Route path="/supplier-orders/:token" element={<SupplierOrderPage />} />
         <Route path="/portal/:token" element={<DoctorPortalPage />} />
         <Route path="/s/:slug" element={<PublicStorefrontPage />} />
         <Route path="/verify" element={<VerifyReportPage />} />

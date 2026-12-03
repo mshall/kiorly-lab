@@ -40,6 +40,8 @@ const PUBLIC_PINNED = new Set<string>([
   // patient and public links: capability tokens, payloads checked by the "no A personal data" test
   "GET /api/v1/public/links/q/:code", "GET /api/v1/public/portal/:token/orders", "GET /api/v1/public/portal/:token/orders/:orderId/report.pdf",
   "GET /api/v1/public/reports/:token", "GET /api/v1/public/reports/:token/download", "POST /api/v1/public/reports/:token/otp", "POST /api/v1/public/reports/:token/verify",
+  // supplier order link (contracts 1.45.0): the signed token is the only credential
+  "GET /api/v1/public/supplier-orders/:token", "POST /api/v1/public/supplier-orders/:token/responses",
   "GET /api/v1/public/storefront/:slug", "GET /api/v1/public/storefront/:slug/bookings/:ref", "POST /api/v1/public/storefront/:slug/bookings",
   "GET /api/v1/public/track/:ref", "GET /api/v1/public/verify/:reportId", "GET /api/v1/public/verify/ref/:ref", "POST /api/v1/public/verify/ref/:ref/document",
   // machine endpoints that authenticate in the handler (gateway enrolment token, analyzer key, provider webhook signature, price feed)

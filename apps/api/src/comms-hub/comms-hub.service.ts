@@ -21,6 +21,7 @@ export const HUB_PURPOSE: Record<NotificationPurpose, string> = {
   RESULT_READY: "RESULT_READY", REPORT_CORRECTED: "RESULT_READY", REPORT_OTP: "ACCOUNT_SECURITY", REPORT_EXPORT: "REPORT_DELIVERY",
   CRITICAL_ALERT: "SAFETY_ALERT", CRITICAL_ESCALATION: "SAFETY_ALERT", SAFETY_ALERT: "SAFETY_ALERT",
   COLLECTION_REMINDER: "ORDER_UPDATE", RECOLLECTION: "ORDER_UPDATE", SLA_ALERT: "STAFF_ALERT", CONVERSATION: "CONVERSATIONAL_REPLY",
+  SUPPLIER_ORDER: "SUPPLIER_ORDER",
 } as Record<NotificationPurpose, string>;
 const CONSENT_BASIS: Record<string, string> = { SAFETY_ALERT: "SAFETY", ACCOUNT_SECURITY: "SECURITY", STAFF_ALERT: "TRANSACTIONAL" };
 const HUB_CHANNEL: Partial<Record<NotificationChannel, commsClient.CommsChannel>> = { WHATSAPP: "WHATSAPP", SMS: "SMS", EMAIL: "EMAIL", PUSH: "PUSH" };
@@ -164,13 +165,15 @@ export class CommsHubService implements OnModuleInit, OnModuleDestroy {
    * alert, order, inbox row) travel in `deepLink.ref`, never as variables. Checked with `checkTemplateVariables` (the hub's own rules) before it is queued.
    * Returns null when the purpose has no catalogue template (CONVERSATIONAL_REPLY is ops-registered): that notification stays on the existing sender.
    */
-  static toRequest(i: { orgId: string; orgName: string; idempotencyKey: string; purpose: NotificationPurpose; channel: NotificationChannel; recipientRef: string; recipientKind: "PATIENT" | "STAFF" | "EXTERNAL_CLINICIAN"; locale?: unknown; deepLink?: { kind: DeepLinkKind; ref?: string }; push?: { deviceRef: string; token: string; platform: string }[]; attemptRef?: string; dryRun?: boolean; market?: string }): (Req & { attemptRef?: string }) | null {
+  static toRequest(i: { orgId: string; orgName: string; idempotencyKey: string; purpose: NotificationPurpose; channel: NotificationChannel; recipientRef: string; recipientKind: "PATIENT" | "STAFF" | "EXTERNAL_CLINICIAN" | "SUPPLIER"; locale?: unknown; deepLink?: { kind: DeepLinkKind; ref?: string }; push?: { deviceRef: string; token: string; platform: string }[]; attemptRef?: string; dryRun?: boolean; market?: string; variables?: Record<string, string> }): (Req & { attemptRef?: string }) | null {
     const purpose = HUB_PURPOSE[i.purpose] ?? "STAFF_ALERT";
     const templateKey = templateKeyFor(LAB_PRODUCT, purpose);
     if (!templateKey) return null;
     // only what the template declares: `org` where the catalogue has it (ACCOUNT_SECURITY declares only an optional `at`, which the Lab does not send)
     const declared = (templateOfKey(templateKey)?.variables ?? {}) as Record<string, string>;
     const variables: Record<string, string> = "org" in declared ? { org: i.orgName.slice(0, 120) } : {};
+    // extra business variables (a supplier order's reference, link token and date) only where the template declares them; never clinical content
+    for (const [k, v] of Object.entries(i.variables ?? {})) if (k in declared && k !== "org" && v) variables[k] = v;
     const problem = checkTemplateVariables(templateKey, purpose, variables);
     if (problem) throw new Error(`COMMS_${problem.code}:${problem.paths.join(",")}`);
     const ch = HUB_CHANNEL[i.channel];

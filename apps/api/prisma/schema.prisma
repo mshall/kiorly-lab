@@ -286,6 +286,8 @@ enum NotificationPurpose {
   BILLING
   /// Password reset link (no clinical content).
   ACCOUNT_SECURITY
+  /// Supplier order link to a business contact (contracts 1.45.0); never patient data.
+  SUPPLIER_ORDER
 }
 
 enum SafetyAlertKind {
@@ -2641,6 +2643,8 @@ model PurchaseOrder {
   total      Decimal   @default(0) @db.Decimal(14, 2)
   createdBy  String
   sentAt     DateTime?
+  /// Supplier order link (contracts 1.45.0, lab.supplier_order_link): null | ACCEPTED | DECLINED | CHANGES_PROPOSED | CHANGES_APPROVED | CHANGES_REJECTED.
+  supplierStatus String?
   createdAt  DateTime  @default(now())
 
   supplier Supplier            @relation(fields: [supplierId], references: [id])
@@ -4765,4 +4769,52 @@ model CommsOptOut {
   createdAt   DateTime @default(now())
 
   @@index([orgId, recipientRef])
+}
+
+enum SupplierLinkStatus {
+  ACTIVE
+  RESPONDED
+  REVOKED
+}
+
+/// Supplier order link (contracts 1.45.0, flag lab.supplier_order_link, launch-locked). `id` is the link id inside the signed token; the token is never stored.
+model SupplierOrderLink {
+  id              String             @id
+  orgId           String
+  purchaseOrderId String
+  status          SupplierLinkStatus @default(ACTIVE)
+  expiresAt       DateTime
+  createdBy       String?
+  createdAt       DateTime           @default(now())
+  sentVia         String?
+  revokedAt       DateTime?
+  revokedBy       String?
+  revokeReason    String?
+  /// Set when a reissue replaced this link.
+  replacedById    String?
+  viewCount       Int                @default(0)
+  firstViewedAt   DateTime?
+  lastViewedAt    DateTime?
+
+  @@index([orgId, purchaseOrderId])
+}
+
+/// The supplier's one answer per link (unique linkId = single use). PROPOSE_CHANGES carries a buyer decision (PENDING | APPROVED | REJECTED).
+model SupplierOrderResponse {
+  id                   String    @id @default(cuid())
+  orgId                String
+  linkId               String    @unique
+  purchaseOrderId      String
+  action               String
+  reason               String?
+  proposedDeliveryDate DateTime? @db.Date
+  proposedLines        Json?
+  idempotencyKey       String
+  decision             String?
+  decidedBy            String?
+  decidedAt            DateTime?
+  decisionReason       String?
+  createdAt            DateTime  @default(now())
+
+  @@index([orgId, purchaseOrderId])
 }

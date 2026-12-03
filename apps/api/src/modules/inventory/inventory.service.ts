@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException, Optional, UnprocessableEntityException } from "@nestjs/common";
 import { PoApprovalService } from "./po-approval.service";
+import { SupplierLinkService } from "./supplier-link.service";
 import { MobilePushService } from "../../adapters/mobile-push.adapter";
 import type { InventoryCategory, InventoryLotStatus, Prisma } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
@@ -20,6 +21,7 @@ export class InventoryService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(PoApprovalService) private readonly poApprovals: PoApprovalService,
+    @Inject(SupplierLinkService) private readonly supplierLinks: SupplierLinkService,
     @Optional() @Inject(MobilePushService) private readonly mobilePush?: MobilePushService,
   ) {}
 
@@ -213,6 +215,7 @@ export class InventoryService {
     if (to === "SENT") await this.poApprovals.assertSendable(u.orgId, po); // E27: no-op while the org policy is off
     await this.prisma.purchaseOrder.update({ where: { id }, data: { status: to, ...(to === "SENT" ? { sentAt: new Date() } : {}) } });
     await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: `po.${to.toLowerCase()}`, entityType: "PurchaseOrder", entityId: id });
+    if (to === "CANCELLED") await this.supplierLinks.revokeForCancelledPo(u.orgId, id, u.staffId); // a cancelled order's supplier links stop at once
     return this.poView(this.prisma, u.orgId, id);
   }
 

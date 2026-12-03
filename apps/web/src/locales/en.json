@@ -3845,5 +3845,85 @@
         "procurementCommitted": "Purchase commitments"
       }
     }
+  },
+  "supLink": {
+    "title": "Purchase order",
+    "buyer": "Buyer",
+    "deliverTo": "Deliver to",
+    "requestedDate": "Requested delivery",
+    "validUntil": "Link valid until",
+    "items": "Items",
+    "item": "Item",
+    "qty": "Quantity",
+    "unitPrice": "Unit price",
+    "newQty": "Proposed quantity",
+    "total": "Total",
+    "answered": "Your answer",
+    "yourAnswer": "Your answer",
+    "newDate": "Proposed delivery date",
+    "reason": "Reason",
+    "note": "Note (optional)",
+    "send": "Send answer",
+    "once": "You can answer once. A change proposal is reviewed by the laboratory before it applies.",
+    "privacy": "This page shows the order only. It contains no patient data.",
+    "needReason": "Please give a reason.",
+    "badQty": "Quantities must be whole numbers from 0 to 1,000,000.",
+    "needChange": "Change at least one quantity or the delivery date.",
+    "action": {
+      "ACCEPT": "Accept",
+      "DECLINE": "Decline",
+      "PROPOSE_CHANGES": "Propose changes"
+    },
+    "decision": {
+      "PENDING": "Waiting for the laboratory's decision",
+      "APPROVED": "The laboratory approved the changes",
+      "REJECTED": "The laboratory did not approve the changes"
+    },
+    "err": {
+      "LINK_INVALID": "This link is not valid.",
+      "LINK_EXPIRED": "This link has expired. Ask the laboratory for a new one.",
+      "LINK_REVOKED": "This link was withdrawn or replaced by a newer one.",
+      "LINK_USED": "An answer was already recorded for this order.",
+      "FEATURE_DISABLED": "Order links are not enabled.",
+      "VALIDATION_FAILED": "The answer is not valid. Check the fields and try again.",
+      "GENERIC": "Something went wrong. Try again later."
+    },
+    "supplierStatus": {
+      "NONE": "No answer yet",
+      "ACCEPTED": "Accepted",
+      "DECLINED": "Declined",
+      "CHANGES_PROPOSED": "Changes proposed",
+      "CHANGES_APPROVED": "Changes approved",
+      "CHANGES_REJECTED": "Changes rejected"
+    },
+    "linkStatus": {
+      "ACTIVE": "Active",
+      "RESPONDED": "Answered",
+      "REVOKED": "Withdrawn"
+    },
+    "staff": {
+      "open": "Supplier link",
+      "title": "Supplier order link",
+      "off": "Order links are switched off for this laboratory. The supplier is contacted as before.",
+      "fractional": "This order has a quantity that is not a whole number. A link can only be sent for whole units: change the order or contact the supplier directly.",
+      "status": "Supplier answer",
+      "via": "Send by",
+      "viaAuto": "E-mail if known, else WhatsApp",
+      "EMAIL": "E-mail",
+      "WHATSAPP": "WhatsApp",
+      "send": "Send link",
+      "resend": "Send a new link",
+      "sent": "Link sent to the supplier",
+      "revoked": "Link withdrawn",
+      "decided": "Decision saved",
+      "sentAt": "Sent",
+      "views": "Views",
+      "revokeReason": "Reason to withdraw",
+      "revoke": "Withdraw link",
+      "changedLines": "{{n}} line(s) changed",
+      "approve": "Approve changes",
+      "reject": "Reject changes",
+      "close": "Close"
+    }
   }
 }
