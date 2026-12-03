@@ -112,7 +112,9 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
       for (const e of sink.applied) {
         assert.equal(validateEvent(e.type, e.envelope).valid, true, `${name}: ${e.type} matches the contract ${JSON.stringify(validateEvent(e.type, e.envelope))}`);
         const s = JSON.stringify(e.data);
-        assert.ok(!/Synthetic Patient|\+2010000044|1980-01-01|"value"|"values"|"results"/.test(s), `${name}: no PHI or values in ${e.type}`);
+        assert.ok(!/Synthetic Patient|\+2010000044|1980-01-01/.test(s), `${name}: no identity data in ${e.type}`);
+        // values travel only in LabStructuredResultsShared (G-XP-05: to the ordering clinic under its import consent)
+        if (e.type !== "LabStructuredResultsShared") assert.ok(!/"value"|"values"|"results"/.test(s), `${name}: no values in ${e.type}`);
       }
     }
     assert.ok(clinicSink.applied.every((e) => e.target === "KIORLY_CLINIC"));
@@ -131,6 +133,52 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
     // content is retrieved through the scoped API: the ordering clinic gets v2; v1 stays retrievable for audit; another clinic client of the same lab does not
     assert.equal((await post(t, clinic, `/integration/v1/reports/${v2}/pdf`, undefined, { method: "GET" })).status, 200);
     assert.equal((await post(t, clinicB, `/integration/v1/reports/${v2}/pdf`, undefined, { method: "GET" })).status, 404, "another partner clinic of the same lab cannot read this order's report");
+  });
+
+  it("G-XP-05: a direct clinic order receives the structured values under KIORLY_CLINIC_IMPORT; the corrected values replace the old ones; Kiorex gets no copy without vault consent", async () => {
+    const f = await releasedOrder("g01_struct_1");
+    const v2 = await correct(f.orderId, 140);
+    await release(v2);
+    await drain(6);
+    const st = clinicSink.applied.filter((e) => e.type === "LabStructuredResultsShared" && e.data.orderId === f.orderId);
+    assert.deepEqual(st.map((e) => e.data.reportVersion), [1, 2], "one structured event per version, v1 first");
+    for (const e of st) {
+      assert.equal(validateEvent(e.type, e.envelope).valid, true, JSON.stringify(validateEvent(e.type, e.envelope)));
+      assert.deepEqual([e.data.consentEvidence.channel, e.data.consentEvidence.scope], ["KIORLY_CLINIC_IMPORT", ["KIORLY_CLINIC_IMPORT"]]);
+      assert.equal(e.data.labOrderId, "g01_struct_1", "placed by the Clinic's own order id");
+      assert.match(e.data.patientRef, /^pat_g01_/, "the clinic's opaque patient reference, never identity data");
+      assert.ok(!/Synthetic Patient|\+2010000044|1980-01-01/.test(JSON.stringify(e.data)));
+    }
+    const s = clinicSink.state.get(f.orderId)!;
+    assert.deepEqual([s.values?.reportId, s.values?.version], [v2, 2], "the clinic holds the corrected version's values");
+    assert.equal(s.values!.items.find((i: any) => i.testCode === "GLU")?.value, 140, "the corrected value replaced the original");
+    // the relay order of events per order: release v2, then its values, then the correction notice
+    const seq = clinicSink.applied.filter((e) => e.data.orderId === f.orderId && e.data.reportVersion === 2).map((e) => e.type);
+    assert.deepEqual(seq, ["LabResultReleased", "LabStructuredResultsShared", "LabReportCorrected"]);
+    assert.equal(kiorexSink.applied.filter((e) => e.type === "LabStructuredResultsShared" && e.data.orderId === f.orderId).length, 0, "no vault consent: Kiorex receives no values");
+    // idempotent: a repeated release of the same version adds no second structured row
+    await call(t, "POST", `/reports/${v2}/release`, { token: T().RECEPTION, body: { channels: ["KIORLY_CLINIC_IMPORT"] } });
+    assert.equal(await t.prisma.outboxEvent.count({ where: { orgId: lab.orgId, type: "LabStructuredResultsShared", orderingKey: `order:${f.orderId}` } }), 2);
+  });
+
+  it("G-XP-05: structured values to the clinic follow the import consent: withdrawn before dispatch => suppressed and audited; no clinic channel => never written; flag off => never written", async () => {
+    const f = await releasedOrder("g01_struct_wd", ["KIORLY_CLINIC_IMPORT", "PRINTED"]);
+    assert.equal((await call(t, "PUT", `/orders/${f.orderId}/consent`, { token: T().RECEPTION, body: { channels: ["PRINTED"] } })).status, 200);
+    await drain(3);
+    assert.equal(clinicSink.applied.filter((e) => e.data.orderId === f.orderId && e.type === "LabStructuredResultsShared").length, 0);
+    const row = await t.prisma.outboxEvent.findFirstOrThrow({ where: { orgId: lab.orgId, type: "LabStructuredResultsShared", target: { startsWith: "CLINIC:" }, orderingKey: `order:${f.orderId}` } });
+    assert.equal(row.status, "SUPPRESSED");
+    assert.ok(await t.prisma.auditLog.findFirst({ where: { orgId: lab.orgId, action: "outbox.suppressed_no_consent", entityId: row.id } }));
+    const g = await clinicOrder("g01_struct_nochan", ["PRINTED"]);
+    await toProcessing(t, lab, g);
+    await enterAndTechValidate(t, lab, g.orderId, NORMAL);
+    await release(await validateAndSign(g.orderId), ["PRINTED"]);
+    assert.equal(await t.prisma.outboxEvent.count({ where: { orgId: lab.orgId, type: "LabStructuredResultsShared", orderingKey: `order:${g.orderId}` } }), 0);
+    process.env.LAB_CLINIC_EVENTS = "";
+    try {
+      const h = await releasedOrder("g01_struct_off");
+      assert.equal(await t.prisma.outboxEvent.count({ where: { orgId: lab.orgId, type: "LabStructuredResultsShared", orderingKey: `order:${h.orderId}` } }), 0);
+    } finally { process.env.LAB_CLINIC_EVENTS = "on"; }
   });
 
   it("ordering: while the release of v1 is undelivered, the correction of the same order waits; it never overtakes", async () => {
@@ -252,7 +300,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
     await drain(4);
     const seq = clinicSink.applied.filter((e) => e.data.orderId === f.orderId).map((e) => e.type);
     assert.equal(seq.filter((x) => x === "LabResultReleased").length, 1);
-    assert.equal(seq[seq.length - 1], "LabResultReleased", "the release arrives after the replayed status changes");
+    assert.deepEqual(seq.slice(-2), ["LabResultReleased", "LabStructuredResultsShared"], "the release arrives after the replayed status changes, its values right after it (G-XP-05)");
     for (const id of ids) assert.deepEqual(Object.values(await t.prisma.outboxEvent.findUniqueOrThrow({ where: { id }, select: { status: true, replayCount: true } })), ["SENT", 1]);
   });
 

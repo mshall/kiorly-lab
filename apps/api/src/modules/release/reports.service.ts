@@ -196,6 +196,13 @@ export class ReportsService {
         if (rv.order.vaultConsentToken) await this.enqueueStructured(tx, u.orgId, rv, now);
         else await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "report.structured_not_shared", entityType: "ReportVersion", entityId: rv.id, meta: { reason: "NO_VAULT_CONSENT_TOKEN" } }, tx);
       }
+      // 3c) ADR-080 amendment (G-XP-05, 3 Dec 2026): the ordering clinic gets the same values on the direct path as on the Kiorex relay, under its own import
+      // consent. Its own copy (no Kiorex row), one per version, so a correction's values replace the old ones; consent is re-checked at dispatch.
+      if (appConfig.clinicEvents()) {
+        const imp = (await tx.releaseRecord.findMany({ where: { reportVersionId: rv.id, channel: { in: ["KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT"] } }, select: { id: true, channel: true }, orderBy: { releasedAt: "asc" } }))
+          .find((r) => rv.order.consentShareChannels.includes(r.channel));
+        if (imp) await this.enqueueStructured(tx, u.orgId, rv, now, { channel: imp.channel as "KIORLY_CLINIC_IMPORT" | "KIORLY_NURSE_IMPORT", consentRef: imp.id });
+      }
       if (rv.version > 1) {
         await this.outbox.enqueue({ orgId: u.orgId, type: "LabReportCorrected", aggregateType: "LabReport", aggregateId: rv.id, data: { reportId: rv.id, orderId: rv.orderId, reportVersion: rv.version }, eventId: `evt_labcorr_${rv.id}` }, tx);
       }
@@ -220,7 +227,7 @@ export class ReportsService {
   }
 
   /** LabStructuredResultsShared (contracts 1.17.0): original value, unit, interval, method and performing lab are preserved; a numeric value is sent as a number, never rounded. */
-  private async enqueueStructured(tx: Db, orgId: string, rv: { id: string; orderId: string; version: number; order: { labId: string; vaultConsentToken: string | null; consentCapturedAt: Date | null; patient: { id: string; externalId: string | null } } }, releasedAt: Date) {
+  private async enqueueStructured(tx: Db, orgId: string, rv: { id: string; orderId: string; version: number; order: { labId: string; vaultConsentToken: string | null; consentCapturedAt: Date | null; patient: { id: string; externalId: string | null } } }, releasedAt: Date, clinic?: { channel: "KIORLY_CLINIC_IMPORT" | "KIORLY_NURSE_IMPORT"; consentRef: string }) {
     const [rows, lab, tenant, ver, specs] = await Promise.all([
       tx.result.findMany({ where: { orgId, releasedReportVersionId: rv.id, status: "RELEASED" }, include: { analyte: true, orderItem: { include: { test: true } }, instrument: true }, orderBy: { enteredAt: "asc" } }),
       tx.lab.findUniqueOrThrow({ where: { id: rv.order.labId } }),
@@ -230,7 +237,9 @@ export class ReportsService {
     ]);
     if (!rows.length) return;
     // contracts 1.18.0: no consent evidence, no event. The release path already requires the KIOREX_VAULT channel and the vault's consent reference; the capture time is the evidence's anchor.
-    if (!rv.order.consentCapturedAt || !rv.order.vaultConsentToken) { await this.audit.record({ orgId, actorId: null, action: "report.structured_not_shared", entityType: "ReportVersion", entityId: rv.id, meta: { reason: "NO_CONSENT_EVIDENCE" } }, tx); return; }
+    // the clinic's consent token is the release record of its import channel (opaque id; the record carries the consent reference); the vault's is the vault-issued token
+    const consentToken = clinic ? clinic.consentRef : rv.order.vaultConsentToken;
+    if (!rv.order.consentCapturedAt || !consentToken) { await this.audit.record({ orgId, actorId: null, action: "report.structured_not_shared", entityType: "ReportVersion", entityId: rv.id, meta: { reason: "NO_CONSENT_EVIDENCE", ...(clinic ? { channel: clinic.channel } : {}) } }, tx); return; }
     const items = rows.slice(0, 500).map((r) => {
       const numeric = r.valueNumeric != null;
       const t = r.analyte.valueType;
@@ -242,15 +251,18 @@ export class ReportsService {
         ...(r.instrument ? { method: (r.instrument.model ?? r.instrument.name).slice(0, 120) } : {}),
       };
     });
-    await this.outbox.enqueue({
-      orgId, type: "LabStructuredResultsShared", aggregateType: "LabReport", aggregateId: rv.id, eventId: `evt_labstruct_${rv.id}`,
+    const scope = clinic ? clinic.channel : "KIOREX_VAULT";
+    const event = {
+      orgId, type: "LabStructuredResultsShared" as const, aggregateType: "LabReport", aggregateId: rv.id, eventId: clinic ? `evt_labstructc_${rv.id}` : `evt_labstruct_${rv.id}`,
       data: {
-        reportId: rv.id, orderId: rv.orderId, reportVersion: rv.version, patientRef: rv.order.patient.externalId ?? rv.order.patient.id, consentToken: rv.order.vaultConsentToken,
-        consentEvidence: { capturedAt: rv.order.consentCapturedAt.toISOString(), channel: "KIOREX_VAULT", scope: ["KIOREX_VAULT"] },
+        reportId: rv.id, orderId: rv.orderId, reportVersion: rv.version, patientRef: rv.order.patient.externalId ?? rv.order.patient.id, consentToken,
+        consentEvidence: { capturedAt: rv.order.consentCapturedAt.toISOString(), channel: scope, scope: [scope] },
         ...(ver ? { verifyRef: ver.ref } : {}), performingLab: { labId: rv.order.labId, name: tenant.name.slice(0, 200), branch: lab.name.slice(0, 200) },
         ...(specs[0]?.collectedAt ? { collectedAt: specs[0].collectedAt.toISOString() } : {}), releasedAt: releasedAt.toISOString(), items,
       },
-    }, tx);
+    };
+    if (clinic) await this.outbox.enqueueForClinic(event, tx);
+    else await this.outbox.enqueue(event, tx);
   }
 
   // ------------------------------------------------ public verification (ADR-064)

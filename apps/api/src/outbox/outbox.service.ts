@@ -20,11 +20,14 @@ export type LabEventType = (typeof CONTRACT_EVENT_TYPES)[number] | (typeof LOCAL
 
 /**
  * G-P0-01: events that also go to the ordering Kiorly Clinic (opt-in, LAB_CLINIC_EVENTS=on, and only when that clinic configured a signed callback).
- * LabStructuredResultsShared is deliberately absent: it carries values and goes only to a consenting Kiorex vault (ADR-080).
+ * LabStructuredResultsShared is not fanned out from the vault copy: the clinic gets its OWN copy (consent KIORLY_CLINIC_IMPORT, see enqueueForClinic).
  */
 export const CLINIC_EVENT_TYPES: readonly LabEventType[] = ["LabOrderStatusChanged", "LabResultReleased", "LabReportCorrected", "LabReportRevoked", "LabCriticalEscalated"];
 /** Safety notices about a report the clinic already received. They carry no result content, so they follow an earlier release to that clinic (never a first share). */
 const FOLLOWS_A_RELEASE: readonly LabEventType[] = ["LabReportCorrected", "LabReportRevoked"];
+/** ADR-080 amendment (G-XP-05, 3 Dec 2026): the ordering clinic's own copy of the structured values, written only through enqueueForClinic. */
+const CLINIC_ONLY_TYPES: readonly LabEventType[] = ["LabStructuredResultsShared"];
+const CLINIC_IMPORT_CHANNELS = ["KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT"];
 export const CLINIC_TARGET_PREFIX = "CLINIC:";
 
 export interface EnqueueInput {
@@ -86,29 +89,46 @@ export class OutboxService {
   }
 
   /**
+   * ADR-080 amendment (G-XP-05): an event written ONLY for the ordering Kiorly Clinic (no Kiorex row). Used for LabStructuredResultsShared under the clinic's
+   * own import consent (`consentEvidence.scope` = that import channel). Same gates as the fan-out (LAB_CLINIC_EVENTS=on, an active clinic client with a callback,
+   * not STANDALONE); consent is checked again at dispatch. Returns the row id, or null when nothing was written.
+   */
+  async enqueueForClinic(e: EnqueueInput & { eventId: string }, db: Db = this.prisma): Promise<string | null> {
+    if (!appConfig.clinicEvents() || !CLINIC_ONLY_TYPES.includes(e.type)) return null;
+    const ev = e.data.consentEvidence as { channel?: string; scope?: string[] } | undefined;
+    if (!ev?.channel || !CLINIC_IMPORT_CHANNELS.includes(ev.channel) || !ev.scope?.includes(ev.channel)) throw new BadRequestException({ code: "CLINIC_CONSENT_EVIDENCE_REQUIRED" });
+    const mode = await db.tenant.findUnique({ where: { id: e.orgId }, select: { integrationMode: true } });
+    if (mode?.integrationMode === "STANDALONE") return null;
+    const orderingKey = OutboxService.orderingKey(e);
+    if (!orderingKey) return null;
+    const sequence = typeof e.data.reportVersion === "number" ? e.data.reportVersion : null;
+    return this.fanOutToClinic(db, e, e.eventId, new Date(), orderingKey, sequence, true);
+  }
+
+  /**
    * G-P0-01: the same event, signed for the ordering Kiorly Clinic. Only when switched on (LAB_CLINIC_EVENTS=on), the order was placed by an active
    * KIORLY_CLINIC or KIORLY_NURSE client of this organisation that configured a callback, and the share is allowed:
    * a release must include the clinic channel (consent recorded at release); a correction or revocation follows an earlier release to that clinic.
    * Consent is checked again at dispatch (OutboxDispatcher): a withdrawal before delivery suppresses the row.
    */
-  private async fanOutToClinic(db: Db, e: EnqueueInput, eventId: string, occurredAt: Date, orderingKey: string | null, sequence: number | null) {
-    if (!appConfig.clinicEvents() || !CLINIC_EVENT_TYPES.includes(e.type) || !orderingKey) return;
+  private async fanOutToClinic(db: Db, e: EnqueueInput, eventId: string, occurredAt: Date, orderingKey: string | null, sequence: number | null, clinicOnly = false): Promise<string | null> {
+    if (!appConfig.clinicEvents() || !orderingKey || !(clinicOnly ? CLINIC_ONLY_TYPES : CLINIC_EVENT_TYPES).includes(e.type)) return null;
     const orderId = orderingKey.slice("order:".length);
     const order = await db.labOrder.findFirst({ where: { id: orderId, orgId: e.orgId }, select: { sourceClientId: true, sourceRef: true, electronicOrderId: true } });
-    if (!order?.sourceClientId) return;
+    if (!order?.sourceClientId) return null;
     const client = await db.integrationClient.findFirst({ where: { id: order.sourceClientId, orgId: e.orgId, active: true, source: { in: ["KIORLY_CLINIC", "KIORLY_NURSE"] } }, select: { id: true, callbackUrl: true } });
-    if (!client?.callbackUrl) return;
+    if (!client?.callbackUrl) return null;
     const target = `${CLINIC_TARGET_PREFIX}${client.id}`;
     if (e.type === "LabResultReleased") {
       const channels = Array.isArray(e.data.channels) ? (e.data.channels as string[]) : [];
-      if (!channels.includes("KIORLY_CLINIC")) return;
+      if (!channels.includes("KIORLY_CLINIC")) return null;
     }
     if (FOLLOWS_A_RELEASE.includes(e.type)) {
       const released = await db.outboxEvent.findFirst({ where: { orgId: e.orgId, target, orderingKey, type: "LabResultReleased" }, select: { id: true } });
-      if (!released) return;
+      if (!released) return null;
     }
     const rowId = `${eventId}~${client.id}`;
-    if (await db.outboxEvent.findUnique({ where: { id: rowId }, select: { id: true } })) return;
+    if (await db.outboxEvent.findUnique({ where: { id: rowId }, select: { id: true } })) return rowId;
     // The Clinic places an event by its OWN order id first (`labOrderId`, as the Kiorex relay sends it), else by the lab's id learned from a status event.
     // Direct delivery carries it too, so a correction or revocation is placed even when no status event reached the Clinic: the issuer's electronic-order id,
     // else the order's sourceRef (the Clinic's order id on an integration order).
@@ -121,5 +141,6 @@ export class OutboxService {
     await db.outboxEvent.create({
       data: { id: rowId, eventId, orgId: e.orgId, type: e.type, aggregateType: e.aggregateType, aggregateId: e.aggregateId, payload: envelope as unknown as Prisma.InputJsonValue, occurredAt, orderingKey, sequence, target },
     });
+    return rowId;
   }
 }

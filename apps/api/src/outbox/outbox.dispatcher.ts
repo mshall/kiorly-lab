@@ -7,7 +7,7 @@ import { WebhookTransport } from "./webhook-transport";
 
 export const MAX_ATTEMPTS = 10;
 /** Events that share report content with the ordering clinic: re-checked against the order's consent at dispatch. */
-const CONSENT_BOUND = new Set(["LabResultReleased"]);
+const CONSENT_BOUND = new Set(["LabResultReleased", "LabStructuredResultsShared"]); // G-XP-05: the clinic copy of the values follows the import consent at dispatch
 const FOLLOWS_A_RELEASE = new Set(["LabReportCorrected", "LabReportRevoked"]);
 
 /**
