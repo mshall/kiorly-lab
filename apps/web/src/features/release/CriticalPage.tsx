@@ -35,7 +35,7 @@ export function CriticalPage() {
   const outage = useQuery({ queryKey: ["lx", "outage-current"], queryFn: () => api<{ outage: any }>("/critical/outages/current"), refetchInterval: 60_000 });
   return (
     <>
-      <PageHeader title={t("crit.title")} sub={t("crit.sub")} actions={<Link to="/critical-fallback" className="text-sm font-medium text-primary underline-offset-2 hover:underline">{t("lx.cf.title")}</Link>} />
+      <PageHeader title={t("crit.title")} sub={t("crit.sub")} actions={<Link to="/critical-fallback" className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-2 hover:underline">{t("lx.cf.title")}</Link>} />
       {outage.data?.outage ? <div role="alert" data-testid="outage-banner-alerts" className="mb-4 rounded-xl border-2 border-[hsl(var(--danger-text))] bg-[hsl(var(--danger-text)/0.08)] px-4 py-3 text-[hsl(var(--danger-text))]"><p className="font-bold">{t("lx.cf.outageActive", { kind: t(`lx.cf.kinds.${outage.data.outage.kind}`) })}</p><p className="text-sm">{t("lx.cf.procedure")}: {outage.data.outage.procedure}</p></div> : null}
       {!!q.data?.length && <div role="alert" className="mb-4 flex items-center gap-3 rounded-xl border-2 border-[hsl(var(--danger-text))] bg-[hsl(var(--danger-text)/0.08)] px-4 py-3 text-[hsl(var(--danger-text))]"><span className="kx-pulse-dot" aria-hidden="true" /><span className="text-base font-bold">{t("crit.banner", { n: q.data.length })}</span>{q.data.some((a) => a.status === "ESCALATED") && <Badge tone="crit">{t("crit.hasEscalated")}</Badge>}</div>}
       {q.isLoading ? <Spinner /> : !q.data?.length ? <Empty>{t("crit.none")}</Empty> : (
@@ -44,7 +44,7 @@ export function CriticalPage() {
         <Table head={[t("order.analyte"), t("common.status"), t("crit.deadline"), t("crit.level"), ""]}>
           {q.data.map((a) => (
             <tr key={a.id} className="kx-row-crit">
-              <Td><span className="font-semibold">{a.result.analyte.nameEn}</span> <FlagBadge flag={a.result.flag} /> {a.orderId ? <Link className="ms-2 text-xs text-primary underline" to={`/orders/${a.orderId}`}>{t("spec.order")}</Link> : null}</Td>
+              <Td><span className="font-semibold">{a.result.analyte.nameEn}</span> <FlagBadge flag={a.result.flag} /> {a.orderId ? <Link className="ms-2 inline-flex min-h-6 items-center text-xs text-primary underline" to={`/orders/${a.orderId}`}>{t("spec.order")}</Link> : null}</Td>
               <Td><StatusBadge value={a.status} /></Td>
               <Td><Countdown to={a.ackDeadlineAt} /></Td>
               <Td>{a.escalationLevel > 0 ? <Badge tone="crit">{t("crit.escalatedTo", { n: a.escalationLevel })}</Badge> : "-"}</Td>

@@ -84,3 +84,6 @@ dialog::backdrop { background: var(--kx-overlay); backdrop-filter: blur(2px); }
   .kx-modal { animation: kx-rise var(--kx-dur-slow) var(--kx-ease-decelerate) both; }
 }
 @keyframes kx-fade { from { opacity: 0; } to { opacity: 1; } }
+/* UX audit 3 Dec 2026 (WCAG 2.2 2.5.8 target size): native checkboxes and radios at 18 px with the brand accent, never the 13 px browser default */
+input[type="checkbox"], input[type="radio"] { width: 1.125rem; height: 1.125rem; accent-color: hsl(var(--primary)); cursor: pointer; }
+input[type="checkbox"]:disabled, input[type="radio"]:disabled { cursor: not-allowed; }
