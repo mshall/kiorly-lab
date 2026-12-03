@@ -4,7 +4,7 @@ import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
 import { PgRateLimiter, type RawSql } from "../../common/pg-rate-limit";
 import { PrismaService } from "../../prisma/prisma.service";
-import { assertOrderPolicy, PolicyViolation } from "../compliance/policy.rules";
+import { assertOrderPolicy, PolicyViolation } from "../compliance";
 import { OrdersService } from "../orders/orders.service";
 import { D } from "../../common/db";
 
@@ -84,7 +84,7 @@ export class StorefrontService {
     const s = await this.live(slug);
     const tenant = await this.prisma.tenant.findUniqueOrThrow({ where: { id: s.orgId }, select: { marketCode: true, currency: true } });
     const tests = await this.prisma.testDefinition.findMany({ where: { orgId: s.orgId, code: { in: s.testCodes }, active: true, archivedAt: null }, orderBy: { code: "asc" } });
-    const restricted = new Set((await (await import("../compliance/policy.rules")).activeRules(this.prisma, s.orgId, tenant.marketCode, "RESTRICTED_TEST")).map((r) => r.subjectKey));
+    const restricted = new Set((await (await import("../compliance")).activeRules(this.prisma, s.orgId, tenant.marketCode, "RESTRICTED_TEST")).map((r) => r.subjectKey));
     return {
       slug: s.slug, name: s.displayName, nameAr: s.displayNameAr, brandColor: s.brandColor, welcomeText: s.welcomeText, terms: s.terms, bookingEnabled: s.bookingEnabled, homeCollection: s.homeCollectionEnabled, currency: tenant.currency,
       tests: tests.map((t) => ({ code: t.code, nameEn: t.nameEn, nameAr: t.nameAr, specimen: t.specimenType, fasting: t.fastingRequired, prep: t.prepInstructionsEn, price: D(t.price), needsReferral: restricted.has(t.code) })),

@@ -1,5 +1,5 @@
 import PDFDocument from "pdfkit";
-import { Typesetter, label, type ReportTemplateView } from "../release/report-pdf";
+import { Typesetter, label, type ReportTemplateView } from "../release";
 
 export interface CumulativeModel {
   labName: string;

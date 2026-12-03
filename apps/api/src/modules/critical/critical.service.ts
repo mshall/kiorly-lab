@@ -8,7 +8,7 @@ import type { Db } from "../../common/db";
 import { OutboxService } from "../../outbox/outbox.service";
 import { validateEvent } from "@kiorex/contracts";
 import { PrismaService } from "../../prisma/prisma.service";
-import { criticalWindowCap } from "../compliance/policy.rules";
+import { criticalWindowCap } from "../compliance";
 import { OnCallService } from "./on-call.service";
 
 /** Escalation chain: clinician + lab director first, then lab director again as ESCALATED, then the owner. */

@@ -1,4 +1,4 @@
-import { assertOrderPolicy, PolicyViolation } from "../compliance/policy.rules";
+import { assertOrderPolicy, PolicyViolation } from "../compliance";
 import { BadRequestException, ConflictException, HttpException, Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
 import { createHash } from "node:crypto";
 import { Prisma, type OrderSource, type ReleaseChannel, type TestDefinition } from "../../generated/prisma/client";
@@ -17,7 +17,7 @@ import { MessagingAdapter } from "../../adapters/messaging.adapter";
 import { OutboxService } from "../../outbox/outbox.service";
 import { PrismaService } from "../../prisma/prisma.service";
 import { resolveLabId } from "../../common/lab-scope";
-import { presentHomeCollection } from "../field-safety/field-visit-map";
+import { presentHomeCollection } from "../field-safety";
 import { SpecimensService } from "../specimens/specimens.service";
 import { type PatientInput, PatientsService } from "./patients.service";
 

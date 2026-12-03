@@ -1,6 +1,6 @@
 import { ROLE_PERMISSIONS, SIGNATORY_ROLES, type Permission } from "../../auth/rbac";
 import type { StaffRole } from "../../generated/prisma/client";
-import { growthLevel } from "../growth/growth-access";
+import { growthLevel } from "../growth";
 
 /** Kiorly module catalogue (role gating by permission). Shared by bootstrap and the upgrade-request feature-key validation. */
 export interface ModuleDef { key: string; anyOf: Permission[]; screens: { name: string; perm?: Permission }[] }

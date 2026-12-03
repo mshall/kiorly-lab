@@ -12,7 +12,7 @@ import { SpecimensService } from "../specimens/specimens.service";
 import { type PlannedVisit, DEFAULT_TRAVEL_BUFFERS, buildTravelMatrix, canBook } from "@kiorly/field-visit";
 import { type Geo, FieldLifecycleService } from "../field-safety/field-lifecycle.service";
 import { FieldSafetyService } from "../field-safety/field-safety.service";
-import { presentHomeCollection } from "../field-safety/field-visit-map";
+import { presentHomeCollection } from "../field-safety";
 import { type GeoPoint, defaultSlotsFor, nearestNeighbourRoute } from "./home-routing";
 
 const day = (s: string) => new Date(`${s}T00:00:00.000Z`);

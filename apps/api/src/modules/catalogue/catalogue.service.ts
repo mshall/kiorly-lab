@@ -8,7 +8,7 @@ import { D, type Db } from "../../common/db";
 import { PrismaService } from "../../prisma/prisma.service";
 import { KERNEL_PRICE_BOOK, type PriceBookPort } from "../../kernel-adapter/ports";
 import { pickInterval } from "../../common/clinical-flags";
-import { formulaInputs, FormulaError } from "../analysis-qc/formula";
+import { formulaInputs, FormulaError } from "../analysis-qc";
 
 @Injectable()
 export class CatalogueService {

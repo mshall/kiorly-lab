@@ -8,7 +8,7 @@ import { MobilePushService } from "../../adapters/mobile-push.adapter";
 import { PrismaService } from "../../prisma/prisma.service";
 import { InventoryService } from "../inventory/inventory.service";
 import { MOBILE_ENTITLEMENT_KEY, MobileEntitlementService } from "./mobile-entitlement.service";
-import { SCAN_REQUIRED, nextSpecimenStatus, type SpecimenAction } from "../specimens/specimen-state";
+import { SCAN_REQUIRED, nextSpecimenStatus, type SpecimenAction } from "../specimens";
 import { MobileAlertsService } from "../mobile-alerts/mobile-alerts.service";
 import { appConfig } from "../../config/app-config";
 import { startOfLocalDay } from "./local-day";

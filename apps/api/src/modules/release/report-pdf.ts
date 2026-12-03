@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import PDFDocument from "pdfkit";
-import { qrMatrix } from "../specimens/qr";
+import { qrMatrix } from "../specimens";
 
 export interface ReportLine {
   test: string;

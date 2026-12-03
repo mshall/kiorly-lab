@@ -4,7 +4,7 @@ import type { AuthUser } from "../../auth/auth.types";
 import { csvRecords } from "../../common/csv";
 import { PrismaService } from "../../prisma/prisma.service";
 import { CatalogueService } from "./catalogue.service";
-import { FormulaError, formulaInputs } from "../analysis-qc/formula";
+import { FormulaError, formulaInputs } from "../analysis-qc";
 
 export type ImportKind = "analytes" | "tests";
 export interface ImportIssue { row: number; field: string; message: string }

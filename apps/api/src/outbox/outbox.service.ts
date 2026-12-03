@@ -15,6 +15,8 @@ export const LOCAL_EVENT_TYPES = ["LabFacilityRecordUpdated"] as const;
 export const CONTRACT_EVENT_TYPES = [
   "LabResultReleased", "ReferralLinkCreated", "ReferralLinkRevoked", "LabReportRevoked", "LabStructuredResultsShared",
   "LabOrderCreated", "LabOrderStatusChanged", "LabCriticalEscalated", "LabReportCorrected", "LabInvoiceIssued", "LabPaymentRecorded",
+  // G-P1-07 (contracts 1.37.0, producers kiorly-clinic and kiorly-lab): a merge decided in the Lab registry, behind lab.identity_events
+  "PatientIdentityMerged",
 ] as const;
 export type LabEventType = (typeof CONTRACT_EVENT_TYPES)[number] | (typeof LOCAL_EVENT_TYPES)[number];
 

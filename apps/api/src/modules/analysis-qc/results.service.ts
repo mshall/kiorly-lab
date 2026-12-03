@@ -12,7 +12,7 @@ import { OrderStatusService } from "../../common/order-status.service";
 import { PrismaService } from "../../prisma/prisma.service";
 import { CatalogueService } from "../catalogue/catalogue.service";
 import { CriticalService } from "../critical/critical.service";
-import { ANALYZABLE } from "../specimens/specimen-state";
+import { ANALYZABLE } from "../specimens";
 import { INACTIVE_RESULT_STATUSES } from "../../common/result-status";
 import { qcBlockers } from "./qc-gate";
 import { InventoryService } from "../inventory/inventory.service";

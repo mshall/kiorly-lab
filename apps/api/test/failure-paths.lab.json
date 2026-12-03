@@ -1,0 +1,183 @@
+{
+ "description": "G-P1-06, Lab part: each failurePaths row of user-flow-registry flow F4 (and F5-critical, which the Lab serves) mapped to the Lab tests that exercise it. A test title is matched as a prefix of the real it() title by src/failure-paths.node.test.ts, so a renamed or deleted test fails the unit suite. `runs` records executed runs (commit, timestamp, counts) on a private synthetic database.",
+ "flow": "F4",
+ "rows": {
+  "F4-identity-custody": [
+   {
+    "file": "apps/api/test/safety-stop-ship.e2e.test.ts",
+    "title": "blocks collect/receive/process on a wrong or missing scan and records the block in custody"
+   },
+   {
+    "file": "apps/api/test/safety-stop-ship.e2e.test.ts",
+    "title": "collection requires two verified identifiers"
+   },
+   {
+    "file": "apps/api/test/closure-flow.e2e.test.ts",
+    "title": "3. sample custody and accession: wrong label blocked, chain recorded"
+   }
+  ],
+  "F4-sample-exception": [
+   {
+    "file": "apps/api/test/safety-stop-ship.e2e.test.ts",
+    "title": "rejection creates a re-collection specimen, notifies the patient and never loses the order"
+   },
+   {
+    "file": "apps/api/test/nurse-samples.e2e.test.ts",
+    "title": "a rejected nurse sample (e.g. haemolysed) creates a re-collection specimen and never loses the order"
+   },
+   {
+    "file": "apps/api/test/safety-stop-ship.e2e.test.ts",
+    "title": "rejects a replayed accession number with 409 ACCESSION_DUPLICATE"
+   }
+  ],
+  "F4-qc-block": [
+   {
+    "file": "apps/api/test/safety-stop-ship.e2e.test.ts",
+    "title": "a Westgard violation opens a block, revokes unreleased results, and makes signing/releasing impossible until a documented pass"
+   },
+   {
+    "file": "apps/api/test/safety-stop-ship.e2e.test.ts",
+    "title": "an open block stops technical and medical validation too (not only release)"
+   }
+  ],
+  "F4-critical": [
+   {
+    "file": "apps/api/test/safety-stop-ship.e2e.test.ts",
+    "title": "raises an alert on a critical result, escalates after the configured window, and accepts late acknowledgement"
+   },
+   {
+    "file": "apps/api/test/critical-oncall.e2e.test.ts",
+    "title": "failed delivery: an issue is recorded once, the on-call contacts are alerted through their own channels, a manual escalation resolves it"
+   },
+   {
+    "file": "apps/api/test/critical-oncall.e2e.test.ts",
+    "title": "never gated by plan, payment or AI"
+   },
+   {
+    "file": "apps/api/test/comms-hub.e2e.test.ts",
+    "title": "critical value with the hub DOWN: the alert and dashboard are there at once, escalation ru"
+   }
+  ],
+  "F4-two-person": [
+   {
+    "file": "apps/api/test/safety-stop-ship.e2e.test.ts",
+    "title": "no release without validation: signing needs every result medically validated"
+   },
+   {
+    "file": "apps/api/test/report-revocation.e2e.test.ts",
+    "title": "default with two active signatories: a revoke request needs a DIFFERENT signatory"
+   },
+   {
+    "file": "apps/api/test/e17-result-duplicates.e2e.test.ts",
+    "title": "parallel signing creates exactly one report version"
+   }
+  ],
+  "F4-correction": [
+   {
+    "file": "apps/api/test/g-p0-01-lab-events.e2e.test.ts",
+    "title": "release then correction after release"
+   },
+   {
+    "file": "apps/api/test/g-p0-01-lab-events.e2e.test.ts",
+    "title": "ordering: while the release of v1 is undelivered, the correction of the same order waits"
+   },
+   {
+    "file": "apps/api/test/closure-flow.e2e.test.ts",
+    "title": "7. correction after release"
+   },
+   {
+    "file": "apps/api/test/g-p0-01-lab-events.e2e.test.ts",
+    "title": "G-XP-05: a direct clinic order receives the structured values"
+   }
+  ],
+  "F4-revoke": [
+   {
+    "file": "apps/api/test/g-p0-01-lab-events.e2e.test.ts",
+    "title": "revocation flows to Kiorex and the ordering Clinic"
+   },
+   {
+    "file": "apps/api/test/closure-flow.e2e.test.ts",
+    "title": "8. revocation of the corrected version reaches the Clinic and Kiorex once"
+   },
+   {
+    "file": "apps/api/test/report-revocation.e2e.test.ts",
+    "title": "reject and withdraw: nothing is revoked"
+   }
+  ],
+  "F4-consent-vault": [
+   {
+    "file": "apps/api/test/report-revocation.e2e.test.ts",
+    "title": "structured results: sent only through a consented KIOREX_VAULT release"
+   },
+   {
+    "file": "apps/api/test/report-revocation.e2e.test.ts",
+    "title": "no vault consent reference, or no consent for the vault channel: nothing is shared and the reason is audited"
+   },
+   {
+    "file": "apps/api/test/g-p0-01-lab-events.e2e.test.ts",
+    "title": "consent revocation: a clinic whose import consent was withdrawn before dispatch receives nothing"
+   },
+   {
+    "file": "apps/api/test/g-p0-01-lab-events.e2e.test.ts",
+    "title": "G-XP-05: structured values to the clinic follow the import consent"
+   },
+   {
+    "file": "apps/api/test/consent.e2e.test.ts",
+    "title": "revocation takes effect at once"
+   }
+  ],
+  "F4-fhir": [
+   {
+    "file": "apps/api/test/fhir.e2e.test.ts",
+    "title": "is OFF by default"
+   },
+   {
+    "file": "apps/api/test/fhir.e2e.test.ts",
+    "title": "Observation: only released results"
+   },
+   {
+    "file": "apps/api/test/fhir.e2e.test.ts",
+    "title": "a revoked report is exported as entered-in-error with no result list"
+   }
+  ],
+  "F4-payment-release": [
+   {
+    "file": "apps/api/test/closure-flow.e2e.test.ts",
+    "title": "9. invoice and payment: exact money, one ledger entry per payment, a replayed payment posts once"
+   },
+   {
+    "file": "apps/api/test/ledger-gate-d.e2e.test.ts",
+    "title": "D2: parallel voids of one invoice post the reversal once"
+   },
+   {
+    "file": "apps/api/test/critical-oncall.e2e.test.ts",
+    "title": "never gated by plan, payment or AI"
+   }
+  ],
+  "F4-nurse": [
+   {
+    "file": "apps/api/test/nurse-samples.e2e.test.ts",
+    "title": "refuses what would break custody or consent"
+   },
+   {
+    "file": "apps/api/test/nurse-samples.e2e.test.ts",
+    "title": "receipt at the lab: a wrong label is blocked and recorded"
+   },
+   {
+    "file": "apps/api/test/nurse-samples.e2e.test.ts",
+    "title": "duplicate tube labels are rejected"
+   }
+  ],
+  "F5-critical": [
+   {
+    "file": "apps/api/test/critical-oncall.e2e.test.ts",
+    "title": "a critical alert reaches on-call contacts of its level at once"
+   },
+   {
+    "file": "apps/api/test/critical-oncall.e2e.test.ts",
+    "title": "outage record: declared with a procedure"
+   }
+  ]
+ },
+ "runs": []
+}
