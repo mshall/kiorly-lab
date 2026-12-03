@@ -44,7 +44,8 @@ describe("critical results fallback", () => {
     assert.ok(refs.includes("+201000004401"), "level 0 contact alerted with the first alert");
     assert.ok(!refs.includes("+201000004402"), "level 1 contact not yet");
     assert.ok(!refs.includes("+201000004403"), "off duty");
-    assert.ok(att.every((a) => !JSON.stringify(a.params).match(/650|mg|value/i)), "no value in any notification");
+    // 650 as a number of its own (not digits inside a random order number or id), a unit, or a value field (the old /650|mg|value/ failed when an id contained "650" or "mg")
+    assert.ok(att.every((a) => !JSON.stringify(a.params).match(/(^|[^0-9A-Za-z])650([^0-9]|$)|mg\/|mmol|"value"/i)), "no value in any notification");
     const up = await call(t, "POST", `/critical-alerts/${alert.id}/escalate-now`, { token: T().LAB_DIRECTOR });
     assert.equal(up.status, 201, JSON.stringify(up.body)); assert.equal(up.body.escalationLevel, 1); assert.equal(up.body.status, "ESCALATED");
     att = await sent(lab.orgId, alert.id);

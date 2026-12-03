@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit, Optional } from "@nestjs/common";
+import { RAW_VALUE } from "./raw-value";
 import type { NotificationChannel, NotificationPurpose } from "../generated/prisma/client";
 import { appConfig } from "../config/app-config";
 import { PrismaService } from "../prisma/prisma.service";
@@ -63,7 +64,7 @@ export class MessagingAdapter implements OnModuleInit, OnModuleDestroy {
 
   async send(input: SendInput, db: Db = this.prisma): Promise<{ id: string; status: "SENT" | "FAILED" }> {
     for (const [k, v] of Object.entries(input.params ?? {})) {
-      if (FORBIDDEN_PARAM_KEYS.test(k) || (typeof v === "string" && /\d+(\.\d+)?\s?(mmol|mg\/dl|g\/dl|x10)/i.test(v))) {
+      if (FORBIDDEN_PARAM_KEYS.test(k) || (typeof v === "string" && RAW_VALUE.test(v))) {
         throw new Error(`notification param "${k}" looks like a raw result value; notifications never carry raw values`);
       }
     }

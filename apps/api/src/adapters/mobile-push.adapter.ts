@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger, Optional } from "@nestjs/common";
+import { RAW_VALUE } from "./raw-value";
 import { createHash } from "node:crypto";
 import { providers } from "@kiorex/engines";
 import { ProviderPortsService } from "../provider-ports/provider-ports.service";
@@ -62,7 +63,7 @@ export class MobilePushService {
     if (!tpl) throw new Error(`unknown mobile push template ${input.templateId}`);
     const params = input.params ?? {};
     for (const [k, v] of Object.entries(params)) {
-      if (FORBIDDEN.test(k) || (typeof v === "string" && /\d+(\.\d+)?\s?(mmol|mg\/dl|g\/dl|x10)/i.test(v))) throw new Error(`mobile push param "${k}" looks like a raw result value`);
+      if (FORBIDDEN.test(k) || (typeof v === "string" && RAW_VALUE.test(v))) throw new Error(`mobile push param "${k}" looks like a raw result value`);
     }
     const real = MobilePushService.mode() === "real";
     if (real && validateProviderConfig(process.env, ["PUSH"]).length) throw new ProviderError("NOT_CONFIGURED", "push provider credentials are not set (PUSH_MODE=real: PUSH_FCM_SERVICE_ACCOUNT_JSON and/or PUSH_EXPO_ENABLED, or PUSH_API_URL)");
