@@ -139,9 +139,91 @@ function Models() {
 function InstrumentRow({ i, onAssign }: { i: any; onAssign: () => void }) {
   const { t } = useTranslation();
   const { can } = useAuth();
+  const [cfg, setCfg] = useState(false);
   const v = useGet<any>(["inst-validation", i.id], `/analyzers/instruments/${i.id}/validation`);
   return (
-    <tr data-testid="instrument-row"><Td className="font-medium">{i.name}</Td><Td>{v.isLoading ? "…" : v.isError ? <ErrorNote error={v.error} /> : <ValidationBadge status={v.data.validationStatus} label={v.data.statusLabel} />}</Td><Td className="text-end">{can("instruments.manage") ? <Button size="sm" variant="outline" onClick={onAssign}>{t("lx.dev.assignModel")}</Button> : null}</Td></tr>
+    <tr data-testid="instrument-row"><Td className="font-medium">{i.name}</Td><Td>{v.isLoading ? "…" : v.isError ? <ErrorNote error={v.error} /> : <ValidationBadge status={v.data.validationStatus} label={v.data.statusLabel} />}</Td>
+      <Td className="text-end"><span className="inline-flex gap-1.5"><Button size="sm" variant="outline" data-testid="device-config" onClick={() => setCfg(true)}>{t("lx.dev.cfg.open")}</Button>{can("instruments.manage") ? <Button size="sm" variant="outline" onClick={onAssign}>{t("lx.dev.assignModel")}</Button> : null}</span>
+        {cfg ? <DeviceConfig i={i} onClose={() => setCfg(false)} /> : null}</Td></tr>
+  );
+}
+
+const TRANSPORTS = ["TCP_LISTEN", "TCP_CONNECT", "SERIAL", "FOLDER"] as const;
+const PROTOCOLS = ["ASTM_E1394", "HL7_V2", "FILE_CSV", "FILE_XML", "POCT1A"] as const;
+
+/**
+ * Lab Device Gateway (flag lab.device_gateway, launch-locked): how the gateway reaches this analyzer, and the per-device test-code mapping with the unit and
+ * measuring range it must respect. Credentials are never typed here: only a reference (env://, file://, keychain://, vault://) the gateway resolves on the lab PC.
+ */
+function DeviceConfig({ i, onClose }: { i: any; onClose: () => void }) {
+  const { t } = useTranslation();
+  const { can } = useAuth();
+  const edit = can("instruments.manage");
+  const c = (i.connection ?? {}) as Record<string, any>;
+  const x = useFields({ transport: c.transport ?? "TCP_LISTEN", host: c.host ?? "", port: c.port ? String(c.port) : "", serialPath: c.serialPath ?? "", baudRate: c.baudRate ? String(c.baudRate) : "9600", folder: c.folder ?? "", framing: c.framing ?? "lowlevel", hostQuery: c.hostQuery ?? "NONE", protocol: i.protocol ?? "ASTM_E1394", credentialRef: i.credentialRef ?? "" });
+  const conn = () => {
+    const tr = x.f.transport;
+    return { transport: tr, ...(tr.startsWith("TCP") ? { host: x.f.host || undefined, port: Number(x.f.port) || undefined } : {}), ...(tr === "SERIAL" ? { serialPath: x.f.serialPath, baudRate: Number(x.f.baudRate) } : {}), ...(tr === "FOLDER" ? { folder: x.f.folder } : {}), ...(x.f.protocol === "ASTM_E1394" ? { framing: x.f.framing } : {}), ...(x.f.protocol === "ASTM_E1394" || x.f.protocol === "HL7_V2" ? { hostQuery: x.f.hostQuery } : {}) };
+  };
+  const save = useAct(() => put(`/analyzers/instruments/${i.id}/connection`, { connection: conn(), credentialRef: x.f.credentialRef.trim() || null, protocol: x.f.protocol }), { okKey: "lx.dev.cfg.saved" });
+  const maps = useGet<any[]>(["inst-mappings", i.id], `/analyzers/instruments/${i.id}/mappings`);
+  const analytes = useGet<any[]>(["analytes"], "/catalogue/analytes", can("catalogue.read"));
+  const name = (id: string) => (analytes.data ?? []).find((a) => a.id === id)?.code ?? id;
+  const [m, setM] = useState<any>(null);
+  return (
+    <Modal open onClose={onClose} title={`${t("lx.dev.cfg.title")} · ${i.name}`}>
+      <div className="space-y-4 text-sm" data-testid="device-config-dialog">
+        <Note>{t("lx.dev.cfg.flagNote")}</Note>
+        <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); if (edit) save.mutate(); }}>
+          <Field label={t("lx.dev.protocol")}><Select disabled={!edit} value={x.f.protocol} onChange={x.set("protocol")}>{PROTOCOLS.map((p) => <option key={p} value={p}>{t(`lx.dev.cfg.proto.${p}`)}</option>)}</Select></Field>
+          <Field label={t("lx.dev.cfg.transport")}><Select disabled={!edit} value={x.f.transport} onChange={x.set("transport")}>{TRANSPORTS.map((p) => <option key={p} value={p}>{t(`lx.dev.cfg.tr.${p}`)}</option>)}</Select></Field>
+          {x.f.transport.startsWith("TCP") ? <><Field label={t("lx.dev.cfg.host")} hint={t("lx.dev.cfg.hostHint")}><Input dir="ltr" disabled={!edit} value={x.f.host} onChange={x.set("host")} /></Field><Field label={t("lx.dev.cfg.port")}><Input dir="ltr" inputMode="numeric" disabled={!edit} value={x.f.port} onChange={x.set("port")} /></Field></> : null}
+          {x.f.transport === "SERIAL" ? <><Field label={t("lx.dev.cfg.serialPath")}><Input dir="ltr" disabled={!edit} value={x.f.serialPath} onChange={x.set("serialPath")} /></Field><Field label={t("lx.dev.cfg.baud")}><Input dir="ltr" inputMode="numeric" disabled={!edit} value={x.f.baudRate} onChange={x.set("baudRate")} /></Field></> : null}
+          {x.f.transport === "FOLDER" ? <Field label={t("lx.dev.cfg.folder")}><Input dir="ltr" disabled={!edit} value={x.f.folder} onChange={x.set("folder")} /></Field> : null}
+          {x.f.protocol === "ASTM_E1394" ? <Field label={t("lx.dev.cfg.framing")}><Select disabled={!edit} value={x.f.framing} onChange={x.set("framing")}><option value="lowlevel">{t("lx.dev.cfg.lowlevel")}</option><option value="raw">{t("lx.dev.cfg.raw")}</option></Select></Field> : null}
+          {x.f.protocol === "ASTM_E1394" || x.f.protocol === "HL7_V2" ? <Field label={t("lx.dev.cfg.hostQuery")}><Select disabled={!edit} value={x.f.hostQuery} onChange={x.set("hostQuery")}>{["NONE", "QUERY", "PUSH_OML"].map((h) => <option key={h} value={h}>{t(`lx.dev.cfg.hq.${h}`)}</option>)}</Select></Field> : null}
+          <Field label={t("lx.dev.cfg.credentialRef")} hint={t("lx.dev.cfg.credentialHint")}><Input dir="ltr" disabled={!edit} placeholder="env://LAB_ANALYZER_1_PASSWORD" value={x.f.credentialRef} onChange={x.set("credentialRef")} /></Field>
+          <div className="sm:col-span-2"><ErrorNote error={save.error} />{edit ? <div className="flex justify-end"><Button type="submit" disabled={save.isPending}>{t("common.save")}</Button></div> : null}</div>
+        </form>
+        <h3 className="text-sm font-semibold">{t("lx.dev.cfg.mappings")}</h3>
+        <Note>{t("lx.dev.cfg.mappingNote")}</Note>
+        {edit ? <Button size="sm" onClick={() => setM({})}>{t("lx.dev.cfg.addMapping")}</Button> : null}
+        <QState q={maps} empty={t("lx.dev.cfg.noMappings")}>
+          {(rows) => (
+            <Table head={[t("lx.dev.cfg.deviceCode"), t("lx.dev.cfg.analyte"), t("lx.dev.cfg.unit"), t("lx.dev.cfg.range"), t("common.status"), ""]}>
+              {rows.map((r) => (
+                <tr key={r.id} data-testid="mapping-row"><Td className="font-mono text-xs" dir="ltr">{r.deviceCode}</Td><Td>{name(r.analyteId)}</Td><Td dir="ltr">{r.expectedUnit ?? "-"}</Td><Td className="tabular-nums" dir="ltr">{r.measuringLow ?? "…"} – {r.measuringHigh ?? "…"}</Td><Td><Badge tone={r.active ? "ok" : "muted"}>{r.active ? t("lx.dev.cfg.active") : t("lx.dev.cfg.inactive")}</Badge></Td>
+                  <Td className="text-end">{edit ? <Button size="sm" variant="outline" onClick={() => setM(r)}>{t("lx.dev.cfg.edit")}</Button> : null}</Td></tr>
+              ))}
+            </Table>
+          )}
+        </QState>
+        {m ? <MappingForm i={i} m={m} analytes={analytes.data ?? []} onClose={() => setM(null)} /> : null}
+        <div className="flex justify-end"><Button variant="outline" onClick={onClose}>{t("lx.dev.cfg.close")}</Button></div>
+      </div>
+    </Modal>
+  );
+}
+
+function MappingForm({ i, m, analytes, onClose }: { i: any; m: any; analytes: any[]; onClose: () => void }) {
+  const { t } = useTranslation();
+  const x = useFields({ deviceCode: m.deviceCode ?? "", analyteId: m.analyteId ?? "", expectedUnit: m.expectedUnit ?? "", measuringLow: m.measuringLow == null ? "" : String(m.measuringLow), measuringHigh: m.measuringHigh == null ? "" : String(m.measuringHigh), active: m.active === false ? "no" : "yes" });
+  const n = (v: string) => (v.trim() === "" ? null : Number(v.replace(",", ".")));
+  const save = useAct(() => put(`/analyzers/instruments/${i.id}/mappings`, { deviceCode: x.f.deviceCode.trim(), analyteId: x.f.analyteId, expectedUnit: x.f.expectedUnit.trim() || null, measuringLow: n(x.f.measuringLow), measuringHigh: n(x.f.measuringHigh), active: x.f.active === "yes" }), { done: onClose, okKey: "lx.dev.cfg.saved" });
+  const r = t("lx.required");
+  return (
+    <Modal open onClose={onClose} title={t(m.id ? "lx.dev.cfg.edit" : "lx.dev.cfg.addMapping")}>
+      <form className="space-y-3" data-testid="mapping-form" onSubmit={(e) => { e.preventDefault(); if (!x.missing(["deviceCode", "analyteId"]).length) save.mutate(); }}>
+        <Field label={t("lx.dev.cfg.deviceCode")} hint={t("lx.dev.cfg.deviceCodeHint")} error={x.err("deviceCode", true, r)}><Input dir="ltr" disabled={Boolean(m.id)} value={x.f.deviceCode} onChange={x.set("deviceCode")} /></Field>
+        <Field label={t("lx.dev.cfg.analyte")} error={x.err("analyteId", true, r)}><Select value={x.f.analyteId} onChange={x.set("analyteId")}><option value="">-</option>{analytes.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.nameEn}</option>)}</Select></Field>
+        <Field label={t("lx.dev.cfg.unit")} hint={t("lx.dev.cfg.unitHint")}><Input dir="ltr" value={x.f.expectedUnit} onChange={x.set("expectedUnit")} /></Field>
+        <div className="grid grid-cols-2 gap-3"><Field label={t("lx.dev.cfg.low")}><Input dir="ltr" inputMode="decimal" value={x.f.measuringLow} onChange={x.set("measuringLow")} /></Field><Field label={t("lx.dev.cfg.high")}><Input dir="ltr" inputMode="decimal" value={x.f.measuringHigh} onChange={x.set("measuringHigh")} /></Field></div>
+        <p className="text-xs text-muted-foreground">{t("lx.dev.cfg.rangeHint")}</p>
+        <Field label={t("common.status")}><Select value={x.f.active} onChange={x.set("active")}><option value="yes">{t("lx.dev.cfg.active")}</option><option value="no">{t("lx.dev.cfg.inactive")}</option></Select></Field>
+        <ErrorNote error={save.error} />
+        <div className="flex justify-end gap-2"><Button variant="outline" onClick={onClose}>{t("common.cancel")}</Button><Button type="submit" disabled={save.isPending}>{t("common.save")}</Button></div>
+      </form>
+    </Modal>
   );
 }
 
@@ -156,7 +238,7 @@ function ModelForm({ onClose }: { onClose: () => void }) {
         <Note>{t("lx.dev.startsSimulated")}</Note>
         <Field label={t("lx.dev.manufacturer")} error={x.err("manufacturer", true, r)}><Input value={x.f.manufacturer} onChange={x.set("manufacturer")} /></Field>
         <Field label={t("lx.dev.model")} error={x.err("model", true, r)}><Input value={x.f.model} onChange={x.set("model")} /></Field>
-        <Field label={t("lx.dev.protocol")}><Select value={x.f.protocol} onChange={x.set("protocol")}><option value="ASTM_E1394">ASTM E1394</option><option value="HL7_V2">HL7 v2</option></Select></Field>
+        <Field label={t("lx.dev.protocol")}><Select value={x.f.protocol} onChange={x.set("protocol")}>{PROTOCOLS.map((p) => <option key={p} value={p}>{t(`lx.dev.cfg.proto.${p}`)}</option>)}</Select></Field>
         <Field label={t("lx.note")}><Textarea rows={2} value={x.f.notes} onChange={x.set("notes")} /></Field>
         <ErrorNote error={save.error} />
         <div className="flex justify-end gap-2"><Button variant="outline" onClick={onClose}>{t("common.cancel")}</Button><Button type="submit" disabled={save.isPending}>{t("common.save")}</Button></div>
@@ -207,7 +289,10 @@ function Unmatched() {
   const [assign, setAssign] = useState<any>(null);
   const [dismiss, setDismiss] = useState<any>(null);
   const [spec, setSpec] = useState("");
-  const asg = useAct(() => call(`/analyzers/unmatched/${assign.id}/assign`, { specimenId: spec.trim() }), { done: () => { setAssign(null); setSpec(""); }, okKey: "lx.dev.assigned" });
+  const [analyteId, setAnalyteId] = useState("");
+  const { can } = useAuth();
+  const analytes = useGet<any[]>(["analytes"], "/catalogue/analytes", can("catalogue.read"));
+  const asg = useAct(() => call(`/analyzers/unmatched/${assign.id}/assign`, { specimenId: spec.trim(), ...(analyteId ? { analyteId } : {}) }), { done: () => { setAssign(null); setSpec(""); setAnalyteId(""); }, okKey: "lx.dev.assigned" });
   const dis = useAct((v: { id: string; reason: string }) => call(`/analyzers/unmatched/${v.id}/dismiss`, { reason: v.reason }), { done: () => setDismiss(null), okKey: "lx.dev.dismissed" });
   return (
     <div className="space-y-3">
@@ -215,10 +300,10 @@ function Unmatched() {
       <Field label={t("common.status")} className="max-w-xs"><Select value={status} onChange={(e) => setStatus(e.target.value)}><option value="OPEN">{t("lx.st.OPEN")}</option><option value="">{t("lx.all")}</option></Select></Field>
       <QState q={q} empty={t("lx.dev.noUnmatched")}>
         {(rows) => (
-          <Table head={[t("lx.dev.barcode"), t("lx.pol.testCode"), t("lx.net.value"), t("common.status"), t("lx.cf.when"), ""]}>
+          <Table head={[t("lx.dev.barcode"), t("lx.pol.testCode"), t("lx.net.value"), t("lx.dev.cfg.reason"), t("common.status"), t("lx.cf.when"), ""]}>
             {rows.map((u) => (
               <tr key={u.id} data-testid="unmatched-row">
-                <Td className="font-mono text-xs" dir="ltr">{u.specimenBarcode}</Td><Td>{u.testCode}</Td><Td className="tabular-nums">{u.valueNumeric ?? u.valueText ?? "-"} {u.unit ?? ""}</Td><Td><Pill value={u.status} /></Td><Td>{dt(u.createdAt, i18n.language)}</Td>
+                <Td className="font-mono text-xs" dir="ltr">{u.specimenBarcode}</Td><Td>{u.testCode}</Td><Td className="tabular-nums">{u.valueNumeric ?? u.valueText ?? "-"} {u.unit ?? ""}</Td><Td data-testid="hold-reason">{t(`lx.dev.cfg.hold.${u.reason ?? "UNKNOWN_SPECIMEN"}`)}</Td><Td><Pill value={u.status} /></Td><Td>{dt(u.createdAt, i18n.language)}</Td>
                 <Td className="text-end">{u.status === "OPEN" ? <span className="inline-flex gap-1.5"><Button size="sm" onClick={() => setAssign(u)}>{t("lx.dev.assign")}</Button><Button size="sm" variant="outline" onClick={() => setDismiss(u)}>{t("lx.dev.dismiss")}</Button></span> : null}</Td>
               </tr>
             ))}
@@ -229,6 +314,7 @@ function Unmatched() {
         <div className="space-y-3 text-sm">
           <Note tone="warn">{t("lx.dev.assignWarn")}</Note>
           <Field label={t("lx.dev.specimenId")} hint={t("lx.dev.specimenIdHint")}><Input value={spec} onChange={(e) => setSpec(e.target.value)} /></Field>
+          <Field label={t("lx.dev.cfg.analyte")} hint={t("lx.dev.cfg.assignAnalyteHint")}><Select value={analyteId} onChange={(e) => setAnalyteId(e.target.value)}><option value="">-</option>{(analytes.data ?? []).map((a) => <option key={a.id} value={a.id}>{a.code} · {a.nameEn}</option>)}</Select></Field>
           <ErrorNote error={asg.error} />
           <div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setAssign(null)}>{t("common.cancel")}</Button><Button disabled={!spec.trim() || asg.isPending} onClick={() => asg.mutate()}>{t("lx.dev.assign")}</Button></div>
         </div>

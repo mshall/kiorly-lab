@@ -1,3 +1,5 @@
+import { astmQueryAnswer, astmQueryBarcodes, isAstmQuery, type HostQueryFn } from "./host-query.ts";
+import type { WorklistEntry } from "../cloud/client.ts";
 import type { IngestPipeline } from "../core/pipeline.ts";
 import { isAcknowledgeable } from "../core/pipeline.ts";
 import type { DuplexLike } from "./stream.ts";
@@ -22,13 +24,24 @@ export interface AstmSessionOptions {
   framing?: "lowlevel" | "raw";
   rawAck?: boolean;
   maxBytes?: number;
+  /** Lab Device Gateway: answer host queries (Q records) from the local worklist; a query is never queued or uploaded. Low-level framing only. */
+  hostQuery?: HostQueryFn;
+  /** How long to wait for the device's reply to each byte the gateway sends (ENQ, a frame). */
+  replyTimeoutMs?: number;
 }
 
 const hasTerminator = (t: string) => /(^|\r)L\|/.test(t);
+/** E1381: a sender retransmits a NAKed frame, and gives up after 6 attempts. */
+export const MAX_FRAME_ATTEMPTS = 6;
 
 /** ASTM session state machine over any stream. The last frame (the one carrying the L record) is ACKed only after the durable write. */
 export class AstmSession {
-  private state: "idle" | "receiving" = "idle";
+  private state: "idle" | "receiving" | "sending" = "idle";
+  private pendingQuery: string | undefined;
+  private waiter: ((b: number) => void) | undefined;
+  /** Host-query answers sent, and frames the device NAKed while the gateway was the sender (status page counts). */
+  queriesAnswered = 0;
+  framesRetransmitted = 0;
   private buf: Buffer = Buffer.alloc(0);
   private msg = "";
   private expect = 1;
@@ -43,6 +56,10 @@ export class AstmSession {
   }
 
   private push(chunk: Buffer) {
+    if (this.state === "sending") { // the gateway is the sender: every byte from the device is a reply (ACK, NAK, EOT)
+      for (const b of chunk) { const w = this.waiter; this.waiter = undefined; w?.(b); }
+      return;
+    }
     this.buf = Buffer.concat([this.buf, chunk]);
     if (this.buf.length > (this.o.maxBytes ?? 1_000_000)) { this.buf = Buffer.alloc(0); this.msg = ""; this.s.close(); return; }
     this.chain = this.chain.then(() => (this.o.framing === "raw" ? this.drainRaw() : this.drain()));
@@ -72,6 +89,7 @@ export class AstmSession {
         this.buf = this.buf.subarray(1);
         if (this.state === "receiving" && this.msg.length > 0) await this.deliver(this.msg); // no L record: store it anyway; the Lab API will flag it
         this.state = "idle"; this.msg = "";
+        if (this.pendingQuery !== undefined) { const q = this.pendingQuery; this.pendingQuery = undefined; await this.answer(q); }
       } else if (b === STX) {
         const end = this.buf.findIndex((x, i) => i > 0 && (x === ETX || x === ETB));
         if (end < 0 || this.buf.length < end + 5) return; // wait for checksum + CR LF
@@ -93,7 +111,10 @@ export class AstmSession {
     if (n !== this.expect % 8) { this.s.write(Buffer.from([NAK])); return; }
     const text = body.subarray(1, body.length - 1).toString("latin1");
     const candidate = this.msg + text;
-    if (body[body.length - 1] === ETX && hasTerminator(candidate)) {
+    if (body[body.length - 1] === ETX && hasTerminator(candidate) && this.o.hostQuery && isAstmQuery(candidate)) {
+      this.pendingQuery = candidate; // answered after the device's EOT (the line is half duplex)
+      this.msg = "";
+    } else if (body[body.length - 1] === ETX && hasTerminator(candidate)) {
       const ok = await this.deliver(candidate);
       if (!ok) { this.s.write(Buffer.from([NAK])); return; } // device retransmits this frame; buffer is unchanged
       this.msg = "";
@@ -101,6 +122,40 @@ export class AstmSession {
     this.lastAcceptedFrame = n;
     this.expect++;
     this.s.write(Buffer.from([ACK]));
+  }
+
+  private reply(): Promise<number | undefined> {
+    return new Promise((res) => {
+      const t = setTimeout(() => { this.waiter = undefined; res(undefined); }, this.o.replyTimeoutMs ?? 15_000);
+      this.waiter = (b) => { clearTimeout(t); res(b); };
+    });
+  }
+
+  /** Sends the host-query answer as the E1381 sender: ENQ, one frame per record (retransmitted on NAK, at most 6 tries), EOT. */
+  private async answer(query: string): Promise<void> {
+    const found: WorklistEntry[] = [];
+    for (const bc of astmQueryBarcodes(query)) { const e = await this.o.hostQuery!(bc); if (e) found.push(e); }
+    const records = astmQueryAnswer(found);
+    this.state = "sending";
+    try {
+      this.s.write(Buffer.from([ENQ]));
+      if ((await this.reply()) !== ACK) return; // the device is busy or contending: it asks again later
+      for (let i = 0; i < records.length; i++) {
+        let ok = false;
+        for (let attempt = 0; attempt < MAX_FRAME_ATTEMPTS && !ok; attempt++) {
+          if (attempt > 0) this.framesRetransmitted++;
+          this.s.write(buildFrame((i + 1) % 8, `${records[i]!}\r`, true));
+          const r = await this.reply();
+          if (r === EOT) return; // the device interrupts
+          ok = r === ACK;
+        }
+        if (!ok) return;
+      }
+      this.queriesAnswered++;
+    } finally {
+      this.s.write(Buffer.from([EOT]));
+      this.state = "idle"; this.waiter = undefined;
+    }
   }
 
   private async deliver(payload: string): Promise<boolean> {

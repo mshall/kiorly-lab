@@ -1,5 +1,6 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { deviceGatewayOn, gwCall } from "./helpers/gateway";
 import { type Lab, type TestApp, bootApp, call, makeLab, makeOrder, toProcessing } from "./helpers/app";
 
 /** ADR-081 / L-P0-4: gateway credential, message dedupe, unmatched queue, key rotation and expiry, device registry honesty. */
@@ -8,11 +9,11 @@ describe("gateway hardening", () => {
   let lab: Lab;
   const T = () => lab.tokens;
   const hl7 = (barcode: string, id: string, value = 91) => `MSH|^~\\&|SimAnalyzer|LAB|KIORLY|LAB|20261120101500||ORU^R01|${id}|P|2.5\rOBR|1||${barcode}|GLU\rOBX|1|NM|GLU^Glucose||${value}|mg/dL|70-100|N|||F\r`;
-  before(async () => { t = await bootApp(); lab = await makeLab(t); });
-  after(async () => { await t.close(); });
+  before(async () => { t = await bootApp(); lab = await makeLab(t); deviceGatewayOn(t); });
+  after(async () => { t.flags.setSnapshot(null); await t.close(); });
 
   let gw: { id: string; key: string };
-  const post = (payload: string, extra: Record<string, unknown> = {}, key = gw.key, id = gw.id) => call(t, "POST", "/analyzers/gateway/ingest", { headers: { "x-gateway-id": id, "x-gateway-key": key }, body: { instrumentId: lab.instruments.hl7, payload, ...extra } });
+  const post = (payload: string, extra: Record<string, unknown> = {}, key = gw.key, id = gw.id) => gwCall(t, "POST", "/analyzers/gateway/ingest", { id: id, key: key, body: { instrumentId: lab.instruments.hl7, payload, ...extra } });
 
   it("a gateway credential is created (key shown once, only a hash stored), authenticates ingest, and heartbeats", async () => {
     const c = await call(t, "POST", "/analyzers/gateways", { token: T().LAB_DIRECTOR, body: { labId: lab.labId, name: "Bench gateway" } });
@@ -23,7 +24,7 @@ describe("gateway hardening", () => {
     assert.ok(!JSON.stringify(row).includes(gw.key), "the key is not stored");
     assert.ok(!JSON.stringify((await call(t, "GET", "/analyzers/gateways", { token: T().LAB_DIRECTOR })).body).includes(gw.key), "never listed again");
     assert.equal((await call(t, "POST", "/analyzers/gateways", { token: T().RECEPTION, body: { labId: lab.labId, name: "nope" } })).status, 403);
-    const hb = await call(t, "POST", "/analyzers/gateway/heartbeat", { headers: { "x-gateway-id": gw.id, "x-gateway-key": gw.key } });
+    const hb = await gwCall(t, "POST", "/analyzers/gateway/heartbeat", { id: gw.id, key: gw.key });
     assert.equal(hb.status, 201); assert.equal(hb.body.ok, true);
     assert.ok((await t.prisma.labGateway.findUniqueOrThrow({ where: { id: gw.id } })).lastSeenAt);
     const f = await makeOrder(t, lab, ["GLU"]); await toProcessing(t, lab, f);
@@ -33,7 +34,7 @@ describe("gateway hardening", () => {
     for (const r of [await post("x", {}, "kxg_wrong"), await post("x", {}, gw.key, "nope"), await call(t, "POST", "/analyzers/gateway/ingest", { body: { instrumentId: lab.instruments.hl7, payload: "x" } })]) { assert.equal(r.status, 401); assert.equal(r.body.code, "GATEWAY_AUTH_FAILED"); }
     // an instrument of another organisation is invisible (404), never processed
     const other = await makeLab(t);
-    const cross = await call(t, "POST", "/analyzers/gateway/ingest", { headers: { "x-gateway-id": gw.id, "x-gateway-key": gw.key }, body: { instrumentId: other.instruments.hl7, payload: "x" } });
+    const cross = await gwCall(t, "POST", "/analyzers/gateway/ingest", { id: gw.id, key: gw.key, body: { instrumentId: other.instruments.hl7, payload: "x" } });
     assert.equal(cross.status, 404);
   });
 
@@ -112,7 +113,7 @@ describe("gateway hardening", () => {
     const lab2 = await t.prisma.lab.create({ data: { orgId: lab.orgId, name: "Second site", code: "S2" } });
     const inst2 = await t.prisma.instrument.create({ data: { orgId: lab.orgId, labId: lab2.id, name: "S2 analyzer", kind: "ANALYZER", protocol: "HL7_V2", simulated: true } });
     const g = (await call(t, "POST", "/analyzers/gateways", { token: T().LAB_DIRECTOR, body: { labId: lab.labId, name: "Site 1 gateway" } })).body;
-    const r = await call(t, "POST", "/analyzers/gateway/ingest", { headers: { "x-gateway-id": g.id, "x-gateway-key": g.key }, body: { instrumentId: inst2.id, payload: "x" } });
+    const r = await gwCall(t, "POST", "/analyzers/gateway/ingest", { id: g.id, key: g.key, body: { instrumentId: inst2.id, payload: "x" } });
     assert.equal(r.status, 400); assert.equal(r.body.code, "INSTRUMENT_NOT_AT_GATEWAY_SITE");
   });
 

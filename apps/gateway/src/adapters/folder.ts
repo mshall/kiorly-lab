@@ -45,7 +45,7 @@ export class FolderAdapter {
     const log = this.o.log ?? nullLogger;
     const now = this.o.now ?? Date.now;
     try {
-      const exts = (this.o.extensions ?? [".hl7", ".txt", ".astm", ".msg", ".oru"]).map((e) => e.toLowerCase());
+      const exts = (this.o.extensions ?? (this.o.protocol === "FILE_CSV" ? [".csv", ".txt"] : this.o.protocol === "FILE_XML" ? [".xml"] : [".hl7", ".txt", ".astm", ".msg", ".oru"])).map((e) => e.toLowerCase());
       for (const name of (await readdir(this.o.dir)).sort()) {
         if (name.startsWith(".") || !exts.some((e) => name.toLowerCase().endsWith(e))) continue;
         const path = join(this.o.dir, name);
@@ -56,8 +56,10 @@ export class FolderAdapter {
         if (!prev || prev.sig !== sig) { this.seen.set(name, { sig, since: now() }); continue; }
         if (now() - prev.since < (this.o.settleMs ?? 1500)) continue;
         if (st.size === 0 || st.size > (this.o.maxFileBytes ?? 1_000_000)) { await this.reject(name, st.size === 0 ? "empty" : "too_large"); continue; }
-        const payload = (await readFile(path)).toString("utf8").replace(/\r?\n/g, "\r").replace(/^\x0b|\x1c\r?$/g, "");
-        const v = await this.o.pipeline.accept({ instrumentId: this.o.instrumentId, protocol: this.o.protocol, payload: payload.endsWith("\r") || this.o.protocol === "HL7_V2" ? payload : payload + "\r", source: `folder:${this.o.instrumentId}` });
+        const text = (await readFile(path)).toString("utf8");
+        // HL7/ASTM records are CR-separated; a CSV or XML export is uploaded byte for byte (the Lab parses it)
+        const payload = this.o.protocol === "FILE_CSV" || this.o.protocol === "FILE_XML" ? text : text.replace(/\r?\n/g, "\r").replace(/^\x0b|\x1c\r?$/g, "");
+        const v = await this.o.pipeline.accept({ instrumentId: this.o.instrumentId, protocol: this.o.protocol, payload: payload.endsWith("\r") || this.o.protocol !== "ASTM_E1394" ? payload : payload + "\r", source: `folder:${this.o.instrumentId}` });
         if (isAcknowledgeable(v)) {
           if (this.o.afterSuccess === "archive") await rename(path, join(this.o.dir, "processed", name)); else await rm(path, { force: true });
           this.seen.delete(name);

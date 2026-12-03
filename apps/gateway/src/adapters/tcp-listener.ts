@@ -4,6 +4,8 @@ import type { IngestPipeline } from "../core/pipeline.ts";
 import type { Protocol } from "../core/types.ts";
 import { attachAstm } from "../protocols/astm.ts";
 import { attachMllp } from "../protocols/mllp.ts";
+import type { HostQueryFn } from "../protocols/host-query.ts";
+import { attachPoct } from "../protocols/poct1a.ts";
 import { socketStream } from "../protocols/stream.ts";
 
 export interface TcpListenerOptions {
@@ -21,6 +23,8 @@ export interface TcpListenerOptions {
   maxMessageBytes?: number;
   astmFraming?: "lowlevel" | "raw";
   astmRawAck?: boolean;
+  /** Lab Device Gateway: answer ASTM Q / HL7 QBP host queries from the local worklist. */
+  hostQuery?: HostQueryFn;
 }
 
 /**
@@ -34,7 +38,8 @@ export class TcpDeviceListener {
   connections = 0;
   rejectedPeers = 0;
   private readonly o: TcpListenerOptions;
-  constructor(o: TcpListenerOptions) { this.o = o; this.kind = o.protocol === "HL7_V2" ? "hl7-mllp" : "astm-tcp"; }
+  queriesAnswered = 0;
+  constructor(o: TcpListenerOptions) { this.o = o; this.kind = o.protocol === "HL7_V2" ? "hl7-mllp" : o.protocol === "POCT1A" ? "poct1a-tcp" : "astm-tcp"; }
 
   get port(): number { const a = this.server?.address(); return a && typeof a === "object" ? a.port : this.o.port; }
   get active(): number { return this.sockets.size; }
@@ -52,8 +57,9 @@ export class TcpDeviceListener {
       sock.on("error", (e) => log.warn("listener.socket_error", { listener: this.kind, err: e }));
       const stream = socketStream(sock);
       const source = `${this.kind}:${this.o.instrumentId}`;
-      if (this.o.protocol === "HL7_V2") attachMllp(stream, { instrumentId: this.o.instrumentId, pipeline: this.o.pipeline, source, maxBytes: this.o.maxMessageBytes, onError: (e) => log.warn("listener.frame_error", { listener: this.kind, err: e }) });
-      else attachAstm(stream, { instrumentId: this.o.instrumentId, pipeline: this.o.pipeline, source, framing: this.o.astmFraming, rawAck: this.o.astmRawAck, maxBytes: this.o.maxMessageBytes });
+      if (this.o.protocol === "HL7_V2") attachMllp(stream, { instrumentId: this.o.instrumentId, pipeline: this.o.pipeline, source, maxBytes: this.o.maxMessageBytes, onError: (e) => log.warn("listener.frame_error", { listener: this.kind, err: e }), hostQuery: this.o.hostQuery, onQuery: () => { this.queriesAnswered++; } });
+      else if (this.o.protocol === "POCT1A") attachPoct(stream, { instrumentId: this.o.instrumentId, pipeline: this.o.pipeline, source, maxBytes: this.o.maxMessageBytes });
+      else { const a = attachAstm(stream, { instrumentId: this.o.instrumentId, pipeline: this.o.pipeline, source, framing: this.o.astmFraming, rawAck: this.o.astmRawAck, maxBytes: this.o.maxMessageBytes, hostQuery: this.o.hostQuery }); sock.on("close", () => { this.queriesAnswered += a.queriesAnswered; }); }
     });
     return new Promise((resolve, reject) => {
       this.server!.once("error", reject);

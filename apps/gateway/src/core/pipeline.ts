@@ -27,7 +27,11 @@ export class IngestPipeline {
     if (protocol === "HL7_V2") {
       if (!payload.startsWith("MSH") || payload.length < 9) return "no_msh";
       if (payload.split("\r")[0].split(payload[3]).length < 10) return "msh_too_short";
-    } else if (!/(^|\r)H\|/.test(payload)) return "no_astm_header";
+    } else if (protocol === "ASTM_E1394") { if (!/(^|\r)H\|/.test(payload)) return "no_astm_header"; }
+    else if (protocol === "FILE_CSV") { if (!/\r?\n|\r/.test(payload.trim())) return "csv_no_data_row"; }
+    else if (protocol === "FILE_XML") { if (!payload.trimStart().startsWith("<")) return "not_xml"; }
+    else if (protocol === "POCT1A") { if (!/<OBS\.R01\b/.test(payload)) return "not_poct_obs"; }
+    if (protocol !== "HL7_V2" && protocol !== "ASTM_E1394" && payload.includes("\u0000")) return "nul_bytes"; // never sent: the API refuses NUL
     return undefined;
   }
 

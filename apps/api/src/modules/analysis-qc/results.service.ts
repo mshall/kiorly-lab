@@ -33,7 +33,12 @@ type PersistInput = EnterInput & {
   orgId: string; actor: string; source: ResultSource; analyzerMessageId?: string; supersedes?: string; correctionReason?: string;
   /** Calculated results inherit the QC run and instrument of their inputs. */
   qcRunId?: string | null; derivedFromIds?: string[];
+  /** Lab Device Gateway: the result stays preliminary (ENTERED) for a technologist; auto-verification rules are not applied to it. */
+  noAutoVerify?: boolean;
 };
+
+/** Result source per analyzer protocol. */
+const SOURCE_OF: Record<"ASTM_E1394" | "HL7_V2" | "FILE_CSV" | "FILE_XML" | "POCT1A", ResultSource> = { ASTM_E1394: "ANALYZER_ASTM", HL7_V2: "ANALYZER_HL7", FILE_CSV: "ANALYZER_FILE", FILE_XML: "ANALYZER_FILE", POCT1A: "ANALYZER_POCT" };
 
 /** Decimal columns -> JSON numbers for API responses. */
 export function normalizeResult<T extends { valueNumeric?: unknown; refLow?: unknown; refHigh?: unknown; deltaPercent?: unknown; rawValue?: unknown; dilutionFactor?: unknown }>(r: T): T {
@@ -63,12 +68,12 @@ export class ResultsService {
   }
 
   /** Analyzer-sourced result (called by the analyzer bridge). No dual control (machine-captured); still needs a processing specimen. */
-  async enterFromAnalyzer(orgId: string, instrumentId: string, b: { specimenId: string; analyteId: string; value?: number; valueText?: string; unit?: string; protocol: "ASTM_E1394" | "HL7_V2"; messageId: string }) {
+  async enterFromAnalyzer(orgId: string, instrumentId: string, b: { specimenId: string; analyteId: string; value?: number; valueText?: string; unit?: string; protocol: keyof typeof SOURCE_OF; messageId: string; noAutoVerify?: boolean }) {
     const item = await this.prisma.orderItem.findFirst({ where: { specimenId: b.specimenId, order: { orgId }, test: { analytes: { some: { analyteId: b.analyteId } } }, status: { not: "CANCELLED" } } });
     if (!item) throw new UnprocessableEntityException({ code: "NO_ORDER_ITEM_FOR_ANALYTE" });
     return this.persist(this.prisma, {
-      orgId, actor: `instrument:${instrumentId}`, source: b.protocol === "ASTM_E1394" ? "ANALYZER_ASTM" : "ANALYZER_HL7", orderItemId: item.id, analyteId: b.analyteId, instrumentId,
-      value: b.value, valueText: b.valueText, unit: b.unit, analyzerMessageId: b.messageId,
+      orgId, actor: `instrument:${instrumentId}`, source: SOURCE_OF[b.protocol], orderItemId: item.id, analyteId: b.analyteId, instrumentId,
+      value: b.value, valueText: b.valueText, unit: b.unit, analyzerMessageId: b.messageId, noAutoVerify: b.noAutoVerify,
     });
   }
 
@@ -157,7 +162,7 @@ export class ResultsService {
       if (rerun) await tx.rerunRequest.update({ where: { id: rerun.id }, data: { status: "DONE", newResultId: row.id, doneAt: new Date() } });
       await this.audit.record({ orgId: i.orgId, actorId: i.actor, action: "result.enter", entityType: "Result", entityId: row.id, meta: { source: i.source, flag, qcRunId: qc?.id ?? null } }, tx);
       if (isCriticalFlag(flag)) await this.critical.raise(tx, row, item.order);
-      await this.autoVerify(tx, row);
+      if (!i.noAutoVerify) await this.autoVerify(tx, row);
       // reagent consumption: once per order item run (first result) and once per rerun; FEFO; never blocks the bench
       if (i.source !== "CALCULATED" && !i.supersedes) await this.inventory.consumeForRun(tx, { orgId: i.orgId, labId: sp.labId, testId: item.testId, refType: "RUN", refId: rerun ? `rerun:${rerun.id}` : `item:${item.id}`, by: i.actor });
       if (i.source !== "CALCULATED") await this.recomputeDerived(tx, item.orderId, i.actor);

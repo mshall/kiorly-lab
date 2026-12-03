@@ -1,6 +1,6 @@
-import { connect, type Socket } from "node:net";
+import { connect, createServer, type Server, type Socket } from "node:net";
 import { ACK, ENQ, EOT, NAK, buildFrame } from "../protocols/astm.ts";
-import { CR as MCR, EB, SB } from "../protocols/mllp.ts";
+import { CR as MCR, EB, SB, MllpDecoder, frameMllp } from "../protocols/mllp.ts";
 import type { WorklistSource } from "../cloud/worklist.ts";
 import type { WorklistEntry } from "../cloud/client.ts";
 
@@ -79,6 +79,66 @@ export class DeviceSimulator {
     s.destroy();
   }
 
+  /**
+   * Host query as an ASTM E1381 device: sends H, Q, L for the barcode, then becomes the receiver of the host's answer. Returns the records the host sent
+   * (empty if the host never answered). `nakFrames` NAKs the first N frames the host sends, to exercise its retransmission.
+   */
+  async queryAstm(barcode: string, opts: { nakFrames?: number } = {}): Promise<{ records: string[]; naked: number }> {
+    const s = await this.open();
+    const replies: Buffer[] = [];
+    let wake: (() => void) | undefined;
+    s.on("data", (d: Buffer) => { replies.push(d); const w = wake; wake = undefined; w?.(); });
+    const next = async (ms = 3000): Promise<number> => {
+      for (;;) {
+        const head = replies[0];
+        if (head && head.length) { const b = head[0]!; replies[0] = head.subarray(1); if (!replies[0].length) replies.shift(); return b; }
+        if (head && !head.length) { replies.shift(); continue; }
+        await new Promise<void>((res, rej) => { const t = setTimeout(() => rej(new Error("device simulator: no reply")), ms); wake = () => { clearTimeout(t); res(); }; });
+      }
+    };
+    try {
+      s.write(Buffer.from([ENQ]));
+      if ((await next()) !== ACK) return { records: [], naked: 0 };
+      s.write(buildFrame(1, `H|\\^&|||SIM-ANALYZER\rQ|1|^${barcode}||^^^ALL||||||||O\rL|1|N\r`, true));
+      if ((await next()) !== ACK) return { records: [], naked: 0 };
+      s.write(Buffer.from([EOT]));
+      if ((await next()) !== ENQ) return { records: [], naked: 0 };
+      s.write(Buffer.from([ACK]));
+      const records: string[] = [];
+      let naked = 0, toNak = opts.nakFrames ?? 0;
+      for (;;) {
+        const b = await next();
+        if (b === EOT) break;
+        if (b !== 0x02) continue;
+        let frame = "";
+        for (let c = await next(); c !== 0x0a; c = await next()) frame += String.fromCharCode(c);
+        if (toNak > 0) { toNak--; naked++; s.write(Buffer.from([NAK])); continue; }
+        records.push(...frame.slice(1, frame.search(/[\x03\x17]/)).split("\r").filter(Boolean));
+        s.write(Buffer.from([ACK]));
+      }
+      return { records, naked };
+    } finally { s.destroy(); }
+  }
+
+  /** HL7 QBP^Q11 host query for a barcode over MLLP; returns the gateway's RSP^K11. */
+  async queryHl7(barcode: string, control = `Q${Date.now()}`): Promise<string> {
+    return this.sendHl7(`MSH|^~\\&|SimAnalyzer|LAB|KIORLY|LAB|20261203101500||QBP^Q11^QBP_Q11|${control}|P|2.5.1\rQPD|WOS^Work Order Step^IHE_LABTF|${control}|${barcode}\rRCP|I||R\r`);
+  }
+
+  /** POCT1-A conversation: sends the messages back to back and returns every message the gateway answered with. */
+  async sendPoct(messages: string[], expectReplies: number): Promise<string[]> {
+    const s = await this.open();
+    try {
+      let buf = "";
+      const got = new Promise<string[]>((res, rej) => {
+        const t = setTimeout(() => rej(new Error(`no POCT replies: ${buf.slice(0, 200)}`)), 3000);
+        s.on("data", (d: Buffer) => { buf += d.toString("utf8"); const all = buf.match(/<([A-Z]{3}\.R01)\b[\s\S]*?<\/\1>/g) ?? []; if (all.length >= expectReplies) { clearTimeout(t); res(all); } });
+      });
+      s.write(Buffer.from(messages.join(""), "utf8"));
+      return await got;
+    } finally { s.destroy(); }
+  }
+
   static readonly NAK = NAK;
   static readonly ACK = ACK;
 }
@@ -89,4 +149,26 @@ export class InMemoryWorklist implements WorklistSource {
   constructor(items: WorklistEntry[] = []) { this.items = items; }
   set(items: WorklistEntry[]) { this.items = items; }
   async fetch(): Promise<WorklistEntry[]> { return this.items; }
+}
+
+/** An analyzer that accepts unsolicited orders (OML^O21 over MLLP): records what it received and answers AA, or AE when told to refuse. */
+export class SimulatedOrderPort {
+  readonly received: string[] = [];
+  refuse = false;
+  private server: Server | undefined;
+  get port(): number { const a = this.server?.address(); return a && typeof a === "object" ? a.port : 0; }
+  start(): Promise<void> {
+    this.server = createServer((sock) => {
+      const dec = new MllpDecoder();
+      sock.on("data", (d: Buffer) => {
+        for (const m of dec.push(d)) {
+          this.received.push(m);
+          const ctrl = m.split("\r")[0]!.split("|")[9] ?? "";
+          sock.write(frameMllp(`MSH|^~\\&|SIM|LAB|KIORLY-GATEWAY|LAB|20261203||ACK^O21|A${ctrl}|P|2.5.1\rMSA|${this.refuse ? "AE" : "AA"}|${ctrl}\r`));
+        }
+      });
+    });
+    return new Promise((r) => this.server!.listen(0, "127.0.0.1", () => r()));
+  }
+  stop(): Promise<void> { return new Promise((r) => (this.server ? this.server.close(() => r()) : r())); }
 }

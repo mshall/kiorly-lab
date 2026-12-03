@@ -3198,7 +3198,69 @@
       "dismissTitle": "Dismiss this result?",
       "dismissBody": "It will not be applied to any specimen. The record and your reason stay in the history.",
       "dismissReason": "Reason",
-      "phone": "Phone"
+      "phone": "Phone",
+      "cfg": {
+        "open": "Connection and mapping",
+        "title": "Connection and test mapping",
+        "flagNote": "Used by the Lab Device Gateway (switched off until each analyzer model is validated at a pilot lab). Saving here sends nothing to any device.",
+        "saved": "Saved",
+        "transport": "Connection",
+        "host": "Address",
+        "hostHint": "The analyzer-network address of this analyzer or of the gateway port; never 0.0.0.0",
+        "port": "Port",
+        "serialPath": "Serial port",
+        "baud": "Baud rate",
+        "folder": "Export folder",
+        "framing": "ASTM framing",
+        "lowlevel": "E1381 low-level (ENQ/STX/ETX/EOT)",
+        "raw": "Bare records",
+        "hostQuery": "Orders to the analyzer",
+        "credentialRef": "Device credential reference",
+        "credentialHint": "A reference such as env://LAB_ANALYZER_1_PASSWORD that the gateway resolves on the lab PC. Never type the password itself.",
+        "mappings": "Test-code mapping",
+        "mappingNote": "When this analyzer has mappings, only they are used: a code that is not mapped, a wrong unit or a value outside the measuring range waits for a person and is never posted.",
+        "addMapping": "Add mapping",
+        "noMappings": "No mapping: the analyte codes of the catalogue are used.",
+        "deviceCode": "Device code",
+        "deviceCodeHint": "The code exactly as the analyzer sends it",
+        "analyte": "Analyte",
+        "unit": "Expected unit",
+        "unitHint": "Left empty: the unit is not checked",
+        "range": "Measuring range",
+        "low": "Lowest measurable",
+        "high": "Highest measurable",
+        "rangeHint": "A value outside the analyzer's measuring range is held for dilution or rerun.",
+        "active": "Active",
+        "inactive": "Inactive",
+        "edit": "Edit",
+        "close": "Close",
+        "reason": "Why held",
+        "assignAnalyteHint": "Choose the analyte when the device code is not mapped; left empty, the mapping or the catalogue code is used.",
+        "tr": {
+          "TCP_LISTEN": "The analyzer connects to the gateway (TCP)",
+          "TCP_CONNECT": "The gateway connects to the analyzer (TCP)",
+          "SERIAL": "Serial cable (RS-232)",
+          "FOLDER": "Result files in a folder"
+        },
+        "proto": {
+          "ASTM_E1394": "ASTM E1381/E1394",
+          "HL7_V2": "HL7 v2.5.1 (MLLP)",
+          "FILE_CSV": "Result file (CSV)",
+          "FILE_XML": "Result file (XML)",
+          "POCT1A": "POCT1-A"
+        },
+        "hq": {
+          "NONE": "None (results only)",
+          "QUERY": "The analyzer asks by barcode",
+          "PUSH_OML": "The gateway sends orders (OML^O21)"
+        },
+        "hold": {
+          "UNKNOWN_SPECIMEN": "Unknown specimen",
+          "UNKNOWN_TEST_CODE": "Device code not mapped",
+          "UNIT_MISMATCH": "Unexpected unit",
+          "OUTSIDE_MEASURING_RANGE": "Outside the measuring range"
+        }
+      }
     },
     "eo": {
       "title": "Electronic lab orders",

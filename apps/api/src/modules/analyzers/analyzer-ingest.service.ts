@@ -6,7 +6,21 @@ import { AuditService } from "../../audit/audit.service";
 import { PrismaService } from "../../prisma/prisma.service";
 import { QcService } from "../analysis-qc/qc.service";
 import { ResultsService } from "../analysis-qc/results.service";
-import { ParseError, buildHl7Ack, parseAnalyzerMessage, type ParsedMessage } from "./parsers";
+import { parseDeviceMessage } from "./device-message";
+import { buildPoctAck } from "./file-parsers";
+import { ParseError, buildHl7Ack, type AnalyzerProtocolName, type ParsedMessage, type ParsedObservation } from "./parsers";
+
+/** Why an observation is queued for a person instead of being posted (Lab Device Gateway mapping checks). */
+export type HoldReason = "UNKNOWN_SPECIMEN" | "UNKNOWN_TEST_CODE" | "UNIT_MISMATCH" | "OUTSIDE_MEASURING_RANGE";
+const unitKey = (u: string | null | undefined) => (u ?? "").trim().toLowerCase().replace(/\s+/g, "");
+
+/** The device acknowledgement for each protocol: HL7 ACK, ASTM ACK/NAK byte, POCT1-A ACK.R01; a file has none. */
+export function deviceAck(protocol: AnalyzerProtocolName, raw: string, ok: boolean, text = ""): string {
+  if (protocol === "HL7_V2") return buildHl7Ack(raw, ok, text);
+  if (protocol === "ASTM_E1394") return ok ? "\x06" : "\x15";
+  if (protocol === "POCT1A") return buildPoctAck(raw, ok);
+  return "";
+}
 
 export interface IngestOutcome {
   messageId: string;
@@ -42,7 +56,7 @@ export class AnalyzerIngestService {
   }
 
   /** Parses a raw analyzer message, stores it, posts results (or QC runs) and returns an ACK-able outcome. Same path for the simulator and real bridges. */
-  async ingest(orgId: string, instrumentId: string, raw: string, protocolOverride?: "ASTM_E1394" | "HL7_V2", via?: { gatewayId: string; idempotencyKey?: string }): Promise<IngestOutcome> {
+  async ingest(orgId: string, instrumentId: string, raw: string, protocolOverride?: AnalyzerProtocolName, via?: { gatewayId: string; idempotencyKey?: string }): Promise<IngestOutcome> {
     const inst = await this.prisma.instrument.findFirst({ where: { id: instrumentId, orgId, active: true } });
     if (!inst) throw new NotFoundException({ code: "INSTRUMENT_NOT_FOUND" });
     const protocol = protocolOverride ?? inst.protocol;
@@ -55,7 +69,7 @@ export class AnalyzerIngestService {
     let parsed: ParsedMessage | null = null;
     let parseError: string | null = null;
     try {
-      parsed = parseAnalyzerMessage(protocol, raw);
+      parsed = parseDeviceMessage(protocol, raw);
     } catch (e) {
       if (!(e instanceof ParseError)) throw e;
       parseError = e.message;
@@ -73,11 +87,29 @@ export class AnalyzerIngestService {
     if (!parsed) {
       outcome.status = "FAILED";
       outcome.errors.push({ code: "PARSE_ERROR" });
-      outcome.ack = protocol === "HL7_V2" ? buildHl7Ack(raw, false, "parse error") : "\x15";
+      outcome.ack = deviceAck(protocol, raw, false, "parse error");
       return outcome;
     }
     const analytes = await this.prisma.analyte.findMany({ where: { orgId } });
-    const byCode = (c: string) => analytes.find((a) => a.code.toUpperCase() === c.toUpperCase() || a.analyzerCodes.some((x) => x.toUpperCase() === c.toUpperCase()));
+    // Lab Device Gateway: an instrument with active per-device mappings resolves its codes ONLY through them (exclusive), with the unit and measuring-range checks;
+    // an instrument without mappings keeps the analyte-wide codes as before.
+    const maps = await this.prisma.instrumentTestMapping.findMany({ where: { orgId, instrumentId, active: true } });
+    const byCode = (c: string) => maps.length
+      ? analytes.find((a) => a.id === maps.find((m) => m.deviceCode.toUpperCase() === c.toUpperCase())?.analyteId)
+      : analytes.find((a) => a.code.toUpperCase() === c.toUpperCase() || a.analyzerCodes.some((x) => x.toUpperCase() === c.toUpperCase()));
+    /** null = post it; otherwise the reason a person must look at it first. */
+    const hold = (o: ParsedObservation): HoldReason | null => {
+      if (!maps.length) return null;
+      const m = maps.find((x) => x.deviceCode.toUpperCase() === o.testCode.toUpperCase());
+      if (!m) return "UNKNOWN_TEST_CODE";
+      if (m.expectedUnit && unitKey(o.unit) !== unitKey(m.expectedUnit)) return "UNIT_MISMATCH";
+      if (o.value != null && ((m.measuringLow != null && o.value < Number(String(m.measuringLow))) || (m.measuringHigh != null && o.value > Number(String(m.measuringHigh))))) return "OUTSIDE_MEASURING_RANGE";
+      return null;
+    };
+    const queue = async (barcode: string, o: ParsedObservation, reason: HoldReason) => {
+      await this.prisma.unmatchedResult.create({ data: { orgId, instrumentId, messageId: row.id, specimenBarcode: (barcode || "(none)").slice(0, 80), testCode: o.testCode.slice(0, 40), valueNumeric: o.value ?? null, valueText: o.valueText ?? null, unit: o.unit ?? null, reason } });
+      outcome.unmatched = (outcome.unmatched ?? 0) + 1;
+    };
 
     for (const g of parsed.groups) {
       if (g.isQc) {
@@ -106,19 +138,25 @@ export class AnalyzerIngestService {
       if (!sp) {
         outcome.errors.push({ specimen: g.specimenId || "(none)", code: "UNKNOWN_SPECIMEN" });
         for (const o of g.observations) {
-          await this.prisma.unmatchedResult.create({ data: { orgId, instrumentId, messageId: row.id, specimenBarcode: (g.specimenId || "(none)").slice(0, 80), testCode: o.testCode.slice(0, 40), valueNumeric: o.value ?? null, valueText: o.valueText ?? null, unit: o.unit ?? null } });
-          outcome.unmatched = (outcome.unmatched ?? 0) + 1;
+          await queue(g.specimenId, o, "UNKNOWN_SPECIMEN");
         }
         continue;
       }
       for (const o of g.observations) {
+        const held = hold(o);
+        if (held) {
+          outcome.errors.push({ specimen: sp.accessionNumber, test: o.testCode, code: held });
+          await queue(sp.barcode, o, held); // never dropped: a person assigns (possibly to another analyte) or dismisses it, audited
+          continue;
+        }
         const a = byCode(o.testCode);
         if (!a) {
           outcome.errors.push({ specimen: sp.accessionNumber, test: o.testCode, code: "UNKNOWN_ANALYTE" });
           continue;
         }
         try {
-          await this.results.enterFromAnalyzer(orgId, instrumentId, { specimenId: sp.id, analyteId: a.id, value: o.value, valueText: o.valueText, unit: o.unit, protocol, messageId: row.id });
+          // through a Lab Device Gateway a result is always preliminary: a technologist validates it in the Lab (no auto-verification from device data alone)
+          await this.results.enterFromAnalyzer(orgId, instrumentId, { specimenId: sp.id, analyteId: a.id, value: o.value, valueText: o.valueText, unit: o.unit, protocol, messageId: row.id, noAutoVerify: !!via });
           outcome.accepted++;
         } catch (e) {
           const code = errCode(e);
@@ -130,13 +168,13 @@ export class AnalyzerIngestService {
     outcome.status = outcome.errors.length === 0 ? "PARSED" : outcome.accepted > 0 || outcome.duplicates > 0 ? "PARTIAL" : "FAILED";
     await this.prisma.analyzerMessage.update({ where: { id: row.id }, data: { status: outcome.status, resultCount: outcome.accepted, error: outcome.errors.length ? JSON.stringify(outcome.errors.slice(0, 20)) : null } });
     await this.audit.record({ orgId, actorId: `instrument:${instrumentId}`, action: "analyzer.message", entityType: "AnalyzerMessage", entityId: row.id, meta: { status: outcome.status, accepted: outcome.accepted, errors: outcome.errors.length } });
-    outcome.ack = protocol === "HL7_V2" ? buildHl7Ack(raw, outcome.status !== "FAILED") : outcome.status === "FAILED" ? "\x15" : "\x06";
+    outcome.ack = deviceAck(protocol, raw, outcome.status !== "FAILED");
     return outcome;
   }
 
-  private duplicateOutcome(prior: { id: string; status: AnalyzerMessageStatus; resultCount: number }, protocol: "ASTM_E1394" | "HL7_V2", raw: string): IngestOutcome {
+  private duplicateOutcome(prior: { id: string; status: AnalyzerMessageStatus; resultCount: number }, protocol: AnalyzerProtocolName, raw: string): IngestOutcome {
     void this.prisma.analyzerMessage.update({ where: { id: prior.id }, data: { duplicateCount: { increment: 1 }, lastDuplicateAt: new Date() } }).catch(() => undefined);
-    return { messageId: prior.id, status: prior.status, accepted: 0, duplicates: prior.resultCount, errors: [], qcRuns: [], duplicateMessage: true, ack: protocol === "HL7_V2" ? buildHl7Ack(raw, prior.status !== "FAILED") : prior.status === "FAILED" ? "\x15" : "\x06" };
+    return { messageId: prior.id, status: prior.status, accepted: 0, duplicates: prior.resultCount, errors: [], qcRuns: [], duplicateMessage: true, ack: deviceAck(protocol, raw, prior.status !== "FAILED") };
   }
 
   // ---- unmatched specimen queue (ADR-081)
@@ -145,18 +183,23 @@ export class AnalyzerIngestService {
   }
 
   /** A person assigns the observation to a specimen of this organisation; the normal result path then applies (specimen state, dual control, QC gate). Audited. */
-  async assignUnmatched(u: AuthUser, id: string, specimenId: string) {
+  async assignUnmatched(u: AuthUser, id: string, specimenId: string, analyteId?: string) {
     const q = await this.prisma.unmatchedResult.findFirst({ where: { id, orgId: u.orgId } });
     if (!q) throw new NotFoundException({ code: "UNMATCHED_NOT_FOUND" });
     if (q.status !== "OPEN") throw new ConflictException({ code: "UNMATCHED_NOT_OPEN", status: q.status });
     const sp = await this.prisma.specimen.findFirst({ where: { id: specimenId, orgId: u.orgId } });
     if (!sp) throw new NotFoundException({ code: "SPECIMEN_NOT_FOUND" });
     const msg = await this.prisma.analyzerMessage.findUniqueOrThrow({ where: { id: q.messageId } });
-    const a = (await this.prisma.analyte.findMany({ where: { orgId: u.orgId } })).find((x) => x.code.toUpperCase() === q.testCode.toUpperCase() || x.analyzerCodes.some((c) => c.toUpperCase() === q.testCode.toUpperCase()));
+    // a person may name the analyte (an unknown device code, a unit or range hold); otherwise the instrument's mapping, else the analyte-wide codes
+    const mapped = await this.prisma.instrumentTestMapping.findFirst({ where: { orgId: u.orgId, instrumentId: q.instrumentId, deviceCode: { equals: q.testCode, mode: "insensitive" }, active: true } });
+    const a = analyteId
+      ? await this.prisma.analyte.findFirst({ where: { id: analyteId, orgId: u.orgId } })
+      : mapped ? await this.prisma.analyte.findFirst({ where: { id: mapped.analyteId, orgId: u.orgId } })
+      : (await this.prisma.analyte.findMany({ where: { orgId: u.orgId } })).find((x) => x.code.toUpperCase() === q.testCode.toUpperCase() || x.analyzerCodes.some((c) => c.toUpperCase() === q.testCode.toUpperCase()));
     if (!a) throw new UnprocessableEntityException({ code: "UNKNOWN_ANALYTE" });
-    await this.results.enterFromAnalyzer(u.orgId, q.instrumentId, { specimenId: sp.id, analyteId: a.id, value: q.valueNumeric != null ? Number(q.valueNumeric) : undefined, valueText: q.valueText ?? undefined, unit: q.unit ?? undefined, protocol: msg.protocol, messageId: msg.id });
+    await this.results.enterFromAnalyzer(u.orgId, q.instrumentId, { specimenId: sp.id, analyteId: a.id, value: q.valueNumeric != null ? Number(q.valueNumeric) : undefined, valueText: q.valueText ?? undefined, unit: q.unit ?? undefined, protocol: msg.protocol, messageId: msg.id, noAutoVerify: !!msg.gatewayId });
     await this.prisma.unmatchedResult.update({ where: { id }, data: { status: "ASSIGNED", assignedSpecimenId: sp.id, resolvedBy: u.staffId, resolvedAt: new Date() } });
-    await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "analyzer.unmatched_assigned", entityType: "UnmatchedResult", entityId: id, meta: { specimenId: sp.id, barcodeAsSent: q.specimenBarcode, test: q.testCode } });
+    await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "analyzer.unmatched_assigned", entityType: "UnmatchedResult", entityId: id, meta: { specimenId: sp.id, barcodeAsSent: q.specimenBarcode, test: q.testCode, heldFor: q.reason, analyteId: a.id } });
     return { id, status: "ASSIGNED" as const, specimenId: sp.id };
   }
 

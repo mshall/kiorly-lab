@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
 import { PrismaService } from "../../prisma/prisma.service";
@@ -10,6 +10,11 @@ export const GATEWAY_KEY_DAYS = 90;
 export const GATEWAY_GRACE_MINUTES = 60;
 export const ENROL_CODE_MINUTES = 60;
 export const ENROL_CODE_MAX_MINUTES = 7 * 24 * 60;
+/** Signed gateway requests (ADR-091 item 7, verified since the Lab Device Gateway): freshness window and nonce retention. */
+export const SIGNATURE_SKEW_MS = 5 * 60_000;
+export const SIG_VERSION = "v1";
+/** Canonical string, identical to apps/gateway/src/cloud/signing.ts: v1 \n METHOD \n path \n timestamp(ms) \n nonce \n sha256(body). */
+export const signatureCanonical = (method: string, path: string, ts: string, nonce: string, body: string): string => [SIG_VERSION, method.toUpperCase(), path, ts, nonce, sha(body)].join("\n");
 
 /**
  * ADR-081: credentials for the outbound-only Lab Gateway agent (one per site). The agent posts raw analyzer messages with `x-gateway-id` and `x-gateway-key`.
@@ -119,7 +124,29 @@ export class GatewayService {
     if (!current && !previous) throw fail();
     if (g.expiresAt.getTime() < now) throw new UnauthorizedException({ code: "GATEWAY_KEY_EXPIRED", message: "rotate the gateway key" });
     await this.prisma.labGateway.update({ where: { id: g.id }, data: { lastSeenAt: new Date() } });
-    return { id: g.id, orgId: g.orgId, labId: g.labId, usedPreviousKey: previous };
+    return { id: g.id, orgId: g.orgId, labId: g.labId, usedPreviousKey: previous, signingSecret: previous ? g.previousKeyHash! : g.keyHash };
+  }
+
+  /**
+   * Lab Device Gateway: every request must carry a valid signature (HMAC-SHA256 keyed with the stored key hash, so nothing new is stored), be fresh (5 minutes)
+   * and use a nonce once. `path` is the request path without the query string, as the agent signs it. Every failure is a 401 with a stable code.
+   */
+  async verifySignature(gw: { id: string; orgId: string; signingSecret: string }, req: { method: string; path: string; body: string; headers: Record<string, string | string[] | undefined> }, now = Date.now()): Promise<void> {
+    const h = (k: string) => { const v = req.headers[k]; return Array.isArray(v) ? v[0] : v; };
+    const ts = h("x-gateway-timestamp"), nonce = h("x-gateway-nonce"), sig = h("x-gateway-signature");
+    const fail = (code: string) => new UnauthorizedException({ code });
+    if (!ts || !nonce || !sig || !/^\d{10,16}$/.test(ts) || nonce.length < 16 || nonce.length > 64 || !/^[A-Za-z0-9_-]+$/.test(nonce) || !sig.startsWith(`${SIG_VERSION}=`)) throw fail("GATEWAY_SIGNATURE_REQUIRED");
+    if (Math.abs(now - Number(ts)) > SIGNATURE_SKEW_MS) throw fail("GATEWAY_SIGNATURE_STALE");
+    const want = createHmac("sha256", gw.signingSecret).update(signatureCanonical(req.method, req.path, ts, nonce, req.body)).digest("hex");
+    if (!same(want, sig.slice(SIG_VERSION.length + 1))) throw fail("GATEWAY_SIGNATURE_INVALID");
+    try {
+      await this.prisma.gatewayRequestNonce.create({ data: { orgId: gw.orgId, gatewayId: gw.id, nonce } });
+    } catch (e) {
+      if ((e as { code?: string }).code === "P2002") throw fail("GATEWAY_NONCE_REPLAY");
+      throw e;
+    }
+    // nonces older than the window can never be accepted again (the timestamp check refuses them), so they are dropped
+    await this.prisma.gatewayRequestNonce.deleteMany({ where: { seenAt: { lt: new Date(now - 2 * SIGNATURE_SKEW_MS) } } });
   }
 
   assertInstrumentOfLab(inst: { labId: string }, gw: { labId: string }) {

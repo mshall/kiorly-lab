@@ -27,8 +27,10 @@ export interface ParsedGroup {
   patientId?: string;
   observations: ParsedObservation[];
 }
+/** Every analyzer protocol the Lab parses (the Prisma enum AnalyzerProtocol). */
+export type AnalyzerProtocolName = "ASTM_E1394" | "HL7_V2" | "FILE_CSV" | "FILE_XML" | "POCT1A";
 export interface ParsedMessage {
-  protocol: "ASTM_E1394" | "HL7_V2";
+  protocol: AnalyzerProtocolName;
   messageId?: string;
   sender?: string;
   groups: ParsedGroup[];
@@ -208,6 +210,7 @@ export function buildHl7Ack(original: string, ok: boolean, text = ""): string {
   return `MSH|^~\\&|KIORLY-LAB|LAB|${f[2] ?? ""}|${f[3] ?? ""}|${ts}||ACK^R01|ACK${f[9] ?? ""}|P|2.5\rMSA|${ok ? "AA" : "AE"}|${f[9] ?? ""}|${text}\r`;
 }
 
+/** ASTM and HL7 only; every protocol (file drop, POCT1-A) is dispatched by `parseDeviceMessage` in ./device-message. */
 export function parseAnalyzerMessage(protocol: "ASTM_E1394" | "HL7_V2", raw: string): ParsedMessage {
   return protocol === "ASTM_E1394" ? parseAstm(raw) : parseHl7Oru(raw);
 }

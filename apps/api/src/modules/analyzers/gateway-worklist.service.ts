@@ -34,12 +34,17 @@ export class GatewayWorklistService {
         test: { sendOut: false, active: true, ...(inst.sections.length ? { section: { in: inst.sections as never[] } } : {}) },
         NOT: { results: { some: { status: { notIn: INACTIVE_RESULT_STATUSES } } } },
       },
-      select: { specimenId: true, test: { select: { code: true, analytes: { orderBy: { position: "asc" }, select: { analyte: { select: { code: true, analyzerCodes: true } } } } } } },
+      select: { specimenId: true, test: { select: { code: true, analytes: { orderBy: { position: "asc" }, select: { analyte: { select: { id: true, code: true, analyzerCodes: true } } } } } } },
     });
+    // Lab Device Gateway: an instrument with per-device mappings is sent ITS codes (the code it will report back); others keep the analyte-wide code
+    const maps = await this.prisma.instrumentTestMapping.findMany({ where: { orgId: inst.orgId, instrumentId: inst.id, active: true }, select: { deviceCode: true, analyteId: true } });
     const bySpecimen = new Map<string, Set<string>>();
     for (const it of items) {
       const set = bySpecimen.get(it.specimenId!) ?? new Set<string>();
-      const codes = it.test.analytes.map((a) => a.analyte.analyzerCodes[0] ?? a.analyte.code);
+      const codes = maps.length
+        ? it.test.analytes.map((a) => maps.find((m) => m.analyteId === a.analyte.id)?.deviceCode).filter((c): c is string => !!c)
+        : it.test.analytes.map((a) => a.analyte.analyzerCodes[0] ?? a.analyte.code);
+      if (maps.length && !codes.length) continue; // this instrument runs none of the test's analytes
       for (const c of codes.length ? codes : [it.test.code]) set.add(c);
       bySpecimen.set(it.specimenId!, set);
     }

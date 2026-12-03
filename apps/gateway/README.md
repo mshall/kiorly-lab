@@ -16,7 +16,7 @@ npm run simulate -w gateway     # stub Lab API + gateway + simulated devices on 
 | `src/core` | config validation, logger without PHI, AES-256-GCM `seal`, key providers (env, credential file, OS keychain), ingest pipeline, backoff, circuit breaker |
 | `src/queue` | encrypted ordered durable queue, dead letters, backpressure |
 | `src/cloud` | HTTP client for ADR-081, request signing, credential store, enrolment, uploader, worklist download |
-| `src/protocols` | MLLP decoder and ACKs, ASTM E1381 session state machine |
+| `src/protocols` | MLLP decoder and ACKs, ASTM E1381 session state machine (receiver, and sender for host-query answers), host query (ASTM Q, HL7 QBP/RSP, OML^O21), POCT1-A |
 | `src/adapters` | TCP listeners (HL7 MLLP, ASTM), serial adapter + `FakeSerialPort` + lazy real serial, watched-folder adapter |
 | `src/status` | loopback status page |
 | `src/update` | Ed25519 release manifest verification and signing helpers |
@@ -26,7 +26,16 @@ npm run simulate -w gateway     # stub Lab API + gateway + simulated devices on 
 | `INSTALL.md`, `RELEASE.md` | lab PC install notes, signed release procedure |
 
 ## Cloud contract in one screen
-Uses the existing endpoints `POST /analyzers/gateway/ingest` and `/heartbeat` (ADR-081, headers `x-gateway-id`, `x-gateway-key`, body `{ instrumentId, protocol, payload, idempotencyKey }`). Idempotency key: `kx1:` + SHA-256(instrumentId, NUL, payload). Additive signature headers (`x-gateway-timestamp`, `-nonce`, `-signature`) are sent and ignored by today's API. **Proposed, not in the API:** `POST /analyzers/gateway/enrol` (one-time code) and `GET /analyzers/gateway/worklist`; the local stub implements both. Details and response handling: `_docs/lab/PRODUCT_AREAS.md` section 3.
+Endpoints under the Lab API (ADR-081, ADR-091, ADR-106), all behind the launch-locked flag `lab.device_gateway` (OFF by default):
+- `POST /analyzers/gateway/ingest`, body `{ instrumentId, protocol, payload, idempotencyKey }`, where `protocol` is one of `ASTM_E1394`, `HL7_V2`, `FILE_CSV`, `FILE_XML` or `POCT1A`.
+- `POST /analyzers/gateway/heartbeat`.
+- `POST /analyzers/gateway/enrol`, a one-time code.
+- `GET /analyzers/gateway/worklist?instrumentId=` (host query cache).
+- `GET /analyzers/gateway/devices` (devices registered in the Lab admin; credentials as references only).
+
+Every request carries `x-gateway-id`, `x-gateway-key` and the signature headers (`x-gateway-timestamp`, `-nonce`, `-signature`). The API **verifies** the signature over method, path without the query string, timestamp, nonce and sha256(body), keyed with sha256(key). The window is 5 minutes and each nonce is single-use. Idempotency key: `kx1:` + SHA-256(instrumentId, NUL, payload).
+
+Host query (ADR-106): an ASTM `Q` record, or an HL7 `QBP^Q11` or `QRY^Q02`, is answered from the encrypted local worklist. A query is never queued or uploaded. `src/cloud/order-push.ts` pushes `OML^O21` to an analyzer that accepts orders. POCT1-A (`poct1a-tcp` listener) is optional and fixture-tested only. Results always arrive in the Lab as preliminary, and a technologist validates them. Vendor checklist: `_docs/lab/LAB_DEVICE_ONBOARDING.md`.
 
 ## Commands
 ```

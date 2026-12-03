@@ -6,6 +6,7 @@ let lab: Lab;
 test.beforeAll(async ({ request }) => {
   lab = await seedLab(request, "dev");
   await post(request, "/instruments", lab.tok.owner!, { name: "Unregistered Analyzer", kind: "MANUAL_BENCH" });
+  await post(request, "/catalogue/analytes", lab.tok.owner!, { code: "GLUD", nameEn: "Glucose (synthetic)", unit: "mg/dL" }); // the seeded lab starts with an empty catalogue
 });
 
 test("gateway: the key is shown exactly once; rotate keeps the old key for a grace period; revoke is final and confirmed", async ({ page }) => {
@@ -82,6 +83,36 @@ test("an instrument with no registry entry is shown as 'not registered', never a
   await row.getByRole("button", { name: "Link to model" }).click();
   await expect(page.getByRole("dialog")).toContainText("SD-100");
   await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+});
+
+test("device connection and test mapping (Lab Device Gateway): a password is refused, only a reference is kept; a mapping with unit and measuring range is added", async ({ page }) => {
+  await open(page, lab.tok.owner!, "/devices");
+  await page.getByRole("tab", { name: "Device registry" }).click();
+  const row = page.getByTestId("instrument-row").filter({ hasText: "Unregistered Analyzer" });
+  await row.getByTestId("device-config").click();
+  const dlg = page.getByTestId("device-config-dialog");
+  await expect(dlg).toContainText("switched off until each analyzer model is validated");
+  await dlg.getByLabel("Address").fill("10.20.0.4");
+  await dlg.getByLabel("Port").fill("5000");
+  await dlg.getByLabel("Device credential reference").fill("Sup3rSecret!");
+  await dlg.getByRole("button", { name: "Save" }).click();
+  await expect(dlg.getByRole("alert").first()).toContainText(/reference/i);
+  await dlg.getByLabel("Device credential reference").fill("env://LAB_ANALYZER_1_PASSWORD");
+  await dlg.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Saved").first()).toBeVisible();
+  await expect(dlg).toContainText("No mapping: the analyte codes of the catalogue are used.");
+  await dlg.getByRole("button", { name: "Add mapping" }).click();
+  const f = page.getByTestId("mapping-form");
+  await f.getByLabel("Device code").fill("GLU-D");
+  await f.getByLabel("Analyte").selectOption({ label: "GLUD · Glucose (synthetic)" });
+  await f.getByLabel("Expected unit").fill("mg/dL");
+  await f.getByLabel("Lowest measurable").fill("10");
+  await f.getByLabel("Highest measurable").fill("600");
+  await f.getByRole("button", { name: "Save" }).click();
+  await expect(dlg.getByTestId("mapping-row")).toContainText("GLU-D");
+  await expect(dlg.getByTestId("mapping-row")).toContainText("mg/dL");
+  await axe(page, "device-config");
+  await dlg.getByRole("button", { name: "Close" }).click();
 });
 
 test("unmatched results queue: empty state and the permission to reach it", async ({ page }) => {

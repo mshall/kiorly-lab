@@ -8,8 +8,10 @@ import { TcpDeviceListener } from "./adapters/tcp-listener.ts";
 import { AGENT_VERSION, CloudClient, type FetchLike } from "./cloud/client.ts";
 import { CredentialStore } from "./cloud/credentials.ts";
 import { Uploader } from "./cloud/uploader.ts";
+import { WorklistService } from "./cloud/worklist.ts";
 import { EncryptedQueue } from "./queue/encrypted-queue.ts";
 import { StatusServer } from "./status/status-server.ts";
+import { join } from "node:path";
 
 export interface GatewayDeps {
   key: Buffer;
@@ -31,6 +33,11 @@ export class Gateway {
   readonly tcp: TcpDeviceListener[] = [];
   readonly serial: SerialAdapter[] = [];
   readonly folders: FolderAdapter[] = [];
+  /** Host query: the encrypted local worklist cache, refreshed from the Lab API; queries are answered from it, even offline (until it is too old). */
+  readonly worklists: WorklistService;
+  private readonly queryInstruments = new Set<string>();
+  private wl: NodeJS.Timeout | undefined;
+  worklistRefresh = { ok: 0, failed: 0, lastAt: undefined as string | undefined };
   status: StatusServer | undefined;
   private readonly startedAt = Date.now();
   private hb: NodeJS.Timeout | undefined;
@@ -50,6 +57,17 @@ export class Gateway {
     this.uploader = new Uploader({ queue: this.queue, creds: this.creds, client: this.client, breaker: this.breaker, log: this.log, backoff: t?.backoff, blockedRetryMs: t?.blockedRetryMs, authFailuresBeforeReject: t?.authFailuresBeforeReject, idleMs: t?.idleMs, stoppedMs: t?.stoppedMs });
     this.pipeline = new IngestPipeline(this.queue, this.log);
     this.pipeline.onStored = () => this.uploader.nudge();
+    this.worklists = new WorklistService({
+      dir: join(cfg.dataDir, "worklists"), key: deps.key, maxAgeMs: cfg.worklist?.maxAgeMs,
+      source: { fetch: async (id) => { const c = await this.creds.load(); if (!c || c.state !== "ACTIVE") throw new Error("not enrolled"); return this.client.worklist(c.gatewayId, c.nextKey ?? c.key, id); } },
+    });
+  }
+
+  /** Refreshes the worklist of every host-query instrument. A failure keeps the previous cache (served until it is older than worklist.maxAgeMs). */
+  async refreshWorklists(): Promise<void> {
+    for (const id of this.queryInstruments) {
+      try { await this.worklists.refresh(id); this.worklistRefresh.ok++; this.worklistRefresh.lastAt = new Date().toISOString(); } catch { this.worklistRefresh.failed++; }
+    }
   }
 
   async start(): Promise<void> {
@@ -58,8 +76,15 @@ export class Gateway {
     this.status = new StatusServer({ host: this.cfg.status.host, port: this.cfg.status.port, provider: () => this.snapshot() });
     await this.status.start();
     for (const l of this.cfg.listeners) {
-      if (l.kind === "hl7-mllp" || l.kind === "astm-tcp") {
-        const x = new TcpDeviceListener({ protocol: l.kind === "hl7-mllp" ? "HL7_V2" : "ASTM_E1394", instrumentId: l.instrumentId, host: l.host, port: l.port, pipeline: this.pipeline, log: this.log, allowPeers: l.allowPeers, astmFraming: l.kind === "astm-tcp" ? l.framing : undefined, astmRawAck: l.kind === "astm-tcp" ? l.rawAck : undefined });
+      if (l.kind === "hl7-mllp" || l.kind === "astm-tcp" || l.kind === "poct1a-tcp") {
+        const hq = l.kind !== "poct1a-tcp" && l.hostQuery;
+        if (hq) this.queryInstruments.add(l.instrumentId);
+        const instrumentId = l.instrumentId;
+        const x = new TcpDeviceListener({
+          protocol: l.kind === "hl7-mllp" ? "HL7_V2" : l.kind === "poct1a-tcp" ? "POCT1A" : "ASTM_E1394", instrumentId, host: l.host, port: l.port, pipeline: this.pipeline, log: this.log, allowPeers: l.allowPeers,
+          astmFraming: l.kind === "astm-tcp" ? l.framing : undefined, astmRawAck: l.kind === "astm-tcp" ? l.rawAck : undefined,
+          hostQuery: hq ? (bc) => this.worklists.lookup(instrumentId, bc) : undefined,
+        });
         await x.start();
         this.tcp.push(x);
       } else if (l.kind === "serial") {
@@ -74,6 +99,11 @@ export class Gateway {
     }
     this.hb = setInterval(() => { void this.beat(); }, this.cfg.heartbeatMs);
     this.hb.unref();
+    if (this.queryInstruments.size) {
+      void this.refreshWorklists();
+      this.wl = setInterval(() => { void this.refreshWorklists(); }, this.cfg.worklist?.refreshMs ?? 60_000);
+      this.wl.unref();
+    }
     this.log.info("gateway.started", { version: AGENT_VERSION, listeners: this.cfg.listeners.length });
   }
 
@@ -112,12 +142,14 @@ export class Gateway {
       previousKeyInUse: u.stats.previousKeyInUse,
       keyRotations: u.stats.rotations,
       lastHeartbeat: this.lastHeartbeat ?? null,
+      hostQuery: { instruments: this.queryInstruments.size, worklistRefreshOk: this.worklistRefresh.ok, worklistRefreshFailed: this.worklistRefresh.failed, lastWorklistAt: this.worklistRefresh.lastAt ?? null, answered: this.tcp.reduce((n, t) => n + t.queriesAnswered, 0) },
       listeners: [...this.tcp.map((t) => ({ kind: t.kind, port: t.port, activeConnections: t.active, rejectedPeers: t.rejectedPeers })), ...this.serial.map(() => ({ kind: "serial" })), ...this.folders.map((f) => ({ kind: "folder", processed: f.processed, rejected: f.rejected }))],
     };
   }
 
   async stop(): Promise<void> {
     if (this.hb) clearInterval(this.hb);
+    if (this.wl) clearInterval(this.wl);
     for (const t of this.tcp) await t.stop();
     for (const s of this.serial) await s.stop();
     for (const f of this.folders) f.stop();

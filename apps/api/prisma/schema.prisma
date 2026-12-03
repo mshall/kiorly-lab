@@ -192,6 +192,10 @@ enum QcBlockStatus {
 enum ResultSource {
   ANALYZER_ASTM
   ANALYZER_HL7
+  /// Lab Device Gateway: result file (CSV/XML) dropped by an analyzer.
+  ANALYZER_FILE
+  /// Lab Device Gateway: POCT1-A observation.
+  ANALYZER_POCT
   MANUAL
   /// Derived from other results by a formula (calculated tests).
   CALCULATED
@@ -242,6 +246,11 @@ enum CriticalAlertStatus {
 enum AnalyzerProtocol {
   ASTM_E1394
   HL7_V2
+  /// Lab Device Gateway (lab.device_gateway): result files dropped by an analyzer or its middleware, in the documented generic CSV or XML layout.
+  FILE_CSV
+  FILE_XML
+  /// POCT1-A observation messages (OBS.R01), optional adapter.
+  POCT1A
 }
 
 enum AnalyzerMessageStatus {
@@ -969,6 +978,11 @@ model Instrument {
   active       Boolean           @default(true)
   /// ADR-081: the compatibility-registry entry this instrument is an instance of (honest validation status lives there).
   deviceModelId String?
+  /// Lab Device Gateway: how the gateway reaches this analyzer (transport, address or port, framing). Never a secret.
+  connection    Json?
+  /// Lab Device Gateway: a REFERENCE to a device-side credential the gateway resolves locally (env://, file://, keychain://, vault://). Never the value.
+  credentialRef String?
+  testMappings  InstrumentTestMapping[]
 
   lab      Lab               @relation(fields: [labId], references: [id])
   qcRuns   QcRun[]
@@ -3421,9 +3435,45 @@ model UnmatchedResult {
   resolvedBy         String?
   resolvedAt         DateTime?
   resolutionNote     String?
+  /// Why it was queued for a person: UNKNOWN_SPECIMEN (default), UNKNOWN_TEST_CODE, UNIT_MISMATCH, OUTSIDE_MEASURING_RANGE.
+  reason             String          @default("UNKNOWN_SPECIMEN")
   createdAt          DateTime        @default(now())
 
   @@index([orgId, status])
+}
+
+/// Lab Device Gateway: per-instrument mapping of the code an analyzer sends to a Lab analyte, with the unit it must report and its measuring range.
+/// When an instrument has active mappings, ONLY they resolve its codes (no fall-back to the analyte's global codes). Changes are audited.
+model InstrumentTestMapping {
+  id           String     @id @default(cuid())
+  orgId        String
+  instrumentId String
+  deviceCode   String
+  analyteId    String
+  /// The unit the device must report (compared after trimming, case-insensitive); null = not checked.
+  expectedUnit String?
+  /// Analytical measuring range of the device for this test; a value outside is not posted, a person decides (dilution, rerun).
+  measuringLow  Decimal?  @db.Decimal(14, 5)
+  measuringHigh Decimal?  @db.Decimal(14, 5)
+  active       Boolean    @default(true)
+  createdBy    String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  instrument   Instrument @relation(fields: [instrumentId], references: [id])
+
+  @@unique([instrumentId, deviceCode])
+  @@index([orgId])
+}
+
+/// Lab Device Gateway: single-use request nonces (signed gateway requests, 5 minute window). Rows older than the window are purged.
+model GatewayRequestNonce {
+  orgId     String
+  gatewayId String
+  nonce     String
+  seenAt    DateTime @default(now())
+
+  @@id([gatewayId, nonce])
+  @@index([seenAt])
 }
 
 

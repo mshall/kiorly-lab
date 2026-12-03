@@ -5,8 +5,10 @@ export class ConfigError extends Error {
 }
 
 export type ListenerConfig =
-  | { kind: "hl7-mllp"; instrumentId: string; host: string; port: number; allowPeers?: string[] }
-  | { kind: "astm-tcp"; instrumentId: string; host: string; port: number; allowPeers?: string[]; framing?: "lowlevel" | "raw"; rawAck?: boolean }
+  | { kind: "hl7-mllp"; instrumentId: string; host: string; port: number; allowPeers?: string[]; hostQuery?: boolean }
+  | { kind: "astm-tcp"; instrumentId: string; host: string; port: number; allowPeers?: string[]; framing?: "lowlevel" | "raw"; rawAck?: boolean; hostQuery?: boolean }
+  /** Optional POCT1-A (fixture-tested only). */
+  | { kind: "poct1a-tcp"; instrumentId: string; host: string; port: number; allowPeers?: string[] }
   | { kind: "serial"; instrumentId: string; protocol: Protocol; path: string; baudRate: number }
   | { kind: "folder"; instrumentId: string; protocol: Protocol; dir: string; afterSuccess?: "delete" | "archive" };
 
@@ -19,6 +21,8 @@ export interface GatewayConfig {
   queue: { maxItems: number; maxBytes: number };
   heartbeatMs: number;
   listeners: ListenerConfig[];
+  /** Host query: how often the worklist of every host-query instrument is refreshed, and the oldest cache still served (default 60 s and 12 h). */
+  worklist?: { refreshMs: number; maxAgeMs: number };
   update: { trustedKeys: Record<string, string>; revokedKeyIds: string[] };
 }
 
@@ -43,7 +47,7 @@ export function parseConfig(raw: unknown): GatewayConfig {
   const seenPorts = new Set<string>();
   for (const l of Array.isArray(raw.listeners) ? raw.listeners : []) {
     if (!isObj(l) || typeof l.instrumentId !== "string" || !l.instrumentId) throw new ConfigError("every listener needs an instrumentId");
-    if (l.kind === "hl7-mllp" || l.kind === "astm-tcp") {
+    if (l.kind === "hl7-mllp" || l.kind === "astm-tcp" || l.kind === "poct1a-tcp") {
       if (typeof l.host !== "string" || typeof l.port !== "number" || l.port < 1 || l.port > 65535) throw new ConfigError(`listener for ${l.instrumentId}: host and port required`);
       if (l.host === "0.0.0.0" || l.host === "::") throw new ConfigError(`listener for ${l.instrumentId}: bind to the analyzer-network interface address, not a wildcard`);
       const k = `${l.host}:${l.port}`;
@@ -52,7 +56,7 @@ export function parseConfig(raw: unknown): GatewayConfig {
     } else if (l.kind === "serial") {
       if (typeof l.path !== "string" || typeof l.baudRate !== "number" || (l.protocol !== "HL7_V2" && l.protocol !== "ASTM_E1394")) throw new ConfigError(`serial listener for ${l.instrumentId}: path, baudRate, protocol required`);
     } else if (l.kind === "folder") {
-      if (typeof l.dir !== "string" || (l.protocol !== "HL7_V2" && l.protocol !== "ASTM_E1394")) throw new ConfigError(`folder listener for ${l.instrumentId}: dir and protocol required`);
+      if (typeof l.dir !== "string" || !["HL7_V2", "ASTM_E1394", "FILE_CSV", "FILE_XML"].includes(l.protocol as string)) throw new ConfigError(`folder listener for ${l.instrumentId}: dir and protocol (HL7_V2, ASTM_E1394, FILE_CSV, FILE_XML) required`);
     } else throw new ConfigError(`unknown listener kind ${String(l.kind)}`);
     listeners.push(l as ListenerConfig);
   }
@@ -66,6 +70,7 @@ export function parseConfig(raw: unknown): GatewayConfig {
     queue: { maxItems: typeof q.maxItems === "number" ? q.maxItems : 50_000, maxBytes: typeof q.maxBytes === "number" ? q.maxBytes : 512 * 1024 * 1024 },
     heartbeatMs: typeof raw.heartbeatMs === "number" ? raw.heartbeatMs : 60_000,
     listeners,
+    worklist: { refreshMs: isObj(raw.worklist) && typeof raw.worklist.refreshMs === "number" ? Math.max(5_000, raw.worklist.refreshMs) : 60_000, maxAgeMs: isObj(raw.worklist) && typeof raw.worklist.maxAgeMs === "number" ? raw.worklist.maxAgeMs : 12 * 3_600_000 },
     update: { trustedKeys: isObj(up.trustedKeys) ? (up.trustedKeys as Record<string, string>) : {}, revokedKeyIds: Array.isArray(up.revokedKeyIds) ? (up.revokedKeyIds as string[]) : [] },
   };
 }

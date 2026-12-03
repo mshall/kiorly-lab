@@ -15,6 +15,8 @@ export type IngestResult =
 export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal }) => Promise<{ status: number; headers: { get(n: string): string | null }; text(): Promise<string> }>;
 
 export interface WorklistEntry { specimenBarcode: string; tests: string[]; patientRef: string; priority?: "ROUTINE" | "URGENT" | "STAT" }
+/** A registered analyzer of the gateway's site (Lab admin). `credentialRef` is a reference resolved on this PC, never a secret. */
+export interface RegisteredDevice { id: string; name: string; protocol: Protocol | null; connection: Record<string, unknown> | null; credentialRef: string | null; sections: string[] }
 export interface HeartbeatResult { ok: boolean; usedPreviousKey: boolean; auth: "ok" | "failed" | "expired"; serverTime?: string }
 export interface EnrolResult { gatewayId: string; key: string; expiresAt?: string; instruments?: { id: string; name?: string; protocol?: Protocol }[] }
 
@@ -89,7 +91,16 @@ export class CloudClient {
     throw new EnrolError(res.status === 404 ? "ENROL_NOT_AVAILABLE" : codeOf(b), res.status === 404 ? "this Lab API does not offer enrolment yet; set the credential issued in the Lab app" : "enrolment code rejected, expired or already used");
   }
 
-  /** PROPOSED endpoint. Pending orders for an instrument, so a host-query can be answered locally. */
+  /** The analyzers registered for this gateway's site in the Lab admin, and how to reach them (references only). */
+  async devices(gatewayId: string, key: string): Promise<RegisteredDevice[]> {
+    const path = "/analyzers/gateway/devices";
+    const res = await this.call("GET", path, undefined, this.authHeaders(gatewayId, key, "GET", path, ""));
+    if (res.status < 200 || res.status >= 300) throw new Error(`devices http ${res.status}`);
+    const b = parse(await res.text());
+    return Array.isArray(b.devices) ? (b.devices as RegisteredDevice[]) : [];
+  }
+
+  /** Pending orders for an instrument, so a host-query can be answered locally (GET /analyzers/gateway/worklist). */
   async worklist(gatewayId: string, key: string, instrumentId: string): Promise<WorklistEntry[]> {
     const path = `/analyzers/gateway/worklist?instrumentId=${encodeURIComponent(instrumentId)}`;
     const res = await this.call("GET", path, undefined, this.authHeaders(gatewayId, key, "GET", path, ""));

@@ -1,6 +1,7 @@
 import type { IngestPipeline, Verdict } from "../core/pipeline.ts";
 import { isAcknowledgeable } from "../core/pipeline.ts";
 import type { DuplexLike } from "./stream.ts";
+import { hl7QueryBarcode, hl7QueryResponse, type HostQueryFn } from "./host-query.ts";
 
 export const SB = 0x0b;
 export const EB = 0x1c;
@@ -53,7 +54,7 @@ const ackFor = (v: Verdict): { code: "AA" | "AE" | "AR"; text: string } => {
 };
 
 /** Wires MLLP over any stream. Frames are processed strictly in order; the ACK is written only after the pipeline verdict. */
-export function attachMllp(stream: DuplexLike, o: { instrumentId: string; pipeline: IngestPipeline; source: string; maxBytes?: number; onError?: (e: Error) => void }): void {
+export function attachMllp(stream: DuplexLike, o: { instrumentId: string; pipeline: IngestPipeline; source: string; maxBytes?: number; onError?: (e: Error) => void; hostQuery?: HostQueryFn; onQuery?: () => void }): void {
   const dec = new MllpDecoder(o.maxBytes);
   let chain: Promise<void> = Promise.resolve();
   stream.onData((chunk) => {
@@ -61,6 +62,9 @@ export function attachMllp(stream: DuplexLike, o: { instrumentId: string; pipeli
     try { frames = dec.push(chunk); } catch (e) { o.onError?.(e as Error); stream.close(); return; }
     for (const payload of frames) {
       chain = chain.then(async () => {
+        // Lab Device Gateway: a QBP^Q11 / QRY^Q02 host query is answered from the local worklist (RSP^K11), never queued or uploaded
+        const q = o.hostQuery ? hl7QueryBarcode(payload) : undefined;
+        if (q && o.hostQuery) { stream.write(frameMllp(hl7QueryResponse(payload, q, await o.hostQuery(q.barcode)))); o.onQuery?.(); return; }
         const v = await o.pipeline.accept({ instrumentId: o.instrumentId, protocol: "HL7_V2", payload, source: o.source });
         const a = ackFor(v);
         stream.write(frameMllp(buildAck(payload, a.code, a.text)));
