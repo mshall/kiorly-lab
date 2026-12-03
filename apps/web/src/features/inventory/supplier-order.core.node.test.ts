@@ -7,7 +7,9 @@ describe("supplier order page rules (contracts 1.45.0, Lab)", () => {
   it("accept is bare; decline needs a reason", () => {
     assert.deepEqual(buildAnswer("ACCEPT", {}, lines, "k-12345678"), { ok: true, body: { idempotencyKey: "k-12345678", action: "ACCEPT" } });
     assert.deepEqual(buildAnswer("DECLINE", { reason: "  " }, lines, "k-12345678"), { ok: false, error: "supLink.needReason" });
-    assert.equal((buildAnswer("DECLINE", { reason: "Out of stock" }, lines, "k-12345678") as { body: { reason: string } }).body.reason, "Out of stock");
+    const declined = buildAnswer("DECLINE", { reason: "Out of stock" }, lines, "k-12345678");
+    assert.ok(declined.ok);
+    assert.equal(declined.body.reason, "Out of stock");
   });
   it("a proposal sends only changed lines and a valid date, and needs at least one change", () => {
     assert.deepEqual(buildAnswer("PROPOSE_CHANGES", { qty: { l1: "10", l2: "3" } }, lines, "k-12345678"), { ok: true, body: { idempotencyKey: "k-12345678", action: "PROPOSE_CHANGES", lines: [{ lineId: "l2", quantity: 3 }] } });
