@@ -29,7 +29,7 @@ describe("SUB-01 recurring subscription, auto-renew and Lite downgrade (lab)", (
   it("renew success charges the saved token once under 8 concurrent runs", async () => {
     const l = await makeLab(t, { edition: "PRO" });
     await card(l); await svc.ensure(l.orgId); await expire(l);
-    await Promise.all(Array.from({ length: 8 }, () => svc.runDaily()));
+    await Promise.all(Array.from({ length: 8 }, () => svc.runDaily(undefined, { orgIds: [l.orgId] })));
     const invoices = await t.prisma.subscriptionInvoice.findMany({ where: { orgId: l.orgId } });
     assert.equal(invoices.length, 1); assert.equal(invoices[0]!.status, "PAID");
     assert.equal(await events(l, "renewed"), 1); assert.equal(await edition(l), "PRO");
@@ -38,13 +38,13 @@ describe("SUB-01 recurring subscription, auto-renew and Lite downgrade (lab)", (
   it("renew failure -> retries -> Lite after the dunning window; staff kept, owner still signed in", async () => {
     const l = await makeLab(t, { edition: "PRO" });
     await card(l, "tok_fail_card"); await svc.ensure(l.orgId); await expire(l);
-    await svc.runDaily();
+    await svc.runDaily(undefined, { orgIds: [l.orgId] });
     assert.equal((await sub(l)).status, "PAST_DUE"); assert.equal(await edition(l), "PRO");
     const first = (await sub(l)).firstFailedAt!.getTime(); const day = (n: number) => new Date(first + n * DAY);
     await t.prisma.orgSubscription.update({ where: { orgId: l.orgId }, data: { nextRetryAt: day(1) } });
-    assert.equal((await svc.runDaily(day(1))).retried, 1);
-    await svc.runDaily(day(14)); assert.equal(await edition(l), "PRO");
-    await Promise.all([svc.runDaily(day(15)), svc.runDaily(day(15)), svc.runDaily(day(16))]);
+    assert.equal((await svc.runDaily(day(1), { orgIds: [l.orgId] })).retried, 1);
+    await svc.runDaily(day(14), { orgIds: [l.orgId] }); assert.equal(await edition(l), "PRO");
+    await Promise.all([svc.runDaily(day(15), { orgIds: [l.orgId] }), svc.runDaily(day(15), { orgIds: [l.orgId] }), svc.runDaily(day(16), { orgIds: [l.orgId] })]);
     assert.equal(await edition(l), "LITE"); assert.equal(await events(l, "downgraded_to_lite"), 1);
     assert.equal((await sub(l)).downgradeReason, "payment_failed");
     assert.equal((await t.prisma.subscriptionNotice.count({ where: { orgId: l.orgId, kind: "downgrade_warning" } })), 1);
@@ -60,7 +60,7 @@ describe("SUB-01 recurring subscription, auto-renew and Lite downgrade (lab)", (
     assert.equal(ok.status, 201); assert.equal(ok.body.autoRenew, false); assert.equal(await edition(l), "PRO");
     assert.equal((await slots(l)).status, 200);
     await svc.ensure(l.orgId); await expire(l);
-    await svc.runDaily(); await svc.runDaily();
+    await svc.runDaily(undefined, { orgIds: [l.orgId] }); await svc.runDaily(undefined, { orgIds: [l.orgId] });
     assert.equal(await edition(l), "LITE"); assert.equal(await events(l, "downgraded_to_lite"), 1);
     assert.equal((await slots(l)).status, 200, "GET stays readable during the grace window");
     assert.equal((await call(t, "POST", "/analyzers/simulate", { token: l.tokens.TECHNOLOGIST, body: {} })).status, 402);
@@ -82,7 +82,7 @@ describe("SUB-01 recurring subscription, auto-renew and Lite downgrade (lab)", (
     await assert.rejects(svc.forceAutoRenew(g.orgId, "OFF", "  ", "ops"));
     const h = await makeLab(t, { edition: "PRO" });
     await svc.ensure(h.orgId); await t.prisma.orgSubscription.update({ where: { orgId: h.orgId }, data: { currentPeriodEnd: new Date(Date.now() + 2.5 * DAY) } });
-    await svc.runDaily(); await svc.runDaily();
+    await svc.runDaily(undefined, { orgIds: [h.orgId] }); await svc.runDaily(undefined, { orgIds: [h.orgId] });
     const n = await t.prisma.subscriptionNotice.findMany({ where: { orgId: h.orgId } });
     assert.equal(n.length, 1); assert.equal(n[0]!.kind, "payment_method_missing");
     const hr = (n[0]!.notBefore.getUTCHours() + 2) % 24; assert.equal(hr >= 21 || hr < 8, false);

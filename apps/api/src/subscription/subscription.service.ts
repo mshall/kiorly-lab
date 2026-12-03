@@ -212,10 +212,11 @@ export class SubscriptionService {
 
   // ------------------------------------------------------------------ daily pass
 
-  async runDaily(now = new Date()) {
+  /** `scope.orgIds` limits the pass to those organisations (tests and per-organisation reruns); the scheduler always runs it for everyone. */
+  async runDaily(now = new Date(), scope: { orgIds?: string[] } = {}) {
     const policy = this.policy();
     const out = { downgraded: 0, renewed: 0, failed: 0, retried: 0, reminders: 0 };
-    const subs = await this.prisma.orgSubscription.findMany({ take: 1000 });
+    const subs = await this.prisma.orgSubscription.findMany({ ...(scope.orgIds ? { where: { orgId: { in: scope.orgIds } } } : {}), take: 1000 });
     for (const sub of subs) {
       try {
         const t = await this.prisma.tenant.findUnique({ where: { id: sub.orgId } });

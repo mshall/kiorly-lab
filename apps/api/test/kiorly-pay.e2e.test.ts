@@ -190,7 +190,7 @@ describe("Kiorly Pay WS5: Lab payments through the product API (flag lab.kiorly_
     await t.prisma.orgSubscription.update({ where: { orgId: l.orgId }, data: { currentPeriodEnd: end, currentPeriodStart: new Date(Date.now() - 31 * DAY) } });
     const books = async () => [await t.prisma.payment.count({ where: { orgId: l.orgId } }), await t.prisma.ledgerEntry.count({ where: { orgId: l.orgId } })];
     const before = await books();
-    await Promise.all([svc.runDaily(), svc.runDaily(), svc.runDaily()]);
+    await Promise.all([svc.runDaily(undefined, { orgIds: [l.orgId] }), svc.runDaily(undefined, { orgIds: [l.orgId] }), svc.runDaily(undefined, { orgIds: [l.orgId] })]);
     const mine = () => api.calls.filter((c) => c.path.startsWith("/saved-methods/") && c.body?.ownerRef === l.orgId); // the test DB holds other organisations' subscriptions too
     const charges = mine();
     assert.equal(charges.length, 1, "one charge under concurrent runs");
@@ -199,7 +199,7 @@ describe("Kiorly Pay WS5: Lab payments through the product API (flag lab.kiorly_
     const inv = await t.prisma.subscriptionInvoice.findFirstOrThrow({ where: { orgId: l.orgId } });
     assert.equal(inv.status, "ISSUED", "pending: not paid on the create answer"); assert.match(inv.providerRef ?? "", /^pay_/);
     assert.equal((await t.prisma.orgSubscription.findUniqueOrThrow({ where: { orgId: l.orgId } })).currentPeriodEnd.getTime(), end.getTime(), "period not rolled yet");
-    await svc.runDaily(); assert.equal(mine().length, 1, "a pending renewal is never charged again");
+    await svc.runDaily(undefined, { orgIds: [l.orgId] }); assert.equal(mine().length, 1, "a pending renewal is never charged again");
     const subject = { type: "lab_subscription_invoice", id: inv.id };
     const wrong = await callback(t, "PaymentIntentStatusChanged", intentEvt(l.orgId, subject, inv.providerRef!, "SUCCEEDED", 10000));
     assert.deepEqual([wrong.status, wrong.body.code], [422, "MERCHANT_MISMATCH"], "a renewal paid to the lab's own merchant is refused");
@@ -223,19 +223,19 @@ describe("Kiorly Pay WS5: Lab payments through the product API (flag lab.kiorly_
       await t.prisma.orgSubscription.update({ where: { orgId: l.orgId }, data: { currentPeriodEnd: new Date(Date.now() - DAY), currentPeriodStart: new Date(Date.now() - 31 * DAY) } });
       return l;
     };
-    const l = await mk(); await svc.runDaily();
+    const l = await mk(); await svc.runDaily(undefined, { orgIds: [l.orgId] });
     const inv = await t.prisma.subscriptionInvoice.findFirstOrThrow({ where: { orgId: l.orgId } });
     await callback(t, "PaymentIntentStatusChanged", intentEvt(SAAS, { type: "lab_subscription_invoice", id: inv.id }, inv.providerRef!, "FAILED", 10000, { failureClass: "DEFINITIVE" }));
     const s = await t.prisma.orgSubscription.findUniqueOrThrow({ where: { orgId: l.orgId } });
     assert.equal(s.status, "PAST_DUE"); assert.ok(s.nextRetryAt); assert.equal(await t.prisma.subscriptionNotice.count({ where: { orgId: l.orgId, kind: "payment_failed" } }), 1);
 
-    const u = await mk(); api.setDown(true); await svc.runDaily(); api.setDown(false);
+    const u = await mk(); api.setDown(true); await svc.runDaily(undefined, { orgIds: [u.orgId] }); api.setDown(false);
     const uinv = await t.prisma.subscriptionInvoice.findFirstOrThrow({ where: { orgId: u.orgId } });
     assert.equal(uinv.status, "ISSUED"); assert.equal(await t.prisma.subscriptionEvent.count({ where: { orgId: u.orgId, type: "renewal_pending" } }), 1);
     assert.equal((await t.prisma.orgSubscription.findUniqueOrThrow({ where: { orgId: u.orgId } })).status, "ACTIVE", "an unknown outcome is not a failure");
 
     t.flags.setSnapshot(null);
-    const off = await mk(); const n = api.calls.length; await svc.runDaily();
+    const off = await mk(); const n = api.calls.length; await svc.runDaily(undefined, { orgIds: [off.orgId] });
     assert.equal(api.calls.length, n, "flag OFF: no charge is sent");
     assert.equal((await t.prisma.subscriptionInvoice.findFirstOrThrow({ where: { orgId: off.orgId } })).status, "ISSUED");
   });
