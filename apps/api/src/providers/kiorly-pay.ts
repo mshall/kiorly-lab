@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { signControlPlaneRequest } from "@kiorex/contracts";
-import { createPayClient, currencyExponent, IDEMPOTENCY_KEY_PATTERN, KIORLY_PAY_API_BASE_PATH, PayApiError, type ClientFetch, type PayClient, type PaymentIntentView } from "@kiorex/pay-contract/client";
+import { createPayClient, currencyExponent, IDEMPOTENCY_KEY_PATTERN, PayApiError, type ClientFetch, type PayClient, type PaymentIntentView } from "@kiorex/pay-contract/client";
 import { ProviderError } from "./http";
 import type { ChargeRequest, ChargeResult, PayLinkRequest, PayLinkResult, RefundRequest, RefundResult } from "./provider-types";
 import type { PaymentProvider } from "./payment-provider";
@@ -115,23 +115,11 @@ export class KiorlyPayPaymentProvider implements PaymentProvider {
 }
 
 /**
- * Model C: charge a saved method for a SaaS renewal (MIT, with the payer's recorded consent at Kiorly Pay). Body as served from kiorex-platform 518c0ed3:
- * {orgId: the Kiorly SaaS merchant's tenant, customer: {orgRef: the lab's organisation}, amount, initiator, subject}. The 1.2.0 client has no call for the
- * served route POST saved-methods/{id}/charges yet, so this one request is signed here with the same signer and headers as the client
- * (temporary: replace with client.chargeSavedMethod when pay-contract adds it).
+ * Model C: charge the lab's saved method for a SaaS renewal (MIT, with the payer's recorded consent at Kiorly Pay) through the client's chargeSavedMethod
+ * (pay-contract 1.3.0): {orgId: the Kiorly SaaS merchant's tenant, customer: {orgRef: the lab's organisation}, amount, initiator, subject}. The token is
+ * bound to the merchant it was enrolled with (kiorex-platform c4f93d02): a charge from any other merchant is 404.
  */
 export async function chargeSavedMethod(cfg: KiorlyPayConfig, x: { tokenId: string; payerOrgRef: string; amountMinor: number; currency: string; subjectId: string; idempotencyKey: string }, fetchImpl?: ClientFetch): Promise<PaymentIntentView> {
-  if (!cfg.apiUrl || !cfg.productKey || !cfg.productSecret) throw new ProviderError("NOT_CONFIGURED", "Kiorly Pay is not configured");
   if (!cfg.saasOrgId) throw new ProviderError("NOT_CONFIGURED", "KIORLY_PAY_SAAS_ORG_ID is not set (the Kiorly SaaS merchant for renewals)");
-  const path = `${KIORLY_PAY_API_BASE_PATH}/saved-methods/${encodeURIComponent(x.tokenId)}/charges`;
-  const body = JSON.stringify({ orgId: cfg.saasOrgId, customer: { orgRef: x.payerOrgRef }, amount: { amountMinor: x.amountMinor, currency: x.currency }, initiator: "MIT", subject: { type: SUBJECT_SAAS_INVOICE, id: x.subjectId } });
-  const signed = signControlPlaneRequest({ productKey: cfg.productKey, productSecret: cfg.productSecret, method: "POST", path, body });
-  const f: ClientFetch = fetchImpl ?? ((u, i) => globalThis.fetch(u, i));
-  const ac = new AbortController(); const t = setTimeout(() => ac.abort(), cfg.timeoutMs);
-  try {
-    const res = await f(`${cfg.apiUrl}${path}`, { method: "POST", headers: { accept: "application/json", "content-type": "application/json", ...signed.headers, "Idempotency-Key": apiKey(x.idempotencyKey) }, body, signal: ac.signal });
-    const text = await res.text(); const json = text ? JSON.parse(text) : undefined;
-    if (res.status >= 400) throw new PayApiError(res.status, json && typeof json.code === "string" ? json : { code: "INTERNAL", message: `HTTP ${res.status}` });
-    return json as PaymentIntentView;
-  } finally { clearTimeout(t); }
+  return kiorlyPayClient(cfg, fetchImpl).chargeSavedMethod(x.tokenId, { orgId: cfg.saasOrgId, customer: { orgRef: x.payerOrgRef }, amount: { amountMinor: x.amountMinor, currency: x.currency }, initiator: "MIT", subject: { type: SUBJECT_SAAS_INVOICE, id: x.subjectId } }, { idempotencyKey: apiKey(x.idempotencyKey) });
 }
