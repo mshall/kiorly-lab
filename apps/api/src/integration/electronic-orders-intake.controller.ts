@@ -6,6 +6,7 @@ import type { AuthedRequest } from "../auth/auth.types";
 import { CriticalService } from "../modules/critical/critical.service";
 import { ElectronicOrdersService } from "../modules/electronic-orders/electronic-orders.service";
 import { IntegrationAuthService } from "./integration-auth.service";
+import { ResultDeliveryService } from "./result-delivery.service";
 
 /**
  * Signed intake of LabOrderIssued / LabOrderCancelled / LabOrderSuperseded (contracts 1.17.0). Issuers: Kiorly Clinic, and Kiorex for telemedicine and external doctors.
@@ -35,5 +36,18 @@ export class CriticalAcknowledgementIntakeController {
     const c = await this.auth.authenticate(req);
     if (c.source !== "KIORLY_CLINIC" && c.source !== "KIOREX_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
     return this.critical.acknowledgeFromIssuer(c.orgId, req.body);
+  }
+}
+
+/** Contracts 1.42.0: Kiorex reports a held lab result (LabResultDeliveryHeld) and its resolution (LabResultDeliveryResolved). Kiorex client only; ids and codes only. */
+@ApiTags("integration")
+@Controller("integration/v1/result-delivery-events")
+export class ResultDeliveryIntakeController {
+  constructor(@Inject(IntegrationAuthService) private readonly auth: IntegrationAuthService, @Inject(ResultDeliveryService) private readonly svc: ResultDeliveryService) {}
+  @Public() @Post() @HttpCode(200)
+  async intake(@Req() req: AuthedRequest & { body: any }) {
+    const c = await this.auth.authenticate(req);
+    if (c.source !== "KIOREX_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
+    return this.svc.receive(c.orgId, req.body);
   }
 }
