@@ -10,6 +10,7 @@ import { SearchBox } from "@/components/kit";
 import { EmptyState, StatCard } from "@/brand/ui-kit";
 import { ErrorNote, PageHeader } from "@/components/common";
 import { SupplierLinkDialog } from "./SupplierLinkDialog";
+import { Confirm } from "@/features/lx/lx";
 
 /** M6 inventory: stock position, lots/expiry, goods receipt, purchase orders, stock counts, consumption rules and cost per test. */
 export function InventoryPage() {
@@ -20,6 +21,7 @@ export function InventoryPage() {
   const toast = useToast();
   const [tab, setTab] = useState("stock");
   const [linkPo, setLinkPo] = useState<{ id: string; number: string } | null>(null);
+  const [cancelPo, setCancelPo] = useState<{ id: string; number: string; status: string } | null>(null);
   const [q, setQ] = useState("");
   const [low, setLow] = useState(false);
   const [lotsOf, setLotsOf] = useState<any>(null);
@@ -71,7 +73,7 @@ export function InventoryPage() {
           <div className="flex flex-wrap gap-2">{m ? <><Button size="sm" onClick={() => setForm({ kind: "po", d: { supplierId: "", itemId: "", qty: "", cost: "" } })}><ShoppingCart aria-hidden className="size-4" />{t("inv.newPo")}</Button><Button size="sm" variant="outline" onClick={() => setForm({ kind: "supplier", d: { name: "", phone: "", email: "", lead: "7" } })}>{t("inv.newSupplier")}</Button></> : null}</div>
           {sugg.data?.length ? <Card><CardTitle>{t("inv.suggestions")}</CardTitle><ul className="space-y-1 text-sm">{sugg.data.map((x) => <li key={x.itemId} className="flex flex-wrap justify-between gap-2"><span dir="auto">{x.name} <span className="font-mono text-xs text-muted-foreground">{x.code}</span></span><span className="tabular-nums text-muted-foreground">{t("inv.suggest", { qty: x.suggestedQty, unit: x.unit })} · {x.supplier?.name ?? "-"} · {money(x.estimatedCost, cur, i18n.language)}</span></li>)}</ul></Card> : null}
           <Table head={[t("inv.poNumber"), t("inv.supplier"), t("common.status"), t("inv.lines"), t("bill.total"), ""]}>
-            {(pos.data ?? []).map((p) => <tr key={p.id}><Td className="font-mono text-xs font-semibold">{p.number}</Td><Td>{p.supplier.name}</Td><Td><Badge tone={p.status === "RECEIVED" ? "ok" : p.status === "CANCELLED" ? "muted" : "info"}>{t(`inv.poStatus.${p.status}`)}</Badge></Td><Td className="tabular-nums">{p.lineCount}</Td><Td className="tabular-nums">{money(p.total, cur, i18n.language)}</Td><Td>{m && p.status === "DRAFT" ? <Button size="sm" onClick={() => post.mutate({ path: `/inventory/purchase-orders/${p.id}/send` })}>{t("inv.send")}</Button> : null}{m && ["DRAFT", "SENT"].includes(p.status) ? <Button size="sm" variant="ghost" onClick={() => post.mutate({ path: `/inventory/purchase-orders/${p.id}/cancel` })}>{t("common.cancel")}</Button> : null}{["SENT", "PARTIAL"].includes(p.status) ? <Button size="sm" variant="outline" data-testid="po-supplier-link" onClick={() => setLinkPo(p)}>{t("supLink.staff.open")}</Button> : null}</Td></tr>)}
+            {(pos.data ?? []).map((p) => <tr key={p.id}><Td className="font-mono text-xs font-semibold">{p.number}</Td><Td>{p.supplier.name}</Td><Td><Badge tone={p.status === "RECEIVED" ? "ok" : p.status === "CANCELLED" ? "muted" : "info"}>{t(`inv.poStatus.${p.status}`)}</Badge></Td><Td className="tabular-nums">{p.lineCount}</Td><Td className="tabular-nums">{money(p.total, cur, i18n.language)}</Td><Td>{m && p.status === "DRAFT" ? <Button size="sm" onClick={() => post.mutate({ path: `/inventory/purchase-orders/${p.id}/send` })}>{t("inv.send")}</Button> : null}{m && ["DRAFT", "SENT"].includes(p.status) ? <Button size="sm" variant="ghost" onClick={() => setCancelPo(p)}>{t("inv.cancelPo")}</Button> : null}{["SENT", "PARTIAL"].includes(p.status) ? <Button size="sm" variant="outline" data-testid="po-supplier-link" onClick={() => setLinkPo(p)}>{t("supLink.staff.open")}</Button> : null}</Td></tr>)}
           </Table>
         </div>
       ) : null}
@@ -102,6 +104,8 @@ export function InventoryPage() {
         </div> : null}
       </Modal>
       {linkPo ? <SupplierLinkDialog po={linkPo} onClose={() => setLinkPo(null)} /> : null}
+      <Confirm open={Boolean(cancelPo)} onClose={() => setCancelPo(null)} danger title={t("inv.cancelPoTitle", { n: cancelPo?.number ?? "" })} body={t(cancelPo?.status === "SENT" ? "inv.cancelPoBodySent" : "inv.cancelPoBody")} confirmLabel={t("inv.cancelPo")} pending={post.isPending} error={post.error}
+        onConfirm={() => { if (cancelPo) post.mutate({ path: `/inventory/purchase-orders/${cancelPo.id}/cancel` }, { onSuccess: () => setCancelPo(null) }); }} />
     </>
   );
 }

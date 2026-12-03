@@ -91,9 +91,10 @@ export function VerifyReportPage() {
   const d = q.data;
   const statusText = !d ? "" : d.status === "REVOKED" ? t("portal.verifyRevoked") : d.status === "INTEGRITY_FAILED" ? t("portal.verifyIntegrityFailed") : d.status === "SUPERSEDED" ? t("portal.verifySuperseded", { v: d.latestVersion }) : t("portal.verifyOk");
   return (
-    <div className="mx-auto grid min-h-screen w-full max-w-md place-items-center p-4 sm:p-6">
+    <main id="main" className="mx-auto grid min-h-screen w-full max-w-md place-items-center p-4 sm:p-6">
       <Surface className="w-full min-w-0 space-y-3 p-4 text-center sm:p-6">
         <KiorlyBrandLockup height={34} className="flex flex-col items-center" />
+        <h1 className="text-lg font-semibold">{t("portal.verifyTitle")}</h1>
         {!id ? (
           <form className="space-y-2 text-start" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) nav(`/verify/${encodeURIComponent(typed.trim())}`); }}>
             <label className="block text-sm font-medium" htmlFor="vcode">{t("portal.verifyCodeLabel")}</label>
@@ -121,6 +122,6 @@ export function VerifyReportPage() {
           </>
         )}
       </Surface>
-    </div>
+    </main>
   );
 }

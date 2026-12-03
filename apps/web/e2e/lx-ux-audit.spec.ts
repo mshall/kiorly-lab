@@ -91,6 +91,9 @@ async function audit(page: Page, key: string) {
   if (!doc.lang) out.push("doc:no-lang");
   if (doc.h1 !== 1) out.push(`doc:h1=${doc.h1}`);
   if (!doc.title) out.push("doc:no-title");
+  // an untranslated key on screen (e.g. "lx.dev.honesty") means a language bundle did not load or a key is missing
+  const raw = await page.evaluate(() => (document.body.innerText.match(/(?<![\w@/.:-])[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9_]+){1,4}(?![\w/@-])/g) ?? []).filter((x) => !/^(e\.g|i\.e|www|kiorly|kiorex)\b|\.(com|test|example|json|csv|pdf|png|xml|txt)$|^\d/.test(x)).slice(0, 5));
+  if (raw.length) out.push(`raw-i18n-key:${raw.join(",")}`);
   // target size (WCAG 2.2 2.5.8): interactive elements smaller than 24 x 24 px (inline text links in a sentence are exempt)
   const small = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("button, a[href], input:not([type=hidden]), select, [role=button], [role=tab], [role=checkbox], [role=switch]")]
     .filter((e) => { const r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).visibility === "hidden") return false; if (e.tagName === "A" && getComputedStyle(e).display === "inline") return false; if ((e as HTMLInputElement).type === "checkbox" || (e as HTMLInputElement).type === "radio") return r.width < 16; return r.width < 24 || r.height < 24; })

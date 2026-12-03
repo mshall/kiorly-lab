@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/auth";
 import { dt } from "@/lib/format";
@@ -15,7 +16,8 @@ export function DevicesPage() {
     { id: "models", label: t("lx.dev.models") },
     ...(can("analyzers.ingest") ? [{ id: "unmatched", label: t("lx.dev.unmatched") }] : []),
   ];
-  const [tab, setTab] = useState(tabs[0]!.id);
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(tabs.some((x) => x.id === params.get("tab")) ? params.get("tab")! : tabs[0]!.id);
   return (
     <>
       <PageHeader title={t("lx.dev.title")} sub={t("lx.dev.sub")} />

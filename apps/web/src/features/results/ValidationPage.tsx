@@ -34,12 +34,15 @@ export function ValidationPage() {
   });
   const ack = useMutation({ mutationFn: () => api(`/results/${delta.id}/tech-validate`, { body: { deltaAcknowledged: true, note } }), onSuccess: done });
   const rows = q.data ?? [];
+  // Lab Device Gateway: analyzer results a person must place (unknown code, unit, measuring range, unknown specimen) before they can be validated here
+  const held = useQuery({ queryKey: ["unmatched", "OPEN"], queryFn: () => api<any[]>("/analyzers/unmatched?status=OPEN"), enabled: stage === "tech" && can("analyzers.ingest"), refetchInterval: 60_000 });
   const allowed = stage === "tech" ? can("results.tech_validate") : can("results.medical_validate");
   const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   return (
     <>
       <PageHeader title={t("valid.title")} sub={t("valid.sub")} />
       <Tabs value={stage} onChange={(v) => { setStage(v as "tech" | "medical"); setSel([]); }} tabs={[{ id: "tech", label: t("valid.tech") }, { id: "medical", label: t("valid.medical") }]} />
+      {stage === "tech" && held.data?.length ? <p role="status" data-testid="held-analyzer-results" className="mb-3 rounded-md bg-[hsl(var(--warning)/0.12)] p-2 text-sm">{t("valid.heldAnalyzer", { n: held.data.length })} <Link className="inline-flex min-h-6 items-center font-medium text-primary underline" to="/devices?tab=unmatched">{t("valid.heldOpen")}</Link></p> : null}
       {stage === "medical" && !can("results.medical_validate") ? <p className="mb-3 rounded-md bg-[hsl(var(--warning)/0.12)] p-2 text-sm text-[hsl(var(--warning))]">{t("valid.signatoryOnly")}</p> : null}
       {q.isLoading ? <Spinner /> : !rows.length ? <Empty>{t("valid.empty")}</Empty> : (
         <>
@@ -55,7 +58,7 @@ export function ValidationPage() {
                   <Td><ResultValue value={r.valueNumeric ?? r.valueText} unit={r.unit} flag={r.flag} /></Td>
                   <Td className="whitespace-nowrap text-xs text-muted-foreground"><bdi dir="ltr">{r.refLow ?? ""}–{r.refHigh ?? ""}</bdi></Td>
                   <Td className="space-x-1 rtl:space-x-reverse">
-                    {r.source === "MANUAL" ? <Badge tone={r.secondEntryBy ? "ok" : "warn"}>{r.secondEntryBy ? t("valid.dualOk") : t("work.dualPending")}</Badge> : <Badge tone="info">{t("valid.analyzer")}</Badge>}
+                    {r.source === "MANUAL" ? <Badge tone={r.secondEntryBy ? "ok" : "warn"}>{r.secondEntryBy ? t("valid.dualOk") : t("work.dualPending")}</Badge> : <span title={t(`valid.src.${r.source}`, { defaultValue: "" })}><Badge tone="info">{t("valid.analyzerPreliminary")}</Badge></span>}
                     {r.deltaCheckFailed ? <Badge tone="warn">Δ {r.deltaPercent}%</Badge> : null}
                     {r.deltaCheckFailed && stage === "tech" && allowed ? <Button size="sm" variant="outline" onClick={() => setDelta(r)}>{t("valid.review")}</Button> : null}
                   </Td>

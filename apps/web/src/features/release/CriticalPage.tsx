@@ -59,7 +59,7 @@ export function CriticalPage() {
               <div className="flex items-start justify-between gap-2"><span className="text-base font-semibold">{a.result.analyte.nameEn}</span><StatusBadge value={a.status} /></div>
               <div className="flex flex-wrap items-center gap-2"><FlagBadge flag={a.result.flag} />{a.escalationLevel > 0 ? <Badge tone="crit">{t("crit.escalatedTo", { n: a.escalationLevel })}</Badge> : null}</div>
               <div className="flex items-center justify-between gap-2 text-sm"><span className="text-muted-foreground">{t("crit.deadline")}</span><Countdown to={a.ackDeadlineAt} /></div>
-              <div className="flex items-center gap-3">{can("critical.ack") ? <Button className="h-12 flex-1" onClick={() => setAck(a)}>{t("crit.ack")}</Button> : null}{a.orderId ? <Link className="text-sm font-medium text-primary underline" to={`/orders/${a.orderId}`}>{t("spec.order")}</Link> : null}</div>
+              <div className="flex items-center gap-3">{can("critical.ack") ? <Button className="h-12 flex-1" onClick={() => setAck(a)}>{t("crit.ack")}</Button> : null}{a.orderId ? <Link className="inline-flex min-h-12 items-center px-2 text-sm font-medium text-primary underline" to={`/orders/${a.orderId}`}>{t("spec.order")}</Link> : null}</div>
             </li>
           ))}
         </ul>

@@ -407,7 +407,16 @@
     "validateMedical": "Medically validate ({{n}})",
     "validateTech": "Technically validate ({{n}})",
     "selected": "{{n}} of {{total}} selected",
-    "criticalIn": "{{n}} critical value(s) in this queue"
+    "criticalIn": "{{n}} critical value(s) in this queue",
+    "analyzerPreliminary": "Analyzer · preliminary",
+    "heldAnalyzer": "{{n}} analyzer result(s) are held for a person (unknown test code, unit or measuring range, or unknown specimen) and are not in this list.",
+    "heldOpen": "Review held results",
+    "src": {
+      "ANALYZER_ASTM": "From an analyzer (ASTM)",
+      "ANALYZER_HL7": "From an analyzer (HL7)",
+      "ANALYZER_FILE": "From an analyzer result file",
+      "ANALYZER_POCT": "From a point-of-care device (POCT1-A)"
+    }
   },
   "qc": {
     "blockOpened": "QC block opened. {{n}} unreleased result(s) sent back for re-run.",
@@ -1624,7 +1633,8 @@
     "verifyDocHelp": "Choose the PDF you hold. It is read on this device only; nothing is uploaded.",
     "verifyDocMatch": "This file is identical to the signed report.",
     "verifyDocMismatch": "This file is NOT identical to the signed report. It may have been altered.",
-    "verifyDocRateLimited": "Too many checks. Try again in a minute."
+    "verifyDocRateLimited": "Too many checks. Try again in a minute.",
+    "verifyTitle": "Verify a lab report"
   },
   "sto": {
     "title": "Storage and transport",
@@ -2034,7 +2044,11 @@
       "receive": "Receive goods",
       "po": "New purchase order",
       "adjust": "Adjust lot quantity"
-    }
+    },
+    "cancelPo": "Cancel order",
+    "cancelPoTitle": "Cancel purchase order {{n}}?",
+    "cancelPoBody": "The order will be closed and can no longer be sent or received. This cannot be undone.",
+    "cancelPoBodySent": "The order was already sent: tell the supplier. Any supplier link stops working at once. This cannot be undone."
   },
   "fin": {
     "title": "Finance",
@@ -2115,7 +2129,9 @@
       "refunds": "Refunds CSV",
       "payments": "Payments CSV",
       "invoices": "Invoices CSV"
-    }
+    },
+    "noCostsInRange": "No costs in this period.",
+    "noCollectionsInRange": "No payments collected in this period."
   },
   "ana": {
     "title": "Analytics",

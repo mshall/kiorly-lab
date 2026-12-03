@@ -45,8 +45,9 @@ export function TrendChart({ points, low, high, unit, label, height = 190 }: { p
 
 export interface BarDatum { label: string; values: number[] }
 /** Horizontal bar chart (labels are readable in AR and EN); multi-series bars are grouped. */
-export function BarChart({ data, series, label }: { data: BarDatum[]; series: string[]; label: string }) {
+export function BarChart({ data, series, label, empty }: { data: BarDatum[]; series: string[]; label: string; empty?: string }) {
   const id = useId();
+  if (empty !== undefined && !data.some((d) => d.values.some((v) => v > 0))) return <p className="py-6 text-center text-sm text-muted-foreground" data-testid="chart-empty">{empty}</p>;
   const max = Math.max(1, ...data.flatMap((d) => d.values));
   const rows = data.slice(0, 14);
   return (
@@ -70,7 +71,8 @@ export function BarChart({ data, series, label }: { data: BarDatum[]; series: st
 }
 
 /** Donut with a legend (label + value + share), for compositions (sources, payment methods, rejection reasons). */
-export function Donut({ data, label }: { data: { label: string; value: number }[]; label: string }) {
+export function Donut({ data, label, empty }: { data: { label: string; value: number }[]; label: string; empty?: string }) {
+  if (empty !== undefined && !data.some((d) => d.value > 0)) return <p className="py-6 text-center text-sm text-muted-foreground" data-testid="chart-empty">{empty}</p>;
   const total = data.reduce((a, d) => a + d.value, 0) || 1;
   const R = 52, r = 32, cx = 60, cy = 60;
   let a0 = -Math.PI / 2;
