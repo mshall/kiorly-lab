@@ -37,12 +37,16 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
     kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIOREX_BOOKING", kiorexBaseUrl: kiorexUrl } })).body;
     clinic = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_CLINIC" } })).body;
     clinicB = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_CLINIC" } })).body;
-    const cb = await call(t, "PUT", `/integration-clients/${clinic.id}/callback`, { token: T().OWNER, body: { callbackUrl: `${clinicUrl}/api/v1/marketplace/v1/lab-order-documents/events`, callbackKey: "kc_synthetic_lab_client", callbackSecret: CLINIC_CALLBACK_SECRET } });
+    const cb = await call(t, "PUT", `/integration-clients/${clinic.id}/callback`, { token: T().OWNER, body: { callbackUrl: `${clinicUrl}/marketplace/v1/lab-order-documents/events`, callbackKey: "kc_synthetic_lab_client", callbackSecret: CLINIC_CALLBACK_SECRET } });
     assert.equal(cb.status, 200, JSON.stringify(cb.body));
     assert.ok(!JSON.stringify(cb.body).includes(CLINIC_CALLBACK_SECRET), "the callback secret is never returned");
     assert.equal((await call(t, "PUT", `/integration-clients/${clinic.id}/callback`, { token: T().RECEPTION, body: { callbackUrl: `${clinicUrl}/x`, callbackKey: "k", callbackSecret: "s".repeat(24) } })).status, 403);
     assert.equal((await call(t, "PUT", `/integration-clients/${clinic.id}/callback`, { token: other.tokens.OWNER, body: { callbackUrl: `${clinicUrl}/x`, callbackKey: "k", callbackSecret: "s".repeat(24) } })).status, 404, "another organisation cannot touch this client");
     assert.equal((await call(t, "PUT", `/integration-clients/${clinic.id}/callback`, { token: T().OWNER, body: { callbackUrl: "http://example.com/x", callbackKey: "k", callbackSecret: "s".repeat(24) } })).status, 400, "plain http only to a local host");
+    // the Clinic's marketplace routes have no /api/v1 prefix: that path 404s and, as delivery is ordered per order, would hold every later event of the order
+    const wrong = await call(t, "PUT", `/integration-clients/${clinic.id}/callback`, { token: T().OWNER, body: { callbackUrl: `${clinicUrl}/api/v1/marketplace/v1/lab-order-documents/events`, callbackKey: "k", callbackSecret: "s".repeat(24) } });
+    assert.deepEqual([wrong.status, wrong.body.code], [400, "CALLBACK_PATH_INVALID"]);
+    assert.equal((await call(t, "PUT", `/integration-clients/${clinic.id}/callback`, { token: T().OWNER, body: { callbackUrl: `${clinicUrl}/somewhere/else`, callbackKey: "k", callbackSecret: "s".repeat(24) } })).body.code, "CALLBACK_PATH_INVALID");
     await qcPass(t, lab, lab.instruments.bench, Object.keys(NORMAL));
   });
   after(async () => {
@@ -226,6 +230,14 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
     // the release itself never got an attempt: it waits behind the dead head of its order
     const rel = await t.prisma.outboxEvent.findFirstOrThrow({ where: { orgId: lab.orgId, type: "LabResultReleased", target: { startsWith: "CLINIC:" }, orderingKey: `order:${f.orderId}` } });
     assert.deepEqual([rel.status, rel.attempts], ["PENDING", 0]);
+    // the operator sees which orders are held, and by which row (head of line), without reading payloads
+    const blocked = await call(t, "GET", "/ops/outbox/blocked", { token: T().OWNER });
+    assert.equal(blocked.status, 200);
+    const b = blocked.body.find((x: any) => x.orderingKey === `order:${f.orderId}` && x.target.startsWith("CLINIC:"));
+    assert.ok(b && b.waiting >= 1 && b.headStatus === "FAILED", JSON.stringify(blocked.body));
+    assert.ok(!("payload" in b));
+    assert.equal((await call(t, "GET", "/ops/outbox/blocked", { token: T().RECEPTION })).status, 403);
+    assert.ok(!(await call(t, "GET", "/ops/outbox/blocked", { token: other.tokens.OWNER })).body.some((x: any) => x.orderingKey === `order:${f.orderId}`), "another organisation sees nothing");
     const ids = mine.map((d: any) => d.id);
     assert.equal((await call(t, "GET", "/ops/outbox/dead-letters", { token: T().RECEPTION })).status, 403);
     assert.equal((await call(t, "POST", "/ops/outbox/replay", { token: T().RECEPTION, body: { ids, reason: "clinic receiver fixed" } })).status, 403);

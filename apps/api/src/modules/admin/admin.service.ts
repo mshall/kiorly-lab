@@ -24,6 +24,9 @@ import { StarterCatalogueService } from "./starter-catalogue.service";
 
 void _open;
 
+/** Where Kiorly Clinic receives lab events (MarketplaceLabEventsController, no global prefix). */
+export const CLINIC_LAB_EVENTS_PATH = "/marketplace/v1/lab-order-documents/events";
+
 @Injectable()
 export class AdminService {
   constructor(
@@ -264,6 +267,10 @@ export class AdminService {
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
     if (url.protocol !== "https:" && !(url.protocol === "http:" && local)) throw new BadRequestException({ code: "CALLBACK_URL_NOT_HTTPS", message: "the callback must use https (plain http only to a local host)" });
     if (url.username || url.password || url.search || url.hash) throw new BadRequestException({ code: "CALLBACK_URL_INVALID", message: "no credentials, query or fragment in the callback URL" });
+    // The Clinic receives lab events at /marketplace/v1/lab-order-documents/events (its marketplace routes have no /api/v1 prefix). A wrong path answers 404 and,
+    // because delivery is ordered per order, would hold every later event of that order: refuse it here instead of discovering it in the outbox.
+    const path = url.pathname.replace(/\/+$/, "");
+    if (!path.endsWith(CLINIC_LAB_EVENTS_PATH) || /\/api\/v1\/marketplace\//.test(path)) throw new BadRequestException({ code: "CALLBACK_PATH_INVALID", message: `the Clinic's lab events path is ${CLINIC_LAB_EVENTS_PATH} (no /api/v1 prefix); an optional proxy prefix may come before it` });
     if (!b.callbackKey || !b.callbackSecret) throw new BadRequestException({ code: "CALLBACK_CREDENTIALS_REQUIRED", message: "the client key and secret the clinic issued to this lab are required" });
     await this.prisma.integrationClient.update({ where: { id }, data: { callbackUrl: url.toString(), callbackKey: b.callbackKey, callbackSecretEnc: seal(b.callbackSecret) } });
     await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "integration_client.callback_set", entityType: "IntegrationClient", entityId: id, meta: { host: url.host } });

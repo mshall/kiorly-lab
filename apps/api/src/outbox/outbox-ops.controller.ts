@@ -30,6 +30,22 @@ export class OutboxOpsController {
     return rows;
   }
 
+  /**
+   * Orders whose events are held (G-P0-01 ordering): the undelivered head row per order and target, with how many later rows wait behind it. A head that keeps
+   * failing (for example a wrong callback path) shows here long before it is a dead letter. No payload; own organisation only.
+   */
+  @Get("blocked") @Perm("ops.inbox.read")
+  async blocked(@CurrentUser() u: AuthUser) {
+    const rows = await this.prisma.$queryRaw<{ id: string; orderingKey: string; target: string; type: string; status: string; attempts: number; lastError: string | null; waiting: bigint }[]>`
+      SELECT h.id, h."orderingKey", h.target, h.type, h.status::text AS status, h.attempts, h."lastError",
+             (SELECT count(*) FROM "OutboxEvent" w WHERE w."orderingKey" = h."orderingKey" AND w.target = h.target AND w.seq > h.seq AND w.status = 'PENDING') AS waiting
+      FROM "OutboxEvent" h
+      WHERE h."orgId" = ${u.orgId} AND h."orderingKey" IS NOT NULL AND (h.status = 'FAILED' OR (h.status = 'PENDING' AND h.attempts > 0))
+        AND NOT EXISTS (SELECT 1 FROM "OutboxEvent" p WHERE p."orderingKey" = h."orderingKey" AND p.target = h.target AND p.seq < h.seq AND p.status IN ('PENDING', 'FAILED'))
+      ORDER BY h.seq ASC LIMIT 200`;
+    return rows.map((r) => ({ headId: r.id, orderingKey: r.orderingKey, target: r.target, headType: r.type, headStatus: r.status, attempts: r.attempts, lastError: r.lastError, waiting: Number(r.waiting) }));
+  }
+
   @Get("summary") @Perm("ops.inbox.read")
   async summary(@CurrentUser() u: AuthUser) {
     const groups = await this.prisma.outboxEvent.groupBy({ by: ["status"], where: { orgId: u.orgId }, _count: { _all: true } });

@@ -1624,7 +1624,7 @@ model IntegrationClient {
   /// Per-partner webhook signing secret (AES-GCM sealed). Kiorex verifies it via X-Kiorly-Client-Key.
   webhookSecretEnc String?
   /// G-P0-01 (KIORLY_CLINIC / KIORLY_NURSE only, opt-in with LAB_CLINIC_EVENTS=on): where the ordering clinic receives lab events (its signed
-  /// `/api/v1/marketplace/v1/lab-order-documents/events`), and the client key and secret the CLINIC issued to this lab for it (secret AES-GCM sealed, never returned).
+  /// `/marketplace/v1/lab-order-documents/events`, no /api/v1 prefix; a wrong path is refused at PUT), and the client key and secret the CLINIC issued to this lab for it (secret AES-GCM sealed, never returned).
   callbackUrl       String?
   callbackKey       String?
   callbackSecretEnc String?

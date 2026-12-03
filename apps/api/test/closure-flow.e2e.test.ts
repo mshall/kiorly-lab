@@ -40,7 +40,7 @@ describe("closure flow: Clinic order to Lab release, correction, revocation and 
     kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIOREX_BOOKING", kiorexBaseUrl: await kiorexSink.listen() } })).body;
     clinic = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_CLINIC" } })).body;
     otherClinic = (await call(t, "POST", "/integration-clients", { token: other.tokens.OWNER, body: { source: "KIORLY_CLINIC" } })).body;
-    const url = `${await clinicSink.listen()}/api/v1/marketplace/v1/lab-order-documents/events`;
+    const url = `${await clinicSink.listen()}/marketplace/v1/lab-order-documents/events`;
     assert.equal((await call(t, "PUT", `/integration-clients/${clinic.id}/callback`, { token: T().OWNER, body: { callbackUrl: url, callbackKey: "kc_synthetic_close", callbackSecret: SECRET } })).status, 200);
   });
   after(async () => {
