@@ -232,6 +232,7 @@ export class BillingService {
     if (b.method === "CARD") {
       if (!b.cardToken) throw new BadRequestException({ code: "CARD_TOKEN_REQUIRED" });
       const r = await this.psp.charge({ amount, currency: inv.currency, cardToken: b.cardToken, idempotencyKey: idemKey });
+      if (r.error === "card_payments_use_pay_link") throw new ConflictException({ code: "CARD_USE_PAY_LINK", message: "Card payments go through a Kiorly Pay link for this invoice" });
       if (!r.ok) {
         await this.prisma.payment.create({ data: { orgId: u.orgId, labId: inv.labId, invoiceId, method: "CARD", status: "FAILED", amount, idempotencyKey: idemKey, receivedBy: u.staffId } });
         await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "payment.failed", entityType: "Invoice", entityId: invoiceId, meta: { method: "CARD" } });

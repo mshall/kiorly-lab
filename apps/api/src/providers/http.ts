@@ -1,6 +1,6 @@
 import type { ProviderConfig } from "./provider-env";
 
-export type ProviderErrorCode = "TIMEOUT" | "NETWORK" | "AUTH" | "RATE_LIMITED" | "REJECTED" | "PROVIDER_5XX" | "BAD_RESPONSE" | "NOT_CONFIGURED" | "UNSUPPORTED";
+export type ProviderErrorCode = "TIMEOUT" | "NETWORK" | "AUTH" | "RATE_LIMITED" | "REJECTED" | "PROVIDER_5XX" | "BAD_RESPONSE" | "NOT_CONFIGURED" | "UNSUPPORTED" | "INVALID_AMOUNT" | "BAD_REQUEST" | "KIORLY_PAY_DISABLED" | "LEGACY_PAYMENT" | (string & {}); // open: Kiorly Pay API error codes pass through as they are
 
 /** Normalised provider failure. `message` never contains credentials or request bodies (they may hold PHI). */
 export class ProviderError extends Error {

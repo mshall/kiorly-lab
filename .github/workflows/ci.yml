@@ -52,6 +52,8 @@ jobs:
         run: npm run db:deploy -w api
       - name: Typecheck (api + web)
         run: npm run typecheck
+      - name: Kiorly Pay contract version (G7 drift check, WS5)
+        run: npx kiorly-pay-compat --package apps/api/package.json --require ^1.2.0
       - name: Lint (web)
         run: npm run lint
       - name: Tests (api unit + e2e incl. stop-ship and OFF contract suites; web locale + i18n coverage)

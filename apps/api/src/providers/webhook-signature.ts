@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 /**
  * Generic provider webhook signature (what every mapping layer normalises to):
  *   header  X-Kiorex-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<raw body>">
- * Vendors that sign differently (Twilio, Meta, Paymob...) are adapted in the kind's mapping file via `verifySignature`.
+ * Vendors that sign differently (Twilio, Meta, SES...) are adapted in the kind's mapping file via `verifySignature`.
  */
 export const SIGNATURE_HEADER = "x-kiorex-signature";
 export const SIGNATURE_TOLERANCE_SEC = 300;

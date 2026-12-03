@@ -13,6 +13,7 @@
  * The only per-vendor code lives in `mapping/<kind>.mapping.ts`.
  */
 import { derivedWebhookSecret, vendorApiUrl, vendorOf, vendorProblems } from "./vendor-kit";
+import { kiorlyPayProblems } from "./kiorly-pay";
 import { providers } from "@kiorex/engines";
 
 const { pushProblems } = providers.pushSender;
@@ -96,8 +97,9 @@ export function validateProviderConfig(env: Env = process.env, kinds: ProviderKi
     const c = providerConfig(kind, env);
     if (c.mode !== "real") continue;
     const need = (name: string, v: string | undefined) => { if (!v) problems.push(`${kind}_MODE=real but ${name} is not set`); };
+    if (kind === "PAYMENT") { problems.push(...kiorlyPayProblems(env)); continue; } // Kiorly Pay WS5: no provider URL, key or webhook secret in the Lab
     if (kind === "PUSH" && !c.apiUrl) { problems.push(...pushProblems(env).map((p) => p.replace("PUSH_MODE=real needs", "PUSH_MODE=real (or MOBILE_PUSH_MODE) needs"))); continue; } // FCM v1 / Expo from PUSH_* credentials; PUSH_API_URL only for a custom gateway
-    need(`${kind}_API_URL`, c.apiUrl); // native vendors have a default base (Meta / Twilio / Paymob / Fawry); SES needs its regional URL
+    need(`${kind}_API_URL`, c.apiUrl); // native vendors have a default base (Meta / Twilio); SES needs its regional URL
     if (c.apiUrl) {
       try {
         const u = new URL(c.apiUrl);
@@ -124,7 +126,7 @@ export interface ProviderStatus { provider: string; mode: ProviderMode; vendor: 
 export function providerStatus(env: Env = process.env, kinds: ProviderKind[] = PROVIDER_KINDS): ProviderStatus[] {
   return kinds.map((kind) => {
     const c = providerConfig(kind, env);
-    const vendor = c.mode === "real" ? (vendorOf(kind, env) ?? (kind === "PUSH" && !c.apiUrl ? "fcm+expo" : "gateway")) : "mock";
+    const vendor = c.mode === "real" ? (kind === "PAYMENT" ? "kiorly-pay" : vendorOf(kind, env) ?? (kind === "PUSH" && !c.apiUrl ? "fcm+expo" : "gateway")) : "mock";
     return { provider: kind.toLowerCase(), mode: c.mode, vendor, ready: c.mode === "mock" || validateProviderConfig(env, [kind]).length === 0 };
   });
 }

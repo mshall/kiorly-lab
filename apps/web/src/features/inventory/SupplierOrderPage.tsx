@@ -29,6 +29,8 @@ export function SupplierOrderPage() {
   const [qty, setQty] = useState<Record<string, string>>({});
   const [formErr, setFormErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // a new idempotency key whenever the supplier switches action
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const key = useMemo(() => newAnswerKey(), [action]);
   useEffect(() => {
     const m = document.createElement("meta"); m.name = "referrer"; m.content = "no-referrer"; document.head.appendChild(m);

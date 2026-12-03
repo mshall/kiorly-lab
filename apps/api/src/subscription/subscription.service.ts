@@ -262,6 +262,11 @@ export class SubscriptionService {
       throw e;
     }
     const res = sub.paymentTokenRef ? await this.billing.charge({ orgId: sub.orgId, tokenRef: sub.paymentTokenRef, amount: inv.total.toFixed(2), currency: inv.currency, invoiceId: inv.id, idempotencyKey: `renew:${sub.orgId}:${periodKey}` }) : { status: "failed" as const, providerRef: "" };
+    if (res.status === "pending") { // Kiorly Pay: the signed callback decides (applyRenewalOutcome); the period does not roll yet
+      await this.prisma.subscriptionInvoice.updateMany({ where: { id: inv.id, status: "ISSUED" }, data: { attempts: 1, ...(res.providerRef ? { providerRef: res.providerRef } : {}) } });
+      await this.event(this.prisma, sub.orgId, "renewal_pending", null, { periodKey, attempt: 1 }, null);
+      return;
+    }
     if (res.status === "succeeded") {
       await this.prisma.$transaction(async (tx) => {
         await tx.subscriptionInvoice.update({ where: { id: inv.id }, data: { status: "PAID", paidAt: now, providerRef: res.providerRef, attempts: 1 } });
@@ -289,7 +294,11 @@ export class SubscriptionService {
       const attempt = sub.failedAttempts + 1;
       const res = await this.billing.charge({ orgId: sub.orgId, tokenRef: sub.paymentTokenRef, amount: inv.total.toFixed(2), currency: inv.currency, invoiceId: inv.id, idempotencyKey: `renew:${sub.orgId}:${inv.periodKey}:r${attempt}` });
       out.retried += 1;
-      if (res.status === "succeeded") {
+      if (res.status === "pending") { // no further retry until the signed callback answers (never a second charge under another key)
+        await this.prisma.subscriptionInvoice.updateMany({ where: { id: inv.id, status: "ISSUED" }, data: { attempts: attempt, ...(res.providerRef ? { providerRef: res.providerRef } : {}) } });
+        await this.prisma.orgSubscription.update({ where: { orgId: sub.orgId }, data: { failedAttempts: attempt, nextRetryAt: null } });
+        await this.event(this.prisma, sub.orgId, "renewal_pending", null, { periodKey: inv.periodKey, attempt }, null);
+      } else if (res.status === "succeeded") {
         await this.prisma.$transaction(async (tx) => {
           await tx.subscriptionInvoice.update({ where: { id: inv.id }, data: { status: "PAID", paidAt: now, providerRef: res.providerRef, attempts: attempt } });
           await tx.orgSubscription.update({ where: { orgId: sub.orgId }, data: { status: "ACTIVE", failedAttempts: 0, firstFailedAt: null, nextRetryAt: null, currentPeriodStart: inv.periodStart, currentPeriodEnd: inv.periodEnd } });
@@ -302,5 +311,41 @@ export class SubscriptionService {
       }
     }
     void edition; void market;
+  }
+
+  /**
+   * Kiorly Pay WS5 (model C): the signed PaymentIntentStatusChanged for a renewal charge (subject lab_subscription_invoice). Idempotent: a PAID or VOID
+   * invoice is left alone, a SUCCEEDED pays it and rolls the period to the invoice's, a FAILED / CANCELED continues the ordinary dunning schedule.
+   * Never touches the lab's patient ledger (SaaS money belongs to Kiorly's SaaS merchant). Returns false when the invoice is unknown.
+   */
+  async applyRenewalOutcome(invoiceId: string, intentId: string, outcome: "SUCCEEDED" | "FAILED", now = new Date()): Promise<boolean> {
+    const inv = await this.prisma.subscriptionInvoice.findUnique({ where: { id: invoiceId } });
+    if (!inv) return false;
+    if (inv.status !== "ISSUED") return true;
+    if (inv.providerRef && inv.providerRef !== intentId) { this.log.warn(`renewal ${inv.id}: callback for another charge ignored`); return true; }
+    if (outcome === "SUCCEEDED") {
+      await this.prisma.$transaction(async (tx) => {
+        if (!(await tx.subscriptionInvoice.updateMany({ where: { id: inv.id, status: "ISSUED" }, data: { status: "PAID", paidAt: now, providerRef: intentId } })).count) return;
+        await tx.orgSubscription.updateMany({ where: { orgId: inv.orgId, currentPeriodEnd: { lte: inv.periodStart } }, data: { status: "ACTIVE", failedAttempts: 0, firstFailedAt: null, nextRetryAt: null, currentPeriodStart: inv.periodStart, currentPeriodEnd: inv.periodEnd } });
+        await this.event(tx, inv.orgId, "renewed", null, { periodKey: inv.periodKey, invoice: inv.number, attempt: inv.attempts, via: "kiorly_pay" }, null);
+      });
+      return true;
+    }
+    const sub = await this.prisma.orgSubscription.findUnique({ where: { orgId: inv.orgId } });
+    if (!sub) return true;
+    const policy = this.policy(); const attempt = Math.max(1, inv.attempts);
+    await this.prisma.subscriptionInvoice.updateMany({ where: { id: inv.id, status: "ISSUED" }, data: { providerRef: intentId } });
+    if (sub.status !== "PAST_DUE") {
+      const first = policy.retryDays[0];
+      await this.prisma.orgSubscription.update({ where: { orgId: inv.orgId }, data: { status: "PAST_DUE", failedAttempts: attempt, firstFailedAt: now, nextRetryAt: first != null ? new Date(now.getTime() + first * DAY) : null } });
+      await this.event(this.prisma, inv.orgId, "renewal_failed", null, { periodKey: inv.periodKey, attempt, via: "kiorly_pay" }, null);
+      const t = await this.prisma.tenant.findUnique({ where: { id: inv.orgId }, select: { edition: true } });
+      await this.notify(inv.orgId, "payment_failed", { edition: t?.edition ?? inv.edition, downgradeInDays: policy.downgradeAfterDays }, `failed:${inv.periodKey}`);
+    } else {
+      const first = sub.firstFailedAt ?? now; const nextOffset = policy.retryDays[attempt - 1];
+      await this.prisma.orgSubscription.update({ where: { orgId: inv.orgId }, data: { failedAttempts: attempt, nextRetryAt: nextOffset != null ? new Date(first.getTime() + nextOffset * DAY) : null } });
+      await this.event(this.prisma, inv.orgId, "renewal_failed", null, { periodKey: inv.periodKey, attempt, via: "kiorly_pay" }, null);
+    }
+    return true;
   }
 }

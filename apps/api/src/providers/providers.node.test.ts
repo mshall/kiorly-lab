@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { startFakeProvider } from "./fake-provider-server";
 import { HttpMessageProvider, MockMessageProvider, messageProvider } from "./messaging-provider";
-import { HttpPaymentProvider, MockPaymentProvider, paymentProvider } from "./payment-provider";
+import { MockPaymentProvider } from "./payment-provider";
 import { ProviderError, providerRequest } from "./http";
 import { ProviderConfigError, assertProviderConfig, devToolsEnabled, providerConfig, providerMode, validateProviderConfig, webhookSecretFor } from "./provider-env";
 import { sendPush } from "./push-provider";
@@ -24,8 +24,9 @@ describe("provider env contract and fail-fast startup", () => {
   });
   it("MODE=real without URL / key / webhook secret / sender refuses to start, naming variables but never values", () => {
     const problems = validateProviderConfig({ SMS_MODE: "real", PAYMENT_MODE: "real", PAYMENT_API_KEY: "sk_live_SHOULD_NOT_LEAK" });
-    for (const name of ["SMS_API_URL", "SMS_API_KEY", "SMS_WEBHOOK_SECRET", "SMS_SENDER_ID", "PAYMENT_API_URL", "PAYMENT_WEBHOOK_SECRET"]) assert.ok(problems.some((p) => p.includes(name)), name);
-    assert.ok(!problems.some((p) => p.includes("PAYMENT_API_KEY")), "set variables are not reported");
+    for (const name of ["SMS_API_URL", "SMS_API_KEY", "SMS_WEBHOOK_SECRET", "SMS_SENDER_ID", "KIORLY_PAY_API_URL", "KIORLY_PAY_PRODUCT_KEY", "KIORLY_PAY_PRODUCT_SECRET", "KIORLY_PAY_CALLBACK_SECRET"]) assert.ok(problems.some((p) => p.includes(name)), name);
+    assert.ok(problems.some((p) => p.includes("PAYMENT_API_KEY is set but the Lab no longer calls a payment provider directly")), "a leftover direct-provider variable is named (Kiorly Pay WS5)");
+    assert.ok(!problems.join("|").includes("sk_live_SHOULD_NOT_LEAK"));
     assert.throws(() => assertProviderConfig({ EMAIL_MODE: "real", EMAIL_API_KEY: "sk_live_SHOULD_NOT_LEAK" }), (e: Error) => e instanceof ProviderConfigError && /EMAIL_API_URL/.test(e.message) && !e.message.includes("sk_live_SHOULD_NOT_LEAK"));
     assert.doesNotThrow(() => assertProviderConfig({ ...REAL_SMS }));
   });
@@ -137,24 +138,7 @@ describe("real HTTP messaging provider against a local fake server", () => {
   });
 });
 
-describe("real HTTP payment provider against a local fake server", () => {
-  it("charge, pay-link and refund hit /charges /pay-links /refunds with idempotency keys and map statuses", async () => {
-    const fake = await startFakeProvider();
-    try {
-      const p = paymentProvider(fast(fake.url, "PAYMENT"));
-      assert.ok(p instanceof HttpPaymentProvider);
-      assert.deepEqual(await p.charge({ amount: "10.00", currency: "EGP", method: "CARD", reference: "r1", idempotencyKey: "k1", cardToken: "tok_ok" }), { status: "CAPTURED", providerRef: "fake_ch_1", declineReason: undefined, payUrl: undefined });
-      const d = await p.charge({ amount: "10.00", currency: "EGP", method: "CARD", reference: "r2", idempotencyKey: "k2", cardToken: "tok_decline" });
-      assert.equal(d.status, "DECLINED");
-      assert.equal(d.declineReason, "do_not_honor");
-      const l = await p.createPayLink({ amount: "50.00", currency: "EGP", reference: "link1", description: "Invoice 1", idempotencyKey: "k3" });
-      assert.deepEqual(l, { providerRef: "fake_pl_3", payUrl: "https://pay.fake.test/3", status: "PENDING" });
-      const r = await p.refund({ providerRef: "fake_ch_1", amount: "5.00", currency: "EGP", idempotencyKey: "k4" });
-      assert.deepEqual(r, { providerRef: "fake_rf_4", status: "PENDING" });
-      assert.deepEqual(fake.requests.map((q) => [q.path, q.headers["idempotency-key"], q.headers.authorization]), [["/charges", "k1", "Bearer k_test"], ["/charges", "k2", "Bearer k_test"], ["/pay-links", "k3", "Bearer k_test"], ["/refunds", "k4", "Bearer k_test"]]);
-      assert.equal(fake.requests[3]!.body.chargeId, "fake_ch_1");
-    } finally { await fake.close(); }
-  });
+describe("mock payment provider (PAYMENT_MODE=mock)", () => {
   it("payment webhooks normalise to canonical events; mock charge rules", async () => {
     const p = new MockPaymentProvider("http://x");
     const ev = p.parseWebhook({ events: [{ id: "e1", type: "payment.succeeded", data: { id: "pl_1", amount: "50.00", currency: "EGP" } }, { id: "e2", type: "refund.failed", data: { id: "rf_1", error: "insufficient" } }] });

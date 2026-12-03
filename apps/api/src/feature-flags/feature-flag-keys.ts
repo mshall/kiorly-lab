@@ -23,6 +23,7 @@ export const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
   { key: "lab.device_gateway", cls: "Launch-locked", dependsOn: ["lab.analyzer_interfaces"], launchLocked: true, offBehaviour: "Gateway endpoints answer 403 FEATURE_DISABLED; manual entry or the per-instrument bridge as today" },
   // Supplier order link (contracts 1.45.0): launch-locked until the hub template renders the link and the public page host is set.
   { key: "lab.supplier_order_link", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Purchase orders are marked sent as today; no link is issued and the public order page answers FEATURE_DISABLED" },
+  { key: "lab.kiorly_pay", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "No new payment goes through Kiorly Pay; mock mode works as today and real mode refuses new pay links and renewal charges (KIORLY_PAY_DISABLED); Kiorly Pay history stays serviceable" },
   { key: "lab.identity_events", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "The Lab registry merges patients as today and publishes nothing about it" },
 ];
 

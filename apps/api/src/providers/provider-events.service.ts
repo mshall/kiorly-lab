@@ -1,8 +1,8 @@
-import { BadRequestException, Inject, Injectable, Logger, ServiceUnavailableException, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, GoneException, Inject, Injectable, Logger, ServiceUnavailableException, UnauthorizedException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { PayLinksService } from "../modules/business/paylinks.service";
 import { messageProvider } from "./messaging-provider";
-import { paymentProvider } from "./payment-provider";
+import { paymentMapping } from "./mapping/payment.mapping";
 import { providerConfig, webhookSecretFor, type ProviderKind } from "./provider-env";
 import { VENDOR_WEBHOOKS, vendorOf } from "./vendor-kit";
 import type { CanonicalEvent, MessageChannelKind } from "./provider-types";
@@ -20,11 +20,13 @@ export class ProviderEventsService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Inject(PayLinksService) private readonly payLinks: PayLinksService) {}
 
   async ingest(kind: ProviderKind, rawBody: string, signature: string | undefined, ctx: { headers?: Record<string, unknown>; query?: Record<string, unknown> } = {}) {
+    // Kiorly Pay WS5: real payment status arrives only as a signed Kiorly Pay callback (integration/v1/kiorly-pay/events); no provider calls the Lab
+    if (kind === "PAYMENT" && providerConfig(kind).mode === "real") throw new GoneException({ code: "PAYMENT_CALLBACKS_VIA_KIORLY_PAY" });
     const secret = webhookSecretFor(kind);
     if (!secret) throw new ServiceUnavailableException({ code: "WEBHOOK_NOT_CONFIGURED", message: `${kind}_WEBHOOK_SECRET is not set` });
     const vendor = providerConfig(kind).mode === "real" ? vendorOf(kind) : undefined;
     let events: CanonicalEvent[];
-    if (vendor) { // native vendor: its own signature scheme (Meta X-Hub-Signature-256, Twilio X-Twilio-Signature, SNS basic auth, Paymob query HMAC, Fawry messageSignature) and body format
+    if (vendor) { // native vendor: its own signature scheme (Meta X-Hub-Signature-256, Twilio X-Twilio-Signature, SNS basic auth) and body format
       const hook = VENDOR_WEBHOOKS[vendor];
       if (!hook.verify({ secret, rawBody, headers: ctx.headers ?? {}, query: ctx.query ?? {}, publicUrl: process.env[`${kind}_WEBHOOK_PUBLIC_URL`] })) throw new UnauthorizedException({ code: "INVALID_WEBHOOK_SIGNATURE", reason: "MISMATCH" });
       const confirm = hook.confirmUrl?.(rawBody);
@@ -36,7 +38,7 @@ export class ProviderEventsService {
       let json: unknown;
       try { json = JSON.parse(rawBody); } catch { throw new BadRequestException({ code: "INVALID_JSON" }); }
       try {
-        events = kind === "PAYMENT" ? paymentProvider(process.env).parseWebhook(json) : messageProvider(kind as MessageChannelKind, process.env).parseWebhook(json);
+        events = kind === "PAYMENT" ? paymentMapping.parseWebhook(json) : messageProvider(kind as MessageChannelKind, process.env).parseWebhook(json);
       } catch { throw new BadRequestException({ code: "INVALID_WEBHOOK_EVENT" }); }
     }
     let applied = 0, duplicates = 0, unmatched = 0;

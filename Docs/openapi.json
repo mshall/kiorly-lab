@@ -400,9 +400,9 @@
         ]
       }
     },
-    "/api/v1/subscription": {
+    "/api/v1/ops/outbox/dead-letters": {
       "get": {
-        "operationId": "SubscriptionController_state",
+        "operationId": "OutboxOpsController_deadLetters",
         "parameters": [],
         "responses": {
           "200": {
@@ -415,13 +415,13 @@
           }
         ],
         "tags": [
-          "subscription"
+          "ops"
         ]
       }
     },
-    "/api/v1/subscription/plans": {
+    "/api/v1/ops/outbox/blocked": {
       "get": {
-        "operationId": "SubscriptionController_plans",
+        "operationId": "OutboxOpsController_blocked",
         "parameters": [],
         "responses": {
           "200": {
@@ -434,16 +434,100 @@
           }
         ],
         "tags": [
-          "subscription"
+          "ops"
         ]
       }
     },
-    "/api/v1/subscription/downgrade-impact": {
+    "/api/v1/ops/outbox/summary": {
       "get": {
-        "operationId": "SubscriptionController_impact",
+        "operationId": "OutboxOpsController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/ops/outbox/replay": {
+      "post": {
+        "operationId": "OutboxOpsController_replay",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "ids",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/webhooks/kiorex/communications": {
+      "post": {
+        "operationId": "CommsCallbackController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "integration"
+        ]
+      }
+    },
+    "/api/v1/critical-alerts": {
+      "get": {
+        "operationId": "CriticalController_list",
         "parameters": [
           {
-            "name": "edition",
+            "name": "status",
             "required": true,
             "in": "query",
             "schema": {
@@ -462,502 +546,13 @@
           }
         ],
         "tags": [
-          "subscription"
+          "critical"
         ]
       }
     },
-    "/api/v1/subscription/invoices": {
-      "get": {
-        "operationId": "SubscriptionController_invoices",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "subscription"
-        ]
-      }
-    },
-    "/api/v1/subscription/notices": {
-      "get": {
-        "operationId": "SubscriptionController_notices",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "subscription"
-        ]
-      }
-    },
-    "/api/v1/subscription/auto-renew": {
+    "/api/v1/critical-alerts/{id}/ack": {
       "post": {
-        "operationId": "SubscriptionController_autoRenew",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AutoRenewDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "subscription"
-        ]
-      }
-    },
-    "/api/v1/subscription/reactivate": {
-      "post": {
-        "operationId": "SubscriptionController_reactivate",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReactivateDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "subscription"
-        ]
-      }
-    },
-    "/api/v1/subscription/payment-method": {
-      "put": {
-        "operationId": "SubscriptionController_paymentMethod",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PaymentMethodDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "subscription"
-        ]
-      }
-    },
-    "/api/v1/health/live": {
-      "get": {
-        "operationId": "HealthController_live",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "example": "ok"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "Liveness probe",
-        "tags": [
-          "health"
-        ]
-      }
-    },
-    "/api/v1/health/providers": {
-      "get": {
-        "operationId": "HealthController_providers",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "Active mode (mock|real), vendor and readiness of every external provider (no secrets)",
-        "tags": [
-          "health"
-        ]
-      }
-    },
-    "/api/v1/health/ready": {
-      "get": {
-        "operationId": "HealthController_ready",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "Readiness probe (database connectivity)",
-        "tags": [
-          "health"
-        ]
-      }
-    },
-    "/api/v1/auth/dev/orgs": {
-      "get": {
-        "operationId": "AdminController_devOrgs",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/api/v1/auth/dev-login": {
-      "post": {
-        "operationId": "AdminController_devLogin",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "orgSlug": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "email": {
-                    "type": "string",
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                  }
-                },
-                "required": [
-                  "orgSlug",
-                  "email"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/api/v1/onboarding/tenants": {
-      "post": {
-        "operationId": "AdminController_onboard",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 2
-                  },
-                  "slug": {
-                    "type": "string",
-                    "pattern": "^[a-z0-9-]{3,40}$"
-                  },
-                  "labName": {
-                    "type": "string",
-                    "minLength": 2
-                  },
-                  "labCode": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9]{2,6}$"
-                  },
-                  "ownerName": {
-                    "type": "string",
-                    "minLength": 2
-                  },
-                  "ownerEmail": {
-                    "type": "string",
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                  },
-                  "ownerPassword": {
-                    "type": "string",
-                    "maxLength": 256
-                  },
-                  "ownerPhone": {
-                    "type": "string",
-                    "maxLength": 32
-                  },
-                  "edition": {
-                    "type": "string",
-                    "enum": [
-                      "LITE",
-                      "PRO",
-                      "CHAIN"
-                    ]
-                  },
-                  "marketCode": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z]{2}$"
-                  },
-                  "loadStarterCatalogue": {
-                    "type": "boolean"
-                  },
-                  "signatoryLicenceNo": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "name",
-                  "slug",
-                  "labName",
-                  "labCode",
-                  "ownerName",
-                  "ownerEmail"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/api/v1/auth/me": {
-      "get": {
-        "operationId": "AdminController_me",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/api/v1/onboarding/starter-catalogue": {
-      "post": {
-        "operationId": "AdminController_starter",
-        "parameters": [],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/api/v1/staff": {
-      "get": {
-        "operationId": "AdminController_staff",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin"
-        ]
-      },
-      "post": {
-        "operationId": "AdminController_createStaff",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "email": {
-                    "type": "string",
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                  },
-                  "displayName": {
-                    "type": "string",
-                    "minLength": 2
-                  },
-                  "role": {
-                    "type": "string",
-                    "enum": [
-                      "OWNER",
-                      "LAB_DIRECTOR",
-                      "AUTHORIZED_SIGNATORY",
-                      "TECHNOLOGIST",
-                      "PHLEBOTOMIST",
-                      "RECEPTION",
-                      "BRANCH_MANAGER",
-                      "SUPERVISOR",
-                      "FINANCE"
-                    ]
-                  },
-                  "labIds": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "signatoryLicenceNo": {
-                    "type": "string"
-                  },
-                  "signatoryLicenceExpiresAt": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "format": "date-time",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  },
-                  "subject": {
-                    "type": "string"
-                  },
-                  "phone": {
-                    "type": "string",
-                    "maxLength": 32
-                  },
-                  "password": {
-                    "type": "string",
-                    "maxLength": 256
-                  }
-                },
-                "required": [
-                  "email",
-                  "displayName",
-                  "role"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/api/v1/staff/lookup": {
-      "get": {
-        "operationId": "AdminController_lookup",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/api/v1/staff/{id}": {
-      "put": {
-        "operationId": "AdminController_updateStaff",
+        "operationId": "CriticalController_ack",
         "parameters": [
           {
             "name": "id",
@@ -975,150 +570,258 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "displayName": {
+                  "note": {
                     "type": "string",
-                    "minLength": 2
-                  },
-                  "role": {
-                    "type": "string",
-                    "enum": [
-                      "OWNER",
-                      "LAB_DIRECTOR",
-                      "AUTHORIZED_SIGNATORY",
-                      "TECHNOLOGIST",
-                      "PHLEBOTOMIST",
-                      "RECEPTION",
-                      "BRANCH_MANAGER",
-                      "SUPERVISOR",
-                      "FINANCE"
-                    ]
-                  },
-                  "labIds": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "signatoryLicenceNo": {
-                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "critical"
+        ]
+      }
+    },
+    "/api/v1/critical-rules": {
+      "get": {
+        "operationId": "CriticalController_rules",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "critical"
+        ]
+      }
+    },
+    "/api/v1/analytes/{id}/critical-rule": {
+      "put": {
+        "operationId": "CriticalController_setRule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "criticalLow": {
+                    "type": "number",
                     "nullable": true
                   },
-                  "signatoryLicenceExpiresAt": {
+                  "criticalHigh": {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  "ackWithinMinutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1440
+                  }
+                },
+                "required": [
+                  "ackWithinMinutes"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "critical"
+        ]
+      }
+    },
+    "/api/v1/critical/on-call": {
+      "get": {
+        "operationId": "CriticalController_onCallList",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "critical"
+        ]
+      },
+      "post": {
+        "operationId": "CriticalController_onCallCreate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "roleLabel": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "phone": {
+                    "type": "string",
+                    "minLength": 6,
+                    "maxLength": 24
+                  },
+                  "staffId": {
+                    "type": "string"
+                  },
+                  "channels": {
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "SMS",
+                        "WHATSAPP",
+                        "PUSH",
+                        "VOICE"
+                      ]
+                    }
+                  },
+                  "level": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2
+                  },
+                  "daysOfWeek": {
+                    "maxItems": 7,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 6
+                    }
+                  },
+                  "startHour": {
                     "anyOf": [
                       {
-                        "type": "string",
-                        "format": "date-time",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
                       },
                       {
                         "nullable": true
                       }
                     ]
                   },
+                  "endHour": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 24
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "roleLabel",
+                  "channels",
+                  "level"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "critical"
+        ]
+      }
+    },
+    "/api/v1/critical/on-call/{id}/active": {
+      "put": {
+        "operationId": "CriticalController_onCallActive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
                   "active": {
                     "type": "boolean"
-                  },
-                  "phone": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "maxLength": 32
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  },
-                  "password": {
-                    "type": "string",
-                    "maxLength": 256
-                  }
-                },
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/api/v1/rbac": {
-      "get": {
-        "operationId": "AdminController_rbac",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/api/v1/labs": {
-      "get": {
-        "operationId": "AdminController_labs",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin"
-        ]
-      },
-      "post": {
-        "operationId": "AdminController_createLab",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 2
-                  },
-                  "code": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9]{2,6}$"
-                  },
-                  "address": {
-                    "type": "string"
-                  },
-                  "licenceNo": {
-                    "type": "string"
                   }
                 },
                 "required": [
-                  "name",
-                  "code"
+                  "active"
                 ],
                 "additionalProperties": false
               }
@@ -1126,7 +829,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": ""
           }
         },
@@ -1136,13 +839,13 @@
           }
         ],
         "tags": [
-          "admin"
+          "critical"
         ]
       }
     },
-    "/api/v1/labs/{id}": {
-      "put": {
-        "operationId": "AdminController_updateLab",
+    "/api/v1/critical-alerts/{id}/manual-escalation": {
+      "post": {
+        "operationId": "CriticalController_manual",
         "parameters": [
           {
             "name": "id",
@@ -1160,390 +863,34 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "name": {
+                  "method": {
                     "type": "string",
-                    "minLength": 2
-                  },
-                  "address": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "licenceNo": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "appointmentCapacity": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 100
-                  },
-                  "appointmentSlotMinutes": {
-                    "type": "integer",
-                    "minimum": 10,
-                    "maximum": 240
-                  },
-                  "openingHour": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 23
-                  },
-                  "closingHour": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 24
-                  }
-                },
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/api/v1/labs/{id}/coverage": {
-      "put": {
-        "operationId": "AdminController_coverage",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "districtIds": {
-                    "minItems": 1,
-                    "maxItems": 200,
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 2,
-                      "maxLength": 80
-                    }
-                  },
-                  "maxTravelMinutes": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 600
-                      },
-                      {
-                        "nullable": true
-                      }
+                    "enum": [
+                      "PHONE_CALL",
+                      "IN_PERSON",
+                      "SMS_MANUAL",
+                      "OTHER"
                     ]
                   },
-                  "startDistrictId": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "minLength": 2,
-                        "maxLength": 80
-                      },
-                      {
-                        "nullable": true
-                      }
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "REACHED",
+                      "NOT_REACHED",
+                      "LEFT_MESSAGE"
                     ]
                   },
-                  "travelMatrix": {
-                    "anyOf": [
-                      {
-                        "type": "object",
-                        "additionalProperties": {
-                          "type": "object",
-                          "additionalProperties": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 600
-                          }
-                        }
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
+                  "contactId": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 300
                   }
                 },
                 "required": [
-                  "districtIds"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/api/v1/settings": {
-      "get": {
-        "operationId": "AdminController_settings",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin"
-        ]
-      },
-      "put": {
-        "operationId": "AdminController_updateSettings",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "integrationMode": {
-                    "type": "string",
-                    "enum": [
-                      "STANDALONE",
-                      "INTEGRATED"
-                    ]
-                  },
-                  "defaultLocale": {
-                    "type": "string",
-                    "enum": [
-                      "ar",
-                      "en"
-                    ]
-                  },
-                  "name": {
-                    "type": "string",
-                    "minLength": 2
-                  },
-                  "vatRatePercent": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "referringDoctorStatements": {
-                    "type": "boolean"
-                  },
-                  "qcValidityHours": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 168
-                  },
-                  "safetyContactName": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "minLength": 2,
-                        "maxLength": 120
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  },
-                  "safetyContactPhone": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "minLength": 6,
-                        "maxLength": 24
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  },
-                  "homeBufferBeforeMin": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 180
-                  },
-                  "homeBufferAfterMin": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 180
-                  },
-                  "homeDailyCap": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 50
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  },
-                  "defaultSignInMethod": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "enum": [
-                          "PASSWORD",
-                          "PASSPORT"
-                        ]
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  },
-                  "reportRevokeApproval": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "enum": [
-                          "REQUIRE_SECOND_SIGNATORY",
-                          "SINGLE_SIGNATORY"
-                        ]
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  }
-                },
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/api/v1/audit-logs": {
-      "get": {
-        "operationId": "AdminController_audit",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/api/v1/dev/inbox": {
-      "get": {
-        "operationId": "AdminController_inbox",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/api/v1/integration-clients": {
-      "get": {
-        "operationId": "AdminController_clients",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin"
-        ]
-      },
-      "post": {
-        "operationId": "AdminController_createClient",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "source": {
-                    "type": "string",
-                    "enum": [
-                      "KIOREX_BOOKING",
-                      "KIORLY_CLINIC",
-                      "KIORLY_NURSE"
-                    ]
-                  },
-                  "kiorexBaseUrl": {
-                    "type": "string",
-                    "format": "uri"
-                  }
-                },
-                "required": [
-                  "source"
+                  "method",
+                  "outcome"
                 ],
                 "additionalProperties": false
               }
@@ -1561,7 +908,224 @@
           }
         ],
         "tags": [
-          "admin"
+          "critical"
+        ]
+      },
+      "get": {
+        "operationId": "CriticalController_manualList",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "critical"
+        ]
+      }
+    },
+    "/api/v1/critical-alerts/{id}/escalate-now": {
+      "post": {
+        "operationId": "CriticalController_escalateNow",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "critical"
+        ]
+      }
+    },
+    "/api/v1/critical/delivery-issues": {
+      "get": {
+        "operationId": "CriticalController_issues",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "critical"
+        ]
+      }
+    },
+    "/api/v1/critical/outages": {
+      "get": {
+        "operationId": "CriticalController_outages",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "critical"
+        ]
+      },
+      "post": {
+        "operationId": "CriticalController_declare",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "MESSAGING_PROVIDER",
+                      "INTERNET",
+                      "SYSTEM",
+                      "OTHER"
+                    ]
+                  },
+                  "procedure": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "procedure"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "critical"
+        ]
+      }
+    },
+    "/api/v1/critical/outages/current": {
+      "get": {
+        "operationId": "CriticalController_outage",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "critical"
+        ]
+      }
+    },
+    "/api/v1/critical/outages/{id}/close": {
+      "post": {
+        "operationId": "CriticalController_closeOutage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "summary": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "summary"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "critical"
         ]
       }
     },
@@ -3381,6 +2945,1237 @@
         ],
         "tags": [
           "catalogue-reference"
+        ]
+      }
+    },
+    "/api/v1/subscription": {
+      "get": {
+        "operationId": "SubscriptionController_state",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscription"
+        ]
+      }
+    },
+    "/api/v1/subscription/plans": {
+      "get": {
+        "operationId": "SubscriptionController_plans",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscription"
+        ]
+      }
+    },
+    "/api/v1/subscription/downgrade-impact": {
+      "get": {
+        "operationId": "SubscriptionController_impact",
+        "parameters": [
+          {
+            "name": "edition",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscription"
+        ]
+      }
+    },
+    "/api/v1/subscription/invoices": {
+      "get": {
+        "operationId": "SubscriptionController_invoices",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscription"
+        ]
+      }
+    },
+    "/api/v1/subscription/notices": {
+      "get": {
+        "operationId": "SubscriptionController_notices",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscription"
+        ]
+      }
+    },
+    "/api/v1/subscription/auto-renew": {
+      "post": {
+        "operationId": "SubscriptionController_autoRenew",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoRenewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscription"
+        ]
+      }
+    },
+    "/api/v1/subscription/reactivate": {
+      "post": {
+        "operationId": "SubscriptionController_reactivate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactivateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscription"
+        ]
+      }
+    },
+    "/api/v1/subscription/payment-method": {
+      "put": {
+        "operationId": "SubscriptionController_paymentMethod",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentMethodDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscription"
+        ]
+      }
+    },
+    "/api/v1/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Liveness probe",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/health/providers": {
+      "get": {
+        "operationId": "HealthController_providers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Active mode (mock|real), vendor and readiness of every external provider (no secrets)",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/health/ready": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Readiness probe (database connectivity)",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/auth/dev/orgs": {
+      "get": {
+        "operationId": "AdminController_devOrgs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/auth/dev-login": {
+      "post": {
+        "operationId": "AdminController_devLogin",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "orgSlug": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  }
+                },
+                "required": [
+                  "orgSlug",
+                  "email"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/onboarding/tenants": {
+      "post": {
+        "operationId": "AdminController_onboard",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "slug": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]{3,40}$"
+                  },
+                  "labName": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "labCode": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9]{2,6}$"
+                  },
+                  "ownerName": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "ownerEmail": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "ownerPassword": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "ownerPhone": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
+                  "edition": {
+                    "type": "string",
+                    "enum": [
+                      "LITE",
+                      "PRO",
+                      "CHAIN"
+                    ]
+                  },
+                  "marketCode": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]{2}$"
+                  },
+                  "loadStarterCatalogue": {
+                    "type": "boolean"
+                  },
+                  "signatoryLicenceNo": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "slug",
+                  "labName",
+                  "labCode",
+                  "ownerName",
+                  "ownerEmail"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "AdminController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/onboarding/starter-catalogue": {
+      "post": {
+        "operationId": "AdminController_starter",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/staff": {
+      "get": {
+        "operationId": "AdminController_staff",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_createStaff",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "OWNER",
+                      "LAB_DIRECTOR",
+                      "AUTHORIZED_SIGNATORY",
+                      "TECHNOLOGIST",
+                      "PHLEBOTOMIST",
+                      "RECEPTION",
+                      "BRANCH_MANAGER",
+                      "SUPERVISOR",
+                      "FINANCE"
+                    ]
+                  },
+                  "labIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "signatoryLicenceNo": {
+                    "type": "string"
+                  },
+                  "signatoryLicenceExpiresAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "subject": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "email",
+                  "displayName",
+                  "role"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/staff/lookup": {
+      "get": {
+        "operationId": "AdminController_lookup",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/staff/{id}": {
+      "put": {
+        "operationId": "AdminController_updateStaff",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "OWNER",
+                      "LAB_DIRECTOR",
+                      "AUTHORIZED_SIGNATORY",
+                      "TECHNOLOGIST",
+                      "PHLEBOTOMIST",
+                      "RECEPTION",
+                      "BRANCH_MANAGER",
+                      "SUPERVISOR",
+                      "FINANCE"
+                    ]
+                  },
+                  "labIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "signatoryLicenceNo": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "signatoryLicenceExpiresAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "phone": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/rbac": {
+      "get": {
+        "operationId": "AdminController_rbac",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/labs": {
+      "get": {
+        "operationId": "AdminController_labs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_createLab",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9]{2,6}$"
+                  },
+                  "address": {
+                    "type": "string"
+                  },
+                  "licenceNo": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "code"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/labs/{id}": {
+      "put": {
+        "operationId": "AdminController_updateLab",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "address": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "licenceNo": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "appointmentCapacity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "appointmentSlotMinutes": {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 240
+                  },
+                  "openingHour": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "closingHour": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/labs/{id}/coverage": {
+      "put": {
+        "operationId": "AdminController_coverage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "districtIds": {
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 80
+                    }
+                  },
+                  "maxTravelMinutes": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 600
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "startDistrictId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 80
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "travelMatrix": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 600
+                          }
+                        }
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "districtIds"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "operationId": "AdminController_settings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "operationId": "AdminController_updateSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "integrationMode": {
+                    "type": "string",
+                    "enum": [
+                      "STANDALONE",
+                      "INTEGRATED"
+                    ]
+                  },
+                  "defaultLocale": {
+                    "type": "string",
+                    "enum": [
+                      "ar",
+                      "en"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "vatRatePercent": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "referringDoctorStatements": {
+                    "type": "boolean"
+                  },
+                  "qcValidityHours": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 168
+                  },
+                  "safetyContactName": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 120
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "safetyContactPhone": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 6,
+                        "maxLength": 24
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "homeBufferBeforeMin": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 180
+                  },
+                  "homeBufferAfterMin": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 180
+                  },
+                  "homeDailyCap": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 50
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "defaultSignInMethod": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "PASSWORD",
+                          "PASSPORT"
+                        ]
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "reportRevokeApproval": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "REQUIRE_SECOND_SIGNATORY",
+                          "SINGLE_SIGNATORY"
+                        ]
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/audit-logs": {
+      "get": {
+        "operationId": "AdminController_audit",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/dev/inbox": {
+      "get": {
+        "operationId": "AdminController_inbox",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/integration-clients": {
+      "get": {
+        "operationId": "AdminController_clients",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_createClient",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "KIOREX_BOOKING",
+                      "KIORLY_CLINIC",
+                      "KIORLY_NURSE"
+                    ]
+                  },
+                  "kiorexBaseUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "source"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/integration-clients/{id}/callback": {
+      "put": {
+        "operationId": "AdminController_clientCallback",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "callbackUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500,
+                        "format": "uri"
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "callbackKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "callbackSecret": {
+                    "type": "string",
+                    "minLength": 16,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "callbackUrl"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
         ]
       }
     },
@@ -7290,613 +8085,6 @@
         ]
       }
     },
-    "/api/v1/critical-alerts": {
-      "get": {
-        "operationId": "CriticalController_list",
-        "parameters": [
-          {
-            "name": "status",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "critical"
-        ]
-      }
-    },
-    "/api/v1/critical-alerts/{id}/ack": {
-      "post": {
-        "operationId": "CriticalController_ack",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "note": {
-                    "type": "string",
-                    "maxLength": 500
-                  }
-                },
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "critical"
-        ]
-      }
-    },
-    "/api/v1/critical-rules": {
-      "get": {
-        "operationId": "CriticalController_rules",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "critical"
-        ]
-      }
-    },
-    "/api/v1/analytes/{id}/critical-rule": {
-      "put": {
-        "operationId": "CriticalController_setRule",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "criticalLow": {
-                    "type": "number",
-                    "nullable": true
-                  },
-                  "criticalHigh": {
-                    "type": "number",
-                    "nullable": true
-                  },
-                  "ackWithinMinutes": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 1440
-                  }
-                },
-                "required": [
-                  "ackWithinMinutes"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "critical"
-        ]
-      }
-    },
-    "/api/v1/critical/on-call": {
-      "get": {
-        "operationId": "CriticalController_onCallList",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "critical"
-        ]
-      },
-      "post": {
-        "operationId": "CriticalController_onCallCreate",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 2,
-                    "maxLength": 120
-                  },
-                  "roleLabel": {
-                    "type": "string",
-                    "minLength": 2,
-                    "maxLength": 80
-                  },
-                  "phone": {
-                    "type": "string",
-                    "minLength": 6,
-                    "maxLength": 24
-                  },
-                  "staffId": {
-                    "type": "string"
-                  },
-                  "channels": {
-                    "minItems": 1,
-                    "maxItems": 4,
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": [
-                        "SMS",
-                        "WHATSAPP",
-                        "PUSH",
-                        "VOICE"
-                      ]
-                    }
-                  },
-                  "level": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 2
-                  },
-                  "daysOfWeek": {
-                    "maxItems": 7,
-                    "type": "array",
-                    "items": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 6
-                    }
-                  },
-                  "startHour": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 23
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  },
-                  "endHour": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 24
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  }
-                },
-                "required": [
-                  "name",
-                  "roleLabel",
-                  "channels",
-                  "level"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "critical"
-        ]
-      }
-    },
-    "/api/v1/critical/on-call/{id}/active": {
-      "put": {
-        "operationId": "CriticalController_onCallActive",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "active": {
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "active"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "critical"
-        ]
-      }
-    },
-    "/api/v1/critical-alerts/{id}/manual-escalation": {
-      "post": {
-        "operationId": "CriticalController_manual",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "method": {
-                    "type": "string",
-                    "enum": [
-                      "PHONE_CALL",
-                      "IN_PERSON",
-                      "SMS_MANUAL",
-                      "OTHER"
-                    ]
-                  },
-                  "outcome": {
-                    "type": "string",
-                    "enum": [
-                      "REACHED",
-                      "NOT_REACHED",
-                      "LEFT_MESSAGE"
-                    ]
-                  },
-                  "contactId": {
-                    "type": "string"
-                  },
-                  "note": {
-                    "type": "string",
-                    "maxLength": 300
-                  }
-                },
-                "required": [
-                  "method",
-                  "outcome"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "critical"
-        ]
-      },
-      "get": {
-        "operationId": "CriticalController_manualList",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "critical"
-        ]
-      }
-    },
-    "/api/v1/critical-alerts/{id}/escalate-now": {
-      "post": {
-        "operationId": "CriticalController_escalateNow",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "critical"
-        ]
-      }
-    },
-    "/api/v1/critical/delivery-issues": {
-      "get": {
-        "operationId": "CriticalController_issues",
-        "parameters": [
-          {
-            "name": "status",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "critical"
-        ]
-      }
-    },
-    "/api/v1/critical/outages": {
-      "get": {
-        "operationId": "CriticalController_outages",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "critical"
-        ]
-      },
-      "post": {
-        "operationId": "CriticalController_declare",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "MESSAGING_PROVIDER",
-                      "INTERNET",
-                      "SYSTEM",
-                      "OTHER"
-                    ]
-                  },
-                  "procedure": {
-                    "type": "string",
-                    "minLength": 10,
-                    "maxLength": 1000
-                  }
-                },
-                "required": [
-                  "kind",
-                  "procedure"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "critical"
-        ]
-      }
-    },
-    "/api/v1/critical/outages/current": {
-      "get": {
-        "operationId": "CriticalController_outage",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "critical"
-        ]
-      }
-    },
-    "/api/v1/critical/outages/{id}/close": {
-      "post": {
-        "operationId": "CriticalController_closeOutage",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "summary": {
-                    "type": "string",
-                    "minLength": 5,
-                    "maxLength": 1000
-                  }
-                },
-                "required": [
-                  "summary"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "critical"
-        ]
-      }
-    },
     "/api/v1/inventory/summary": {
       "get": {
         "operationId": "InventoryController_summary",
@@ -9714,6 +9902,230 @@
         ]
       }
     },
+    "/api/v1/inventory/purchase-orders/{id}/supplier-link": {
+      "get": {
+        "operationId": "SupplierLinkController_status",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "inventory"
+        ]
+      },
+      "post": {
+        "operationId": "SupplierLinkController_issue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "via": {
+                    "type": "string",
+                    "enum": [
+                      "WHATSAPP",
+                      "EMAIL"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/inventory/purchase-orders/{id}/supplier-link/revoke": {
+      "post": {
+        "operationId": "SupplierLinkController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/inventory/purchase-orders/supplier-responses/{responseId}/decision": {
+      "post": {
+        "operationId": "SupplierLinkController_decide",
+        "parameters": [
+          {
+            "name": "responseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "APPROVE",
+                      "REJECT"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "decision"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/public/supplier-orders/{token}": {
+      "get": {
+        "operationId": "SupplierLinkPublicController_view",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/v1/public/supplier-orders/{token}/responses": {
+      "post": {
+        "operationId": "SupplierLinkPublicController_respond",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "public"
+        ]
+      }
+    },
     "/api/v1/analyzers/ingest": {
       "post": {
         "operationId": "AnalyzersController_post",
@@ -9805,13 +10217,16 @@
                     "type": "string",
                     "enum": [
                       "ASTM_E1394",
-                      "HL7_V2"
+                      "HL7_V2",
+                      "FILE_CSV",
+                      "FILE_XML",
+                      "POCT1A"
                     ]
                   },
                   "payload": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 200000
+                    "maxLength": 2000000
                   },
                   "idempotencyKey": {
                     "type": "string",
@@ -9945,6 +10360,266 @@
           }
         },
         "summary": "Pending orders for an instrument (Lab Gateway)",
+        "tags": [
+          "analyzers"
+        ]
+      }
+    },
+    "/api/v1/analyzers/gateway/devices": {
+      "get": {
+        "operationId": "AnalyzersController_gatewayDevices",
+        "parameters": [
+          {
+            "name": "x-gateway-id",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-gateway-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Registered analyzers of the gateway's site (Lab Device Gateway)",
+        "tags": [
+          "analyzers"
+        ]
+      }
+    },
+    "/api/v1/analyzers/instruments/{id}/mappings": {
+      "get": {
+        "operationId": "AnalyzersController_listMappings",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "analyzers"
+        ]
+      },
+      "put": {
+        "operationId": "AnalyzersController_upsertMapping",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "deviceCode": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "analyteId": {
+                    "type": "string"
+                  },
+                  "expectedUnit": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "measuringLow": {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  "measuringHigh": {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  "active": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "deviceCode",
+                  "analyteId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "analyzers"
+        ]
+      }
+    },
+    "/api/v1/analyzers/instruments/{id}/connection": {
+      "put": {
+        "operationId": "AnalyzersController_setConnection",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "connection": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "transport": {
+                            "type": "string",
+                            "enum": [
+                              "TCP_LISTEN",
+                              "TCP_CONNECT",
+                              "SERIAL",
+                              "FOLDER"
+                            ]
+                          },
+                          "host": {
+                            "type": "string",
+                            "maxLength": 253
+                          },
+                          "port": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 65535
+                          },
+                          "serialPath": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "baudRate": {
+                            "type": "integer",
+                            "minimum": 300,
+                            "maximum": 921600
+                          },
+                          "folder": {
+                            "type": "string",
+                            "maxLength": 400
+                          },
+                          "framing": {
+                            "type": "string",
+                            "enum": [
+                              "lowlevel",
+                              "raw"
+                            ]
+                          },
+                          "hostQuery": {
+                            "type": "string",
+                            "enum": [
+                              "NONE",
+                              "QUERY",
+                              "PUSH_OML"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "transport"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "credentialRef": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 220
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "protocol": {
+                    "type": "string",
+                    "enum": [
+                      "ASTM_E1394",
+                      "HL7_V2",
+                      "FILE_CSV",
+                      "FILE_XML",
+                      "POCT1A"
+                    ]
+                  }
+                },
+                "required": [
+                  "connection"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "analyzers"
         ]
@@ -10240,7 +10915,10 @@
                     "type": "string",
                     "enum": [
                       "ASTM_E1394",
-                      "HL7_V2"
+                      "HL7_V2",
+                      "FILE_CSV",
+                      "FILE_XML",
+                      "POCT1A"
                     ]
                   },
                   "notes": {
@@ -10459,6 +11137,9 @@
                 "type": "object",
                 "properties": {
                   "specimenId": {
+                    "type": "string"
+                  },
+                  "analyteId": {
                     "type": "string"
                   }
                 },
@@ -14628,6 +15309,20 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "provider-webhooks"
+        ]
+      }
+    },
+    "/api/v1/integration/v1/kiorly-pay/events": {
+      "post": {
+        "operationId": "KiorlyPayEventsController_receive",
+        "parameters": [],
         "responses": {
           "200": {
             "description": ""
@@ -19707,6 +20402,20 @@
     "/api/v1/integration/v1/critical-acknowledgements": {
       "post": {
         "operationId": "CriticalAcknowledgementIntakeController_intake",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "integration"
+        ]
+      }
+    },
+    "/api/v1/integration/v1/result-delivery-events": {
+      "post": {
+        "operationId": "ResultDeliveryIntakeController_intake",
         "parameters": [],
         "responses": {
           "200": {

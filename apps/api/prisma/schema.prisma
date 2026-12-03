@@ -2959,6 +2959,8 @@ model PayLink {
   /// Provider refund id while a refund is in flight.
   refundRef      String?
   refundAmount   Decimal?      @db.Decimal(14, 2)
+  /// Kiorly Pay WS5: MOCK | KIORLY_PAY (null = before WS5). Refunds follow the route the link was paid on, so history stays serviceable when the flag or mode changes.
+  route          String?
   expiresAt      DateTime?
   createdBy      String
   createdAt      DateTime      @default(now())

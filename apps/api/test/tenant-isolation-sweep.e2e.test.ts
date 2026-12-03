@@ -46,7 +46,9 @@ const PUBLIC_PINNED = new Set<string>([
   "GET /api/v1/public/track/:ref", "GET /api/v1/public/verify/:reportId", "GET /api/v1/public/verify/ref/:ref", "POST /api/v1/public/verify/ref/:ref/document",
   // machine endpoints that authenticate in the handler (gateway enrolment token, analyzer key, provider webhook signature, price feed)
   "POST /api/v1/analyzers/gateway/enrol", "POST /api/v1/analyzers/gateway/ingest", "POST /api/v1/analyzers/ingest",
-  "GET /api/v1/webhooks/providers/:kind", "POST /api/v1/webhooks/providers/:kind", "GET /api/v1/integration/v1/plans", "POST /api/v1/integration/v1/plans/prices",
+  "GET /api/v1/webhooks/providers/:kind", "POST /api/v1/webhooks/providers/:kind",
+  // Kiorly Pay product callbacks (WS5): signed with the Lab's callback secret, verified in the handler; the merchant reference must match the link's organisation
+  "POST /api/v1/integration/v1/kiorly-pay/events", "GET /api/v1/integration/v1/plans", "POST /api/v1/integration/v1/plans/prices",
 ]);
 
 function listRoutes(t: TestApp): RouteDef[] {

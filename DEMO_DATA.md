@@ -120,7 +120,7 @@ Add these to the secrets manager / task definition of the Lab API. Nothing else 
 | SMS | `SMS_MODE=real` | `SMS_API_URL`, `SMS_API_KEY`, `SMS_WEBHOOK_SECRET`, `SMS_SENDER_ID` | Register the sender id; point delivery receipts at `https://<lab-api>/api/v1/webhooks/providers/sms` |
 | Email | `EMAIL_MODE=real` | `EMAIL_API_URL`, `EMAIL_API_KEY`, `EMAIL_WEBHOOK_SECRET`, `EMAIL_FROM` | Verify the sending domain (SPF/DKIM); webhook `.../webhooks/providers/email` |
 | WhatsApp | `WHATSAPP_MODE=real` | `WHATSAPP_API_URL`, `WHATSAPP_API_KEY`, `WHATSAPP_WEBHOOK_SECRET`, `WHATSAPP_SENDER_ID` | Meta-approved EN + AR templates named exactly like the template ids (`TODO_NEEDS_HUMAN_*`, NH-LB-018); webhook `.../webhooks/providers/whatsapp` |
-| Payment | `PAYMENT_MODE=real` | `PAYMENT_API_URL`, `PAYMENT_API_KEY`, `PAYMENT_WEBHOOK_SECRET` | Merchant account; webhook `.../webhooks/providers/payment`; reconcile `PayLink` vs settlement report |
+| Payment | `PAYMENT_MODE=real` (Kiorly Pay, flag `lab.kiorly_pay`) | `KIORLY_PAY_API_URL`, `KIORLY_PAY_PRODUCT_KEY`, `KIORLY_PAY_PRODUCT_SECRET`, `KIORLY_PAY_CALLBACK_SECRET` | Merchant at Kiorly Pay (control plane); callback `.../integration/v1/kiorly-pay/events`; reconciliation is Kiorly Pay's |
 | Push (Kiorly) | `PUSH_MODE=real` | `PUSH_API_URL` (Expo: `https://exp.host/--/api/v2/push/send`), optional `PUSH_API_KEY` | Expo project / credentials in the mobile build |
 | Storage | `STORAGE_MODE=real` | `STORAGE_API_URL`, `STORAGE_API_KEY` | Private bucket behind an S3-compatible gateway, retention + KMS |
 

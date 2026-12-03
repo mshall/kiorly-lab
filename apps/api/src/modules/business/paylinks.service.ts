@@ -15,7 +15,8 @@ type SendVia = { channel: "SMS" | "EMAIL" | "WHATSAPP"; to?: string };
 const SYSTEM = "system:paylink";
 
 /**
- * Pay-by-link for invoices: PspAdapter.createPayLink -> optional SMS/email/WhatsApp with the link -> the PSP's signed webhook drives the status
+ * Pay-by-link for invoices: PspAdapter.createPayLink (mock, or Kiorly Pay behind lab.kiorly_pay) -> optional SMS/email/WhatsApp with the link -> a signed
+ * callback drives the status (mock: the provider webhook simulator; Kiorly Pay: kiorly-pay-events.service.ts)
  * (payment.succeeded books ONE Payment + ledger entry; payment.failed / payment.expired close the link; refund.* finish a refund).
  * Works identically in mock mode (the dev simulator posts the same signed webhooks).
  */
@@ -46,11 +47,13 @@ export class PayLinksService {
     const key = idemKey ?? `paylink:${invoiceId}:${randomUUID()}`;
     const existing = await this.prisma.payLink.findUnique({ where: { orgId_idempotencyKey: { orgId: u.orgId, idempotencyKey: key } } });
     if (existing) return { link: this.view(existing), replayed: true };
+    const route = await this.psp.assertNewPaymentsAllowed(u.orgId); // Kiorly Pay WS5: real mode needs lab.kiorly_pay for this organisation (before any row is written)
     const expiresAt = new Date(Date.now() + (b.expiresInHours ?? 72) * 3_600_000);
-    const link = await this.prisma.payLink.create({ data: { orgId: u.orgId, invoiceId, amount, currency: inv.currency, idempotencyKey: key, expiresAt, createdBy: u.staffId } });
+    const link = await this.prisma.payLink.create({ data: { orgId: u.orgId, invoiceId, amount, currency: inv.currency, idempotencyKey: key, expiresAt, createdBy: u.staffId, route } });
     const patient = inv.order?.patient;
     try {
-      const r = await this.psp.createPayLink({ amount: amount.toFixed(2), currency: inv.currency, reference: link.id, description: `Invoice ${inv.number}`, idempotencyKey: key, expiresAt: expiresAt.toISOString(), customer: { name: patient?.fullName, email: patient?.email ?? undefined, phone: patient?.phone ?? undefined } });
+      // no patient name, phone, e-mail or test leaves the Lab with the payment: the link id is the only reference (Kiorly Pay WS5)
+      const r = await this.psp.createPayLink({ orgId: u.orgId, amount: amount.toFixed(2), currency: inv.currency, reference: link.id, description: `Invoice ${inv.number}`, idempotencyKey: key, expiresAt: expiresAt.toISOString() }, route);
       const upd = await this.prisma.payLink.update({ where: { id: link.id }, data: { providerRef: r.providerRef, payUrl: r.payUrl } });
       await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "paylink.create", entityType: "Invoice", entityId: invoiceId, meta: { linkId: link.id, amount } });
       let notification: { id: string; status: string } | undefined;
@@ -153,7 +156,7 @@ export class PayLinksService {
     if (!(amount > 0) || amount > left) throw new UnprocessableEntityException({ code: "REFUND_EXCEEDS_PAYMENT", refundable: left });
     let r;
     try {
-      r = await this.psp.refund({ providerRef: link.providerRef, amount: amount.toFixed(2), currency: link.currency, reason: b.reason, idempotencyKey: `refund:${link.id}:${round2(D(link.refundedAmount) + amount)}` });
+      r = await this.psp.refund({ orgId: link.orgId, providerRef: link.providerRef, amount: amount.toFixed(2), currency: link.currency, reason: b.reason, idempotencyKey: `refund:${link.id}:${round2(D(link.refundedAmount) + amount)}` }, link.route);
     } catch (e) {
       if (e instanceof ProviderError) throw new BadGatewayException({ code: "PSP_UNAVAILABLE", providerCode: e.code, message: e.message });
       throw e;

@@ -16,7 +16,7 @@ async function withEnv<T>(env: Record<string, string>, fn: () => Promise<T>): Pr
   try { return await fn(); } finally { for (const k of Object.keys(env)) { if (old[k] === undefined) delete process.env[k]; else process.env[k] = old[k]; } }
 }
 
-describe("provider go-live wiring: messaging + pay-by-link (mock end to end, real against a local fake provider)", () => {
+describe("provider go-live wiring: messaging + pay-by-link (mock end to end; real messaging against a local fake provider)", () => {
   let t: TestApp;
   let lab: Lab;
   before(async () => { t = await bootApp(); lab = await makeLab(t, { vat: 14 }); });
@@ -178,50 +178,5 @@ describe("provider go-live wiring: messaging + pay-by-link (mock end to end, rea
     } finally { await fake.close(); }
   });
 
-  it("REAL mode PSP: pay link from the fake PSP, payment.succeeded books it, a pending refund completes on refund.succeeded", async () => {
-    const fake = await startFakeProvider(undefined, `fake${RUN}`);
-    try {
-      await withEnv({ PAYMENT_MODE: "real", PAYMENT_API_URL: fake.url, PAYMENT_API_KEY: "k_pay", PAYMENT_WEBHOOK_SECRET: "whsec_pay" }, async () => {
-        const inv = await invoice();
-        const a = await call(t, "POST", `/invoices/${inv.id}/pay-link`, { token: lab.tokens.RECEPTION, body: { amount: 70 } });
-        assert.equal(a.status, 201, JSON.stringify(a.body));
-        assert.match(a.body.link.payUrl, /^https:\/\/pay\.fake\.test\//);
-        const plReq = fake.requests.find((q) => q.path === "/pay-links")!;
-        assert.equal(plReq.headers.authorization, "Bearer k_pay");
-        assert.equal(plReq.body.amount, "70.00");
-        assert.equal(plReq.body.reference, a.body.link.id);
-        const sim = await call(t, "POST", "/dev/providers/simulate/webhook", { token: lab.tokens.OWNER, body: { kind: "payment", type: "payment.succeeded", providerRef: a.body.link.providerRef } });
-        assert.equal(sim.status, 409, "no simulating in real mode");
-        assert.equal((await hook(t, "payment", evt("e_ok", "payment.succeeded", a.body.link.providerRef, { amount: "70.00" }), MOCK_WEBHOOK_SECRET)).status, 401);
-        assert.equal((await hook(t, "payment", evt("e_ok", "payment.succeeded", a.body.link.providerRef, { amount: "70.00" }), "whsec_pay")).status, 200);
-        assert.equal((await call(t, "GET", `/invoices/${inv.id}`, { token: lab.tokens.RECEPTION })).body.paidTotal, 70);
-        const rf = await call(t, "POST", `/pay-links/${a.body.link.id}/refund`, { token: lab.tokens.RECEPTION, body: { amount: 20, reason: "partial" } });
-        assert.equal(rf.status, 201, JSON.stringify(rf.body));
-        assert.equal(rf.body.pending, true);
-        assert.equal(rf.body.link.status, "REFUND_PENDING");
-        assert.equal((await call(t, "GET", `/invoices/${inv.id}`, { token: lab.tokens.RECEPTION })).body.paidTotal, 70, "not booked until the PSP confirms");
-        const rfRef = rf.body.link.refundRef as string;
-        assert.equal((await hook(t, "payment", evt("e_rf", "refund.succeeded", rfRef), "whsec_pay")).status, 200);
-        assert.equal((await call(t, "GET", `/invoices/${inv.id}`, { token: lab.tokens.RECEPTION })).body.paidTotal, 50);
-        const l = (await call(t, "GET", `/invoices/${inv.id}/pay-links`, { token: lab.tokens.RECEPTION })).body[0];
-        assert.deepEqual([l.status, l.refundedAmount], ["PAID", 20]);
-        // a refund the PSP rejects returns the link to PAID with a reason and books nothing
-        const rf2 = await call(t, "POST", `/pay-links/${a.body.link.id}/refund`, { token: lab.tokens.RECEPTION, body: { amount: 10 } });
-        await hook(t, "payment", evt("e_rf2", "refund.failed", rf2.body.link.refundRef, { error: "insufficient settlement balance" }), "whsec_pay");
-        const l2 = (await call(t, "GET", `/invoices/${inv.id}/pay-links`, { token: lab.tokens.RECEPTION })).body[0];
-        assert.equal(l2.status, "PAID");
-        assert.match(l2.failureReason, /REFUND_FAILED/);
-        assert.equal((await call(t, "GET", `/invoices/${inv.id}`, { token: lab.tokens.RECEPTION })).body.paidTotal, 50);
-        // PSP outage -> 502 with a mapped code and the link marked FAILED
-        const down = await startFakeProvider(() => ({ status: 500, body: {} }));
-        try {
-          await withEnv({ PAYMENT_API_URL: down.url, PAYMENT_MAX_RETRIES: "0" }, async () => {
-            const bad = await call(t, "POST", `/invoices/${inv.id}/pay-link`, { token: lab.tokens.RECEPTION, body: { amount: 10 } });
-            assert.equal(bad.status, 502);
-            assert.equal(bad.body.providerCode, "PROVIDER_5XX");
-          });
-        } finally { await down.close(); }
-      });
-    } finally { await fake.close(); }
-  });
+  // REAL mode payments are no longer a direct provider call: they go through Kiorly Pay (Kiorly Pay WS5), covered in kiorly-pay.e2e.test.ts.
 });
