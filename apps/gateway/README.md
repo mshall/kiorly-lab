@@ -37,6 +37,13 @@ Every request carries `x-gateway-id`, `x-gateway-key` and the signature headers 
 
 Host query (ADR-106): an ASTM `Q` record, or an HL7 `QBP^Q11` or `QRY^Q02`, is answered from the encrypted local worklist. A query is never queued or uploaded. `src/cloud/order-push.ts` pushes `OML^O21` to an analyzer that accepts orders. POCT1-A (`poct1a-tcp` listener) is optional and fixture-tested only. Results always arrive in the Lab as preliminary, and a technologist validates them. Vendor checklist: `_docs/lab/LAB_DEVICE_ONBOARDING.md`.
 
+## Running it in an end-to-end harness (no device, no credential)
+There is no service to start. `apps/api/test/fixtures/device-gateway-runner.mjs` runs the real agent in-process (Node 23.6+ type stripping), together with the simulated analyzers (ASTM with host query, HL7 over MLLP, a CSV drop) and a local proxy that plays the lab's internet line. Everything binds to 127.0.0.1 ephemeral ports. Call it as `node device-gateway-runner.mjs '<json>'` with `cwd` = `apps/gateway`. It prints one `RESULT {...}` line.
+- `apiOrigin`: the Lab API **origin only** (`http://host:port`); the runner adds `/api/v1`. No path-rewriting proxy in front: signatures cover the path the agent sends (`/api/v1/analyzers/...`) and the raw body.
+- `code`: a one-time enrolment code from `POST /analyzers/gateways/:id/enrolment-codes` (instruments.manage). Also `astmId`, `hl7Id` and `csvId` (instruments of the gateway's site), and barcodes `a`..`e` (`a` is a processing specimen; the others may be unknown and are then held as unmatched).
+- The Lab must have migration `20270502090000_lab_device_gateway` applied, and see `lab.analyzer_interfaces` ON and `lab.device_gateway` ON **with its gate satisfied** in the flag snapshot it reads (launch-locked; poll `FLAGS_POLL_ENABLED=true` with `KIOREX_FLAGS_URL` and the product key, or the flag.changed webhook). Otherwise every gateway route answers 403 FEATURE_DISABLED and enrolment fails.
+- The plan must include `analyzer_interfaces` (PRO).
+
 ## Commands
 ```
 kiorly-lab-gateway run [--config path]
