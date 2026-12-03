@@ -42,7 +42,8 @@ function callback(t: TestApp, type: "PaymentIntentStatusChanged" | "PaymentRefun
   const eventId = o.eventId ?? `kpe_${RUN}_${++seq}`;
   const raw = JSON.stringify({ eventId, type, aggregateType: type === "PaymentIntentStatusChanged" ? "PaymentIntent" : "PaymentRefund", aggregateId: String(data.refundId ?? data.intentId), occurredAt: new Date().toISOString(), data: { sequence: ++seq, occurredAt: new Date().toISOString(), ...data } });
   const s = signWebhook({ secret: o.secret ?? SECRET, body: raw, eventType: type, ...(o.ts ? { timestamp: o.ts } : {}) });
-  return call(t, "POST", "/integration/v1/kiorly-pay/events", { rawBody: raw, headers: s.headers }).then((r) => ({ ...r, eventId, raw }));
+  // like the platform's delivery: the signer's Content-Type plus a lower-case content-type (they merge into "application/json, application/json")
+  return call(t, "POST", "/integration/v1/kiorly-pay/events", { rawBody: raw, headers: { ...s.headers, "content-type": "application/json" } }).then((r) => ({ ...r, eventId, raw }));
 }
 const intentEvt = (orgId: string, subject: { type: string; id: string }, intentId: string, status: string, amountMinor: number, extra: Record<string, unknown> = {}) =>
   ({ intentId, status, captureMode: "AUTO", capturedMinor: status === "SUCCEEDED" ? amountMinor : 0, refundedMinor: 0, merchantRef: { product: "LAB", orgId }, subject, amountMinor, currency: "EGP", ...extra });
@@ -191,10 +192,10 @@ describe("Kiorly Pay WS5: Lab payments through the product API (flag lab.kiorly_
     const books = async () => [await t.prisma.payment.count({ where: { orgId: l.orgId } }), await t.prisma.ledgerEntry.count({ where: { orgId: l.orgId } })];
     const before = await books();
     await Promise.all([svc.runDaily(undefined, { orgIds: [l.orgId] }), svc.runDaily(undefined, { orgIds: [l.orgId] }), svc.runDaily(undefined, { orgIds: [l.orgId] })]);
-    const mine = () => api.calls.filter((c) => c.path.startsWith("/saved-methods/") && c.body?.ownerRef === l.orgId); // the test DB holds other organisations' subscriptions too
+    const mine = () => api.calls.filter((c) => c.path.startsWith("/saved-methods/") && c.body?.customer?.orgRef === l.orgId); // the test DB holds other organisations' subscriptions too
     const charges = mine();
     assert.equal(charges.length, 1, "one charge under concurrent runs");
-    assert.deepEqual(charges[0]!.body, { orgId: SAAS, ownerRef: l.orgId, amount: { amountMinor: 10000, currency: "EGP" }, initiator: "MIT", subject: { type: "lab_subscription_invoice", id: charges[0]!.body.subject.id } });
+    assert.deepEqual(charges[0]!.body, { orgId: SAAS, customer: { orgRef: l.orgId }, amount: { amountMinor: 10000, currency: "EGP" }, initiator: "MIT", subject: { type: "lab_subscription_invoice", id: charges[0]!.body.subject.id } });
     assert.equal(charges[0]!.path, "/saved-methods/pmt_synthetic_1/charges");
     const inv = await t.prisma.subscriptionInvoice.findFirstOrThrow({ where: { orgId: l.orgId } });
     assert.equal(inv.status, "ISSUED", "pending: not paid on the create answer"); assert.match(inv.providerRef ?? "", /^pay_/);
@@ -237,6 +238,9 @@ describe("Kiorly Pay WS5: Lab payments through the product API (flag lab.kiorly_
     t.flags.setSnapshot(null);
     const off = await mk(); const n = api.calls.length; await svc.runDaily(undefined, { orgIds: [off.orgId] });
     assert.equal(api.calls.length, n, "flag OFF: no charge is sent");
-    assert.equal((await t.prisma.subscriptionInvoice.findFirstOrThrow({ where: { orgId: off.orgId } })).status, "ISSUED");
+    assert.equal(await t.prisma.subscriptionInvoice.count({ where: { orgId: off.orgId } }), 0, "nothing charged: the period's invoice is withdrawn, not left stuck");
+    assert.equal(await t.prisma.subscriptionEvent.count({ where: { orgId: off.orgId, type: "renewal_charge_error" } }), 1);
+    flagOn(); await svc.runDaily(undefined, { orgIds: [off.orgId] }); // the next pass retries once the flag is on
+    assert.equal(api.calls.length, n + 1); assert.equal((await t.prisma.subscriptionInvoice.findFirstOrThrow({ where: { orgId: off.orgId } })).status, "ISSUED");
   });
 });

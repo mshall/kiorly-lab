@@ -115,15 +115,16 @@ export class KiorlyPayPaymentProvider implements PaymentProvider {
 }
 
 /**
- * Model C: charge a saved method for a SaaS renewal (MIT, with the payer's recorded consent at Kiorly Pay). The 1.2.0 client has no call for the
+ * Model C: charge a saved method for a SaaS renewal (MIT, with the payer's recorded consent at Kiorly Pay). Body as served from kiorex-platform 518c0ed3:
+ * {orgId: the Kiorly SaaS merchant's tenant, customer: {orgRef: the lab's organisation}, amount, initiator, subject}. The 1.2.0 client has no call for the
  * served route POST saved-methods/{id}/charges yet, so this one request is signed here with the same signer and headers as the client
  * (temporary: replace with client.chargeSavedMethod when pay-contract adds it).
  */
-export async function chargeSavedMethod(cfg: KiorlyPayConfig, x: { tokenId: string; ownerRef: string; amountMinor: number; currency: string; subjectId: string; idempotencyKey: string }, fetchImpl?: ClientFetch): Promise<PaymentIntentView> {
+export async function chargeSavedMethod(cfg: KiorlyPayConfig, x: { tokenId: string; payerOrgRef: string; amountMinor: number; currency: string; subjectId: string; idempotencyKey: string }, fetchImpl?: ClientFetch): Promise<PaymentIntentView> {
   if (!cfg.apiUrl || !cfg.productKey || !cfg.productSecret) throw new ProviderError("NOT_CONFIGURED", "Kiorly Pay is not configured");
   if (!cfg.saasOrgId) throw new ProviderError("NOT_CONFIGURED", "KIORLY_PAY_SAAS_ORG_ID is not set (the Kiorly SaaS merchant for renewals)");
   const path = `${KIORLY_PAY_API_BASE_PATH}/saved-methods/${encodeURIComponent(x.tokenId)}/charges`;
-  const body = JSON.stringify({ orgId: cfg.saasOrgId, ownerRef: x.ownerRef, amount: { amountMinor: x.amountMinor, currency: x.currency }, initiator: "MIT", subject: { type: SUBJECT_SAAS_INVOICE, id: x.subjectId } });
+  const body = JSON.stringify({ orgId: cfg.saasOrgId, customer: { orgRef: x.payerOrgRef }, amount: { amountMinor: x.amountMinor, currency: x.currency }, initiator: "MIT", subject: { type: SUBJECT_SAAS_INVOICE, id: x.subjectId } });
   const signed = signControlPlaneRequest({ productKey: cfg.productKey, productSecret: cfg.productSecret, method: "POST", path, body });
   const f: ClientFetch = fetchImpl ?? ((u, i) => globalThis.fetch(u, i));
   const ac = new AbortController(); const t = setTimeout(() => ac.abort(), cfg.timeoutMs);

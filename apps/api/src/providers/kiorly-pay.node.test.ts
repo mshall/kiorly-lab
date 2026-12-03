@@ -76,7 +76,7 @@ describe("Kiorly Pay renewal charge (model C, SaaS)", () => {
     assert.deepEqual(await charge(t).charge(req), { providerRef: "pay_saas_1", status: "pending" });
     const c = t.calls[0]!;
     assert.equal(c.url, "https://api.kiorex.example/api/v1/kiorly-pay/v1/saved-methods/pmt_1/charges");
-    assert.deepEqual(c.body, { orgId: "kiorly-saas", ownerRef: "org_lab_1", amount: { amountMinor: 99000, currency: "EGP" }, initiator: "MIT", subject: { type: "lab_subscription_invoice", id: "subinv_1" } });
+    assert.deepEqual(c.body, { orgId: "kiorly-saas", customer: { orgRef: "org_lab_1" }, amount: { amountMinor: 99000, currency: "EGP" }, initiator: "MIT", subject: { type: "lab_subscription_invoice", id: "subinv_1" } });
     assert.equal(c.headers["Idempotency-Key"], "renew:org_lab_1:2026-12-01");
     assert.ok(Object.keys(c.headers).some((h) => /signature/i.test(h)));
   });

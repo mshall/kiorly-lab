@@ -36,7 +36,7 @@ export class KiorlyPayBillingCharge implements BillingChargePort {
   async charge(req: ChargeRequest): Promise<ChargeResult> {
     if (!(await this.enabled(req.orgId))) throw new Error("KIORLY_PAY_DISABLED: BILLING_MODE=real charges renewals through Kiorly Pay, and lab.kiorly_pay is off for this organisation");
     try {
-      const i = await chargeSavedMethod(this.cfg, { tokenId: req.tokenRef, ownerRef: req.orgId, amountMinor: toMinor(req.amount, req.currency), currency: req.currency, subjectId: req.invoiceId, idempotencyKey: req.idempotencyKey }, this.fetchImpl ?? KiorlyPayBillingCharge.fetchImpl);
+      const i = await chargeSavedMethod(this.cfg, { tokenId: req.tokenRef, payerOrgRef: req.orgId, amountMinor: toMinor(req.amount, req.currency), currency: req.currency, subjectId: req.invoiceId, idempotencyKey: req.idempotencyKey }, this.fetchImpl ?? KiorlyPayBillingCharge.fetchImpl);
       return { providerRef: i.id, status: i.status === "FAILED" || i.status === "CANCELED" ? "failed" : "pending" };
     } catch (e) {
       if (e instanceof PayApiError && e.status < 500 && REFUSED.has(e.body.code)) return { providerRef: "", status: "failed" };

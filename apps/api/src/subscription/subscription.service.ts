@@ -262,7 +262,16 @@ export class SubscriptionService {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return; // a concurrent run already owns this period's invoice
       throw e;
     }
-    const res = sub.paymentTokenRef ? await this.billing.charge({ orgId: sub.orgId, tokenRef: sub.paymentTokenRef, amount: inv.total.toFixed(2), currency: inv.currency, invoiceId: inv.id, idempotencyKey: `renew:${sub.orgId}:${periodKey}` }) : { status: "failed" as const, providerRef: "" };
+    let res: Awaited<ReturnType<BillingChargePort["charge"]>>;
+    try {
+      res = sub.paymentTokenRef ? await this.billing.charge({ orgId: sub.orgId, tokenRef: sub.paymentTokenRef, amount: inv.total.toFixed(2), currency: inv.currency, invoiceId: inv.id, idempotencyKey: `renew:${sub.orgId}:${periodKey}` }) : { status: "failed" as const, providerRef: "" };
+    } catch (e) {
+      // the port throws only when nothing was charged (not configured, flag off, our own request refused): withdraw this period's fresh invoice so the
+      // next pass tries again, instead of leaving an ISSUED invoice that every later pass skips (found in the Kiorly Pay WS5 joint run)
+      await this.prisma.subscriptionInvoice.deleteMany({ where: { id: inv.id, status: "ISSUED", attempts: 0 } });
+      await this.event(this.prisma, sub.orgId, "renewal_charge_error", null, { periodKey, error: (e instanceof Error ? e.message : String(e)).slice(0, 120) }, null);
+      throw e;
+    }
     if (res.status === "pending") { // Kiorly Pay: the signed callback decides (applyRenewalOutcome); the period does not roll yet
       await this.prisma.subscriptionInvoice.updateMany({ where: { id: inv.id, status: "ISSUED" }, data: { attempts: 1, ...(res.providerRef ? { providerRef: res.providerRef } : {}) } });
       await this.event(this.prisma, sub.orgId, "renewal_pending", null, { periodKey, attempt: 1 }, null);
