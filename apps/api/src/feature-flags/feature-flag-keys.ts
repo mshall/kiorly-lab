@@ -18,6 +18,8 @@ export const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
   // ADR-101 (contracts 1.28.0): launch-locked, so effectively OFF until Kiorex marks the gate satisfied. The Kiorex-owned ingress flag is listed because the Lab flag depends on it.
   { key: "kiorex.comms_ingress", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "The hub refuses product requests; the Lab keeps its existing senders" },
   { key: "lab.comms_via_hub", cls: "Launch-locked", dependsOn: ["kiorex.comms_ingress"], launchLocked: true, offBehaviour: "Lab sends through its existing messaging adapter (unchanged); critical-value escalation is local either way" },
+  // G-P1-07 (contracts 1.37.0): launch-locked until PDPL counsel and a consumer that acts on Lab merges.
+  { key: "lab.identity_events", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "The Lab registry merges patients as today and publishes nothing about it" },
 ];
 
 export const FLAG_KEYS = FLAG_DEFINITIONS.map((f) => f.key);

@@ -2,12 +2,17 @@ import { BadRequestException, ConflictException, Inject, Injectable, NotFoundExc
 import type { ConsentKind, Prisma, Sex } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
+import { OutboxService } from "../../outbox/outbox.service";
+import { FeatureFlagsService } from "../../feature-flags/feature-flags.service";
 import { D, nextSequence, pad } from "../../common/db";
 import { page } from "../../common/pagination";
 import { PrismaService } from "../../prisma/prisma.service";
 import { scoredDuplicateClusters } from "./duplicates-scored";
 import { renderCumulativePdf } from "./cumulative-pdf";
-import type { ReportTemplateView } from "../release/report-pdf";
+import type { ReportTemplateView } from "../release";
+
+/** G-P1-07: launch-locked flag (contracts 1.37.0). */
+export const IDENTITY_EVENTS_FLAG = "lab.identity_events";
 
 export interface PatientPatch {
   fullName?: string; dateOfBirth?: string | null; sex?: Sex; phone?: string | null; email?: string | null; address?: string | null; city?: string | null;
@@ -23,6 +28,8 @@ export class PatientRegistryService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(OutboxService) private readonly outbox: OutboxService,
+    @Inject(FeatureFlagsService) private readonly flags: FeatureFlagsService,
   ) {}
 
   private strip<T extends { nationalIdHash?: string | null }>(r: T): Omit<T, "nationalIdHash"> {
@@ -137,6 +144,14 @@ export class PatientRegistryService {
       await tx.patientRef.update({ where: { id: targetId }, data: fill });
       await tx.patientRef.update({ where: { id: sourceId }, data: { active: false, mergedIntoId: targetId, mergedAt: new Date(), externalId: null } });
       await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "patient.merge", entityType: "PatientRef", entityId: targetId, meta: { sourceId, ordersMoved: moved.count } }, tx);
+      // G-P1-07: with lab.identity_events on (launch-locked), the merge a person decided here is published in the same transaction. Opaque Lab ids only;
+      // the deterministic id collapses a replay. The outbox itself writes nothing for a STANDALONE laboratory.
+      if (this.flags.isEnabled(IDENTITY_EVENTS_FLAG, { orgId: u.orgId })) {
+        await this.outbox.enqueue({
+          orgId: u.orgId, type: "PatientIdentityMerged", aggregateType: "PatientIdentity", aggregateId: targetId, eventId: `evt_patmerge_${sourceId}`,
+          data: { survivorPatientId: targetId, mergedPatientId: sourceId, mergeId: `mrg_${sourceId}`, eventVersion: 1, tenantId: u.orgId, correlationId: `merge:${sourceId}`, aggregateType: "PatientIdentity", aggregateId: targetId },
+        }, tx);
+      }
       return { targetId, sourceId, ordersMoved: moved.count };
     });
   }
