@@ -24,6 +24,9 @@ export const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
   // Supplier order link (contracts 1.45.0): launch-locked until the hub template renders the link and the public page host is set.
   { key: "lab.supplier_order_link", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Purchase orders are marked sent as today; no link is issued and the public order page answers FEATURE_DISABLED" },
   { key: "lab.kiorly_pay", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "No new payment goes through Kiorly Pay; mock mode works as today and real mode refuses new pay links and renewal charges (KIORLY_PAY_DISABLED); Kiorly Pay history stays serviceable" },
+  // OB-27 / OB-28 (contracts 1.75.0): staff credential register (gates the regulated acts) and its events; launch-locked, OFF.
+  { key: "lab.credential_register", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Staff credentials are not recorded or checked; report release, sign-off and result validation work exactly as before" },
+  { key: "lab.credential_events", cls: "Launch-locked", dependsOn: ["lab.credential_register"], launchLocked: true, offBehaviour: "No credential events leave the Lab" },
   { key: "lab.identity_events", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "The Lab registry merges patients as today and publishes nothing about it" },
 ];
 

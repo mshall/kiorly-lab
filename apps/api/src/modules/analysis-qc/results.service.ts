@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Inject, Inj
 import type { LabSection, Prisma, Result, ResultSource } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { SIGNATORY_ROLES, signatoryLicenceExpired } from "../../auth/rbac";
+import { CredentialsService } from "../credentials/credentials.service";
 import { SafetyRulesService } from "../safety-rules/safety-rules.service";
 import { AuditService } from "../../audit/audit.service";
 import { MobilePushService } from "../../adapters/mobile-push.adapter";
@@ -59,6 +60,7 @@ export class ResultsService {
     @Inject(InventoryService) private readonly inventory: InventoryService,
     @Optional() @Inject(MobilePushService) private readonly mobilePush?: MobilePushService,
     @Optional() @Inject(SafetyRulesService) private readonly safety?: SafetyRulesService,
+    @Optional() @Inject(CredentialsService) private readonly credentials?: CredentialsService,
   ) {}
 
   // ------------------------------------------------------------- entry
@@ -191,6 +193,7 @@ export class ResultsService {
    */
   async signOutStructured(u: AuthUser, tx: Prisma.TransactionClient, resultId: string) {
     this.assertSignatory(u);
+    await this.credentials?.assertCapability(u.orgId, u.staffId, "result.medical_validate", tx);
     const r = await this.mustFind(tx, u.orgId, resultId);
     if (r.status !== "ENTERED") throw new ConflictException({ code: "ILLEGAL_RESULT_TRANSITION", from: r.status });
     await this.assertQc(tx, r);
@@ -322,6 +325,7 @@ export class ResultsService {
   // -------------------------------------------------------- validation
   /** KLQC04 (technical validation). */
   async techValidate(u: AuthUser, id: string, b: { deltaAcknowledged?: boolean; note?: string } = {}) {
+    await this.credentials?.assertCapability(u.orgId, u.staffId, "result.technical_validate"); // OB-27 (lab.credential_register): a valid lab-scientist registration or licence
     return this.prisma.$transaction(async (tx) => {
       const r = await this.mustFind(tx, u.orgId, id);
       if (r.status !== "ENTERED") throw new ConflictException({ code: "ILLEGAL_RESULT_TRANSITION", from: r.status });
@@ -351,6 +355,7 @@ export class ResultsService {
   /** KLQC04 (medical validation): only an authorised signatory with a recorded licence number. */
   async medicalValidate(u: AuthUser, id: string) {
     this.assertSignatory(u);
+    await this.credentials?.assertCapability(u.orgId, u.staffId, "result.medical_validate"); // OB-27: a valid, verified licence in the register
     return this.prisma.$transaction(async (tx) => {
       const r = await this.mustFind(tx, u.orgId, id);
       if (r.status !== "TECH_VALIDATED") throw new ConflictException({ code: "TECH_VALIDATION_REQUIRED", from: r.status });
@@ -370,6 +375,7 @@ export class ResultsService {
   /** Medically validates every TECH_VALIDATED result of an order; reports failures per result instead of aborting. */
   async medicalValidateOrder(u: AuthUser, orderId: string) {
     this.assertSignatory(u);
+    await this.credentials?.assertCapability(u.orgId, u.staffId, "result.medical_validate");
     const rs = await this.prisma.result.findMany({ where: { orgId: u.orgId, orderItem: { orderId }, status: "TECH_VALIDATED" }, select: { id: true } });
     const out: { id: string; ok: boolean; code?: string }[] = [];
     for (const r of rs) {

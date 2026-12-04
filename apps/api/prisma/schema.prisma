@@ -4895,3 +4895,47 @@ model InsuranceClaim {
   @@index([orgId, status])
   @@index([orgId, invoiceId])
 }
+
+/// OB-27 staff credential register (@kiorex/engines credentialExpiry, flag lab.credential_register, launch-locked OFF): professional licences and
+/// lab-scientist (syndicate) registrations. Entered by one admin, verified by another (never the holder, never the person who entered it). A verified
+/// credential is never edited: a renewal is a new entry, and the old one stays until it lapses. Dates are calendar days (YYYY-MM-DD, the issuer's).
+model StaffCredential {
+  id              String    @id @default(cuid())
+  orgId           String
+  staffId         String
+  /// PROFESSIONAL_LICENCE | SYNDICATE_REGISTRATION | SPECIALTY_CERTIFICATE | OTHER
+  kind            String
+  issuer          String
+  number          String
+  scope           String?
+  issuedOn        String?
+  expiresOn       String?
+  /// UNVERIFIED | VERIFIED | REJECTED | SUSPENDED | REVOKED (EXPIRED is derived from expiresOn, never stored)
+  status          String    @default("UNVERIFIED")
+  enteredBy       String
+  enteredAt       DateTime  @default(now())
+  verifiedBy      String?
+  verifiedAt      DateTime?
+  decisionReason  String?
+  documentRef     String?
+  updatedAt       DateTime  @updatedAt
+
+  @@index([orgId, staffId])
+  @@index([orgId, status])
+}
+
+/// One reminder per credential, expiry date and threshold (90/60/30/14/7/0 days): a daily pass raises each once; a renewal (new expiry) starts again.
+model StaffCredentialAlert {
+  id           String   @id @default(cuid())
+  orgId        String
+  credentialId String
+  staffId      String
+  threshold    Int
+  level        String
+  expiresOn    String
+  dedupeKey    String
+  createdAt    DateTime @default(now())
+
+  @@unique([orgId, dedupeKey])
+  @@index([orgId, createdAt])
+}

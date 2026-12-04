@@ -1,3 +1,4 @@
+import { CredentialsService } from "../credentials/credentials.service";
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Inject, Injectable, NotFoundException, Optional } from "@nestjs/common";
 import { ucumFor } from "../../common/ucum";
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
@@ -50,6 +51,7 @@ export class ReportsService {
     @Inject(TemplatesService) private readonly templates: TemplatesService,
     @Inject(DeliveryService) private readonly delivery: DeliveryService,
     @Optional() @Inject(ConsentService) private readonly consent?: ConsentService,
+    @Optional() @Inject(CredentialsService) private readonly credentials?: CredentialsService,
   ) {}
 
   // ------------------------------------------------------------ readiness
@@ -79,6 +81,7 @@ export class ReportsService {
   /** Signs a new report version (KLQC04/KLQC05). Only an authorised signatory with a licence number; immutable once created. */
   async sign(u: AuthUser, orderId: string) {
     if (!SIGNATORY_ROLES.includes(u.role) || !u.signatoryLicenceNo || signatoryLicenceExpired(u)) throw new ForbiddenException({ code: "NOT_AUTHORIZED_SIGNATORY" });
+    await this.credentials?.assertCapability(u.orgId, u.staffId, "report.sign"); // OB-27 (lab.credential_register): a valid, verified licence in the register
     const { order, ready, blockers } = await this.readiness(u.orgId, orderId);
     if (!ready) throw new ConflictException({ code: blockers.some((b) => b.code.startsWith("QC_")) ? "QC_BLOCKED" : "REPORT_NOT_READY", blockers });
     const prev = await this.prisma.reportVersion.findFirst({ where: { orderId, orgId: u.orgId }, orderBy: { version: "desc" } });
@@ -146,6 +149,8 @@ export class ReportsService {
     if ((await this.prisma.reportVerification.findUnique({ where: { reportVersionId: rv.id }, select: { revokedAt: true } }))?.revokedAt) throw new ConflictException({ code: "REPORT_REVOKED" });
     const latest = await this.prisma.reportVersion.findFirst({ where: { orderId: rv.orderId }, orderBy: { version: "desc" } });
     if (latest && latest.id !== rv.id) throw new ConflictException({ code: "REPORT_SUPERSEDED", latestVersion: latest.version });
+    // OB-27: whoever presses release, the report goes out only while its signatory still holds a valid licence (lapsed or revoked since signing => held)
+    await this.credentials?.assertCapability(u.orgId, rv.signedBy, "report.release");
     const missing = [...new Set(channels)].filter((c) => !channelConsented(rv.order.consentShareChannels, c));
     if (missing.length) throw new ConflictException({ code: "CONSENT_REQUIRED", channels: missing });
     const { blockers } = await this.readiness(u.orgId, rv.orderId);

@@ -31,6 +31,8 @@ export const MOBILE_TEMPLATES: Record<string, Template> = {
   RESULT_AWAITING_VALIDATION: { kind: "CLINICAL", title: "Results awaiting sign-off", titleAr: "نتائج بانتظار الاعتماد", body: "Order {orderNumber} is ready for medical validation.", bodyAr: "الطلب {orderNumber} جاهز للاعتماد الطبي." },
   REAGENT_LOW_STOCK: { kind: "OPS", title: "Reagent stock is low", titleAr: "مخزون كاشف منخفض", body: "{item} has no usable stock for the latest run.", bodyAr: "لا يوجد مخزون صالح من {item} للتشغيل الأخير." },
   UPGRADE_REQUEST: { kind: "OPS", title: "Staff asked to upgrade Kiorly", titleAr: "طلب موظف ترقية كيورلي", body: "A team member asked for the Kiorly staff app (Pro plan). Review your plan in Settings.", bodyAr: "طلب أحد أعضاء الفريق تطبيق كيورلي للموظفين (باقة Pro). راجع باقتك من الإعدادات." },
+  CREDENTIAL_EXPIRING: { kind: "OPS", title: "A staff credential expires soon", titleAr: "اعتماد مهني لأحد الموظفين ينتهي قريبًا", body: "A licence or registration in the credential register expires in {days} days ({expiresOn}). Upload the renewal for verification.", bodyAr: "ترخيص أو قيد مهني في سجل الاعتمادات ينتهي خلال {days} يومًا ({expiresOn}). ارفع التجديد للتحقق منه." },
+  CREDENTIAL_EXPIRED: { kind: "OPS", title: "A staff credential has expired", titleAr: "انتهى اعتماد مهني لأحد الموظفين", body: "A licence or registration expired on {expiresOn}. The acts it backs are paused until a renewal is verified.", bodyAr: "انتهى ترخيص أو قيد مهني في {expiresOn}. الأعمال المعتمدة عليه موقوفة حتى يتم التحقق من التجديد." },
   TEST: { kind: "GENERAL", title: "Kiorly test notification", titleAr: "إشعار تجريبي من كيورلي", body: "Push is working on this device.", bodyAr: "الإشعارات تعمل على هذا الجهاز." },
 };
 
