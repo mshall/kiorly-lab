@@ -35,9 +35,12 @@ export interface LedgerPostInput {
   amount: number;
   currency: string;
   memo?: string;
+  /** E31: the business posting's identity; defaults to refType:refId:debit>credit (src/ledger/ledger-posting.ts). */
+  postingKey?: string;
 }
 export interface LedgerPort {
-  post(entry: LedgerPostInput, db?: Db): Promise<void>;
+  /** Stores one balanced posting in the caller's transaction; a repeat of the same posting key stores nothing (returns false). */
+  post(entry: LedgerPostInput, db?: Db): Promise<boolean>;
   /** Net of all entries per account. */
   balances(orgId: string, db?: Db): Promise<Record<string, number>>;
 }

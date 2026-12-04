@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import type { Edition } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { D, round2, type Db } from "../common/db";
-import type { Capability, EntitlementsPort, LedgerPort, LedgerPostInput, PriceBookPort, PriceQuery } from "./ports";
+import type { Capability, EntitlementsPort, PriceBookPort, PriceQuery } from "./ports";
 
 /** PRD KX-07 §02 edition matrix. Pricing of editions is NOT decided here (NH-LB-004). */
 export const EDITION_CAPABILITIES: Record<Edition, readonly Capability[]> = {
@@ -73,19 +73,3 @@ export class LocalPriceBook implements PriceBookPort {
   }
 }
 
-@Injectable()
-export class LocalLedger implements LedgerPort {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
-  async post(e: LedgerPostInput, db: Db = this.prisma): Promise<void> {
-    await db.ledgerEntry.create({ data: { orgId: e.orgId, refType: e.refType, refId: e.refId, debit: e.debit, credit: e.credit, amount: round2(e.amount), currency: e.currency, memo: e.memo } });
-  }
-  async balances(orgId: string, db: Db = this.prisma): Promise<Record<string, number>> {
-    const rows = await db.ledgerEntry.findMany({ where: { orgId }, select: { debit: true, credit: true, amount: true } });
-    const out: Record<string, number> = {};
-    for (const r of rows) {
-      out[r.debit] = round2((out[r.debit] ?? 0) + D(r.amount));
-      out[r.credit] = round2((out[r.credit] ?? 0) - D(r.amount));
-    }
-    return out;
-  }
-}

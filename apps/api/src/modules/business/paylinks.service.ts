@@ -166,9 +166,15 @@ export class PayLinksService {
     return { link: this.view((await this.prisma.payLink.findUniqueOrThrow({ where: { id: link.id } }))), pending: true };
   }
 
+  /**
+   * Books a refund the provider confirmed. E31: the refund carries an idempotency key from the provider's refund reference (or, for a synchronous refund,
+   * the link's cumulative refunded amount), so a callback redelivered after a crash between this refund and the link update replays the refund instead
+   * of refunding (and posting) a second time.
+   */
   private async bookRefund(u: Pick<AuthUser, "orgId" | "staffId">, linkId: string, amount: number, reason?: string) {
     const link = await this.prisma.payLink.findUniqueOrThrow({ where: { id: linkId } });
-    const done = await this.billing.refund(u as AuthUser, link.paymentId!, { amount, reason });
+    const key = link.refundRef ? `paylink-refund:${link.id}:${link.refundRef}` : `paylink-refund:${link.id}:${round2(D(link.refundedAmount) + amount)}`;
+    const done = await this.billing.refund(u as AuthUser, link.paymentId!, { amount, reason }, key);
     const refunded = round2(D(link.refundedAmount) + amount);
     const upd = await this.prisma.payLink.update({ where: { id: linkId }, data: { refundedAmount: refunded, status: refunded >= D(link.amount) ? "REFUNDED" : "PAID", refundRef: null, refundAmount: null, failureReason: null } });
     return { link: this.view(upd), refund: done, pending: false };

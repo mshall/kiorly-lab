@@ -1571,7 +1571,11 @@ model LedgerEntry {
   currency   String
   memo       String?
   occurredAt DateTime      @default(now())
+  /// E31: one business posting = one key (refType:refId:debit>credit unless the caller names it); a replay or a racing duplicate stores nothing.
+  /// NULL on entries written before 20270505090000 (append-only rows are never backfilled).
+  postingKey String?
 
+  @@unique([orgId, postingKey])
   @@index([orgId, occurredAt])
   @@index([refType, refId])
 }

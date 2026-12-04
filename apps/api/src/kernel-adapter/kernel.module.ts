@@ -1,6 +1,7 @@
 import { Global, Module } from "@nestjs/common";
 import { EntitlementGuard } from "./entitlement.guard";
-import { LocalEntitlements, LocalLedger, LocalPriceBook } from "./local-kernel";
+import { LocalLedger } from "../ledger/local-ledger";
+import { LocalEntitlements, LocalPriceBook } from "./local-kernel";
 import { KERNEL_ENTITLEMENTS, KERNEL_LEDGER, KERNEL_PRICE_BOOK } from "./ports";
 
 /** Swap these three providers for @kiorly/commerce-kernel when it is published (NH-LB-022). */
