@@ -11,7 +11,16 @@ import { EnrolmentCodeField } from "./EnrolmentCodeField";
 
 type StepStatus = "done" | "action_needed" | "waiting_kiorex" | "blocked";
 interface Step { key: string; status: StepStatus; optional?: boolean; link?: string; detail?: Record<string, unknown> }
-interface Connect { legacy: boolean; status: string; progress: number; canRequest: boolean; enrolmentCodeRequired?: boolean; steps: Step[]; termsVersion: string; payoutLabel: string | null; terms: { at: string } | null; credentials?: { clientKey: string; clientSecret: string; webhookSecret: string } }
+interface ProviderPolicy {
+  policyVersion: string;
+  operatingMode: string;
+  documents: Array<{ key: string; kind: string; required: boolean }>;
+  credentials: Array<{ key: string; kind: string; required: boolean; registry?: string }>;
+  risk: { tier: string; forceManualReview: boolean };
+  straightThroughEligible: boolean;
+  productionVerificationRequired: true;
+}
+interface Connect { legacy: boolean; status: string; progress: number; canRequest: boolean; enrolmentCodeRequired?: boolean; steps: Step[]; termsVersion: string; payoutLabel: string | null; terms: { at: string } | null; credentials?: { clientKey: string; clientSecret: string; webhookSecret: string }; providerPolicy?: ProviderPolicy }
 const ICON = { done: CheckCircle2, action_needed: AlertCircle, waiting_kiorex: Clock, blocked: Lock } as const;
 const TONE = { done: "text-emerald-700 dark:text-emerald-400", action_needed: "text-amber-700 dark:text-amber-400", waiting_kiorex: "text-sky-700 dark:text-sky-400", blocked: "text-muted-foreground" } as const;
 const KEY = ["kiorex-connect"];
@@ -44,6 +53,15 @@ export function KiorexConnectPage() {
             <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${d.progress}%` }} /></div>
           </div>
           {["CHANGES_REQUESTED", "REJECTED", "PAUSED"].includes(d.status) ? <p role="status" className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-sm" data-testid="connect-decision">{t(`kiorexConnect.decision.${d.status}`)}</p> : null}
+          {d.providerPolicy ? (
+            <Card data-testid="connect-provider-policy">
+              <p className="text-sm font-medium">{t("kiorexConnect.policy.title")}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t("kiorexConnect.policy.hint")}</p>
+              <p className="mt-2 text-xs" dir="ltr">{t("kiorexConnect.policy.risk", { tier: d.providerPolicy.risk.tier })} · {d.providerPolicy.operatingMode}</p>
+              <p className="mt-1 text-xs text-muted-foreground" dir="ltr">{t("kiorexConnect.policy.credentials")}: {d.providerPolicy.credentials.filter((c) => c.required).map((c) => c.registry ? `${c.key}(${c.registry})` : c.key).join(", ")}</p>
+              <p className="mt-1 text-xs text-amber-800 dark:text-amber-300">{t("kiorexConnect.policy.govHuman")}</p>
+            </Card>
+          ) : null}
           <ol className="space-y-3" data-testid="connect-steps">
             {d.steps.map((s, i) => { const Icon = ICON[s.status]; const dt = s.detail ?? {}; return (
               <li key={s.key} data-testid={`connect-step-${s.key}`} data-status={s.status} className="rounded-2xl border bg-card p-4">

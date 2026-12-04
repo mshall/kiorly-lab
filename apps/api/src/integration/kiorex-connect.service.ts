@@ -8,6 +8,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { StorageAdapter } from "../adapters/storage.adapter";
 import { KIOREX_TERMS_VERSION, canRequest, deriveStatusToken, intakeHeaders, intakeUrl, isEnrolmentCode, kiorexHost, newClientKey, newIntakeNonce, newSecret, progressPct, publicApiBase, validatePayoutLabel, type ConnectStatus } from "./kiorex-connect.core";
 import { computeLabSteps } from "./kiorex-connect.logic";
+import { labProviderPolicy } from "./provider-policy-advice";
 
 interface Doc { status: ConnectStatus; terms?: { at: string; userId: string; version: string }; payoutLabel?: string; licenceDocument?: { at: string; bytes: number }; request?: { id: string; submittedAt: string; clientKey: string }; kiorex?: { status: string; at: string }; contactEmail?: string }
 const err = (E: new (b: object) => Error, code: string, message: string, extra: object = {}) => new E({ code, message, ...extra });
@@ -55,7 +56,13 @@ export class KiorexConnectService {
       labsMissingLicenceNo: labs.filter((l) => !l.licenceNo?.trim()).length, licenceDocument: !!d?.licenceDocument, homeCollectionConfigured: labs.some((l) => l.coverageDistricts.length > 0),
       payoutLabel: !!d?.payoutLabel, termsAccepted: !!d?.terms, liveOnKiorex: status === "APPROVED",
     });
-    return { legacy, status, progress: legacy ? 100 : progressPct(steps), canRequest: !legacy && canRequest(steps, status), steps, kiorex: d?.kiorex ?? null, requestId: d?.request?.id ?? null, clientKey: d?.request?.clientKey ?? null, enrolmentCodeRequired: !tenant.kiorexIntakeKeyEnc, termsVersion: KIOREX_TERMS_VERSION, payoutLabel: d?.payoutLabel ?? null, terms: d?.terms ? { at: d.terms.at, version: d.terms.version } : null, licenceDocument: d?.licenceDocument ?? null, mode: tenant.integrationMode };
+    const providerPolicy = labProviderPolicy({
+      marketCode: (tenant as { marketCode?: string }).marketCode ?? "EG",
+      connectStatus: status,
+      agreementsSigned: !!d?.terms,
+      licenceDocument: !!d?.licenceDocument,
+    });
+    return { legacy, status, progress: legacy ? 100 : progressPct(steps), canRequest: !legacy && canRequest(steps, status), steps, kiorex: d?.kiorex ?? null, requestId: d?.request?.id ?? null, clientKey: d?.request?.clientKey ?? null, enrolmentCodeRequired: !tenant.kiorexIntakeKeyEnc, termsVersion: KIOREX_TERMS_VERSION, payoutLabel: d?.payoutLabel ?? null, terms: d?.terms ? { at: d.terms.at, version: d.terms.version } : null, licenceDocument: d?.licenceDocument ?? null, mode: tenant.integrationMode, providerPolicy };
   }
 
   async acceptTerms(u: AuthUser, version: string) {

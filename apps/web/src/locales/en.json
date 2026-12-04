@@ -2155,6 +2155,13 @@
   "kiorexConnect": {
     "title": "Connect to Kiorex",
     "subtitle": "Kiorly Lab works fully on its own. When you are ready, finish these steps and ask Kiorex to register your lab so patients can book tests with you.",
+    "policy": {
+      "title": "Credential requirements",
+      "hint": "Shared Egypt policy pack for labs. Automated checks never approve an MOH licence.",
+      "risk": "Risk {{tier}}",
+      "credentials": "Credentials",
+      "govHuman": "MOH / government registry APIs stay off until founder confirmation — Kiorex ops verifies licences by hand."
+    },
     "progress": "Progress",
     "legacy": "Your lab is already connected to Kiorex.",
     "fix": "Fix it",
