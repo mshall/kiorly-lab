@@ -15,6 +15,8 @@ const AUTH_ONLY = new Set<string>([
   "AuthController.changePassword",
   "GrowthMobileController.commissionRate",
   "GrowthMobileController.commissionStatement",
+  // OB-27: a staff member reads only their own credentials and what they may do today (never another person's); the register itself is staff.manage
+  "CredentialsController.mine",
   "GrowthMobileController.create",
   "GrowthMobileController.links",
   "GrowthMobileController.overview",
