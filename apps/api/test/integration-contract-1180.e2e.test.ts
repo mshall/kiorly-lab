@@ -161,6 +161,7 @@ describe("integration contract 1.18.0 (Lab side)", () => {
     assert.deepEqual([rec.at(-1).verification, rec.at(-1).accreditationBody], ["VERIFIED", "Synthetic Accreditation Body"]);
     // delivery: signed with the product key, verified like Kiorex does
     process.env.KIOREX_PRODUCT_KEY = "ff_kiorly-lab_test"; process.env.KIOREX_PRODUCT_SECRET = "ff_secret_test_1800";
+    process.env.KIOREX_FLAGS_URL ??= "http://localhost:4000/api/v1/control/v1/flags/snapshot"; // the delivery target; CI has no .env (mock transport, nothing is sent)
     t.outbox.transport.received.clear();
     const res = await t.outbox.dispatchDue();
     assert.ok(res.sent >= 1);
