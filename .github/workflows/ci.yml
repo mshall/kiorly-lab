@@ -118,8 +118,8 @@ jobs:
       - run: npm ci
       - run: npm run prisma:generate -w api
       - run: npm run db:deploy -w api
-      - name: Seed the demo lab
-        run: npm run db:seed -w api && npm run db:seed:demo -w api
+      - name: Seed the demo labs (demo-lab, and the standalone basic-lab and chain-lab the Kiorex tab suite signs in to)
+        run: npm run db:seed -w api && npm run db:seed:demo -w api && npm run db:seed:mobile -w api
       - name: Build and start the API (:3200, dev auth) and the web (:5193)
         run: |
           npm run build -w api
