@@ -134,6 +134,9 @@ jobs:
       - name: Kiorex tab (front door, connect state)
         run: KIOREX_TAB_BASE_URL=http://localhost:5193 npx playwright test -c playwright.kiorex-tab.config.ts
         working-directory: apps/web
+      - name: Checkout script integrity (Kiorly Pay threat 5) - production build in a real browser, strict CSP, injected scripts blocked
+        run: npx vite build && node scripts/check-csp.mjs && npx playwright test -c playwright.csp.config.ts
+        working-directory: apps/web
       - uses: actions/upload-artifact@v5
         if: failure()
         with: { name: playwright-results, path: "apps/web/test-results", retention-days: 7 }

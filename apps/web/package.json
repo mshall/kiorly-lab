@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/check-csp.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "check:dev-test-users": "node scripts/check-no-dev-test-users.mjs",
     "lint": "eslint . --max-warnings 0",
     "test": "node --import tsx --test \"src/**/*.node.test.ts\"",
     "e2e": "playwright test",
+    "e2e:csp": "playwright test -c playwright.csp.config.ts",
     "perf:budget": "node scripts/perf-budget.mjs"
   },
   "dependencies": {

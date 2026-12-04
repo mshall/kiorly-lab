@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { payRedirectAllowed } from "../common/pay-redirect-allowlist";
 import { signControlPlaneRequest } from "@kiorex/contracts";
 import { createPayClient, currencyExponent, IDEMPOTENCY_KEY_PATTERN, PayApiError, type ClientFetch, type PayClient, type PaymentIntentView } from "@kiorex/pay-contract/client";
 import { ProviderError } from "./http";
@@ -79,7 +80,11 @@ function asProviderError(e: unknown): never {
 }
 function checkoutUrl(i: PaymentIntentView): string {
   const a = i.nextAction;
-  if (a && a.type === "redirect" && a.method !== "POST" && /^https?:\/\//.test(a.url)) return a.url;
+  if (a && a.type === "redirect" && a.method !== "POST" && /^https?:\/\//.test(a.url)) {
+    // Kiorly Pay threat 5: a payer is only ever sent to a trusted checkout host (PAY_REDIRECT_HOSTS or the Kiorly Pay host; strict in production)
+    if (!payRedirectAllowed(a.url)) throw new ProviderError("CHECKOUT_HOST_NOT_ALLOWED", `Kiorly Pay returned a checkout on a host that is not allowed (${hostOf(a.url)}); set PAY_REDIRECT_HOSTS`);
+    return a.url;
+  }
   throw new ProviderError("BAD_RESPONSE", `Kiorly Pay returned no hosted checkout (next action ${a?.type ?? "none"})`);
 }
 
@@ -123,3 +128,5 @@ export async function chargeSavedMethod(cfg: KiorlyPayConfig, x: { tokenId: stri
   if (!cfg.saasOrgId) throw new ProviderError("NOT_CONFIGURED", "KIORLY_PAY_SAAS_ORG_ID is not set (the Kiorly SaaS merchant for renewals)");
   return kiorlyPayClient(cfg, fetchImpl).chargeSavedMethod(x.tokenId, { orgId: cfg.saasOrgId, customer: { orgRef: x.payerOrgRef }, amount: { amountMinor: x.amountMinor, currency: x.currency }, initiator: "MIT", subject: { type: SUBJECT_SAAS_INVOICE, id: x.subjectId } }, { idempotencyKey: apiKey(x.idempotencyKey) });
 }
+
+const hostOf = (u: string) => { try { return new URL(u).hostname; } catch { return "invalid"; } };
