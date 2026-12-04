@@ -8,7 +8,23 @@ import { PrismaService } from "../prisma/prisma.service";
 import { StorageAdapter } from "../adapters/storage.adapter";
 import { KIOREX_TERMS_VERSION, canRequest, deriveStatusToken, intakeHeaders, intakeUrl, isEnrolmentCode, kiorexHost, newClientKey, newIntakeNonce, newSecret, progressPct, publicApiBase, validatePayoutLabel, type ConnectStatus } from "./kiorex-connect.core";
 import { computeLabSteps } from "./kiorex-connect.logic";
-import { labProviderPolicy } from "./provider-policy-advice";
+import { providerOnboarding } from "@kiorex/engines";
+
+/**
+ * E09 provider policy advice for Lab Connect (ADR-109, OB-28): the shared @kiorex/engines providerOnboarding.adviceFor, given only the Lab's facts. Advice
+ * is display only: it never approves a credential or turns a listing LIVE, and FIXTURE verification is never straight-through.
+ */
+export function labConnectAdvice(i: { marketCode?: string | null; connectStatus: string; agreementsSigned?: boolean; licenceDocument?: boolean }) {
+  const marketplace = ["REQUESTED", "CHANGES_REQUESTED", "APPROVED", "PAUSED", "LIVE"].includes(i.connectStatus.toUpperCase());
+  return providerOnboarding.adviceFor({
+    verticals: ["LAB"], market: i.marketCode ?? "EG", organizationType: "SINGLE_BRANCH", operatingMode: marketplace ? "KIOREX_MARKETPLACE" : "KIORLY_STANDALONE",
+    status: "CONFIGURATION_IN_PROGRESS",
+    verification: {
+      verificationMode: "FIXTURE", tasks: i.licenceDocument ? { lab_licence: "SUBMITTED", moh_facility: "SUBMITTED" } : {}, agreementsSigned: !!i.agreementsSigned,
+      subscriptionReady: true, payReady: false, workspaceProvisioned: true, marketplaceEligible: marketplace,
+    },
+  });
+}
 
 interface Doc { status: ConnectStatus; terms?: { at: string; userId: string; version: string }; payoutLabel?: string; licenceDocument?: { at: string; bytes: number }; request?: { id: string; submittedAt: string; clientKey: string }; kiorex?: { status: string; at: string }; contactEmail?: string }
 const err = (E: new (b: object) => Error, code: string, message: string, extra: object = {}) => new E({ code, message, ...extra });
@@ -56,7 +72,7 @@ export class KiorexConnectService {
       labsMissingLicenceNo: labs.filter((l) => !l.licenceNo?.trim()).length, licenceDocument: !!d?.licenceDocument, homeCollectionConfigured: labs.some((l) => l.coverageDistricts.length > 0),
       payoutLabel: !!d?.payoutLabel, termsAccepted: !!d?.terms, liveOnKiorex: status === "APPROVED",
     });
-    const providerPolicy = labProviderPolicy({
+    const providerPolicy = labConnectAdvice({
       marketCode: (tenant as { marketCode?: string }).marketCode ?? "EG",
       connectStatus: status,
       agreementsSigned: !!d?.terms,
