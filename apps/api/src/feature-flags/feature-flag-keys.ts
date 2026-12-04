@@ -27,6 +27,17 @@ export const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
   { key: "lab.identity_events", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "The Lab registry merges patients as today and publishes nothing about it" },
 ];
 
+/**
+ * Lab flags proposed to the shared catalogue but not yet in it (a test pins FLAG_DEFINITIONS to @kiorex/contracts flags/catalogue.json). Each is
+ * launch-locked, so it stays OFF until the Kiorex snapshot marks its gate satisfied; it moves into FLAG_DEFINITIONS when the catalogue lists it.
+ * TODO(contracts): add `lab.insurance_claims` (Launch-locked, depends lab.module) and LAB to InsuranceClaimStateChanged.product (proposal in
+ * Docs/NEEDS_HUMAN.md, E34).
+ */
+export const PENDING_CATALOGUE_FLAGS: readonly FlagDefinition[] = [
+  { key: "lab.insurance_claims", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Insurance routes answer 403 FEATURE_DISABLED; B2B and insurance accounts (coverage percent, payer settlements) work as today" },
+];
+export const EVALUATED_FLAG_DEFINITIONS: readonly FlagDefinition[] = [...FLAG_DEFINITIONS, ...PENDING_CATALOGUE_FLAGS];
+
 export const FLAG_KEYS = FLAG_DEFINITIONS.map((f) => f.key);
 export type FlagKey = string;
 export const isKnownFlagKey = (key: string): boolean => FLAG_KEYS.includes(key);

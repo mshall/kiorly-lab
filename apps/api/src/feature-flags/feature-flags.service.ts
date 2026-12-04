@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } f
 import type { Prisma } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { flagGate } from "@kiorex/engines";
-import { ENTITLEMENT_KEYS, FLAG_DEFINITIONS } from "./feature-flag-keys";
+import { ENTITLEMENT_KEYS, EVALUATED_FLAG_DEFINITIONS, FLAG_DEFINITIONS } from "./feature-flag-keys";
 import { signControlPlaneRequest, verifySnapshot } from "@kiorex/contracts";
 import type { FlagSnapshot } from "./flag-snapshot";
 import { SAFETY_CONTROL_IDS } from "./safety-controls";
@@ -106,7 +106,7 @@ export class FeatureFlagsService implements OnModuleInit, OnModuleDestroy {
 
   /** The decision (dependency first, launch lock, expiry, then global, market, org) is @kiorex/engines flagGate.evaluate; Lab supplies the snapshot, the definitions and the safety-control ids. */
   evaluate(key: string, ctx: FlagContext = {}): FlagDecision {
-    return flagGate.evaluate(this.snapshot, FLAG_DEFINITIONS, key, normaliseCtx(ctx), { safetyKeys: SAFETY_CONTROL_IDS });
+    return flagGate.evaluate(this.snapshot, EVALUATED_FLAG_DEFINITIONS, key, normaliseCtx(ctx), { safetyKeys: SAFETY_CONTROL_IDS });
   }
 
   /** Entitlement keys outside the shared catalogue (see ENTITLEMENT_KEYS): same snapshot layers, default ON; the plan default is applied by the caller. Never a safety control (ADR-025). */

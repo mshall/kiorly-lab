@@ -4824,3 +4824,74 @@ model SupplierOrderResponse {
 
   @@index([orgId, purchaseOrderId])
 }
+
+/// E34 Insurance and Claims (@kiorex/engines insuranceCore, flag lab.insurance_claims, launch-locked OFF). Payers are MANUAL or MOCK only (a REAL payer
+/// is refused until sandbox evidence exists). Plans are the engine's Plan objects (coverage in basis points, copay, limits, pre-auth and exclusions).
+model InsurancePayer {
+  id        String   @id @default(cuid())
+  orgId     String
+  payerRef  String
+  name      String
+  mode      String
+  currency  String
+  plans     Json
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([orgId, payerRef])
+}
+
+/// Contracted prices per payer (planRef "" = payer-wide; a plan list wins). No price is never read as zero.
+model InsurancePriceList {
+  id        String   @id @default(cuid())
+  orgId     String
+  payerRef  String
+  planRef   String   @default("")
+  currency  String
+  entries   Json
+  updatedAt DateTime @updatedAt
+
+  @@unique([orgId, payerRef, planRef])
+}
+
+/// Eligibility answers (MANUAL = what the payer told staff, MOCK = deterministic). The member number stays in the Lab.
+model InsuranceEligibility {
+  id         String   @id @default(cuid())
+  orgId      String
+  checkId    String
+  patientId  String
+  payerRef   String
+  status     String
+  record     Json
+  createdBy  String
+  createdAt  DateTime @default(now())
+
+  @@unique([orgId, checkId])
+  @@index([orgId, patientId])
+}
+
+/// One claim per row; `data` is the engine's InsuranceClaim and its ClaimBook decides every move. Idempotent create on (orgId, idempotencyKey).
+/// Claims track what the payer owes; money moves only through payer settlements (Payment payer=PAYER), which post the ledger.
+model InsuranceClaim {
+  id             String   @id @default(cuid())
+  orgId          String
+  claimId        String
+  idempotencyKey String
+  invoiceId      String?
+  patientId      String
+  payerRef       String
+  status         String
+  currency       String
+  totalMinor     Int
+  approvedMinor  Int?
+  paidMinor      Int?
+  data           Json
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([orgId, claimId])
+  @@unique([orgId, idempotencyKey])
+  @@index([orgId, status])
+  @@index([orgId, invoiceId])
+}
