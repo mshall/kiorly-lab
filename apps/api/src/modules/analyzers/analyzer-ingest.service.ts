@@ -172,8 +172,9 @@ export class AnalyzerIngestService {
     return outcome;
   }
 
-  private duplicateOutcome(prior: { id: string; status: AnalyzerMessageStatus; resultCount: number }, protocol: AnalyzerProtocolName, raw: string): IngestOutcome {
-    void this.prisma.analyzerMessage.update({ where: { id: prior.id }, data: { duplicateCount: { increment: 1 }, lastDuplicateAt: new Date() } }).catch(() => undefined);
+  /** The duplicate is counted before the device is answered (the count is never behind the acknowledgement); a failed count never fails the acknowledgement. */
+  private async duplicateOutcome(prior: { id: string; status: AnalyzerMessageStatus; resultCount: number }, protocol: AnalyzerProtocolName, raw: string): Promise<IngestOutcome> {
+    await this.prisma.analyzerMessage.update({ where: { id: prior.id }, data: { duplicateCount: { increment: 1 }, lastDuplicateAt: new Date() } }).catch(() => undefined);
     return { messageId: prior.id, status: prior.status, accepted: 0, duplicates: prior.resultCount, errors: [], qcRuns: [], duplicateMessage: true, ack: deviceAck(protocol, raw, prior.status !== "FAILED") };
   }
 
