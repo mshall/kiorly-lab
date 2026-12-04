@@ -5,7 +5,8 @@ import { join } from "node:path";
 import type { ClientFetch } from "@kiorex/pay-contract/client";
 import { KiorlyPayPaymentProvider, apiKey, fromMinor, kiorlyPayClient, kiorlyPayConfig, kiorlyPayProblems, toMinor } from "./kiorly-pay";
 import { paymentProvider } from "./payment-provider";
-import { KiorlyPayBillingCharge, billingChargeFromEnv } from "../subscription/billing.port";
+import { KiorlyPayBillingCharge } from "@kiorly/commerce-kernel";
+import { labBillingCharge, labChargeSavedMethod } from "../subscription/billing";
 import { ProviderError } from "./http";
 
 /** Kiorly Pay WS5: the Lab as a thin client of the product payment API, against a recorded fake of the API (no network, no provider). */
@@ -69,8 +70,8 @@ describe("Kiorly Pay product client (model A pay links and refunds)", () => {
 });
 
 describe("Kiorly Pay renewal charge (model C, SaaS)", () => {
-  const req = { orgId: "org_lab_1", tokenRef: "pmt_1", amount: "990.00", currency: "EGP", invoiceId: "subinv_1", idempotencyKey: "renew:org_lab_1:2026-12-01" };
-  const charge = (t: ReturnType<typeof api>, on = true) => new KiorlyPayBillingCharge(kiorlyPayConfig(ENV), async () => on, t.f);
+  const req = { orgId: "org_lab_1", tokenRef: "pmt_1", amountMinor: 99000, currency: "EGP", invoiceId: "subinv_1", idempotencyKey: "renew:org_lab_1:2026-12-01" };
+  const charge = (t: ReturnType<typeof api>, on = true) => new KiorlyPayBillingCharge(labChargeSavedMethod(ENV, t.f), async () => on);
   it("charges the saved method for the Kiorly SaaS merchant (MIT), never the lab's merchant, and is only ever pending", async () => {
     const t = api({ status: 201, json: intent({ id: "pay_saas_1", status: "PROCESSING", nextAction: null, subject: { type: "lab_subscription_invoice", id: "subinv_1" } }) });
     assert.deepEqual(await charge(t).charge(req), { providerRef: "pay_saas_1", status: "pending" });
@@ -86,9 +87,19 @@ describe("Kiorly Pay renewal charge (model C, SaaS)", () => {
     assert.deepEqual(await charge(api({ status: 503, json: { code: "UNAVAILABLE" } })).charge(req), { providerRef: "", status: "pending" });
     assert.deepEqual(await charge(api(new Error("socket hang up"))).charge(req), { providerRef: "", status: "pending" });
     await assert.rejects(() => charge(api({ status: 401, json: { code: "UNKNOWN_PRODUCT_KEY" } })).charge(req), /UNKNOWN_PRODUCT_KEY/);
-    const off = api(); await assert.rejects(() => charge(off, false).charge(req), /KIORLY_PAY_DISABLED/); assert.equal(off.calls.length, 0);
-    await assert.rejects(() => new KiorlyPayBillingCharge(kiorlyPayConfig({ ...ENV, KIORLY_PAY_SAAS_ORG_ID: "" }), async () => true, api().f).charge(req), (e: ProviderError) => e.code === "NOT_CONFIGURED");
-    assert.equal(billingChargeFromEnv({}).constructor.name, "MockBillingCharge");
+    const off = api(); await assert.rejects(() => charge(off, false).charge(req), (e: { code?: string }) => e.code === "KIORLY_PAY_DISABLED"); assert.equal(off.calls.length, 0);
+    // a missing setting is an operator problem (rethrown), never an unknown "pending" outcome: the Lab maps its ProviderError to the kernel's PROVIDER_NOT_CONFIGURED
+    const noSaas = api();
+    await assert.rejects(() => new KiorlyPayBillingCharge(labChargeSavedMethod({ ...ENV, KIORLY_PAY_SAAS_ORG_ID: "" }, noSaas.f), async () => true).charge(req), (e: { code?: string; providerCode?: string }) => e.code === "PROVIDER_NOT_CONFIGURED" && e.providerCode === "NOT_CONFIGURED");
+    assert.equal(noSaas.calls.length, 0);
+  });
+  it("BILLING_MODE is read at each charge: anything but real is the kernel mock (no network, flag never asked)", async () => {
+    const env: NodeJS.ProcessEnv = { ...ENV, BILLING_MODE: "mock" }; let asked = 0;
+    const port = labBillingCharge(async () => { asked++; return true; }, env);
+    assert.deepEqual(await port.charge(req), { providerRef: `mock_${req.idempotencyKey}`, status: "succeeded" });
+    env.BILLING_MODE = "real"; env.KIORLY_PAY_API_URL = "";
+    await assert.rejects(() => port.charge({ ...req, idempotencyKey: "renew:org_lab_1:2026-12-02" }), (e: { code?: string }) => e.code === "PROVIDER_NOT_CONFIGURED");
+    assert.equal(asked, 1, "the flag is asked only in real mode");
   });
 });
 

@@ -35,6 +35,39 @@ describe("SUB-01 recurring subscription, auto-renew and Lite downgrade (lab)", (
     assert.equal(await events(l, "renewed"), 1); assert.equal(await edition(l), "PRO");
   });
 
+  it("commerce kernel through the Lab store: month-end periods clamp, parallel reminders store one notice, a late callback after a downgrade goes to review", async () => {
+    // a monthly period ending 31 January rolls to 28 February (the local kernel used setUTCMonth and rolled to 3 March)
+    const m = await makeLab(t, { edition: "PRO" });
+    await card(m); await svc.ensure(m.orgId);
+    await t.prisma.orgSubscription.update({ where: { orgId: m.orgId }, data: { currentPeriodStart: new Date("2025-12-31T10:00:00Z"), currentPeriodEnd: new Date("2026-01-31T10:00:00Z") } });
+    await svc.runDaily(new Date("2026-01-31T12:00:00Z"), { orgIds: [m.orgId] });
+    assert.equal((await sub(m)).currentPeriodEnd.toISOString(), "2026-02-28T10:00:00.000Z");
+    // six parallel passes inside the reminder window: one notice, no aborted transaction (duplicates are ON CONFLICT DO NOTHING)
+    const r = await makeLab(t, { edition: "PRO" });
+    await card(r); await svc.ensure(r.orgId);
+    await t.prisma.orgSubscription.update({ where: { orgId: r.orgId }, data: { currentPeriodEnd: new Date(Date.now() + DAY / 2) } });
+    const res = await Promise.all(Array.from({ length: 6 }, () => svc.runDaily(undefined, { orgIds: [r.orgId] })));
+    assert.equal(res.reduce((a, x) => a + x.reminders, 0) >= 1, true);
+    assert.equal(await t.prisma.subscriptionNotice.count({ where: { orgId: r.orgId, kind: "renewal_reminder" } }), 1);
+    // a renewal left pending at Kiorly Pay, then a downgrade, then the late callbacks
+    const l = await makeLab(t, { edition: "PRO" });
+    await card(l, "tok_pending_card"); await svc.ensure(l.orgId); await expire(l);
+    await svc.runDaily(undefined, { orgIds: [l.orgId] });
+    const inv = await t.prisma.subscriptionInvoice.findFirstOrThrow({ where: { orgId: l.orgId } });
+    assert.equal(inv.status, "ISSUED");
+    assert.equal(await svc.downgradeToLite(l.orgId, "platform_forced", "ops-1"), true);
+    assert.equal(await svc.applyRenewalOutcome(inv.id, inv.providerRef ?? "intent_late", "FAILED"), true);
+    assert.equal((await sub(l)).status, "ACTIVE", "a late FAILED never puts a Lite lab back to past due");
+    assert.equal(await svc.applyRenewalOutcome(inv.id, inv.providerRef ?? "intent_late", "SUCCEEDED"), true);
+    assert.equal((await t.prisma.subscriptionInvoice.findUniqueOrThrow({ where: { id: inv.id } })).status, "PAID");
+    assert.equal(await edition(l), "LITE", "the plan never changes silently");
+    assert.equal(await events(l, "paid_after_downgrade"), 1); assert.equal(await events(l, "renewed"), 0);
+    assert.equal(await t.prisma.subscriptionNotice.count({ where: { orgId: l.orgId, kind: "payment_needs_review" } }), 1);
+    assert.equal(await svc.applyRenewalOutcome(inv.id, inv.providerRef ?? "intent_late", "SUCCEEDED"), true);
+    assert.equal(await events(l, "paid_after_downgrade"), 1, "a repeated callback is a no-op");
+    assert.equal(await t.prisma.auditLog.count({ where: { orgId: l.orgId, action: "subscription.paid_after_downgrade" } }), 1, "audit row written with the event");
+  });
+
   it("renew failure -> retries -> Lite after the dunning window; staff kept, owner still signed in", async () => {
     const l = await makeLab(t, { edition: "PRO" });
     await card(l, "tok_fail_card"); await svc.ensure(l.orgId); await expire(l);

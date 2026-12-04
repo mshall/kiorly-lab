@@ -18,7 +18,7 @@ import { open as _open, seal } from "../../common/secret-box";
 import { assertFlagOn } from "../../feature-flags/flag-gate";
 import { FEATURE_FLAG_KEYS_FOR_UI } from "../../feature-flags/feature-flag-keys";
 import { FeatureFlagsService } from "../../feature-flags/feature-flags.service";
-import { EDITION_CAPABILITIES } from "../../kernel-adapter/local-kernel";
+import { EDITION_CAPABILITIES } from "../../kernel-adapter/plan-catalog";
 import { PrismaService } from "../../prisma/prisma.service";
 import { StarterCatalogueService } from "./starter-catalogue.service";
 

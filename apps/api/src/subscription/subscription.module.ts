@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger, Module, OnModuleDestroy, OnModuleInit } fro
 import { FeatureFlagsService } from "../feature-flags/feature-flags.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { KIORLY_PAY_FLAG } from "../providers/kiorly-pay";
-import { BILLING_CHARGE, EnvSelectedBillingCharge } from "./billing.port";
+import { BILLING_CHARGE, labBillingCharge } from "./billing";
 import { SubscriptionController } from "./subscription.controller";
 import { DevSubscriptionController } from "./dev-subscription.controller";
 import { SubscriptionService } from "./subscription.service";
@@ -26,7 +26,7 @@ export class SubscriptionScheduler implements OnModuleInit, OnModuleDestroy {
   providers: [
     { // Kiorly Pay WS5: BILLING_MODE=real charges renewals through Kiorly Pay only while lab.kiorly_pay is on for the organisation
       provide: BILLING_CHARGE, inject: [FeatureFlagsService, PrismaService],
-      useFactory: (flags: FeatureFlagsService, prisma: PrismaService) => new EnvSelectedBillingCharge(
+      useFactory: (flags: FeatureFlagsService, prisma: PrismaService) => labBillingCharge(
         async (orgId) => { const t = await prisma.tenant.findUnique({ where: { id: orgId }, select: { marketCode: true } }); return !!t && flags.evaluate(KIORLY_PAY_FLAG, { orgId, market: t.marketCode }).enabled; },
       ),
     },

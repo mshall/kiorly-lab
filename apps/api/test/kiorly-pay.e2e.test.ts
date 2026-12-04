@@ -4,7 +4,7 @@ import { signWebhook } from "@kiorex/contracts";
 import type { ClientFetch } from "@kiorex/pay-contract/client";
 import { type Lab, type TestApp, PATIENT, bootApp, call, makeLab, makeOrder } from "./helpers/app";
 import { PspAdapter } from "../src/adapters/psp.adapter";
-import { KiorlyPayBillingCharge } from "../src/subscription/billing.port";
+import { LabKiorlyPay } from "../src/subscription/billing";
 import { SubscriptionService } from "../src/subscription/subscription.service";
 
 /**
@@ -57,8 +57,8 @@ describe("Kiorly Pay WS5: Lab payments through the product API (flag lab.kiorly_
     await t.prisma.$executeRawUnsafe(`TRUNCATE TABLE "PlanPrice"`); await t.prisma.planPrice.create({ data: { edition: "PRO", marketCode: "EG", interval: "MONTHLY", currency: "EGP", amount: "100.00" } });
   });
   after(async () => { t.flags.setSnapshot(null); await t.prisma.$executeRawUnsafe(`TRUNCATE TABLE "PlanPrice"`); await t.close(); });
-  beforeEach(() => { for (const k of Object.keys(ENV)) { saved[k] = process.env[k]; process.env[k] = ENV[k]; } api = fakeApi(); PspAdapter.fetchImpl = api.f; KiorlyPayBillingCharge.fetchImpl = api.f; flagOn(); });
-  afterEach(() => { for (const k of Object.keys(ENV)) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; } PspAdapter.fetchImpl = undefined; KiorlyPayBillingCharge.fetchImpl = undefined; t.flags.setSnapshot(null); });
+  beforeEach(() => { for (const k of Object.keys(ENV)) { saved[k] = process.env[k]; process.env[k] = ENV[k]; } api = fakeApi(); PspAdapter.fetchImpl = api.f; LabKiorlyPay.fetchImpl = api.f; flagOn(); });
+  afterEach(() => { for (const k of Object.keys(ENV)) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; } PspAdapter.fetchImpl = undefined; LabKiorlyPay.fetchImpl = undefined; t.flags.setSnapshot(null); });
 
   async function invoice(l: Lab = lab) {
     const f = await makeOrder(t, l, ["CBC", "GLU"]);

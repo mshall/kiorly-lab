@@ -2,15 +2,12 @@ import { Inject, Injectable } from "@nestjs/common";
 import type { Edition } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { D, round2, type Db } from "../common/db";
+import { decideEntitlement } from "@kiorly/commerce-kernel";
 import type { Capability, EntitlementsPort, PriceBookPort, PriceQuery } from "./ports";
+import { LAB_PLAN_CATALOG } from "./plan-catalog";
 
-/** PRD KX-07 §02 edition matrix. Pricing of editions is NOT decided here (NH-LB-004). */
-export const EDITION_CAPABILITIES: Record<Edition, readonly Capability[]> = {
-  LITE: ["kiorex_bookings"],
-  PRO: ["kiorex_bookings", "analyzer_interfaces", "home_collection", "referral_labs"],
-  CHAIN: ["kiorex_bookings", "analyzer_interfaces", "home_collection", "referral_labs", "multi_branch"],
-};
-
+/** Plan entitlements on the commerce kernel (decideEntitlement over LAB_PLAN_CATALOG): plan capabilities; after a downgrade to Lite the previous edition's
+ * capabilities stay READ-ONLY until the grace date (SUB-01, data is never deleted). */
 @Injectable()
 export class LocalEntitlements implements EntitlementsPort {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
@@ -19,13 +16,10 @@ export class LocalEntitlements implements EntitlementsPort {
     return t?.edition ?? "LITE";
   }
   async has(orgId: string, capability: Capability, opts: { readOnlyRequest?: boolean } = {}): Promise<boolean> {
-    if (EDITION_CAPABILITIES[await this.edition(orgId)].includes(capability)) return true;
-    // SUB-01: after a downgrade to Lite, capabilities of the previous edition stay READ-ONLY for the grace window (data is never deleted).
-    if (opts.readOnlyRequest) {
-      const s = await this.prisma.orgSubscription.findUnique({ where: { orgId } });
-      if (s?.previousEdition && s.liteReadOnlyGraceUntil && s.liteReadOnlyGraceUntil > new Date() && EDITION_CAPABILITIES[s.previousEdition].includes(capability)) return true;
-    }
-    return false;
+    const edition = await this.edition(orgId);
+    if (LAB_PLAN_CATALOG.get(edition).capabilities.includes(capability)) return true;
+    const s = opts.readOnlyRequest ? await this.prisma.orgSubscription.findUnique({ where: { orgId } }) : null;
+    return decideEntitlement(LAB_PLAN_CATALOG, { edition, status: s?.status ?? "ACTIVE", previousEdition: s?.previousEdition ?? null, liteReadOnlyGraceUntil: s?.liteReadOnlyGraceUntil ?? null }, capability, opts).allowed;
   }
 }
 
