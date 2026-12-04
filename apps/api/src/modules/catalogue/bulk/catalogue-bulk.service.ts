@@ -19,11 +19,11 @@ import { catalogueLimit } from "./limits";
 import { writeXlsx } from "./xlsx";
 
 export const TEMPLATE_HEADER = ["code", "name_en", "name_ar", "loinc", "specimen", "unit", "price", "turnaround_minutes", "section", "container", "volume_ml", "fasting"];
-const EXAMPLE_ROWS = [
+export const EXAMPLE_ROWS = [
   ["EXAMPLE-1", "Example test one (delete this row)", "مثال اختبار (احذف هذا الصف)", "", "Serum", "mg/dL", 0, 120, "CHEMISTRY", "Red top", 3, "no"],
   ["EXAMPLE-2", "Example test two (delete this row)", "", "", "Whole blood", "", 0, 60, "HEMATOLOGY", "EDTA", 3, "no"],
 ];
-const NOTES: (string | null)[][] = [
+export const NOTES: (string | null)[][] = [
   ["Column", "Required", "Meaning"],
   ["code", "yes", "Your own test code, unique in your lab: letters, digits, dot, dash, underscore (at most 32). Not case sensitive."],
   ["name_en", "yes", "Test name in English (if empty, the Arabic name is used)."],
