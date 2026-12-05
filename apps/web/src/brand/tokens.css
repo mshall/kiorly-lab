@@ -47,10 +47,10 @@
   --kx-neutral-400: #9AA2BF;
   --kx-neutral-500: #6F7899;
   --kx-neutral-600: #535B7B;
-  --kx-neutral-700: #3F4663;
-  --kx-neutral-800: #2A2F4A;
-  --kx-neutral-900: #1A1D36;
-  --kx-neutral-950: #0F1024;
+  --kx-neutral-700: #3F3F46;
+  --kx-neutral-800: #27272B;
+  --kx-neutral-900: #18181B;
+  --kx-neutral-950: #111113;
   --kx-rose-50: #FDEFF2;
   --kx-rose-100: #F9CFD8;
   --kx-rose-200: #F4AFBE;
@@ -136,6 +136,15 @@
   --kx-touch-nurse: 56px;
   --kx-gradient: linear-gradient(135deg, #3730A3 0%, #0369A1 100%);
   --kx-nurse-rose: #E11D48;
+  --kx-brand-indigo: #3730A3;
+  --kx-brand-indigo-lift: #6366F1;
+  --kx-brand-ocean: #0369A1;
+  --kx-brand-ocean-lift: #38BDF8;
+  --kx-brand-coral: #E8735E;
+  --kx-brand-ground: #F4F6FC;
+  --kx-brand-dark-surface: #18181B;
+  --kx-brand-ink: #0F172A;
+  --kx-brand-coral-text: #8F4944;
   --kx-ink: var(--kx-primary);
   --kx-ink-2: var(--kx-secondary);
   --kx-pulse: var(--kx-accent);
@@ -189,31 +198,31 @@
   --kx-product-lab-text: #A78BFA;
   --kx-product-pharmacy: #4ADE80;
   --kx-product-pharmacy-text: #4ADE80;
-  --kx-bg: #0C0D1F;
-  --kx-bg-subtle: #12132B;
-  --kx-surface: #161835;
-  --kx-surface-raised: #1D1F42;
-  --kx-surface-sunken: #0F1024;
-  --kx-border: #2A2D58;
-  --kx-border-strong: #3B3F73;
-  --kx-hairline: rgba(232,234,251,0.09);
-  --kx-text: #E8EAFB;
-  --kx-text-muted: #B3B9D6;
-  --kx-text-subtle: #8890B3;
-  --kx-text-inverse: #0F1024;
+  --kx-bg: #111113;
+  --kx-bg-subtle: #161618;
+  --kx-surface: #18181B;
+  --kx-surface-raised: #1F1F23;
+  --kx-surface-sunken: #0C0C0E;
+  --kx-border: #2E2E33;
+  --kx-border-strong: #3F3F46;
+  --kx-hairline: rgba(244,244,245,0.09);
+  --kx-text: #F4F4F5;
+  --kx-text-muted: #A1A1AA;
+  --kx-text-subtle: #71717A;
+  --kx-text-inverse: #111113;
   --kx-primary: #8B85F0;
   --kx-primary-hover: #A29DF5;
-  --kx-primary-soft: #25265A;
-  --kx-on-primary: #0F1024;
+  --kx-primary-soft: #27272B;
+  --kx-on-primary: #111113;
   --kx-secondary: #38BDF8;
   --kx-secondary-soft: #0B2A3D;
-  --kx-on-secondary: #0F1024;
+  --kx-on-secondary: #111113;
   --kx-accent: #F08A75;
   --kx-accent-soft: #3A211F;
   --kx-link: #38BDF8;
-  --kx-input: #6A71A3;
+  --kx-input: #71717A;
   --kx-focus: #A5B4FC;
-  --kx-overlay: rgba(0,0,10,0.62);
+  --kx-overlay: rgba(0,0,0,0.62);
   --kx-success: #4ADE80;
   --kx-success-soft: #0F2E1B;
   --kx-warning: #FBBF24;
@@ -223,16 +232,64 @@
   --kx-info: #38BDF8;
   --kx-info-soft: #0B2A3D;
   --kx-shadow-0: none;
-  --kx-shadow-1: 0 1px 2px rgba(0,0,10,0.5), 0 0 0 1px rgba(232,234,251,0.05);
-  --kx-shadow-2: 0 2px 8px rgba(0,0,10,0.5), 0 0 0 1px rgba(232,234,251,0.06);
-  --kx-shadow-3: 0 10px 28px rgba(0,0,10,0.6), 0 0 0 1px rgba(232,234,251,0.07);
-  --kx-shadow-4: 0 24px 56px rgba(0,0,10,0.7), 0 0 0 1px rgba(232,234,251,0.08);
+  --kx-shadow-1: 0 1px 2px rgba(0,0,0,0.5), 0 0 0 1px rgba(244,244,245,0.05);
+  --kx-shadow-2: 0 2px 8px rgba(0,0,0,0.5), 0 0 0 1px rgba(244,244,245,0.06);
+  --kx-shadow-3: 0 10px 28px rgba(0,0,0,0.6), 0 0 0 1px rgba(244,244,245,0.07);
+  --kx-shadow-4: 0 24px 56px rgba(0,0,0,0.7), 0 0 0 1px rgba(244,244,245,0.08);
 }
-/* (OS dark-mode media block removed in the Kiorly vendor copy: the app drives .dark / data-theme itself) */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    color-scheme: dark;
+    --kx-product-clinic: #2DD4BF;
+    --kx-product-clinic-text: #2DD4BF;
+    --kx-product-lab: #A78BFA;
+    --kx-product-lab-text: #A78BFA;
+    --kx-product-pharmacy: #4ADE80;
+    --kx-product-pharmacy-text: #4ADE80;
+    --kx-bg: #111113;
+    --kx-bg-subtle: #161618;
+    --kx-surface: #18181B;
+    --kx-surface-raised: #1F1F23;
+    --kx-surface-sunken: #0C0C0E;
+    --kx-border: #2E2E33;
+    --kx-border-strong: #3F3F46;
+    --kx-hairline: rgba(244,244,245,0.09);
+    --kx-text: #F4F4F5;
+    --kx-text-muted: #A1A1AA;
+    --kx-text-subtle: #71717A;
+    --kx-text-inverse: #111113;
+    --kx-primary: #8B85F0;
+    --kx-primary-hover: #A29DF5;
+    --kx-primary-soft: #27272B;
+    --kx-on-primary: #111113;
+    --kx-secondary: #38BDF8;
+    --kx-secondary-soft: #0B2A3D;
+    --kx-on-secondary: #111113;
+    --kx-accent: #F08A75;
+    --kx-accent-soft: #3A211F;
+    --kx-link: #38BDF8;
+    --kx-input: #71717A;
+    --kx-focus: #A5B4FC;
+    --kx-overlay: rgba(0,0,0,0.62);
+    --kx-success: #4ADE80;
+    --kx-success-soft: #0F2E1B;
+    --kx-warning: #FBBF24;
+    --kx-warning-soft: #33240A;
+    --kx-danger: #F87171;
+    --kx-danger-soft: #3A1212;
+    --kx-info: #38BDF8;
+    --kx-info-soft: #0B2A3D;
+    --kx-shadow-0: none;
+    --kx-shadow-1: 0 1px 2px rgba(0,0,0,0.5), 0 0 0 1px rgba(244,244,245,0.05);
+    --kx-shadow-2: 0 2px 8px rgba(0,0,0,0.5), 0 0 0 1px rgba(244,244,245,0.06);
+    --kx-shadow-3: 0 10px 28px rgba(0,0,0,0.6), 0 0 0 1px rgba(244,244,245,0.07);
+    --kx-shadow-4: 0 24px 56px rgba(0,0,0,0.7), 0 0 0 1px rgba(244,244,245,0.08);
+  }
+}
 /* Arabic: switch family, add line-height for tall Arabic glyphs */
 :root[lang="ar"], [dir="rtl"] { --kx-font: var(--kx-font-ar); }
 :root[lang="ar"] body, [dir="rtl"] body { line-height: 1.7; letter-spacing: 0; }
-/* Focus ring — indigo (AA on light and dark grounds), always visible for keyboard users */
+/* Focus ring — indigo (AA on light and dark), always visible for keyboard users */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: var(--kx-focus-width) solid var(--kx-focus);
   outline-offset: var(--kx-focus-offset);
