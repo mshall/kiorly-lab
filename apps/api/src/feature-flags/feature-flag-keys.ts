@@ -38,6 +38,8 @@ export const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
  */
 export const PENDING_CATALOGUE_FLAGS: readonly FlagDefinition[] = [
   { key: "lab.insurance_claims", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Insurance routes answer 403 FEATURE_DISABLED; B2B and insurance accounts (coverage percent, payer settlements) work as today" },
+  /** ADR-110 Final Closure: evaluate-only marketplace acquisition scaffold; launch-locked OFF; never sends. */
+  { key: "lab.marketplace_acquisition", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "No Kiorex marketplace invitation eligibility evaluate after local patient create; registration never blocked" },
 ];
 export const EVALUATED_FLAG_DEFINITIONS: readonly FlagDefinition[] = [...FLAG_DEFINITIONS, ...PENDING_CATALOGUE_FLAGS];
 
