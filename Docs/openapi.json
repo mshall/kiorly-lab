@@ -6936,6 +6936,2092 @@
         ]
       }
     },
+    "/api/v1/patient-registry": {
+      "get": {
+        "operationId": "RegistryController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/patient-registry/duplicates": {
+      "get": {
+        "operationId": "RegistryController_dups",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/patients/{id}/profile": {
+      "get": {
+        "operationId": "RegistryController_profile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/patients/{id}/history": {
+      "get": {
+        "operationId": "RegistryController_history",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/patients/{id}/trends": {
+      "get": {
+        "operationId": "RegistryController_trends",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "analyteId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/patients/{id}/cumulative.pdf": {
+      "get": {
+        "operationId": "RegistryController_cumulative",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "analyteId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/patients/{id}/merge": {
+      "post": {
+        "operationId": "RegistryController_merge",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "targetId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/patients/{id}/consents": {
+      "get": {
+        "operationId": "RegistryController_consents",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      },
+      "post": {
+        "operationId": "RegistryController_addConsent",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "RESULT_SHARING",
+                      "DATA_PROCESSING",
+                      "MARKETING",
+                      "RESEARCH"
+                    ]
+                  },
+                  "granted": {
+                    "type": "boolean"
+                  },
+                  "version": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "channel": {
+                    "type": "string",
+                    "maxLength": 30
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "kind",
+                  "granted"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/referrers": {
+      "get": {
+        "operationId": "RegistryController_listRef",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      },
+      "post": {
+        "operationId": "RegistryController_createRef",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "DOCTOR",
+                      "CLINIC",
+                      "HOSPITAL",
+                      "CORPORATE"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 160
+                  },
+                  "specialty": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 24
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "address": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "licenceNo": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "deliveryChannels": {
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "WHATSAPP",
+                        "SMS",
+                        "EMAIL"
+                      ]
+                    }
+                  },
+                  "deliverOnRelease": {
+                    "type": "boolean"
+                  },
+                  "preferredLocale": {
+                    "type": "string",
+                    "enum": [
+                      "ar",
+                      "en"
+                    ]
+                  },
+                  "commissionType": {
+                    "type": "string",
+                    "enum": [
+                      "NONE",
+                      "PERCENT",
+                      "FIXED"
+                    ]
+                  },
+                  "commissionValue": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "creditLimit": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "paymentTermsDays": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 365
+                  },
+                  "active": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/referrers/statement": {
+      "get": {
+        "operationId": "RegistryController_statement",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/referrers/{id}": {
+      "get": {
+        "operationId": "RegistryController_getRef",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      },
+      "put": {
+        "operationId": "RegistryController_updateRef",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "DOCTOR",
+                      "CLINIC",
+                      "HOSPITAL",
+                      "CORPORATE"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 160
+                  },
+                  "specialty": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 24
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "address": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "licenceNo": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "deliveryChannels": {
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "WHATSAPP",
+                        "SMS",
+                        "EMAIL"
+                      ]
+                    }
+                  },
+                  "deliverOnRelease": {
+                    "type": "boolean"
+                  },
+                  "preferredLocale": {
+                    "type": "string",
+                    "enum": [
+                      "ar",
+                      "en"
+                    ]
+                  },
+                  "commissionType": {
+                    "type": "string",
+                    "enum": [
+                      "NONE",
+                      "PERCENT",
+                      "FIXED"
+                    ]
+                  },
+                  "commissionValue": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "creditLimit": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "paymentTermsDays": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 365
+                  },
+                  "active": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/referrers/{id}/ledger": {
+      "get": {
+        "operationId": "RegistryController_ledger",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/referrers/{id}/payout": {
+      "post": {
+        "operationId": "RegistryController_payout",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "number",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  },
+                  "memo": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "orderId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "amount"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/referrers/{id}/credit/charge": {
+      "post": {
+        "operationId": "RegistryController_charge",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "number",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  },
+                  "memo": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "orderId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "amount"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/referrers/{id}/credit/payment": {
+      "post": {
+        "operationId": "RegistryController_cpay",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "number",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  },
+                  "memo": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "orderId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "amount"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/referrers/{id}/adjust": {
+      "post": {
+        "operationId": "RegistryController_adjust",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "type": "string",
+                    "enum": [
+                      "COMMISSION",
+                      "CREDIT"
+                    ]
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "memo": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "account",
+                  "amount",
+                  "memo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/referrers/{id}/portal-token": {
+      "post": {
+        "operationId": "RegistryController_portalToken",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      },
+      "delete": {
+        "operationId": "RegistryController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/public/portal/{token}/orders": {
+      "get": {
+        "operationId": "RegistryController_portalOrders",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/public/portal/{token}/orders/{orderId}/report.pdf": {
+      "get": {
+        "operationId": "RegistryController_portalPdf",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v1/report-templates": {
+      "get": {
+        "operationId": "ReleaseController_listTemplates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      },
+      "post": {
+        "operationId": "ReleaseController_createTemplate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "labId": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "AR",
+                      "EN",
+                      "BILINGUAL"
+                    ]
+                  },
+                  "headerTitle": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "headerSubtitle": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 240
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "footerText": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 400
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "accentColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "showQr": {
+                    "type": "boolean"
+                  },
+                  "showRanges": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/report-templates/{id}": {
+      "put": {
+        "operationId": "ReleaseController_updateTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "labId": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "AR",
+                      "EN",
+                      "BILINGUAL"
+                    ]
+                  },
+                  "headerTitle": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "headerSubtitle": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 240
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "footerText": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 400
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "accentColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "showQr": {
+                    "type": "boolean"
+                  },
+                  "showRanges": {
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      },
+      "delete": {
+        "operationId": "ReleaseController_removeTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/report-templates/{id}/default": {
+      "post": {
+        "operationId": "ReleaseController_setDefault",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/report-templates/{id}/logo": {
+      "put": {
+        "operationId": "ReleaseController_setLogo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "imageBase64": {
+                    "type": "string",
+                    "minLength": 20
+                  }
+                },
+                "required": [
+                  "imageBase64"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      },
+      "get": {
+        "operationId": "ReleaseController_logo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/report-templates/{id}/preview.pdf": {
+      "get": {
+        "operationId": "ReleaseController_previewTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/reports/{id}/deliver": {
+      "post": {
+        "operationId": "ReleaseController_deliver",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "recipient": {
+                    "type": "string",
+                    "enum": [
+                      "PATIENT",
+                      "REFERRER"
+                    ]
+                  },
+                  "channels": {
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "EMAIL",
+                        "WHATSAPP",
+                        "SMS"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "recipient",
+                  "channels"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/reports/{id}/deliveries": {
+      "get": {
+        "operationId": "ReleaseController_deliveries",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/deliveries/{id}/retry": {
+      "post": {
+        "operationId": "ReleaseController_retry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/public/verify/ref/{ref}": {
+      "get": {
+        "operationId": "ReleaseController_verifyRef",
+        "parameters": [
+          {
+            "name": "ref",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/public/verify/ref/{ref}/document": {
+      "post": {
+        "operationId": "ReleaseController_verifyDoc",
+        "parameters": [
+          {
+            "name": "ref",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-fA-F]{64}$"
+                  }
+                },
+                "required": [
+                  "sha256"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/public/verify/{reportId}": {
+      "get": {
+        "operationId": "ReleaseController_verify",
+        "parameters": [
+          {
+            "name": "reportId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/reports/{id}/verification": {
+      "get": {
+        "operationId": "ReleaseController_verification",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/reports/{id}/revoke": {
+      "post": {
+        "operationId": "ReleaseController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 500
+                  },
+                  "reasonCode": {
+                    "default": "OTHER",
+                    "type": "string",
+                    "enum": [
+                      "WRONG_PATIENT",
+                      "WRONG_DOCUMENT",
+                      "CLERICAL_ERROR",
+                      "OTHER"
+                    ]
+                  }
+                },
+                "required": [
+                  "reason",
+                  "reasonCode"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/report-revocations": {
+      "get": {
+        "operationId": "ReleaseController_revocations",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/report-revocations/policy": {
+      "get": {
+        "operationId": "ReleaseController_revokePolicy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/report-revocations/{id}/approve": {
+      "post": {
+        "operationId": "ReleaseController_approveRevocation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/report-revocations/{id}/decline": {
+      "post": {
+        "operationId": "ReleaseController_declineRevocation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/release-queue": {
+      "get": {
+        "operationId": "ReleaseController_queue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/orders/{orderId}/report-readiness": {
+      "get": {
+        "operationId": "ReleaseController_readiness",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/orders/{orderId}/reports": {
+      "get": {
+        "operationId": "ReleaseController_list",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      },
+      "post": {
+        "operationId": "ReleaseController_sign",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/reports/{id}/release": {
+      "post": {
+        "operationId": "ReleaseController_release",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "channels": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "PRINTED",
+                        "PATIENT_LINK_OTP",
+                        "KIORLY_CLINIC_IMPORT",
+                        "KIORLY_NURSE_IMPORT",
+                        "KIOREX_VAULT",
+                        "REFERRER_PORTAL",
+                        "LAB_NETWORK"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "channels"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/reports/{id}/pdf": {
+      "get": {
+        "operationId": "ReleaseController_pdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/public/reports/{token}": {
+      "get": {
+        "operationId": "ReleaseController_pubInfo",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/public/reports/{token}/otp": {
+      "post": {
+        "operationId": "ReleaseController_pubOtp",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/public/reports/{token}/verify": {
+      "post": {
+        "operationId": "ReleaseController_pubVerify",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "otp": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  }
+                },
+                "required": [
+                  "otp"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "release"
+        ]
+      }
+    },
+    "/api/v1/public/reports/{token}/download": {
+      "get": {
+        "operationId": "ReleaseController_pubPdf",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "t",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "release"
+        ]
+      }
+    },
     "/api/v1/instruments": {
       "get": {
         "operationId": "AnalysisQcController_instruments",
@@ -11330,1102 +13416,6 @@
         ]
       }
     },
-    "/api/v1/report-templates": {
-      "get": {
-        "operationId": "ReleaseController_listTemplates",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      },
-      "post": {
-        "operationId": "ReleaseController_createTemplate",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 2,
-                    "maxLength": 80
-                  },
-                  "labId": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "language": {
-                    "type": "string",
-                    "enum": [
-                      "AR",
-                      "EN",
-                      "BILINGUAL"
-                    ]
-                  },
-                  "headerTitle": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "maxLength": 120
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  },
-                  "headerSubtitle": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "maxLength": 240
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  },
-                  "footerText": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "maxLength": 400
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  },
-                  "accentColor": {
-                    "type": "string",
-                    "pattern": "^#[0-9a-fA-F]{6}$"
-                  },
-                  "showQr": {
-                    "type": "boolean"
-                  },
-                  "showRanges": {
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "name"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/report-templates/{id}": {
-      "put": {
-        "operationId": "ReleaseController_updateTemplate",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "labId": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "language": {
-                    "type": "string",
-                    "enum": [
-                      "AR",
-                      "EN",
-                      "BILINGUAL"
-                    ]
-                  },
-                  "headerTitle": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "maxLength": 120
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  },
-                  "headerSubtitle": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "maxLength": 240
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  },
-                  "footerText": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "maxLength": 400
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  },
-                  "accentColor": {
-                    "type": "string",
-                    "pattern": "^#[0-9a-fA-F]{6}$"
-                  },
-                  "showQr": {
-                    "type": "boolean"
-                  },
-                  "showRanges": {
-                    "type": "boolean"
-                  },
-                  "name": {
-                    "type": "string",
-                    "minLength": 2,
-                    "maxLength": 80
-                  }
-                },
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      },
-      "delete": {
-        "operationId": "ReleaseController_removeTemplate",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/report-templates/{id}/default": {
-      "post": {
-        "operationId": "ReleaseController_setDefault",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/report-templates/{id}/logo": {
-      "put": {
-        "operationId": "ReleaseController_setLogo",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "imageBase64": {
-                    "type": "string",
-                    "minLength": 20
-                  }
-                },
-                "required": [
-                  "imageBase64"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      },
-      "get": {
-        "operationId": "ReleaseController_logo",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/report-templates/{id}/preview.pdf": {
-      "get": {
-        "operationId": "ReleaseController_previewTemplate",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/reports/{id}/deliver": {
-      "post": {
-        "operationId": "ReleaseController_deliver",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "recipient": {
-                    "type": "string",
-                    "enum": [
-                      "PATIENT",
-                      "REFERRER"
-                    ]
-                  },
-                  "channels": {
-                    "minItems": 1,
-                    "maxItems": 3,
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": [
-                        "EMAIL",
-                        "WHATSAPP",
-                        "SMS"
-                      ]
-                    }
-                  }
-                },
-                "required": [
-                  "recipient",
-                  "channels"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/reports/{id}/deliveries": {
-      "get": {
-        "operationId": "ReleaseController_deliveries",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/deliveries/{id}/retry": {
-      "post": {
-        "operationId": "ReleaseController_retry",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/public/verify/ref/{ref}": {
-      "get": {
-        "operationId": "ReleaseController_verifyRef",
-        "parameters": [
-          {
-            "name": "ref",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/public/verify/ref/{ref}/document": {
-      "post": {
-        "operationId": "ReleaseController_verifyDoc",
-        "parameters": [
-          {
-            "name": "ref",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "sha256": {
-                    "type": "string",
-                    "pattern": "^[0-9a-fA-F]{64}$"
-                  }
-                },
-                "required": [
-                  "sha256"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/public/verify/{reportId}": {
-      "get": {
-        "operationId": "ReleaseController_verify",
-        "parameters": [
-          {
-            "name": "reportId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/reports/{id}/verification": {
-      "get": {
-        "operationId": "ReleaseController_verification",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/reports/{id}/revoke": {
-      "post": {
-        "operationId": "ReleaseController_revoke",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "reason": {
-                    "type": "string",
-                    "minLength": 10,
-                    "maxLength": 500
-                  },
-                  "reasonCode": {
-                    "default": "OTHER",
-                    "type": "string",
-                    "enum": [
-                      "WRONG_PATIENT",
-                      "WRONG_DOCUMENT",
-                      "CLERICAL_ERROR",
-                      "OTHER"
-                    ]
-                  }
-                },
-                "required": [
-                  "reason",
-                  "reasonCode"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/report-revocations": {
-      "get": {
-        "operationId": "ReleaseController_revocations",
-        "parameters": [
-          {
-            "name": "status",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/report-revocations/policy": {
-      "get": {
-        "operationId": "ReleaseController_revokePolicy",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/report-revocations/{id}/approve": {
-      "post": {
-        "operationId": "ReleaseController_approveRevocation",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/report-revocations/{id}/decline": {
-      "post": {
-        "operationId": "ReleaseController_declineRevocation",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "note": {
-                    "type": "string",
-                    "maxLength": 500
-                  }
-                },
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/release-queue": {
-      "get": {
-        "operationId": "ReleaseController_queue",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/orders/{orderId}/report-readiness": {
-      "get": {
-        "operationId": "ReleaseController_readiness",
-        "parameters": [
-          {
-            "name": "orderId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/orders/{orderId}/reports": {
-      "get": {
-        "operationId": "ReleaseController_list",
-        "parameters": [
-          {
-            "name": "orderId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      },
-      "post": {
-        "operationId": "ReleaseController_sign",
-        "parameters": [
-          {
-            "name": "orderId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/reports/{id}/release": {
-      "post": {
-        "operationId": "ReleaseController_release",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "channels": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": [
-                        "PRINTED",
-                        "PATIENT_LINK_OTP",
-                        "KIORLY_CLINIC_IMPORT",
-                        "KIORLY_NURSE_IMPORT",
-                        "KIOREX_VAULT",
-                        "REFERRER_PORTAL",
-                        "LAB_NETWORK"
-                      ]
-                    }
-                  }
-                },
-                "required": [
-                  "channels"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/reports/{id}/pdf": {
-      "get": {
-        "operationId": "ReleaseController_pdf",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/public/reports/{token}": {
-      "get": {
-        "operationId": "ReleaseController_pubInfo",
-        "parameters": [
-          {
-            "name": "token",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/public/reports/{token}/otp": {
-      "post": {
-        "operationId": "ReleaseController_pubOtp",
-        "parameters": [
-          {
-            "name": "token",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/public/reports/{token}/verify": {
-      "post": {
-        "operationId": "ReleaseController_pubVerify",
-        "parameters": [
-          {
-            "name": "token",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "otp": {
-                    "type": "string",
-                    "pattern": "^\\d{6}$"
-                  }
-                },
-                "required": [
-                  "otp"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "release"
-        ]
-      }
-    },
-    "/api/v1/public/reports/{token}/download": {
-      "get": {
-        "operationId": "ReleaseController_pubPdf",
-        "parameters": [
-          {
-            "name": "token",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "t",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "release"
-        ]
-      }
-    },
     "/api/v1/price-lists": {
       "get": {
         "operationId": "BusinessController_priceLists",
@@ -14293,996 +15283,6 @@
         ],
         "tags": [
           "billing"
-        ]
-      }
-    },
-    "/api/v1/patient-registry": {
-      "get": {
-        "operationId": "RegistryController_list",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/patient-registry/duplicates": {
-      "get": {
-        "operationId": "RegistryController_dups",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/patients/{id}/profile": {
-      "get": {
-        "operationId": "RegistryController_profile",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/patients/{id}/history": {
-      "get": {
-        "operationId": "RegistryController_history",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/patients/{id}/trends": {
-      "get": {
-        "operationId": "RegistryController_trends",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "analyteId",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/patients/{id}/cumulative.pdf": {
-      "get": {
-        "operationId": "RegistryController_cumulative",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "analyteId",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/patients/{id}/merge": {
-      "post": {
-        "operationId": "RegistryController_merge",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "targetId": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                },
-                "required": [
-                  "targetId"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/patients/{id}/consents": {
-      "get": {
-        "operationId": "RegistryController_consents",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      },
-      "post": {
-        "operationId": "RegistryController_addConsent",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "RESULT_SHARING",
-                      "DATA_PROCESSING",
-                      "MARKETING",
-                      "RESEARCH"
-                    ]
-                  },
-                  "granted": {
-                    "type": "boolean"
-                  },
-                  "version": {
-                    "type": "string",
-                    "maxLength": 20
-                  },
-                  "channel": {
-                    "type": "string",
-                    "maxLength": 30
-                  },
-                  "note": {
-                    "type": "string",
-                    "maxLength": 300
-                  }
-                },
-                "required": [
-                  "kind",
-                  "granted"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/referrers": {
-      "get": {
-        "operationId": "RegistryController_listRef",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      },
-      "post": {
-        "operationId": "RegistryController_createRef",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "DOCTOR",
-                      "CLINIC",
-                      "HOSPITAL",
-                      "CORPORATE"
-                    ]
-                  },
-                  "name": {
-                    "type": "string",
-                    "minLength": 2,
-                    "maxLength": 160
-                  },
-                  "specialty": {
-                    "type": "string",
-                    "maxLength": 80
-                  },
-                  "phone": {
-                    "type": "string",
-                    "maxLength": 24
-                  },
-                  "email": {
-                    "type": "string",
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                  },
-                  "address": {
-                    "type": "string",
-                    "maxLength": 300
-                  },
-                  "licenceNo": {
-                    "type": "string",
-                    "maxLength": 40
-                  },
-                  "deliveryChannels": {
-                    "maxItems": 3,
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": [
-                        "WHATSAPP",
-                        "SMS",
-                        "EMAIL"
-                      ]
-                    }
-                  },
-                  "deliverOnRelease": {
-                    "type": "boolean"
-                  },
-                  "preferredLocale": {
-                    "type": "string",
-                    "enum": [
-                      "ar",
-                      "en"
-                    ]
-                  },
-                  "commissionType": {
-                    "type": "string",
-                    "enum": [
-                      "NONE",
-                      "PERCENT",
-                      "FIXED"
-                    ]
-                  },
-                  "commissionValue": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 1000000
-                  },
-                  "creditLimit": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "minimum": 0
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  },
-                  "paymentTermsDays": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 365
-                  },
-                  "active": {
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "name"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/referrers/statement": {
-      "get": {
-        "operationId": "RegistryController_statement",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/referrers/{id}": {
-      "get": {
-        "operationId": "RegistryController_getRef",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      },
-      "put": {
-        "operationId": "RegistryController_updateRef",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "DOCTOR",
-                      "CLINIC",
-                      "HOSPITAL",
-                      "CORPORATE"
-                    ]
-                  },
-                  "name": {
-                    "type": "string",
-                    "minLength": 2,
-                    "maxLength": 160
-                  },
-                  "specialty": {
-                    "type": "string",
-                    "maxLength": 80
-                  },
-                  "phone": {
-                    "type": "string",
-                    "maxLength": 24
-                  },
-                  "email": {
-                    "type": "string",
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                  },
-                  "address": {
-                    "type": "string",
-                    "maxLength": 300
-                  },
-                  "licenceNo": {
-                    "type": "string",
-                    "maxLength": 40
-                  },
-                  "deliveryChannels": {
-                    "maxItems": 3,
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": [
-                        "WHATSAPP",
-                        "SMS",
-                        "EMAIL"
-                      ]
-                    }
-                  },
-                  "deliverOnRelease": {
-                    "type": "boolean"
-                  },
-                  "preferredLocale": {
-                    "type": "string",
-                    "enum": [
-                      "ar",
-                      "en"
-                    ]
-                  },
-                  "commissionType": {
-                    "type": "string",
-                    "enum": [
-                      "NONE",
-                      "PERCENT",
-                      "FIXED"
-                    ]
-                  },
-                  "commissionValue": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 1000000
-                  },
-                  "creditLimit": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "minimum": 0
-                      },
-                      {
-                        "nullable": true
-                      }
-                    ]
-                  },
-                  "paymentTermsDays": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 365
-                  },
-                  "active": {
-                    "type": "boolean"
-                  }
-                },
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/referrers/{id}/ledger": {
-      "get": {
-        "operationId": "RegistryController_ledger",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/referrers/{id}/payout": {
-      "post": {
-        "operationId": "RegistryController_payout",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "amount": {
-                    "type": "number",
-                    "exclusiveMinimum": true,
-                    "minimum": 0
-                  },
-                  "memo": {
-                    "type": "string",
-                    "maxLength": 200
-                  },
-                  "orderId": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "amount"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/referrers/{id}/credit/charge": {
-      "post": {
-        "operationId": "RegistryController_charge",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "amount": {
-                    "type": "number",
-                    "exclusiveMinimum": true,
-                    "minimum": 0
-                  },
-                  "memo": {
-                    "type": "string",
-                    "maxLength": 200
-                  },
-                  "orderId": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "amount"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/referrers/{id}/credit/payment": {
-      "post": {
-        "operationId": "RegistryController_cpay",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "amount": {
-                    "type": "number",
-                    "exclusiveMinimum": true,
-                    "minimum": 0
-                  },
-                  "memo": {
-                    "type": "string",
-                    "maxLength": 200
-                  },
-                  "orderId": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "amount"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/referrers/{id}/adjust": {
-      "post": {
-        "operationId": "RegistryController_adjust",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "account": {
-                    "type": "string",
-                    "enum": [
-                      "COMMISSION",
-                      "CREDIT"
-                    ]
-                  },
-                  "amount": {
-                    "type": "number"
-                  },
-                  "memo": {
-                    "type": "string",
-                    "minLength": 3,
-                    "maxLength": 200
-                  }
-                },
-                "required": [
-                  "account",
-                  "amount",
-                  "memo"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/referrers/{id}/portal-token": {
-      "post": {
-        "operationId": "RegistryController_portalToken",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      },
-      "delete": {
-        "operationId": "RegistryController_revoke",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/public/portal/{token}/orders": {
-      "get": {
-        "operationId": "RegistryController_portalOrders",
-        "parameters": [
-          {
-            "name": "token",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v1/public/portal/{token}/orders/{orderId}/report.pdf": {
-      "get": {
-        "operationId": "RegistryController_portalPdf",
-        "parameters": [
-          {
-            "name": "token",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "orderId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "registry"
         ]
       }
     },
