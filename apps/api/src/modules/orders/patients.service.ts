@@ -92,7 +92,8 @@ export class PatientsService {
       orgId: u.orgId,
       patientId: row.id,
       market: "EG",
-      phoneVerified: !!row.phone,
+      // Desk-entered phone is not ownership proof (Passport OTP / verified contact only).
+      phoneVerified: false,
     });
     return this.strip(row);
   }
