@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from "@nestjs/common";
 import type { Sex } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
@@ -8,6 +8,7 @@ import { nextSequence, pad } from "../../common/db";
 import { page } from "../../common/pagination";
 import { PrismaService } from "../../prisma/prisma.service";
 import { PatientIdentityService, nidApplies, validateNationalIdOrThrow } from "./patient-identity";
+import { MarketplaceAcquisitionEvaluateService } from "../registry/marketplace-acquisition-evaluate.service";
 
 export interface PatientInput {
   fullName: string;
@@ -32,6 +33,7 @@ export class PatientsService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(PatientIdentityService) private readonly identity: PatientIdentityService,
+    @Optional() private readonly marketplaceAcquisition?: MarketplaceAcquisitionEvaluateService,
   ) {}
 
   /**
@@ -85,6 +87,13 @@ export class PatientsService {
   async create(u: AuthUser, p: PatientInput) {
     const row = await this.upsert(this.prisma, u.orgId, p, u.staffId);
     await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "patient.upsert", entityType: "PatientRef", entityId: row.id });
+    // ADR-110 evaluate-only after local registration (flag OFF → no-op; never sends).
+    this.marketplaceAcquisition?.afterLocalRegistration({
+      orgId: u.orgId,
+      patientId: row.id,
+      market: "EG",
+      phoneVerified: !!row.phone,
+    });
     return this.strip(row);
   }
 
