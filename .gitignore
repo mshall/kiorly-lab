@@ -22,3 +22,6 @@ infra/**/*.tfvars
 
 # Prisma 7 generated client (npm run prisma:generate)
 apps/api/src/generated/
+
+# Local scratch
+reports/
