@@ -4050,5 +4050,42 @@
       "turnaround": "وسيط (وقت الاعتماد − وقت سحب العينة أو وقت الطلب) للتحاليل المعتمدة",
       "turnaround_on_target": "المعتمدة خلال المستهدف ÷ المعتمدة التي لها مستهدف"
     }
+  },
+  "fi": {
+    "title": "عرض الأعمال المشترك",
+    "unavailable": "غير متاح",
+    "actual": "فعلي",
+    "estimated": "تقديري",
+    "completeness": "الاكتمال",
+    "change": "التغير عن الفترة السابقة",
+    "how": "طريقة الحساب",
+    "moneyLost": "أموال ضائعة",
+    "waste": "الهدر",
+    "attention": "يحتاج إلى متابعة",
+    "causes": "أسباب محتملة",
+    "suggested": "إجراءات مقترحة",
+    "noneFound": "لم تجد القواعد التي عملت شيئًا.",
+    "actions": "الإجراءات",
+    "noActions": "لا توجد إجراءات بعد.",
+    "notChecked": "لم يتم فحصه",
+    "status": {
+      "OK": "سليم",
+      "INSUFFICIENT_DATA": "بيانات غير كافية",
+      "UNSUPPORTED": "غير مسجل"
+    },
+    "state": {
+      "DETECTED": "تم الاكتشاف",
+      "INVESTIGATING": "قيد التحقيق",
+      "ANALYZED": "تم التحليل",
+      "RECOMMENDED": "تمت التوصية",
+      "APPROVED": "معتمد",
+      "ASSIGNED": "مُسند",
+      "EXECUTING": "قيد التنفيذ",
+      "EXECUTED": "منفذ",
+      "MEASURED": "تم القياس",
+      "VERIFIED": "تم التحقق",
+      "DISMISSED": "مستبعد",
+      "COMPENSATED": "تم عكسه"
+    }
   }
 }

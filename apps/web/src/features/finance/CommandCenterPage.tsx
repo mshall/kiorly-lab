@@ -8,6 +8,7 @@ import { dOnly, money, today } from "@/lib/format";
 import { Badge, Button, Card, CardTitle, Field, Input, Table, Td } from "@/components/ui";
 import { EmptyState } from "@/brand/ui-kit";
 import { ErrorNote, PageHeader } from "@/components/common";
+import { SharedFinance } from "./SharedFinance";
 
 type Metric = { id: string; value: number | null; unit: "money_minor" | "count" | "minutes" | "percent_bps"; currency: string | null; basis: string; kind: "ACTUAL" | "ESTIMATED" | "UNKNOWN"; formula: string; source: string; period: { from?: string; to?: string; asOf?: string }; freshness: string | null; coverage: { known: number; total: number }; knownPartMinor?: number };
 const DRILL = new Set(["revenue.booked", "cash.collected", "receivables.open", "cost.reagents", "cost.sendout", "cost.per_test", "instrument.activity", "turnaround"]);
@@ -22,6 +23,7 @@ export function CommandCenterPage() {
   const [to, setTo] = useState(today());
   const [open, setOpen] = useState<string | null>(null);
   const finance = can("billing.read");
+  const shared = can("fi.view");
   const attention = useQuery({ queryKey: ["command-center"], queryFn: () => api<{ items: { id: string; severity: string; count: number; oldestAt: string | null; route: string }[] }>("/command-center"), refetchInterval: 60_000 });
   const intel = useQuery({ queryKey: ["intel", from, to], queryFn: () => api<{ truncated: boolean; metrics: Metric[] }>(`/finance/intelligence?from=${from}&to=${to}`), enabled: finance });
   const rows = useQuery({ queryKey: ["intel-rows", open, from, to], queryFn: () => api<{ currency: string; rows: Record<string, unknown>[] }>(`/finance/intelligence/${open}?from=${from}&to=${to}`), enabled: finance && !!open });
@@ -98,6 +100,7 @@ export function CommandCenterPage() {
           ) : null}
         </section>
       ) : null}
+      {shared ? <SharedFinance from={from} /> : null}
     </>
   );
 }

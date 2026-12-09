@@ -1,0 +1,109 @@
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
+import { fiActionCenter, fiActionStore, fiCommandCenter, fiDetectors, type providers } from "@kiorex/engines";
+import type { AuthUser } from "../../auth/auth.types";
+import { hasPermission } from "../../auth/rbac";
+import { appConfig } from "../../config/app-config";
+import { FeatureFlagsService } from "../../feature-flags/feature-flags.service";
+import { PrismaService } from "../../prisma/prisma.service";
+import { labFiAdapter } from "./fi.adapter";
+import { FinanceService } from "./finance.service";
+
+export const FI_FLAG = "lab.financial_intelligence";
+const FI_PERMISSIONS: fiActionCenter.Permission[] = ["fi.view", "fi.action.investigate", "fi.action.approve", "fi.action.assign", "fi.action.execute", "fi.action.verify"];
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The engine's TenantSql over Prisma, with the tenant set for row level security and the casts Prisma's text binding needs. */
+const tenantSql = (prisma: PrismaService): providers.TenantSql => (orgId, fn) => prisma.$transaction(async (tx) => {
+  await tx.$executeRawUnsafe("select set_config('app.org_id', $1, true)", orgId);
+  return fn(async (text, params = []) => {
+    let sql = text;
+    if (sql.startsWith("insert into fi_action_event")) sql = sql.replace("$6,$7,$8,$9)", "$6::timestamptz,$7,$8,$9::jsonb)");
+    else if (sql.startsWith("insert into fi_action(")) sql = sql.replace("$8,$9)", "$8,$9::jsonb)");
+    else sql = sql.replace("body=$8", "body=$8::jsonb");
+    if (/^\s*(select|with)\b/i.test(sql)) { const rows = (await tx.$queryRawUnsafe(sql, ...params)) as any[]; return { rows, rowCount: rows.length }; }
+    return { rows: [], rowCount: await tx.$executeRawUnsafe(sql, ...params) };
+  });
+});
+
+@Injectable()
+export class FiService implements OnModuleInit, OnModuleDestroy {
+  private readonly log = new Logger(FiService.name);
+  private timer: NodeJS.Timeout | null = null;
+  private readonly store: fiActionStore.PgActionStore;
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Inject(FinanceService) private readonly finance: FinanceService, @Inject(FeatureFlagsService) private readonly flags: FeatureFlagsService) {
+    this.store = new fiActionStore.PgActionStore(tenantSql(prisma));
+  }
+
+  onModuleInit() {
+    if (!appConfig.timersEnabled()) return;
+    this.timer = setInterval(() => void this.runDaily().catch((e) => this.log.warn(`financial intelligence daily run failed: ${(e as Error).message}`)), 24 * 3_600_000);
+    this.timer.unref();
+  }
+  onModuleDestroy() { if (this.timer) clearInterval(this.timer); }
+
+  /** The viewer and actor come from the authenticated session only. */
+  private actor(u: AuthUser): fiActionCenter.Actor {
+    return { id: u.staffId, orgRef: u.orgId, permissions: FI_PERMISSIONS.filter((p) => hasPermission(u.role, p)), ...(u.labIds.length ? { branchRefs: u.labIds } : {}) };
+  }
+  private mine(u: AuthUser, item: fiActionCenter.ActionItem) { return !u.labIds.length || (item.branchRef !== null && u.labIds.includes(item.branchRef)); }
+
+  private async scope(u: AuthUser, q: { from?: string; to?: string; branch?: string }): Promise<{ orgRef: string; currency: string; from: string; to: string; branchRef?: string }> {
+    const to = q.to || new Date().toISOString().slice(0, 10), from = q.from || `${to.slice(0, 8)}01`;
+    if (!DAY.test(from) || !DAY.test(to) || from > to || Number.isNaN(Date.parse(from)) || Number.isNaN(Date.parse(to))) throw new BadRequestException({ code: "PERIOD_INVALID" });
+    // a person limited to branches always looks at one of them
+    const branchRef = q.branch || (u.labIds.length ? u.labIds[0] : undefined);
+    if (branchRef && ((u.labIds.length && !u.labIds.includes(branchRef)) || !(await this.prisma.lab.findFirst({ where: { id: branchRef, orgId: u.orgId } })))) throw new ForbiddenException({ code: "LAB_NOT_ALLOWED" });
+    const tenant = await this.prisma.tenant.findUniqueOrThrow({ where: { id: u.orgId } });
+    return { orgRef: u.orgId, currency: tenant.currency, from, to, ...(branchRef ? { branchRef } : {}) };
+  }
+  private adapter(u: AuthUser, branchRef?: string) {
+    return labFiAdapter(this.prisma, this.finance, u, async () => (await this.store.list(u.orgId)).filter((a) => this.mine(u, a) && (!branchRef || a.branchRef === branchRef)));
+  }
+
+  async commandCenter(u: AuthUser, q: { from?: string; to?: string; branch?: string; locale?: string }) {
+    const scope = await this.scope(u, q);
+    return fiCommandCenter.buildCommandCenter(this.adapter(u, scope.branchRef), this.actor(u), scope, q.locale === "ar" ? "ar" : "en");
+  }
+
+  /** Runs the rules and files one action per finding (idempotent), then records escalations. */
+  async refresh(u: AuthUser, q: { from?: string; to?: string; branch?: string }, now = new Date()) {
+    const scope = await this.scope(u, q);
+    const found = fiDetectors.runDetectors({ orgRef: scope.orgRef, currency: scope.currency, asOf: scope.to }, await this.adapter(u).detectorInput(scope));
+    let created = 0;
+    for (const f of found.findings) if ((await this.store.detect(u.orgId, f, { id: randomUUID(), now: now.toISOString() })).created) created++;
+    const escalated = await this.store.escalateOverdue(u.orgId, now.toISOString());
+    return { findings: found.findings.length, created, escalated, notChecked: found.notChecked };
+  }
+
+  async runDaily(now = new Date()) {
+    const to = now.toISOString().slice(0, 10), from = new Date(now.getTime() - 30 * 86_400_000).toISOString().slice(0, 10);
+    for (const t of await this.prisma.tenant.findMany({ select: { id: true, marketCode: true } })) {
+      if (!this.flags.evaluate(FI_FLAG, { orgId: t.id, market: t.marketCode }).enabled) continue;
+      await this.refresh({ orgId: t.id, labIds: [], staffId: "system:fi", role: "OWNER" } as unknown as AuthUser, { from, to }, now);
+    }
+  }
+
+  async list(u: AuthUser) { return { items: (await this.store.list(u.orgId)).filter((a) => this.mine(u, a)) }; }
+  private async item(u: AuthUser, id: string) {
+    const item = await this.store.get(u.orgId, id);
+    if (!item || !this.mine(u, item)) throw new NotFoundException({ code: "NOT_FOUND" });
+    return item;
+  }
+  async events(u: AuthUser, id: string) { await this.item(u, id); return { events: await this.store.events(u.orgId, id) }; }
+
+  async command(u: AuthUser, id: string, body: { command: fiActionCenter.Command; expectedVersion: number }) {
+    await this.item(u, id);
+    if (body.command.type === "assign" && !(await this.prisma.staffUser.findFirst({ where: { id: body.command.assigneeId, orgId: u.orgId, active: true } }))) throw new BadRequestException({ code: "ASSIGNEE_UNKNOWN" });
+    try {
+      return await this.store.run(u.orgId, id, body.command, this.actor(u), new Date().toISOString(), body.expectedVersion);
+    } catch (e) {
+      if (!(e instanceof fiActionCenter.ActionError)) throw e;
+      const payload = { code: e.code };
+      if (e.code === "NOT_FOUND") throw new NotFoundException(payload);
+      if (["FORBIDDEN", "WRONG_ORGANISATION", "WRONG_BRANCH", "MAKER_CANNOT_CHECK", "NOT_ASSIGNEE", "EXECUTOR_CANNOT_VERIFY"].includes(e.code)) throw new ForbiddenException(payload);
+      if (["VERSION_CONFLICT", "ILLEGAL_TRANSITION"].includes(e.code)) throw new ConflictException(payload);
+      throw new BadRequestException(payload);
+    }
+  }
+}

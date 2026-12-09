@@ -37,6 +37,7 @@ export const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
  * Docs/NEEDS_HUMAN.md, E34).
  */
 export const PENDING_CATALOGUE_FLAGS: readonly FlagDefinition[] = [
+  { key: "lab.financial_intelligence", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Shared Financial Intelligence and Action Center routes answer 403 FEATURE_DISABLED; the daily detector job does nothing" },
   { key: "lab.insurance_claims", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Insurance routes answer 403 FEATURE_DISABLED; B2B and insurance accounts (coverage percent, payer settlements) work as today" },
   /** ADR-110 Final Closure: evaluate-only marketplace acquisition scaffold; launch-locked OFF; never sends. */
   { key: "lab.marketplace_acquisition", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "No Kiorex marketplace invitation eligibility evaluate after local patient create; registration never blocked" },

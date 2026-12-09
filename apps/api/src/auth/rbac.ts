@@ -39,6 +39,8 @@ export const PERMISSIONS = [
   "price.approve",
   // Provider settings per organisation (mode, adapter, secret references; a move to live needs a second person): owner and lab director only, never granted to another role
   "providers.manage",
+  // Shared Financial Intelligence and Business Action Center (@kiorex/engines): owner, director, manager and finance only
+  "fi.view", "fi.action.investigate", "fi.action.approve", "fi.action.assign", "fi.action.execute", "fi.action.verify",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -68,7 +70,7 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
     ...clinicalRead, "orders.create", "orders.cancel", "collection.manage", "billing.read", "billing.invoice", "billing.payment", "billing.cashclose",
     "billing.pricing", "exports.run", "staff.manage", "audit.read", "catalogue.write", "instruments.manage", "finance.reconcile.approve", "price.approve",
     "patients.write", "patients.merge", "referrers.read", "referrers.write", "orders.edit", "queue.manage", "appointments.manage", "storage.manage", "manifests.manage",
-    "quality.read", "quality.log", "inventory.read", "inventory.manage", "finance.commissions", "expenses.manage", "analytics.read", "reports.deliver", "templates.manage", "consent.read", "consent.manage",
+    "quality.read", "quality.log", "inventory.read", "inventory.manage", "finance.commissions", "expenses.manage", "analytics.read", "reports.deliver", "templates.manage", "consent.read", "consent.manage", "fi.view", "fi.action.investigate", "fi.action.assign", "fi.action.execute",
   ],
   /** Shift/bench supervisor: runs the floor, approves quality records, merges duplicates; cannot sign reports or touch finance. */
   SUPERVISOR: [
@@ -80,7 +82,7 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
   /** Finance officer: billing, receivables, commissions, expenses, analytics; no clinical entry. */
   FINANCE: [
     "catalogue.read", "patients.read", "orders.read", "reports.read", "dashboard.read", "billing.read", "billing.invoice", "billing.payment", "billing.cashclose", "billing.pricing",
-    "referrers.read", "referrers.write", "finance.commissions", "expenses.manage", "exports.run", "analytics.read", "inventory.read", "procurement.approve", "finance.reconcile", "po.approve", "price.approve",
+    "referrers.read", "referrers.write", "finance.commissions", "expenses.manage", "exports.run", "analytics.read", "inventory.read", "procurement.approve", "finance.reconcile", "po.approve", "price.approve", "fi.view", "fi.action.investigate", "fi.action.execute", "fi.action.verify",
   ],
 };
 

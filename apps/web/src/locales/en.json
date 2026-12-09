@@ -4050,5 +4050,42 @@
       "turnaround": "Median of release time − collection time (or order time), released tests",
       "turnaround_on_target": "Released within the test's target ÷ released tests that have a target"
     }
+  },
+  "fi": {
+    "title": "Shared business view",
+    "unavailable": "Not available",
+    "actual": "Actual",
+    "estimated": "Estimate",
+    "completeness": "Complete",
+    "change": "Change from the previous period",
+    "how": "How this is worked out",
+    "moneyLost": "Money lost",
+    "waste": "Waste",
+    "attention": "Needs attention",
+    "causes": "Possible causes",
+    "suggested": "Suggested actions",
+    "noneFound": "Nothing found by the rules that ran.",
+    "actions": "Actions",
+    "noActions": "No actions yet.",
+    "notChecked": "Not checked",
+    "status": {
+      "OK": "OK",
+      "INSUFFICIENT_DATA": "Not enough data",
+      "UNSUPPORTED": "Not recorded"
+    },
+    "state": {
+      "DETECTED": "Detected",
+      "INVESTIGATING": "Investigating",
+      "ANALYZED": "Analysed",
+      "RECOMMENDED": "Recommended",
+      "APPROVED": "Approved",
+      "ASSIGNED": "Assigned",
+      "EXECUTING": "In progress",
+      "EXECUTED": "Done",
+      "MEASURED": "Measured",
+      "VERIFIED": "Verified",
+      "DISMISSED": "Dismissed",
+      "COMPENSATED": "Reversed"
+    }
   }
 }
