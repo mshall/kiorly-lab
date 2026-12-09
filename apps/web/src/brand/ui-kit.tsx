@@ -3,6 +3,7 @@
  * Props carry already-translated strings, so this file has no i18n or routing dependency.
  */
 import { useId, useState, type HTMLAttributes, type ReactNode } from "react";
+import { CountUp } from "./cards/Cards";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useTranslation } from "react-i18next";
@@ -58,17 +59,16 @@ export function Surface({ className, ...p }: HTMLAttributes<HTMLDivElement>) {
 }
 
 export function StatCard({ label, value, hint, icon, tone = "neutral", className }: { label: ReactNode; value: ReactNode; hint?: ReactNode; icon?: ReactNode; tone?: KTone; className?: string }) {
-  const bar: Record<KTone, string> = { neutral: "bg-border", good: "bg-[hsl(var(--success))]", warn: "bg-[hsl(var(--warning))]", bad: "bg-[hsl(var(--danger-text))]", info: "bg-[hsl(var(--info))]", brand: "bg-primary" };
+  const still = tone === "bad" || tone === "warn"; // safety content: shown at once, no motion
   return (
-    <Surface className={kcn("relative overflow-hidden p-4", className)}>
-      <span aria-hidden className={kcn("absolute inset-y-0 inset-s-0 w-1", bar[tone])} />
-      <div className="flex items-start justify-between gap-2">
-        <div className="text-xs font-medium text-muted-foreground">{label}</div>
-        {icon && <div aria-hidden className="text-muted-foreground">{icon}</div>}
+    <div className={kcn("kc-card kc-card--dense", still ? "kc-static" : "kc-enter", (tone === "good" || tone === "warn" || tone === "bad") && `kc-tone-${tone}`, className)}>
+      <div className="kc-label">
+        {label}
+        {icon && <span aria-hidden className="kc-tag">{icon}</span>}
       </div>
-      <div className="mt-1.5 text-2xl font-semibold tabular-nums tracking-tight">{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div>}
-    </Surface>
+      <div className="kc-stat kc-stat--dense">{typeof value === "number" ? <span><CountUp value={value} critical={still} /></span> : value}</div>
+      {hint && <div className="kc-sub">{hint}</div>}
+    </div>
   );
 }
 
