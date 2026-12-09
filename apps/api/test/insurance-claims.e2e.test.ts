@@ -94,7 +94,9 @@ describe("E34 Lab insurance and claims (insuranceCore, flag lab.insurance_claims
     const over = await call(t, "POST", `/insurance/claims/${c.claimId}/remit`, { token: as(lab), body: { paidMinor: c.totalMinor + 1, remittanceRef: "RA-1" } });
     assert.equal(over.status, 422, "paying more than approved is refused");
     const rem = await call(t, "POST", `/insurance/claims/${c.claimId}/remit`, { token: as(lab), body: { paidMinor: c.totalMinor - 500, remittanceRef: "RA-1" } });
-    assert.deepEqual([rem.status, rem.body.status, rem.body.paidMinor], [201, "PAID", c.totalMinor - 500]);
+    assert.deepEqual([rem.status, rem.body.status, rem.body.paidMinor], [201, "APPROVED", c.totalMinor - 500], "a short payment is never PAID");
+    const rest = await call(t, "POST", `/insurance/claims/${c.claimId}/remit`, { token: as(lab), body: { paidMinor: 500, remittanceRef: "RA-2" } });
+    assert.deepEqual([rest.status, rest.body.status, rest.body.paidMinor], [201, "PAID", c.totalMinor]);
     assert.equal(await t.prisma.ledgerEntry.count({ where: { orgId: lab.orgId } }), ledgerBefore, "claims move no money; payer settlements do");
     // other organisation: cannot read or move it
     assert.equal((await call(t, "GET", `/insurance/claims/${c.claimId}`, { token: as(other) })).status, 404);
@@ -110,7 +112,7 @@ describe("E34 Lab insurance and claims (insuranceCore, flag lab.insurance_claims
     const denied = async () => { const d = await call(t, "GET", "/insurance/denials?currency=EGP", { token: as(lab) }); assert.equal(d.status, 200, JSON.stringify(d.body)); return d.body; };
     const before = await denied();
     assert.equal(before.rejected.byCode["MOCK-NE"].count, 1, "an open rejection is a denial");
-    assert.equal(before.shortPaid.count, 1, "the earlier short payment (500 less than approved) is tracked");
+    assert.equal(before.shortPaid.count, 0, "the earlier short payment was completed by the second remittance");
     const rk = `resub-${Date.now()}-${++seq}`;
     const fresh = await call(t, "POST", `/insurance/claims/${c.claimId}/resubmit`, { token: as(lab, "RECEPTION"), headers: { "idempotency-key": rk } });
     assert.equal(fresh.status, 201, JSON.stringify(fresh.body));
