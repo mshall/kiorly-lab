@@ -1029,6 +1029,8 @@ model QcRun {
   violatedRules String[]
   runBy         String
   runAt         DateTime    @default(now())
+  /// The analyzer message this control came from, so a message replayed after a crash does not add the run twice.
+  analyzerMessageId String?
 
   instrument    Instrument      @relation(fields: [instrumentId], references: [id])
   material      QcMaterialLevel @relation(fields: [materialId], references: [id])
@@ -1037,6 +1039,7 @@ model QcRun {
   results       Result[]
 
   @@index([instrumentId, materialId, runAt])
+  @@index([analyzerMessageId])
 }
 
 /// A FAIL (rule violation) opens a block: patient release for that analyte/instrument is refused until cleared by a documented passing run.
@@ -1345,6 +1348,10 @@ model AutoVerificationRule {
   /// Delta check on the absolute change (same unit as the analyte) and the look-back window (days; null = any prior).
   maxDeltaAbsolute Decimal? @db.Decimal(14, 4)
   deltaWindowDays  Int?
+  /// Who set this version, and the second clinical person who approved it. Auto-verification runs only when approvedBy is set.
+  requestedBy      String?
+  approvedBy       String?
+  approvedAt       DateTime?
 
   analyte Analyte @relation(fields: [analyteId], references: [id])
 
@@ -1369,6 +1376,9 @@ model AnalyzerMessage {
   idempotencyKey String?
   duplicateCount Int                 @default(0)
   lastDuplicateAt DateTime?
+  /// NULL while the message is being processed. A retry of an unprocessed message is processed again once the claim is stale.
+  processedAt     DateTime?
+  claimedAt       DateTime?
 
   instrument Instrument @relation(fields: [instrumentId], references: [id])
 

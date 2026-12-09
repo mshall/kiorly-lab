@@ -37,6 +37,7 @@ const StoragePage = lazy(() => import("@/features/preanalytics/StoragePage").the
 const MicrobiologyPage = lazy(() => import("@/features/micro/MicrobiologyPage").then((m) => ({ default: m.MicrobiologyPage })));
 const QualityPage = lazy(() => import("@/features/quality/QualityPage").then((m) => ({ default: m.QualityPage })));
 const InventoryPage = lazy(() => import("@/features/inventory/InventoryPage").then((m) => ({ default: m.InventoryPage })));
+const CommandCenterPage = lazy(() => import("@/features/finance/CommandCenterPage").then((m) => ({ default: m.CommandCenterPage })));
 const FinancePage = lazy(() => import("@/features/finance/FinancePage").then((m) => ({ default: m.FinancePage })));
 const AnalyticsPage = lazy(() => import("@/features/analytics/AnalyticsPage").then((m) => ({ default: m.AnalyticsPage })));
 const DoctorPortalPage = lazy(() => import("@/features/portal/DoctorPortalPage").then((m) => ({ default: m.DoctorPortalPage })));
@@ -98,6 +99,7 @@ export function App() {
           <Route path="quality" element={<QualityPage />} />
           <Route path="inventory" element={<InventoryPage />} />
           <Route path="finance" element={<FinancePage />} />
+          <Route path="command-center" element={<CommandCenterPage />} />
           <Route path="growth" element={<GrowthPage />} />
           <Route path="analytics" element={<AnalyticsPage />} />
           <Route path="orders" element={<OrdersPage />} />

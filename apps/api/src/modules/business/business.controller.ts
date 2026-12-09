@@ -10,6 +10,7 @@ import { PayLinksService } from "./paylinks.service";
 import { EXPORT_KINDS, ExportsService, type ExportKind } from "./exports.service";
 import { InsightsService } from "./insights.service";
 import { FinanceService } from "./finance.service";
+import { IntelligenceService } from "./intelligence.service";
 import { renderTablePdf } from "../../common/table-pdf";
 import { BadRequestException } from "@nestjs/common";
 
@@ -41,6 +42,7 @@ export class BusinessController {
     @Inject(BillingService) private readonly billing: BillingService,
     @Inject(InsightsService) private readonly insights: InsightsService,
     @Inject(ExportsService) private readonly exports: ExportsService,
+    @Inject(IntelligenceService) private readonly intel: IntelligenceService,
     @Inject(FinanceService) private readonly finance: FinanceService,
     @Inject(PayLinksService) private readonly payLinks: PayLinksService,
   ) {}
@@ -65,6 +67,9 @@ export class BusinessController {
   @Post("invoices/:id/send") @Perm("billing.invoice") @ZBody(SendDocBody) sendDoc(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof SendDocBody>) { return this.payLinks.sendDocument(u, id, b); }
   @Get("refunds") @Perm("billing.read") refunds(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string }) { return this.billing.refunds(u.orgId, q); }
 
+  @Get("finance/intelligence") @Perm("billing.read") intelligence(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string; labId?: string }) { return this.intel.summary(u, q); }
+  @Get("finance/intelligence/:metric") @Perm("billing.read") intelligenceRows(@CurrentUser() u: AuthUser, @Param("metric") metric: string, @Query() q: { from?: string; to?: string; labId?: string }) { return this.intel.drilldown(u, metric, q); }
+  @Get("command-center") @Perm("dashboard.read") commandCenter(@CurrentUser() u: AuthUser) { return this.intel.commandCenter(u); }
   @Get("finance/aging") @Perm("billing.read") aging(@CurrentUser() u: AuthUser, @Query("asOf") asOf?: string) { return this.finance.aging(u, { asOf }); }
   @Get("finance/summary") @Perm("billing.read") summary(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string; labId?: string }) { return this.finance.summary(u, q); }
   @Get("expenses") @Perm("billing.read") expenses(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string; category?: string }) { return this.finance.expenses(u, q); }

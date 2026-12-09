@@ -11,7 +11,9 @@ import { buildPoctAck } from "./file-parsers";
 import { ParseError, buildHl7Ack, type AnalyzerProtocolName, type ParsedMessage, type ParsedObservation } from "./parsers";
 
 /** Why an observation is queued for a person instead of being posted (Lab Device Gateway mapping checks). */
-export type HoldReason = "UNKNOWN_SPECIMEN" | "UNKNOWN_TEST_CODE" | "UNIT_MISMATCH" | "OUTSIDE_MEASURING_RANGE";
+export type HoldReason = "UNKNOWN_SPECIMEN" | "AMBIGUOUS_SPECIMEN" | "UNKNOWN_TEST_CODE" | "UNIT_MISMATCH" | "OUTSIDE_MEASURING_RANGE";
+/** How long one attempt owns an unprocessed message before a retry may take it over. */
+const CLAIM_MS = 60_000;
 const unitKey = (u: string | null | undefined) => (u ?? "").trim().toLowerCase().replace(/\s+/g, "");
 
 /** The device acknowledgement for each protocol: HL7 ACK, ASTM ACK/NAK byte, POCT1-A ACK.R01; a file has none. */
@@ -64,7 +66,14 @@ export class AnalyzerIngestService {
     // ADR-081 message-level dedupe: the same bytes from the same instrument (or the gateway's own idempotency key) are acknowledged, counted and never processed twice
     const rawHash = createHash("sha256").update(raw).digest("hex");
     const prior = await this.prisma.analyzerMessage.findFirst({ where: { OR: [{ instrumentId, rawHash }, ...(via?.idempotencyKey ? [{ gatewayId: via.gatewayId, idempotencyKey: via.idempotencyKey }] : [])] } });
-    if (prior) return this.duplicateOutcome(prior, protocol, raw);
+    let resume: typeof prior = null;
+    if (prior) {
+      if (prior.processedAt) return this.duplicateOutcome(prior, protocol, raw);
+      // an earlier attempt stopped before finishing: take it over once its claim is stale; until then the device is told to send again
+      const taken = await this.prisma.analyzerMessage.updateMany({ where: { id: prior.id, processedAt: null, OR: [{ claimedAt: null }, { claimedAt: { lt: new Date(Date.now() - CLAIM_MS) } }] }, data: { claimedAt: new Date() } });
+      if (!taken.count) return this.inProgressOutcome(prior, protocol, raw);
+      resume = prior;
+    }
     const outcome: IngestOutcome = { messageId: "", status: "PARSED", accepted: 0, duplicates: 0, errors: [], qcRuns: [], ack: "", unmatched: 0 };
     let parsed: ParsedMessage | null = null;
     let parseError: string | null = null;
@@ -74,15 +83,17 @@ export class AnalyzerIngestService {
       if (!(e instanceof ParseError)) throw e;
       parseError = e.message;
     }
-    let row;
-    try {
-      row = await this.prisma.analyzerMessage.create({ data: { orgId, instrumentId, protocol, raw, rawHash, gatewayId: via?.gatewayId, idempotencyKey: via?.idempotencyKey, status: parseError ? "FAILED" : "PARSED", error: parseError } });
+    let row = resume;
+    if (!row) try {
+      row = await this.prisma.analyzerMessage.create({ data: { orgId, instrumentId, protocol, raw, rawHash, gatewayId: via?.gatewayId, idempotencyKey: via?.idempotencyKey, status: parseError ? "FAILED" : "PARSED", error: parseError, claimedAt: new Date(), processedAt: parseError ? new Date() : null } });
     } catch (e) {
       if ((e as { code?: string }).code !== "P2002") throw e;
       const again = await this.prisma.analyzerMessage.findFirst({ where: { instrumentId, rawHash } });
       if (!again) throw e;
-      return this.duplicateOutcome(again, protocol, raw); // two identical messages raced: the loser is a duplicate
+      return again.processedAt ? this.duplicateOutcome(again, protocol, raw) : this.inProgressOutcome(again, protocol, raw); // two identical messages raced: the loser is a duplicate
     }
+    if (!row) throw new Error("analyzer message not stored");
+    const messageId = row.id;
     outcome.messageId = row.id;
     if (!parsed) {
       outcome.status = "FAILED";
@@ -107,7 +118,12 @@ export class AnalyzerIngestService {
       return null;
     };
     const queue = async (barcode: string, o: ParsedObservation, reason: HoldReason) => {
-      await this.prisma.unmatchedResult.create({ data: { orgId, instrumentId, messageId: row.id, specimenBarcode: (barcode || "(none)").slice(0, 80), testCode: o.testCode.slice(0, 40), valueNumeric: o.value ?? null, valueText: o.valueText ?? null, unit: o.unit ?? null, reason } });
+      // a resumed message must not queue the same observation twice
+      if (resume && (await this.prisma.unmatchedResult.findFirst({ where: { messageId, specimenBarcode: (barcode || "(none)").slice(0, 80), testCode: o.testCode.slice(0, 40) } }))) {
+        outcome.unmatched = (outcome.unmatched ?? 0) + 1;
+        return;
+      }
+      await this.prisma.unmatchedResult.create({ data: { orgId, instrumentId, messageId, specimenBarcode: (barcode || "(none)").slice(0, 80), testCode: o.testCode.slice(0, 40), valueNumeric: o.value ?? null, valueText: o.valueText ?? null, unit: o.unit ?? null, reason } });
       outcome.unmatched = (outcome.unmatched ?? 0) + 1;
     };
 
@@ -124,8 +140,12 @@ export class AnalyzerIngestService {
             outcome.errors.push({ test: o.testCode, code: "UNKNOWN_QC_MATERIAL" });
             continue;
           }
+          if (resume && (await this.prisma.qcRun.findFirst({ where: { analyzerMessageId: messageId, materialId: mat.id, value: o.value } }))) {
+            outcome.duplicates++;
+            continue;
+          }
           try {
-            const r = await this.qc.submitRun({ orgId, staffId: `instrument:${instrumentId}` }, { instrumentId, materialId: mat.id, value: o.value }); // evaluated in receipt order (analyzer clocks have 1 s resolution)
+            const r = await this.qc.submitRun({ orgId, staffId: `instrument:${instrumentId}` }, { instrumentId, materialId: mat.id, value: o.value, analyzerMessageId: messageId }); // evaluated in receipt order (analyzer clocks have 1 s resolution)
             outcome.qcRuns.push({ runId: r.run.id, status: r.run.status, blockId: r.blockId });
             outcome.accepted++;
           } catch (e) {
@@ -134,11 +154,14 @@ export class AnalyzerIngestService {
         }
         continue;
       }
-      const sp = g.specimenId ? await this.prisma.specimen.findFirst({ where: { orgId, barcode: g.specimenId } }) : null;
+      // barcodes are unique per branch, not per organisation: prefer the instrument's own branch, never guess between two other branches
+      const hits = g.specimenId ? await this.prisma.specimen.findMany({ where: { orgId, barcode: g.specimenId }, take: 20 }) : [];
+      const sp = hits.find((x) => x.labId === inst.labId) ?? (hits.length === 1 ? hits[0] : null);
       if (!sp) {
-        outcome.errors.push({ specimen: g.specimenId || "(none)", code: "UNKNOWN_SPECIMEN" });
+        const reason: HoldReason = hits.length > 1 ? "AMBIGUOUS_SPECIMEN" : "UNKNOWN_SPECIMEN";
+        outcome.errors.push({ specimen: g.specimenId || "(none)", code: reason });
         for (const o of g.observations) {
-          await queue(g.specimenId, o, "UNKNOWN_SPECIMEN");
+          await queue(g.specimenId, o, reason);
         }
         continue;
       }
@@ -156,7 +179,7 @@ export class AnalyzerIngestService {
         }
         try {
           // through a Lab Device Gateway a result is always preliminary: a technologist validates it in the Lab (no auto-verification from device data alone)
-          await this.results.enterFromAnalyzer(orgId, instrumentId, { specimenId: sp.id, analyteId: a.id, value: o.value, valueText: o.valueText, unit: o.unit, protocol, messageId: row.id, noAutoVerify: !!via });
+          await this.results.enterFromAnalyzer(orgId, instrumentId, { specimenId: sp.id, analyteId: a.id, value: o.value, valueText: o.valueText, unit: o.unit, protocol, messageId, noAutoVerify: !!via });
           outcome.accepted++;
         } catch (e) {
           const code = errCode(e);
@@ -166,10 +189,15 @@ export class AnalyzerIngestService {
       }
     }
     outcome.status = outcome.errors.length === 0 ? "PARSED" : outcome.accepted > 0 || outcome.duplicates > 0 ? "PARTIAL" : "FAILED";
-    await this.prisma.analyzerMessage.update({ where: { id: row.id }, data: { status: outcome.status, resultCount: outcome.accepted, error: outcome.errors.length ? JSON.stringify(outcome.errors.slice(0, 20)) : null } });
-    await this.audit.record({ orgId, actorId: `instrument:${instrumentId}`, action: "analyzer.message", entityType: "AnalyzerMessage", entityId: row.id, meta: { status: outcome.status, accepted: outcome.accepted, errors: outcome.errors.length } });
+    await this.prisma.analyzerMessage.update({ where: { id: row.id }, data: { status: outcome.status, processedAt: new Date(), resultCount: outcome.accepted, error: outcome.errors.length ? JSON.stringify(outcome.errors.slice(0, 20)) : null } });
+    await this.audit.record({ orgId, actorId: `instrument:${instrumentId}`, action: "analyzer.message", entityType: "AnalyzerMessage", entityId: messageId, meta: { status: outcome.status, accepted: outcome.accepted, errors: outcome.errors.length } });
     outcome.ack = deviceAck(protocol, raw, outcome.status !== "FAILED");
     return outcome;
+  }
+
+  /** The same bytes are being processed right now: negative acknowledgement, so the device keeps the message and sends it again. */
+  private inProgressOutcome(prior: { id: string; status: AnalyzerMessageStatus }, protocol: AnalyzerProtocolName, raw: string): IngestOutcome {
+    return { messageId: prior.id, status: prior.status, accepted: 0, duplicates: 0, errors: [{ code: "MESSAGE_IN_PROGRESS" }], qcRuns: [], duplicateMessage: true, ack: deviceAck(protocol, raw, false, "in progress, send again") };
   }
 
   /** The duplicate is counted before the device is answered (the count is never behind the acknowledgement); a failed count never fails the acknowledgement. */
@@ -198,8 +226,11 @@ export class AnalyzerIngestService {
       : mapped ? await this.prisma.analyte.findFirst({ where: { id: mapped.analyteId, orgId: u.orgId } })
       : (await this.prisma.analyte.findMany({ where: { orgId: u.orgId } })).find((x) => x.code.toUpperCase() === q.testCode.toUpperCase() || x.analyzerCodes.some((c) => c.toUpperCase() === q.testCode.toUpperCase()));
     if (!a) throw new UnprocessableEntityException({ code: "UNKNOWN_ANALYTE" });
-    await this.results.enterFromAnalyzer(u.orgId, q.instrumentId, { specimenId: sp.id, analyteId: a.id, value: q.valueNumeric != null ? Number(q.valueNumeric) : undefined, valueText: q.valueText ?? undefined, unit: q.unit ?? undefined, protocol: msg.protocol, messageId: msg.id, noAutoVerify: !!msg.gatewayId });
-    await this.prisma.unmatchedResult.update({ where: { id }, data: { status: "ASSIGNED", assignedSpecimenId: sp.id, resolvedBy: u.staffId, resolvedAt: new Date() } });
+    await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.unmatchedResult.updateMany({ where: { id, status: "OPEN" }, data: { status: "ASSIGNED", assignedSpecimenId: sp.id, resolvedBy: u.staffId, resolvedAt: new Date() } });
+      if (!claimed.count) throw new ConflictException({ code: "UNMATCHED_NOT_OPEN" });
+      await this.results.enterFromAnalyzer(u.orgId, q.instrumentId, { specimenId: sp.id, analyteId: a.id, value: q.valueNumeric != null ? Number(q.valueNumeric) : undefined, valueText: q.valueText ?? undefined, unit: q.unit ?? undefined, protocol: msg.protocol, messageId: msg.id, noAutoVerify: !!msg.gatewayId }, tx);
+    });
     await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "analyzer.unmatched_assigned", entityType: "UnmatchedResult", entityId: id, meta: { specimenId: sp.id, barcodeAsSent: q.specimenBarcode, test: q.testCode, heldFor: q.reason, analyteId: a.id } });
     return { id, status: "ASSIGNED" as const, specimenId: sp.id };
   }
@@ -208,7 +239,8 @@ export class AnalyzerIngestService {
     const q = await this.prisma.unmatchedResult.findFirst({ where: { id, orgId: u.orgId } });
     if (!q) throw new NotFoundException({ code: "UNMATCHED_NOT_FOUND" });
     if (q.status !== "OPEN") throw new ConflictException({ code: "UNMATCHED_NOT_OPEN", status: q.status });
-    await this.prisma.unmatchedResult.update({ where: { id }, data: { status: "DISMISSED", resolvedBy: u.staffId, resolvedAt: new Date(), resolutionNote: reason.slice(0, 300) } });
+    const done = await this.prisma.unmatchedResult.updateMany({ where: { id, status: "OPEN" }, data: { status: "DISMISSED", resolvedBy: u.staffId, resolvedAt: new Date(), resolutionNote: reason.slice(0, 300) } });
+    if (!done.count) throw new ConflictException({ code: "UNMATCHED_NOT_OPEN" });
     await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "analyzer.unmatched_dismissed", entityType: "UnmatchedResult", entityId: id, meta: { reason: reason.slice(0, 300) } });
     return { id, status: "DISMISSED" as const };
   }

@@ -49,6 +49,7 @@ const NAV_GROUPS = [
   ] },
   { key: "business", items: [
     { to: "/billing", key: "billing", icon: CreditCard, perm: "billing.read" },
+    { to: "/command-center", key: "commandCenter", icon: Wallet, perm: "dashboard.read" },
     { to: "/finance", key: "finance", icon: Wallet, perm: "billing.read" },
     { to: "/analytics", key: "analytics", icon: LineChart, perm: "analytics.read" },
     { to: "/reports", key: "reports", icon: BarChart3, perm: "dashboard.read" },

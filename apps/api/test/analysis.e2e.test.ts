@@ -76,6 +76,7 @@ describe("analysis: analyzer bridge (simulated ASTM/HL7), dual control, auto-ver
 
   it("auto-verification technically validates clean analyzer results only; never medical validation or release", async () => {
     await call(t, "PUT", `/analytes/${lab.analytes.GLU}/auto-verification`, { token: lab.tokens.LAB_DIRECTOR, body: { enabled: true, maxDeltaPercent: 50 } });
+    assert.equal((await call(t, "POST", `/analytes/${lab.analytes.GLU}/auto-verification/approve`, { token: lab.tokens.AUTHORIZED_SIGNATORY })).status, 201);
     const f = await makeOrder(t, lab, ["GLU"]);
     await toProcessing(t, lab, f);
     await qcPass(t, lab, lab.instruments.hl7, ["GLU"]);

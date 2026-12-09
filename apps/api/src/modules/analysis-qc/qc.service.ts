@@ -70,7 +70,7 @@ export class QcService {
    * While a block is OPEN, release of any result from that analyte/instrument is impossible (service gate + DB trigger).
    * Unreleased results entered since the last passing run are sent back for re-run (status REJECTED).
    */
-  async submitRun(u: Pick<AuthUser, "orgId" | "staffId">, b: { instrumentId: string; materialId: string; value: number; runAt?: Date }) {
+  async submitRun(u: Pick<AuthUser, "orgId" | "staffId">, b: { instrumentId: string; materialId: string; value: number; runAt?: Date; analyzerMessageId?: string }) {
     return this.prisma.$transaction(async (tx) => {
       const inst = await tx.instrument.findFirst({ where: { id: b.instrumentId, orgId: u.orgId, active: true } });
       if (!inst) throw new NotFoundException({ code: "INSTRUMENT_NOT_FOUND" });
@@ -78,6 +78,8 @@ export class QcService {
       if (!mat) throw new NotFoundException({ code: "QC_MATERIAL_NOT_FOUND" });
       if (mat.expiresAt && mat.expiresAt < new Date()) throw new ConflictException({ code: "QC_MATERIAL_EXPIRED" });
       if (mat.status === "RETIRED") throw new ConflictException({ code: "QC_MATERIAL_RETIRED" });
+      // serialise runs per instrument and analyte: Westgard history and the open block are read-then-write
+      await tx.$executeRaw`select pg_advisory_xact_lock(hashtext(${`qc:${inst.id}:${mat.analyteId}`}))`;
       const runAt = b.runAt ?? new Date();
       const z = zScore(b.value, D(mat.targetMean), D(mat.targetSd));
       const prior = await tx.qcRun.findMany({ where: { instrumentId: inst.id, materialId: mat.id }, orderBy: { runAt: "desc" }, take: 9 });
@@ -90,7 +92,7 @@ export class QcService {
       for (const o of others) if (!latestPerMaterial.has(o.materialId)) latestPerMaterial.set(o.materialId, D(o.zScore));
       const ev = evaluateWestgard({ history, sameRunOthers: [...latestPerMaterial.values()] });
       const run = await tx.qcRun.create({
-        data: { orgId: u.orgId, instrumentId: inst.id, materialId: mat.id, value: b.value, zScore: Math.round(z * 10000) / 10000, status: ev.status, violatedRules: ev.violated, runBy: u.staffId, runAt },
+        data: { orgId: u.orgId, instrumentId: inst.id, materialId: mat.id, value: b.value, zScore: Math.round(z * 10000) / 10000, status: ev.status, violatedRules: ev.violated, analyzerMessageId: b.analyzerMessageId ?? null, runBy: u.staffId, runAt },
       });
       let block: { id: string } | null = null;
       let revoked = 0;

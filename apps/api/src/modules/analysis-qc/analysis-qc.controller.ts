@@ -65,5 +65,6 @@ export class AnalysisQcController {
   @Post("results/:id/correct") @Perm("results.correct") @ZBody(Correct) correct(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Correct>) { return this.results.correct(u, id, b).then(normalizeResult); }
 
   @Get("auto-verification") @Perm("qc.read") avr(@CurrentUser() u: AuthUser) { return this.results.listAutoVerification(u.orgId); }
+  @Post("analytes/:id/auto-verification/approve") @Perm("results.medical_validate") approveAvr(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.results.approveAutoVerification(u, id); }
   @Put("analytes/:id/auto-verification") @Perm("instruments.manage") @ZBody(Avr) setAvr(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Avr>) { return this.results.setAutoVerification(u, id, b); }
 }

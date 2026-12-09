@@ -10120,6 +10120,34 @@
         ]
       }
     },
+    "/api/v1/analytes/{id}/auto-verification/approve": {
+      "post": {
+        "operationId": "AnalysisQcController_approveAvr",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "analysis-qc"
+        ]
+      }
+    },
     "/api/v1/analytes/{id}/auto-verification": {
       "put": {
         "operationId": "AnalysisQcController_setAvr",
@@ -14294,6 +14322,72 @@
     "/api/v1/refunds": {
       "get": {
         "operationId": "BusinessController_refunds",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "business"
+        ]
+      }
+    },
+    "/api/v1/finance/intelligence": {
+      "get": {
+        "operationId": "BusinessController_intelligence",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "business"
+        ]
+      }
+    },
+    "/api/v1/finance/intelligence/{metric}": {
+      "get": {
+        "operationId": "BusinessController_intelligenceRows",
+        "parameters": [
+          {
+            "name": "metric",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "business"
+        ]
+      }
+    },
+    "/api/v1/command-center": {
+      "get": {
+        "operationId": "BusinessController_commandCenter",
         "parameters": [],
         "responses": {
           "200": {

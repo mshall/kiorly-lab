@@ -47,6 +47,9 @@ export function normalizeResult<T extends { valueNumeric?: unknown; refLow?: unk
   return { ...r, valueNumeric: n(r.valueNumeric), refLow: n(r.refLow), refHigh: n(r.refHigh), deltaPercent: n(r.deltaPercent), rawValue: n(r.rawValue), dilutionFactor: n(r.dilutionFactor) };
 }
 
+/** P2002 on the one-current-result-per-item-and-analyte index. */
+const isDuplicateResult = (e: unknown) => (e as { code?: string }).code === "P2002" && JSON.stringify((e as { meta?: unknown }).meta ?? {}).match(/orderItemId|Result_one_current/) !== null;
+
 const CURRENT = { status: { notIn: INACTIVE_RESULT_STATUSES } };
 
 @Injectable()
@@ -70,17 +73,24 @@ export class ResultsService {
   }
 
   /** Analyzer-sourced result (called by the analyzer bridge). No dual control (machine-captured); still needs a processing specimen. */
-  async enterFromAnalyzer(orgId: string, instrumentId: string, b: { specimenId: string; analyteId: string; value?: number; valueText?: string; unit?: string; protocol: keyof typeof SOURCE_OF; messageId: string; noAutoVerify?: boolean }) {
-    const item = await this.prisma.orderItem.findFirst({ where: { specimenId: b.specimenId, order: { orgId }, test: { analytes: { some: { analyteId: b.analyteId } } }, status: { not: "CANCELLED" } } });
+  async enterFromAnalyzer(orgId: string, instrumentId: string, b: { specimenId: string; analyteId: string; value?: number; valueText?: string; unit?: string; protocol: keyof typeof SOURCE_OF; messageId: string; noAutoVerify?: boolean }, outer?: Prisma.TransactionClient) {
+    const item = await (outer ?? this.prisma).orderItem.findFirst({ where: { specimenId: b.specimenId, order: { orgId }, test: { analytes: { some: { analyteId: b.analyteId } } }, status: { not: "CANCELLED" } } });
     if (!item) throw new UnprocessableEntityException({ code: "NO_ORDER_ITEM_FOR_ANALYTE" });
-    return this.persist(this.prisma, {
+    const input: PersistInput = {
       orgId, actor: `instrument:${instrumentId}`, source: SOURCE_OF[b.protocol], orderItemId: item.id, analyteId: b.analyteId, instrumentId,
       value: b.value, valueText: b.valueText, unit: b.unit, analyzerMessageId: b.messageId, noAutoVerify: b.noAutoVerify,
-    });
+    };
+    return outer ? this.persistIn(outer, input) : this.persist(this.prisma, input);
   }
 
-  private persist(db: PrismaService, i: PersistInput): Promise<Result> {
-    return db.$transaction((tx) => this.persistIn(tx, i));
+  private async persist(db: PrismaService, i: PersistInput): Promise<Result> {
+    try {
+      return await db.$transaction((tx) => this.persistIn(tx, i));
+    } catch (e) {
+      // two writers passed the check together: the unique index decides, the loser gets the same answer as a late one
+      if (isDuplicateResult(e)) throw new ConflictException({ code: "RESULT_EXISTS", message: "a result already exists; use correction or reject + re-run" });
+      throw e;
+    }
   }
 
   private async persistIn(tx: Prisma.TransactionClient, i: PersistInput): Promise<Result> {
@@ -293,7 +303,7 @@ export class ResultsService {
   private async autoVerify(tx: Prisma.TransactionClient, r: Result): Promise<void> {
     if (r.source === "MANUAL" || r.source === "STRUCTURED" || r.flag !== "NORMAL" || r.deltaCheckFailed || r.amrFlag || !r.qcRunId || !r.instrumentId) return;
     const rule = await tx.autoVerificationRule.findUnique({ where: { orgId_analyteId: { orgId: r.orgId, analyteId: r.analyteId } } });
-    if (!rule?.enabled) return;
+    if (!rule?.enabled || !rule.approvedBy) return; // an enabled rule does nothing until a different signatory has approved exactly this version
     const run = await tx.qcRun.findUnique({ where: { id: r.qcRunId } });
     if (run?.status !== "PASS") return;
     const tenant = await tx.tenant.findUniqueOrThrow({ where: { id: r.orgId } });
@@ -479,8 +489,10 @@ export class ResultsService {
         await tx.specimen.update({ where: { id: sp.id }, data: { status: "PROCESSING" } });
         await tx.custodyEvent.create({ data: { orgId: u.orgId, specimenId: sp.id, type: "PROCESSING_STARTED", actorId: u.staffId, note: "re-opened for correction" } });
       }
+      // retire the old value first: the database allows only one current result per order item and analyte; the status guard stops two parallel corrections
+      const retired = await tx.result.updateMany({ where: { id, status: "RELEASED" }, data: { status: "CORRECTED" } });
+      if (!retired.count) throw new ConflictException({ code: "ONLY_RELEASED_CAN_BE_CORRECTED" });
       const row = await this.persistIn(tx, { orgId: u.orgId, actor: u.staffId, source: "MANUAL", orderItemId: old.orderItemId, analyteId: old.analyteId, instrumentId: old.instrumentId!, value: b.value, valueText: b.valueText, unit: old.unit ?? undefined, supersedes: old.id, correctionReason: b.reason });
-      await tx.result.update({ where: { id }, data: { status: "CORRECTED" } });
       await this.orderStatus.refreshItem(tx, old.orderItemId);
       const item = await tx.orderItem.findUniqueOrThrow({ where: { id: old.orderItemId } });
       await this.orderStatus.refreshOrder(tx, item.orderId);
@@ -537,8 +549,27 @@ export class ResultsService {
     if (!(await this.prisma.analyte.findFirst({ where: { id: analyteId, orgId: u.orgId } }))) throw new NotFoundException({ code: "ANALYTE_NOT_FOUND" });
     await this.safety?.assertDirectChangeAllowed(u.orgId, "DELTA_CHECK", analyteId, { maxDeltaPercent: b.maxDeltaPercent, maxDeltaAbsolute: b.maxDeltaAbsolute, deltaWindowDays: b.deltaWindowDays }); // E22
     const data = { enabled: b.enabled, maxDeltaPercent: b.maxDeltaPercent ?? null, requireNormal: b.requireNormal ?? true, maxDeltaAbsolute: b.maxDeltaAbsolute ?? null, deltaWindowDays: b.deltaWindowDays ?? null };
-    const row = await this.prisma.autoVerificationRule.upsert({ where: { orgId_analyteId: { orgId: u.orgId, analyteId } }, create: { orgId: u.orgId, analyteId, ...data }, update: data });
+    // a change to anything that decides what gets auto-verified withdraws the approval
+    const prev = await this.prisma.autoVerificationRule.findUnique({ where: { orgId_analyteId: { orgId: u.orgId, analyteId } } });
+    const n = (v: unknown) => (v == null ? null : Number(String(v)));
+    const same = !!prev && prev.enabled === data.enabled && prev.requireNormal === data.requireNormal && n(prev.maxDeltaPercent) === data.maxDeltaPercent && n(prev.maxDeltaAbsolute) === data.maxDeltaAbsolute && prev.deltaWindowDays === data.deltaWindowDays;
+    const stamp = same ? {} : { requestedBy: u.staffId, approvedBy: null, approvedAt: null };
+    const row = await this.prisma.autoVerificationRule.upsert({ where: { orgId_analyteId: { orgId: u.orgId, analyteId } }, create: { orgId: u.orgId, analyteId, ...data, requestedBy: u.staffId }, update: { ...data, ...stamp } });
     await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "auto_verification.set", entityType: "AutoVerificationRule", entityId: row.id, meta: { enabled: b.enabled } });
     return row;
+  }
+
+  /** Professional approval of an enabled auto-verification rule: a signatory with a current licence who did not request it. */
+  async approveAutoVerification(u: AuthUser, analyteId: string) {
+    this.assertSignatory(u);
+    await this.credentials?.assertCapability(u.orgId, u.staffId, "result.medical_validate");
+    const rule = await this.prisma.autoVerificationRule.findUnique({ where: { orgId_analyteId: { orgId: u.orgId, analyteId } } });
+    if (!rule) throw new NotFoundException({ code: "AUTO_VERIFICATION_RULE_NOT_FOUND" });
+    if (!rule.enabled) throw new ConflictException({ code: "AUTO_VERIFICATION_NOT_ENABLED" });
+    if (rule.requestedBy === u.staffId) throw new ForbiddenException({ code: "AUTHOR_CANNOT_APPROVE" });
+    const done = await this.prisma.autoVerificationRule.updateMany({ where: { id: rule.id, enabled: true, approvedBy: null, requestedBy: rule.requestedBy, maxDeltaPercent: rule.maxDeltaPercent, maxDeltaAbsolute: rule.maxDeltaAbsolute, deltaWindowDays: rule.deltaWindowDays, requireNormal: rule.requireNormal }, data: { approvedBy: u.staffId, approvedAt: new Date() } });
+    if (!done.count) throw new ConflictException({ code: "AUTO_VERIFICATION_ALREADY_DECIDED" });
+    await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "auto_verification.approved", entityType: "AutoVerificationRule", entityId: rule.id, meta: { requestedBy: rule.requestedBy } });
+    return this.prisma.autoVerificationRule.findUniqueOrThrow({ where: { id: rule.id } });
   }
 }
