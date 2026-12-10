@@ -1,0 +1,28 @@
+/* Navigation rail, command palette and compact density. Import after paper.css. Colours come from the app's shadcn HSL variables. */
+.kx-rail-toggle { display: none; align-items: center; justify-content: center; inline-size: 40px; block-size: 40px; flex: none; border-radius: 10px; border: 1px solid hsl(var(--border)); background: transparent; color: hsl(var(--muted-foreground)); cursor: pointer; }
+.kx-rail-toggle:hover { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
+[dir="rtl"] .kx-rail-toggle svg { transform: scaleX(-1); }
+@media (min-width: 1024px) {
+  .kx-rail-toggle { display: inline-flex; }
+  [data-kx-rail="collapsed"] { width: 4.25rem !important; padding-inline: .625rem !important; overflow-x: hidden; }
+  /* Labels stay in the accessibility tree; only the pixels go. */
+  [data-kx-rail="collapsed"] [data-kx-hide] { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; overflow: hidden !important; clip-path: inset(50%); white-space: nowrap; }
+  [data-kx-rail="collapsed"] a, [data-kx-rail="collapsed"] [role="group"] > button { justify-content: center; position: relative; gap: 0; padding-inline: 0; }
+  [data-kx-rail="collapsed"] a > svg { width: 1.15rem; height: 1.15rem; flex: none; }
+  [data-kx-rail="collapsed"] [data-kx-count] { position: absolute; inset-block-start: 0; inset-inline-end: 0; transform: scale(.8); }
+  [data-kx-rail="collapsed"] [role="group"] + [role="group"] { border-block-start: 1px solid hsl(var(--border)); padding-block-start: .5rem; }
+}
+.kx-palette { inline-size: min(36rem, calc(100vw - 2rem)); max-block-size: min(70vh, 34rem); margin: 12vh auto auto; padding: 0; border: 1px solid hsl(var(--border)); border-radius: 18px; background: hsl(var(--popover)); color: hsl(var(--foreground)); box-shadow: 0 30px 60px -30px rgba(0,0,0,.55); overflow: hidden; }
+.kx-palette::backdrop { background: rgba(10, 10, 14, .5); }
+.kx-palette-body { display: flex; flex-direction: column; max-block-size: min(70vh, 34rem); }
+.kx-palette input { border: 0; border-block-end: 1px solid hsl(var(--border)); background: transparent; color: inherit; padding: 1rem 1.25rem; font: inherit; font-size: 1rem; outline-offset: -3px; }
+.kx-palette ul { list-style: none; margin: 0; padding: .4rem; overflow-y: auto; }
+.kx-palette li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-block-size: 44px; padding: .4rem .85rem; border-radius: 10px; cursor: pointer; }
+.kx-palette li[aria-selected="true"] { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
+.kx-palette small { color: hsl(var(--muted-foreground)); font-size: .75rem; }
+.kx-palette li[aria-selected="true"] small { color: inherit; }
+.kx-palette p { margin: 0; padding: 1rem 1.25rem; color: hsl(var(--muted-foreground)); }
+/* Compact density: tighter rows and cards, same content; touch targets are untouched. */
+:root[data-density="compact"] :is(td, th) { padding-block: .35rem !important; }
+:root[data-density="compact"] .kx-card { padding: 1rem !important; }
+:root[data-density="compact"] main { padding-block: .75rem; }

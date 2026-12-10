@@ -9,6 +9,7 @@
 
 @import 'tailwindcss';
 @import '../brand/cards/cards.css' layer(components);
+@import '../brand/cards/shell.css' layer(components);
 
 @config '../../tailwind.config.js';
 

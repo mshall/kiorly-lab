@@ -13,7 +13,7 @@
   --accent: 43 18% 91%;
   --accent-foreground: 244 55% 34%;
   --destructive: 0 74% 40%;
-  --danger-text: 0 74% 40%;
+  --danger-text: 0 76% 35%;
   --success: 143 64% 23%;
   --success-soft: 141 50% 89%;
   --warning: 23 83% 29%;
@@ -42,14 +42,14 @@
   --card-foreground: 45 15% 95%;
   --popover: 0 0% 25%;
   --popover-foreground: 45 15% 95%;
-  --primary: 244 81% 80%;
+  --primary: 244 100% 88%;
   --primary-foreground: 240 5% 8%;
   --muted: 0 0% 19%;
   --muted-foreground: 48 5% 78%;
   --accent: 0 0% 28%;
   --accent-foreground: 243 81% 86%;
   --destructive: 0 91% 77%;
-  --danger-text: 0 93% 80%;
+  --danger-text: 0 100% 85%;
   --success: 142 69% 66%;
   --success-soft: 143 35% 18%;
   --warning: 45 96% 64%;
@@ -72,3 +72,42 @@
   --kx-shadow-1: 0 0 0 1px rgba(255,255,255,.07), 0 10px 24px -18px rgba(0,0,0,.8);
   --kx-shadow-2: 0 0 0 1px rgba(255,255,255,.08), 0 18px 34px -24px rgba(0,0,0,.85);
 }
+
+/* "Follow the system" apps (data-theme="auto", e.g. Passport): same values as the dark block above (checked by the test). */
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] {
+  --background: 0 0% 16%;
+  --foreground: 45 15% 95%;
+  --card: 0 0% 21%;
+  --card-foreground: 45 15% 95%;
+  --popover: 0 0% 25%;
+  --popover-foreground: 45 15% 95%;
+  --primary: 244 100% 88%;
+  --primary-foreground: 240 5% 8%;
+  --muted: 0 0% 19%;
+  --muted-foreground: 48 5% 78%;
+  --accent: 0 0% 28%;
+  --accent-foreground: 243 81% 86%;
+  --destructive: 0 91% 77%;
+  --danger-text: 0 100% 85%;
+  --success: 142 69% 66%;
+  --success-soft: 143 35% 18%;
+  --warning: 45 96% 64%;
+  --warning-soft: 38 40% 19%;
+  --info: 198 93% 70%;
+  --info-soft: 203 45% 20%;
+  --border: 0 0% 33%;
+  --input: 0 0% 60%;
+  --ring: 244 81% 84%;
+  --kx-bg: #2a2a2a;
+  --kx-bg-subtle: #303030;
+  --kx-surface: #363636;
+  --kx-surface-raised: #404040;
+  --kx-surface-sunken: #222222;
+  --kx-border: #545454;
+  --kx-border-strong: #6b6b6b;
+  --kx-text: #f4f3f0;
+  --kx-text-muted: #d0cfcb;
+  --kx-text-subtle: #c4c3bf;
+  --kx-shadow-1: 0 0 0 1px rgba(255,255,255,.07), 0 10px 24px -18px rgba(0,0,0,.8);
+  --kx-shadow-2: 0 0 0 1px rgba(255,255,255,.08), 0 18px 34px -24px rgba(0,0,0,.85);
+} }
