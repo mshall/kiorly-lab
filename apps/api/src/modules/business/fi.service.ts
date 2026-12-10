@@ -127,11 +127,17 @@ export class FiService implements OnModuleInit, OnModuleDestroy {
     await this.item(u, id);
     if (body.command.type === "complete") await assertSources(this.prisma, u.orgId, body.command.evidence);
     if (body.command.type === "measure") await assertSources(this.prisma, u.orgId, body.command.measurement.sources);
-    // one recorded result counts once: a second verification over the same source records is refused
-    if (body.command.type === "verify" && alreadyCounted(await this.item(u, id), await this.store.list(u.orgId))) throw new ConflictException({ code: "DOUBLE_COUNT" });
     if (body.command.type === "assign" && !(await this.prisma.staffUser.findFirst({ where: { id: body.command.assigneeId, orgId: u.orgId, active: true } }))) throw new BadRequestException({ code: "ASSIGNEE_UNKNOWN" });
+    const run = () => this.store.run(u.orgId, id, body.command, this.actor(u), new Date().toISOString(), body.expectedVersion);
     try {
-      return await this.store.run(u.orgId, id, body.command, this.actor(u), new Date().toISOString(), body.expectedVersion);
+      if (body.command.type !== "verify") return await run();
+      // one recorded result counts once: verifications of an organisation are serialised (the second is told to retry, never queued), then the sources are checked
+      return await this.prisma.$transaction(async (tx) => {
+        const [lock] = await tx.$queryRaw<Array<{ ok: boolean }>>`select pg_try_advisory_xact_lock(hashtext(${`fi-verify:${u.orgId}`})) as ok`;
+        if (!lock?.ok) throw new ConflictException({ code: "VERIFY_BUSY" });
+        if (alreadyCounted(await this.item(u, id), await this.store.list(u.orgId))) throw new ConflictException({ code: "DOUBLE_COUNT" });
+        return run();
+      }, { timeout: 20_000 });
     } catch (e) {
       if (!(e instanceof fiActionCenter.ActionError)) throw e;
       const payload = { code: e.code };
