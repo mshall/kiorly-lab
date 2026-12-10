@@ -687,6 +687,8 @@ model CriticalRule {
 
 /// Minimal patient reference (KLORD03: two identifiers). No clinical record is kept here beyond the order.
 model PatientRef {
+  /// Temporary, dependent or international registration (V4.3 sections 21 to 24); null for a routine record.
+  registration    Json?
   id              String    @id @default(cuid())
   orgId           String
   externalId      String?

@@ -26,14 +26,16 @@ export function PatientsPage() {
   const [tab, setTab] = useState("all");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ fullName: "", dateOfBirth: "", sex: "UNKNOWN", phone: "", nationalId: "", email: "", city: "", bloodGroup: "", notes: "" });
+  const [f, setF] = useState({ fullName: "", dateOfBirth: "", sex: "UNKNOWN", phone: "", nationalId: "", email: "", city: "", bloodGroup: "", notes: "", regMode: "", guardianName: "", guardianRelation: "PARENT", docNumber: "", docCountry: "", approxAge: "" });
   const [passportRef, setPassportRef] = useState<string | null>(null);
   const [merge, setMerge] = useState<{ members: any[]; target: string } | null>(null);
   const list = useQuery({ queryKey: ["patient-registry", q], queryFn: () => api<any[]>(`/patient-registry?search=${encodeURIComponent(q)}&limit=100`) });
   const dups = useQuery({ queryKey: ["patient-dups"], queryFn: () => api<any[]>("/patient-registry/duplicates"), enabled: tab === "dups" && can("patients.merge") });
   const create = useMutation({
     mutationFn: async () => {
-      const draft = Object.fromEntries(Object.entries(f).filter(([, v]) => v !== ""));
+      const { regMode, guardianName, guardianRelation, docNumber, docCountry, approxAge, ...fields } = f;
+      const registration = !regMode ? undefined : { mode: regMode, ...(regMode === "E_AUTHORIZED_REPRESENTATIVE" ? { representative: { name: guardianName, relationship: guardianRelation } } : {}), ...(regMode === "F_INTERNATIONAL" ? { travelDocument: { number: docNumber, issuingCountry: docCountry } } : {}), ...(regMode === "D_TEMPORARY_UNKNOWN" && approxAge ? { approxAgeYears: Number(approxAge) } : {}) };
+      const draft = { ...Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== "")), ...(registration ? { registration } : {}) };
       if (!passportRef) return api<any>("/patients", { body: draft });
       const r = await api<{ patientId: string }>("/patients/identity/passport/confirm", { body: { action: "CREATE", kiorexPatientRef: passportRef, draft } });
       return { id: r.patientId };
@@ -93,6 +95,10 @@ export function PatientsPage() {
           <Field label={t("orders.fullName")} className="sm:col-span-2"><Input value={f.fullName} onChange={(e) => setF({ ...f, fullName: e.target.value })} ref={focusOnMount} /></Field>
           <Field label={t("orders.dob")}><Input type="date" value={f.dateOfBirth} onChange={(e) => setF({ ...f, dateOfBirth: e.target.value })} /></Field>
           <Field label={t("orders.sex")}><Select value={f.sex} onChange={(e) => setF({ ...f, sex: e.target.value })}>{["F", "M", "OTHER", "UNKNOWN"].map((s) => <option key={s} value={s}>{t(`orders.sexes.${s}`)}</option>)}</Select></Field>
+          <Field label={t("pat.reg.type")}><Select value={f.regMode} onChange={(e) => setF({ ...f, regMode: e.target.value })}><option value="">{t("pat.reg.routine")}</option>{["E_AUTHORIZED_REPRESENTATIVE", "F_INTERNATIONAL", "D_TEMPORARY_UNKNOWN"].map((m) => <option key={m} value={m}>{t(`pat.reg.${m}`)}</option>)}</Select></Field>
+          {f.regMode === "E_AUTHORIZED_REPRESENTATIVE" && <><Field label={t("pat.reg.guardian")}><Input value={f.guardianName} onChange={(e) => setF({ ...f, guardianName: e.target.value })} /></Field><Field label={t("pat.reg.relation")}><Select value={f.guardianRelation} onChange={(e) => setF({ ...f, guardianRelation: e.target.value })}>{["PARENT", "LEGAL_GUARDIAN", "CAREGIVER", "SPOUSE", "CHILD", "REPRESENTATIVE"].map((r) => <option key={r} value={r}>{t(`pat.reg.rel.${r}`)}</option>)}</Select></Field></>}
+          {f.regMode === "F_INTERNATIONAL" && <><Field label={t("pat.reg.passport")}><Input dir="ltr" value={f.docNumber} onChange={(e) => setF({ ...f, docNumber: e.target.value })} /></Field><Field label={t("pat.reg.country")}><Input dir="ltr" maxLength={3} value={f.docCountry} onChange={(e) => setF({ ...f, docCountry: e.target.value })} /></Field></>}
+          {f.regMode === "D_TEMPORARY_UNKNOWN" && <Field label={t("pat.reg.age")}><Input dir="ltr" inputMode="numeric" value={f.approxAge} onChange={(e) => setF({ ...f, approxAge: e.target.value })} /></Field>}
           <Field label={t("orders.phone")}><Input value={f.phone} inputMode="tel" onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
           <Field label={t("orders.nationalId")}><Input value={f.nationalId} inputMode="numeric" onChange={(e) => setF({ ...f, nationalId: e.target.value })} /></Field>
           <PossibleExistingPatients form={f} onOpen={(id) => { setOpen(false); nav(`/patients/${id}`); }} />

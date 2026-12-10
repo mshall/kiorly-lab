@@ -1347,6 +1347,7 @@
     }
   },
   "pat": {
+    "reg": {"type": "Registration type", "routine": "Routine", "E_AUTHORIZED_REPRESENTATIVE": "Dependent (with guardian)", "F_INTERNATIONAL": "International patient", "D_TEMPORARY_UNKNOWN": "Temporary record", "guardian": "Guardian name", "relation": "Relationship", "passport": "Passport number (only the last 4 are kept)", "country": "Issuing country code", "age": "Approximate age", "rel": {"PARENT": "Parent", "LEGAL_GUARDIAN": "Legal guardian", "CAREGIVER": "Caregiver", "SPOUSE": "Spouse", "CHILD": "Child", "REPRESENTATIVE": "Representative"}},
     "title": "Patients",
     "sub": "Patient registry: demographics, history, trends, consent. Works on its own, no Kiorly Clinic needed.",
     "all": "All patients",

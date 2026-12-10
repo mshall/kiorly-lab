@@ -93,6 +93,18 @@ describe("E34 Lab insurance and claims (insuranceCore, flag lab.insurance_claims
     assert.deepEqual([adj.status, adj.body.status, adj.body.approvedMinor], [201, "APPROVED", c.totalMinor]);
     const over = await call(t, "POST", `/insurance/claims/${c.claimId}/remit`, { token: as(lab), body: { paidMinor: c.totalMinor + 1, remittanceRef: "RA-1" } });
     assert.equal(over.status, 422, "paying more than approved is refused");
+    // V4.3 section 35: an audit failure or a killed connection part way through a settlement leaves nothing behind
+    const drop = async () => { await t.prisma.$executeRawUnsafe(`DROP TRIGGER IF EXISTS s35_break ON "AuditLog"`); await t.prisma.$executeRawUnsafe("DROP FUNCTION IF EXISTS s35_break()"); };
+    try {
+      for (const statement of ["RAISE EXCEPTION 'audit store down'", "PERFORM pg_terminate_backend(pg_backend_pid())"]) {
+        await drop();
+        await t.prisma.$executeRawUnsafe(`CREATE FUNCTION s35_break() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.action = 'insurance.claim_remitted' AND NEW."orgId" = '${lab.orgId}' THEN ${statement}; END IF; RETURN NEW; END $$`);
+        await t.prisma.$executeRawUnsafe(`CREATE TRIGGER s35_break BEFORE INSERT ON "AuditLog" FOR EACH ROW EXECUTE FUNCTION s35_break()`);
+        const broken = await call(t, "POST", `/insurance/claims/${c.claimId}/remit`, { token: as(lab), body: { paidMinor: c.totalMinor - 500, remittanceRef: "RA-1" } });
+        assert.ok(broken.status >= 500, `${broken.status} ${JSON.stringify(broken.body)}`);
+        assert.equal((await t.prisma.insuranceClaim.findFirstOrThrow({ where: { orgId: lab.orgId, claimId: c.claimId } })).status, "APPROVED");
+      }
+    } finally { await drop(); }
     const rem = await call(t, "POST", `/insurance/claims/${c.claimId}/remit`, { token: as(lab), body: { paidMinor: c.totalMinor - 500, remittanceRef: "RA-1" } });
     const queues = (await call(t, "GET", "/insurance/queues", { token: as(lab) })).body;
     assert.equal(queues.queues.settlementExceptions[0].openMinor, 500);

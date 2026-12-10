@@ -1,10 +1,12 @@
-import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from "@nestjs/common";
+import type { Prisma } from "../../generated/prisma/client";
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional, UnprocessableEntityException } from "@nestjs/common";
 import type { Sex } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
 import type { Db } from "../../common/db";
 import { hashNationalId } from "../../common/identity";
 import { nextSequence, pad } from "../../common/db";
+import { assessRegistration, type RegistrationInput } from "./registration";
 import { page } from "../../common/pagination";
 import { PrismaService } from "../../prisma/prisma.service";
 import { PatientIdentityService, nidApplies, validateNationalIdOrThrow } from "./patient-identity";
@@ -25,6 +27,15 @@ export interface PatientInput {
   bloodGroup?: string;
   notes?: string;
   conditions?: string[];
+  registration?: RegistrationInput;
+}
+
+/** The stored form of a temporary, dependent or international registration; refuses an incomplete one. */
+function registrationData(p: PatientInput) {
+  if (!p.registration) return {};
+  const a = assessRegistration("lab", { name: p.fullName, dob: p.dateOfBirth, sex: p.sex }, p.registration);
+  if (!a.ok) throw new UnprocessableEntityException({ code: "REGISTRATION_INCOMPLETE", message: "this registration type is missing details", missing: a.missing });
+  return { registration: a.registration as unknown as Prisma.InputJsonValue };
 }
 
 @Injectable()
@@ -44,6 +55,7 @@ export class PatientsService {
   async upsert(db: Db, orgId: string, p: PatientInput, actorId: string | null = null) {
     if (p.dateOfBirth && Number.isNaN(Date.parse(p.dateOfBirth))) throw new BadRequestException({ code: "DOB_INVALID" });
     const dob = p.dateOfBirth ? new Date(p.dateOfBirth) : null;
+    const registration = registrationData(p);
     const nid = p.nationalId ? (nidApplies(p.nationality) ? validateNationalIdOrThrow(p.nationalId).nid : p.nationalId.replace(/\s+/g, "")) : null;
     const r = await this.identity.resolveExisting(db, orgId, { externalId: p.externalId, nationalId: nid, phone: p.phone, name: p.fullName, dateOfBirth: p.dateOfBirth, sex: p.sex, nationality: p.nationality });
     if (r.patient) return r.patient;
@@ -51,7 +63,7 @@ export class PatientsService {
     const row = await db.patientRef.create({
       data: {
         orgId, mrn, fullName: p.fullName, dateOfBirth: dob, sex: p.sex ?? "UNKNOWN", phone: p.phone, externalId: p.externalId,
-        email: p.email, address: p.address, city: p.city, nationality: p.nationality, bloodGroup: p.bloodGroup, notes: p.notes, conditions: p.conditions ?? [],
+        email: p.email, address: p.address, city: p.city, nationality: p.nationality, bloodGroup: p.bloodGroup, notes: p.notes, conditions: p.conditions ?? [], ...registration,
         nationalIdHash: nid ? hashNationalId(nid) : null, nationalIdLast4: nid ? nid.slice(-4) : null,
         preferredLocale: p.preferredLocale ?? "ar",
       },
@@ -66,6 +78,7 @@ export class PatientsService {
    */
   async createNew(u: AuthUser, p: PatientInput, passportRef: string) {
     if (p.dateOfBirth && Number.isNaN(Date.parse(p.dateOfBirth))) throw new BadRequestException({ code: "DOB_INVALID" });
+    const registration = registrationData(p);
     const nid = p.nationalId ? (nidApplies(p.nationality) ? validateNationalIdOrThrow(p.nationalId).nid : p.nationalId.replace(/\s+/g, "")) : null;
     const r = await this.identity.resolveExisting(this.prisma, u.orgId, { externalId: p.externalId, nationalId: nid, phone: p.phone, name: p.fullName, dateOfBirth: p.dateOfBirth, sex: p.sex, nationality: p.nationality });
     const row = await this.prisma.$transaction(async (tx) => {
@@ -73,7 +86,7 @@ export class PatientsService {
       const created = await tx.patientRef.create({
         data: {
           orgId: u.orgId, mrn, fullName: p.fullName, dateOfBirth: p.dateOfBirth ? new Date(p.dateOfBirth) : null, sex: p.sex ?? "UNKNOWN", phone: p.phone, externalId: p.externalId,
-          email: p.email, address: p.address, city: p.city, nationality: p.nationality, bloodGroup: p.bloodGroup, notes: p.notes, conditions: p.conditions ?? [],
+          email: p.email, address: p.address, city: p.city, nationality: p.nationality, bloodGroup: p.bloodGroup, notes: p.notes, conditions: p.conditions ?? [], ...registration,
           nationalIdHash: nid ? hashNationalId(nid) : null, nationalIdLast4: nid ? nid.slice(-4) : null, preferredLocale: p.preferredLocale ?? "ar", kiorexPassportRef: passportRef,
         },
       });
