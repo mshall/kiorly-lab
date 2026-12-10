@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { workQueues } from "./insurance-queues";
+import { APPEALABLE, workQueues } from "./insurance-queues";
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
 import { insuranceCore } from "@kiorex/engines";
 import type { AuthUser } from "../../auth/auth.types";
@@ -225,7 +225,41 @@ export class InsuranceService {
     // ponytail: newest 2000; page when an organisation outgrows it. Lab keeps no pre-authorisation records, so that queue stays empty.
     const claims = await this.prisma.insuranceClaim.findMany({ where: { orgId: u.orgId }, orderBy: { createdAt: "desc" }, take: 2000 });
     return workQueues(claims.map((r) => { const c = r.data as unknown as Claim; return { claimId: c.claimId, payerRef: r.payerRef, currency: c.currency, status: c.status, totalMinor: c.totalMinor, approvedMinor: c.approvedMinor, paidMinor: c.paidMinor, since: [...c.history].reverse().find((h) => h.status === c.status)?.at ?? r.createdAt.toISOString() }; }),
-      [], new Date().toISOString().slice(0, 10));
+      [], new Date().toISOString().slice(0, 10), await this.openAppeals(u.orgId, claims.map((r) => ({ claimId: r.claimId, payerRef: r.payerRef, status: r.status }))));
+  }
+
+  private async openAppeals(orgId: string, claims: { claimId: string; payerRef: string; status: string }[]) {
+    const byId = new Map(claims.map((c) => [c.claimId, c]));
+    return (await this.prisma.claimAppeal.findMany({ where: { orgId, outcome: null } })).flatMap((a) => { const c = byId.get(a.claimId); return c ? [{ id: c.claimId, payerRef: c.payerRef, status: c.status, since: a.filedAt.toISOString() }] : []; });
+  }
+
+  async appeals(u: AuthUser, claimId: string) {
+    await this.gate(u);
+    return this.prisma.claimAppeal.findMany({ where: { orgId: u.orgId, claimId }, orderBy: { filedAt: "desc" } });
+  }
+
+  /** Records that the payer's answer is disputed. No amount changes: what the payer then decides is recorded on the claim as usual. */
+  async fileAppeal(u: AuthUser, claimId: string, reason: string) {
+    await this.gate(u);
+    return this.prisma.$transaction(async (tx) => {
+      const claim = await this.lock(tx, u.orgId, claimId);
+      if (!APPEALABLE.includes(claim.status)) throw new ConflictException({ code: "CLAIM_NOT_APPEALABLE" });
+      if (await tx.claimAppeal.findFirst({ where: { orgId: u.orgId, claimId, outcome: null } })) throw new ConflictException({ code: "APPEAL_ALREADY_OPEN" });
+      const a = await tx.claimAppeal.create({ data: { orgId: u.orgId, claimId, reason, filedBy: u.staffId } });
+      await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "insurance.appeal_filed", entityType: "InsuranceClaim", entityId: claimId, meta: { appealId: a.id } }, tx);
+      return a;
+    });
+  }
+
+  async decideAppeal(u: AuthUser, id: string, outcome: "UPHELD" | "OVERTURNED" | "WITHDRAWN", note?: string) {
+    await this.gate(u);
+    return this.prisma.$transaction(async (tx) => {
+      const done = await tx.claimAppeal.updateMany({ where: { id, orgId: u.orgId, outcome: null }, data: { outcome, outcomeNote: note ?? null, decidedBy: u.staffId, decidedAt: new Date() } });
+      if (!done.count) throw new ConflictException({ code: "APPEAL_NOT_OPEN" });
+      const a = await tx.claimAppeal.findFirstOrThrow({ where: { id, orgId: u.orgId } });
+      await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "insurance.appeal_decided", entityType: "InsuranceClaim", entityId: a.claimId, meta: { appealId: id, outcome } }, tx);
+      return a;
+    });
   }
 
   /** Denials and remittances in one currency: rejected by reason code, partial denials, short payments, still owed by payers. */

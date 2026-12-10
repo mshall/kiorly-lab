@@ -4304,6 +4304,60 @@
                       "type": "string",
                       "maxLength": 40
                     }
+                  },
+                  "registration": {
+                    "type": "object",
+                    "properties": {
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "D_TEMPORARY_UNKNOWN",
+                          "E_AUTHORIZED_REPRESENTATIVE",
+                          "F_INTERNATIONAL"
+                        ]
+                      },
+                      "approxAgeYears": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 120
+                      },
+                      "representative": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "maxLength": 160
+                          },
+                          "relationship": {
+                            "type": "string",
+                            "maxLength": 40
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "travelDocument": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "maxLength": 20
+                          },
+                          "number": {
+                            "type": "string",
+                            "maxLength": 40
+                          },
+                          "issuingCountry": {
+                            "type": "string",
+                            "maxLength": 3
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "mode"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -4586,6 +4640,60 @@
                           "type": "string",
                           "maxLength": 40
                         }
+                      },
+                      "registration": {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "D_TEMPORARY_UNKNOWN",
+                              "E_AUTHORIZED_REPRESENTATIVE",
+                              "F_INTERNATIONAL"
+                            ]
+                          },
+                          "approxAgeYears": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 120
+                          },
+                          "representative": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "maxLength": 160
+                              },
+                              "relationship": {
+                                "type": "string",
+                                "maxLength": 40
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "travelDocument": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "maxLength": 20
+                              },
+                              "number": {
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "issuingCountry": {
+                                "type": "string",
+                                "maxLength": 3
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "mode"
+                        ],
+                        "additionalProperties": false
                       }
                     },
                     "required": [
@@ -4925,6 +5033,60 @@
                           "type": "string",
                           "maxLength": 40
                         }
+                      },
+                      "registration": {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "D_TEMPORARY_UNKNOWN",
+                              "E_AUTHORIZED_REPRESENTATIVE",
+                              "F_INTERNATIONAL"
+                            ]
+                          },
+                          "approxAgeYears": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 120
+                          },
+                          "representative": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "maxLength": 160
+                              },
+                              "relationship": {
+                                "type": "string",
+                                "maxLength": 40
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "travelDocument": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "maxLength": 20
+                              },
+                              "number": {
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "issuingCountry": {
+                                "type": "string",
+                                "maxLength": 3
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "mode"
+                        ],
+                        "additionalProperties": false
                       }
                     },
                     "required": [
@@ -9019,6 +9181,159 @@
         },
         "tags": [
           "release"
+        ]
+      }
+    },
+    "/api/v1/config/keys": {
+      "get": {
+        "operationId": "ConfigController_keys",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "config"
+        ]
+      }
+    },
+    "/api/v1/config/resolve": {
+      "get": {
+        "operationId": "ConfigController_resolve",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "labId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "config"
+        ]
+      }
+    },
+    "/api/v1/config/entries": {
+      "put": {
+        "operationId": "ConfigController_set",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "org",
+                      "branch"
+                    ]
+                  },
+                  "labId": {
+                    "type": "string"
+                  },
+                  "value": {},
+                  "lock": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "key",
+                  "level",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "config"
+        ]
+      },
+      "delete": {
+        "operationId": "ConfigController_unset",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "labId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "config"
         ]
       }
     },
@@ -15673,6 +15988,11 @@
                     "type": "integer",
                     "minimum": -9007199254740991,
                     "maximum": 9007199254740991
+                  },
+                  "periods": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
                   }
                 },
                 "required": [
@@ -16906,6 +17226,137 @@
                 "required": [
                   "paidMinor",
                   "remittanceRef"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "insurance"
+        ]
+      }
+    },
+    "/api/v1/insurance/claims/{claimId}/appeals": {
+      "get": {
+        "operationId": "InsuranceController_appeals",
+        "parameters": [
+          {
+            "name": "claimId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "insurance"
+        ]
+      },
+      "post": {
+        "operationId": "InsuranceController_appeal",
+        "parameters": [
+          {
+            "name": "claimId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "insurance"
+        ]
+      }
+    },
+    "/api/v1/insurance/appeals/{id}/decide": {
+      "post": {
+        "operationId": "InsuranceController_decideAppeal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "UPHELD",
+                      "OVERTURNED",
+                      "WITHDRAWN"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "outcome"
                 ],
                 "additionalProperties": false
               }
@@ -27470,159 +27921,6 @@
         ],
         "tags": [
           "ops"
-        ]
-      }
-    },
-    "/api/v1/config/keys": {
-      "get": {
-        "operationId": "ConfigController_keys",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "config"
-        ]
-      }
-    },
-    "/api/v1/config/resolve": {
-      "get": {
-        "operationId": "ConfigController_resolve",
-        "parameters": [
-          {
-            "name": "key",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "labId",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "config"
-        ]
-      }
-    },
-    "/api/v1/config/entries": {
-      "put": {
-        "operationId": "ConfigController_set",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "key": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "org",
-                      "branch"
-                    ]
-                  },
-                  "labId": {
-                    "type": "string"
-                  },
-                  "value": {},
-                  "lock": {
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "key",
-                  "level",
-                  "value"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "config"
-        ]
-      },
-      "delete": {
-        "operationId": "ConfigController_unset",
-        "parameters": [
-          {
-            "name": "key",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "level",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "labId",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "config"
         ]
       }
     },

@@ -3,7 +3,7 @@ import { chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 const base = process.env.BASE ?? "http://localhost:5193";
 const api = process.env.API ?? "http://127.0.0.1:3200/api/v1";
-const routes = ["/", "/orders", "/orders/new", "/accessioning", "/worklist", "/validation", "/qc", "/release", "/critical", "/billing", "/reports", "/catalogue", "/settings", "/phleb"];
+const routes = ["/", "/orders", "/orders/new", "/accessioning", "/worklist", "/validation", "/qc", "/release", "/critical", "/billing", "/insurance", "/command-center", "/finance", "/reports", "/catalogue", "/settings", "/phleb"];
 // signed-out pages (login picker, onboarding, patient result link) and tabs/dialogs on the redesigned screens
 const publicRoutes = ["/login", "/onboarding", "/r/invalid-token"];
 const tok = async (role) => (await (await fetch(`${api}/auth/dev-login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ orgSlug: "demo-lab", email: `${role}@demo-lab.test` }) })).json()).token;

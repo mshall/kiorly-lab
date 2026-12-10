@@ -12,7 +12,7 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { type FiOrg, labFiAdapter } from "./fi.adapter";
 import { FinanceService } from "./finance.service";
 import { assertSources } from "./fi.evidence";
-import { alreadyCounted, briefingPeriod, briefingPreview, simulateFromRecords } from "./fi.planning";
+import { alreadyCounted, briefingPeriod, briefingPreview, monthsBefore, projectMonths, simulateFromRecords, unitsOf } from "./fi.planning";
 
 export const FI_FLAG = "lab.financial_intelligence";
 const FI_PERMISSIONS: fiActionCenter.Permission[] = ["fi.view", "fi.action.investigate", "fi.action.approve", "fi.action.assign", "fi.action.execute", "fi.action.verify"];
@@ -114,10 +114,17 @@ export class FiService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** An estimate over the period's records. It changes nothing. */
-  async simulate(u: AuthUser, q: { from?: string; to?: string; branch?: string }, body: { change?: unknown; assumptions?: unknown; variationBps?: unknown }) {
+  async simulate(u: AuthUser, q: { from?: string; to?: string; branch?: string }, body: { change?: unknown; assumptions?: unknown; variationBps?: unknown; periods?: number }) {
     const { scope, org } = await this.scope(u, q);
-    const records = await this.adapter(u, org, scope.branchRef).facts(scope);
-    try { return simulateFromRecords(records, scope, body); } catch (e) {
+    const adapter = this.adapter(u, org, scope.branchRef);
+    const records = await adapter.facts(scope);
+    try {
+      const result = simulateFromRecords(records, scope, body);
+      if (body.periods === undefined) return result;
+      const history = [];
+      for (const m of monthsBefore(scope.to)) history.push({ month: m.month, units: unitsOf(await adapter.facts({ ...scope, from: m.from, to: m.to }), scope.currency) });
+      return { ...result, projection: projectMonths(history, result, body.change, body.periods as number) };
+    } catch (e) {
       if (e instanceof RangeError) throw new BadRequestException({ code: "SCENARIO_INVALID", message: e.message });
       throw e;
     }

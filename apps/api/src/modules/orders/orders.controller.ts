@@ -10,6 +10,7 @@ import { OrdersService } from "./orders.service";
 import { PatientIdentityService } from "./patient-identity";
 import { PatientsService } from "./patients.service";
 import { PassportScanService } from "./passport-scan.service";
+import { REGISTRATION_MODES } from "./registration";
 
 const Channels = z.array(z.enum(["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT", "KIOREX_VAULT", "REFERRER_PORTAL"]));
 const PatientBody = z.object({
@@ -17,6 +18,11 @@ const PatientBody = z.object({
   nationalId: z.string().min(5).max(32).optional(), externalId: z.string().optional(), preferredLocale: z.enum(["ar", "en"]).optional(),
   email: z.string().email().optional(), address: z.string().max(300).optional(), city: z.string().max(80).optional(), nationality: z.string().max(60).optional(),
   bloodGroup: z.enum(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]).optional(), notes: z.string().max(1000).optional(), conditions: z.array(z.string().max(40)).max(10).optional(),
+  registration: z.object({
+    mode: z.enum(REGISTRATION_MODES), approxAgeYears: z.number().int().min(0).max(120).optional(),
+    representative: z.object({ name: z.string().max(160).optional(), relationship: z.string().max(40).optional() }).strict().optional(),
+    travelDocument: z.object({ type: z.string().max(20).optional(), number: z.string().max(40).optional(), issuingCountry: z.string().max(3).optional() }).strict().optional(),
+  }).strict().optional(),
 }).strict();
 const IdentityMatchBody = z.object({
   name: z.string().min(1).max(160).optional(), phone: z.string().max(24).optional(), nationalId: z.string().max(32).optional(), dateOfBirth: z.string().optional(),

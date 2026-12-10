@@ -1354,6 +1354,7 @@
     }
   },
   "pat": {
+    "reg": {"type": "Registration type", "routine": "Routine", "E_AUTHORIZED_REPRESENTATIVE": "Dependent (with guardian)", "F_INTERNATIONAL": "International patient", "D_TEMPORARY_UNKNOWN": "Temporary record", "guardian": "Guardian name", "relation": "Relationship", "passport": "Passport number (only the last 4 are kept)", "country": "Issuing country code", "age": "Approximate age", "rel": {"PARENT": "Parent", "LEGAL_GUARDIAN": "Legal guardian", "CAREGIVER": "Caregiver", "SPOUSE": "Spouse", "CHILD": "Child", "REPRESENTATIVE": "Representative"}},
     "title": "Patients",
     "sub": "Patient registry: demographics, history, trends, consent. Works on its own, no Kiorly Clinic needed.",
     "all": "All patients",
@@ -4069,7 +4070,8 @@
       "turnaround_on_target": "Released within the test's target ÷ released tests that have a target"
     }
   },
-  "fi": { "plan": {"briefing": "Business briefing", "cadence": "Period", "daily": "Yesterday", "weekly": "Last seven days", "notSent": "Preview only. Nothing is sent.", "whatIf": "What if (an estimate; nothing changes)", "type": "Change", "t": {"PRICE": "New price", "STAFFING": "Staff", "HOURS": "Working hours", "EQUIPMENT": "Equipment"}, "price": "New average price", "capacityDelta": "Change in capacity (units)", "costDelta": "Change in cost", "capacity": "Current capacity (units), if known", "fixed": "Fixed cost for the period, if known", "noShow": "No-show %, if known", "run": "Estimate", "margin": "Margin", "missing": "Not enough data. Missing"},
+  "fi": { "plan": {
+      "months": "Months ahead", "units": "{{n}} sold", "season": {"LAST_YEAR": "Follows the same months last year.", "NOT_ENOUGH_HISTORY": "No seasonal shape: fewer than twelve complete months."}, "backtest": "Past check: off by {{pct}}% on average over {{n}} months.", "noBacktest": "Not enough history to check past accuracy.", "briefing": "Business briefing", "cadence": "Period", "daily": "Yesterday", "weekly": "Last seven days", "notSent": "Preview only. Nothing is sent.", "whatIf": "What if (an estimate; nothing changes)", "type": "Change", "t": {"PRICE": "New price", "STAFFING": "Staff", "HOURS": "Working hours", "EQUIPMENT": "Equipment"}, "price": "New average price", "capacityDelta": "Change in capacity (units)", "costDelta": "Change in cost", "capacity": "Current capacity (units), if known", "fixed": "Fixed cost for the period, if known", "noShow": "No-show %, if known", "run": "Estimate", "margin": "Margin", "missing": "Not enough data. Missing"},
     "title": "Shared business view",
     "unavailable": "Not available",
     "actual": "Actual",
@@ -4127,7 +4129,12 @@
     "decide": "Record payer's decision",
     "reference": "Remittance reference",
     "record": "Record payment",
+    "appeals": "Appeals",
+    "appealReason": "Why the answer is disputed",
+    "fileAppeal": "File an appeal",
+    "o": {"OPEN": "Open", "UPHELD": "Payer kept its answer", "OVERTURNED": "Payer changed its answer", "WITHDRAWN": "Withdrawn"},
     "q": {
+      "appealsOpen": "Appeals open",
       "toSubmit": "To send",
       "awaitingPayer": "Waiting for payer",
       "denied": "Rejected",
