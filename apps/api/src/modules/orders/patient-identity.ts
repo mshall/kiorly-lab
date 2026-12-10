@@ -199,3 +199,17 @@ export class PatientIdentityService {
     return { outcome, candidates, completeness: { level: completeness.level, blocking: completeness.blocking, provisional: completeness.provisional, missingRequired: completeness.missingRequired } };
   }
 }
+
+/**
+ * Shared laboratory registration policy before a specimen is taken (V4.3 sections 20 and 22): reference ranges depend on age and sex,
+ * so the record needs a name, sex and date of birth. An emergency (STAT) order never blocks. Nothing is filled in for the caller.
+ */
+export function missingForCollection(p: { fullName: string; sex: string | null; dateOfBirth: Date | null }, stat: boolean): string[] {
+  const rec = {
+    nameEn: p.fullName,
+    ...(p.dateOfBirth ? { dob: p.dateOfBirth.toISOString().slice(0, 10) } : {}),
+    ...(p.sex === "M" ? { sex: "male" as const } : p.sex === "F" ? { sex: "female" as const } : p.sex === "OTHER" ? { sex: "other" as const } : {}),
+  } as PatientRecord;
+  const a = assessCompleteness(rec, DEFAULT_ONBOARDING_POLICIES.lab, stat ? "emergency" : "standard");
+  return a.blocking ? a.missingRequired : [];
+}

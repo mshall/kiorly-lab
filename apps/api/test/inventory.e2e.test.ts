@@ -82,7 +82,7 @@ describe("M6 inventory: items/lots, goods receipt, POs, FEFO auto-deduction per 
 
     // exhaust the stock: shortfall is recorded, the result is still accepted
     for (const l of (await call(t, "GET", `/inventory/items/${glu.id}/lots`, { token: T().TECHNOLOGIST })).body) await call(t, "POST", "/inventory/adjustments", { token: T().SUPERVISOR, body: { lotId: l.id, qty: -l.qtyOnHand, reason: "write-off for test" } });
-    const f2 = await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Short Pt", dateOfBirth: "1970-01-01", phone: "+201000009001" } });
+    const f2 = await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Short Pt", sex: "F", dateOfBirth: "1970-01-01", phone: "+201000009001" } });
     await toProcessing(t, lab, f2);
     const e = await call(t, "POST", "/results", { token: T().TECHNOLOGIST, body: { orderItemId: f2.order.items[0].id, analyteId: gluId, instrumentId: lab.instruments.bench, value: 90 } });
     assert.equal(e.status, 201, "stock-out never blocks a result");

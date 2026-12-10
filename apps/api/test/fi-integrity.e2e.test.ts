@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { labFiAdapter } from "../src/modules/business/fi.adapter";
 import { dayStart, localDay } from "../src/common/business-time";
 import { FinanceService } from "../src/modules/business/finance.service";
-import { type Lab, type TestApp, bootApp, call, makeLab } from "./helpers/app";
+import { type Lab, type TestApp, bootApp, call, makeLab, makeOrder } from "./helpers/app";
 
 describe("financial intelligence: currency, business days and completeness", () => {
   let t: TestApp;
@@ -88,5 +88,16 @@ describe("financial intelligence: currency, business days and completeness", () 
     }
     const input = await adapter(lab).detectorInput({ orgRef: lab.orgId, currency: "EGP", from: "2026-05-12", to: "2026-05-12" });
     assert.equal(input.refunds!.length, 5201);
+  });
+
+  it("a test sent to another laboratory with no recorded charge leaves direct cost partial, not zero", async () => {
+    const lab = await makeLab(t);
+    await t.prisma.testDefinition.updateMany({ where: { orgId: lab.orgId, code: "GLU" }, data: { sendOut: true } });
+    const f = await makeOrder(t, lab, ["GLU"]);
+    const today = localDay(new Date(), "Africa/Cairo");
+    const cost = async () => (await adapter(lab).facts({ orgRef: lab.orgId, currency: "EGP", from: today, to: today })).coverage.DIRECT_COST!;
+    assert.deepEqual([(await cost()).status, (await cost()).knownBps], ["partial", 0]);
+    await t.prisma.sendOutCost.create({ data: { orgId: lab.orgId, orderItemId: f.order.items[0].id, referralLabName: "Synthetic referral lab", cost: 40, recordedBy: "test" } });
+    assert.equal((await cost()).status, "complete");
   });
 });

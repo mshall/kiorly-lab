@@ -58,7 +58,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
 
   const drain = async (rounds = 6) => { for (let i = 0; i < rounds; i++) await t.outbox.dispatchDue(new Date(Date.now() + 3_600_000 * (i + 1))); };
   const clinicOrder = async (ref: string, consentChannels = ["KIORLY_CLINIC_IMPORT", "PRINTED"], c = clinic) => {
-    const r = await post(t, c, "/integration/v1/orders", { sourceRef: ref, patient: { fullName: "Synthetic Patient G01", phone: "+201000004401", dateOfBirth: "1980-01-01", externalId: `pat_${ref}` }, testCodes: ["GLU"], identifiersChecked: ["dateOfBirth", "phone"], consentChannels, referringDoctor: { name: "Dr Synthetic", ref: "doc_g01", phone: "+201000004402" } });
+    const r = await post(t, c, "/integration/v1/orders", { sourceRef: ref, patient: { fullName: "Synthetic Patient G01", phone: "+201000004401", sex: "F", dateOfBirth: "1980-01-01", externalId: `pat_${ref}` }, testCodes: ["GLU"], identifiersChecked: ["dateOfBirth", "phone"], consentChannels, referringDoctor: { name: "Dr Synthetic", ref: "doc_g01", phone: "+201000004402" } });
     assert.equal(r.status, 200, JSON.stringify(r.body));
     const o = (await call(t, "GET", `/orders/${r.body.orderId}`, { token: T().RECEPTION })).body;
     return { orderId: r.body.orderId as string, order: o, specimens: o.specimens.map((s: any) => ({ id: s.id, barcode: s.barcode })) };
@@ -328,7 +328,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
   it("standalone mode: Kiorex offline is irrelevant, the lab releases and corrects with no outbox rows at all", async () => {
     const sa = await makeLab(t);
     await t.prisma.tenant.update({ where: { id: sa.orgId }, data: { integrationMode: "STANDALONE" } });
-    const r = await call(t, "POST", "/orders", { token: sa.tokens.RECEPTION, body: { patient: { fullName: "Standalone Synthetic", phone: "+201000004409", dateOfBirth: "1990-01-01" }, testCodes: ["GLU"], identifiersChecked: ["dateOfBirth", "phone"], consentChannels: ["PRINTED"] } });
+    const r = await call(t, "POST", "/orders", { token: sa.tokens.RECEPTION, body: { patient: { fullName: "Standalone Synthetic", phone: "+201000004409", sex: "F", dateOfBirth: "1990-01-01" }, testCodes: ["GLU"], identifiersChecked: ["dateOfBirth", "phone"], consentChannels: ["PRINTED"] } });
     const f = { orderId: r.body.id, specimens: r.body.specimens.map((s: any) => ({ id: s.id, barcode: s.barcode })) };
     await toProcessing(t, sa, f as any);
     await qcPass(t, sa, sa.instruments.bench, ["GLU"]);

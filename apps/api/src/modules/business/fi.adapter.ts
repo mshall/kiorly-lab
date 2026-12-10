@@ -86,7 +86,9 @@ export function labFiAdapter(prisma: PrismaService, finance: FinanceService, use
         const run = await db.result.findMany({ where: { orgId, enteredAt: createdAt, source: { not: "CALCULATED" }, ...(s.branchRef ? { specimen: { labId: s.branchRef } } : {}) }, select: { orderItemId: true }, distinct: ["orderItemId"] });
         const consumed = new Set(movements.map((m) => m.refId).filter((x) => x?.startsWith("item:")).map((x) => x!.slice(5)));
         const unrecorded = run.filter((r) => !consumed.has(r.orderItemId)).length;
-        const lines = movements.length + unrecorded;
+        // a test sent to another laboratory with no recorded charge is a cost not yet known
+        const uncosted = await db.orderItem.count({ where: { createdAt, test: { sendOut: true }, sendOutCost: null, order: { orgId, status: { not: "CANCELLED" }, ...(s.branchRef ? { labId: s.branchRef } : {}) } } });
+        const lines = movements.length + unrecorded + uncosted;
         const coverage: fiMetrics.Coverage = {
           REVENUE_BOOKED: full, DISCOUNT: full, PAYMENT_COLLECTED: full, REFUND: full,
           DIRECT_COST: lines === known ? full : { status: "partial", asOf, knownBps: lines ? Math.floor((known / lines) * 10_000) : 0 },

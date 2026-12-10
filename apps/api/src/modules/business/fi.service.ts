@@ -9,6 +9,7 @@ import { FeatureFlagsService } from "../../feature-flags/feature-flags.service";
 import { PrismaService } from "../../prisma/prisma.service";
 import { type FiOrg, labFiAdapter } from "./fi.adapter";
 import { FinanceService } from "./finance.service";
+import { assertSources } from "./fi.evidence";
 
 export const FI_FLAG = "lab.financial_intelligence";
 const FI_PERMISSIONS: fiActionCenter.Permission[] = ["fi.view", "fi.action.investigate", "fi.action.approve", "fi.action.assign", "fi.action.execute", "fi.action.verify"];
@@ -106,6 +107,8 @@ export class FiService implements OnModuleInit, OnModuleDestroy {
 
   async command(u: AuthUser, id: string, body: { command: fiActionCenter.Command; expectedVersion: number }) {
     await this.item(u, id);
+    if (body.command.type === "complete") await assertSources(this.prisma, u.orgId, body.command.evidence);
+    if (body.command.type === "measure") await assertSources(this.prisma, u.orgId, body.command.measurement.sources);
     if (body.command.type === "assign" && !(await this.prisma.staffUser.findFirst({ where: { id: body.command.assigneeId, orgId: u.orgId, active: true } }))) throw new BadRequestException({ code: "ASSIGNEE_UNKNOWN" });
     try {
       return await this.store.run(u.orgId, id, body.command, this.actor(u), new Date().toISOString(), body.expectedVersion);

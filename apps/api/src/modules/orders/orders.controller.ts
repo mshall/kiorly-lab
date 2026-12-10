@@ -13,7 +13,7 @@ import { PassportScanService } from "./passport-scan.service";
 
 const Channels = z.array(z.enum(["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT", "KIOREX_VAULT", "REFERRER_PORTAL"]));
 const PatientBody = z.object({
-  fullName: z.string().min(2).max(160), dateOfBirth: z.string().optional(), sex: z.enum(["M", "F", "OTHER", "UNKNOWN"]).optional(), phone: z.string().min(6).max(24).optional(),
+  fullName: z.string().trim().min(2).max(160), dateOfBirth: z.string().optional(), sex: z.enum(["M", "F", "OTHER", "UNKNOWN"]).optional(), phone: z.string().min(6).max(24).optional(),
   nationalId: z.string().min(5).max(32).optional(), externalId: z.string().optional(), preferredLocale: z.enum(["ar", "en"]).optional(),
   email: z.string().email().optional(), address: z.string().max(300).optional(), city: z.string().max(80).optional(), nationality: z.string().max(60).optional(),
   bloodGroup: z.enum(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]).optional(), notes: z.string().max(1000).optional(), conditions: z.array(z.string().max(40)).max(10).optional(),

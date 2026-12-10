@@ -96,7 +96,7 @@ describe("Passport scan (mock) + scored duplicates", () => {
 
   describe("duplicates screen scored by the matcher", () => {
     it("proposes the likely duplicate with a score and explainable pairs; twins are not proposed", async () => {
-      const a = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: "Salma Dup Sample", dateOfBirth: "1991-07-07", phone: "+201333333331" } })).body;
+      const a = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: "Salma Dup Sample", sex: "F", dateOfBirth: "1991-07-07", phone: "+201333333331" } })).body;
       const b = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: "salma  dup sample", dateOfBirth: "1991-07-07", sex: "F", phone: "+201333333332" } })).body;
       const tw1 = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: "Omar Tarek Twin", dateOfBirth: "2015-03-03", sex: "M", phone: "+201333333340" } })).body;
       const tw2 = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: "Amr Tarek Twin", dateOfBirth: "2015-03-03", sex: "M", phone: "+201333333340" } })).body;

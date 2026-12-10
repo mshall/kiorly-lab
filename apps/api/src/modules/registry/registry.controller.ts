@@ -10,7 +10,7 @@ import { ReferrersService } from "./referrers.service";
 
 const num = z.coerce.number();
 const Patch = z.object({
-  fullName: z.string().min(2).max(160).optional(), dateOfBirth: z.string().nullable().optional(), sex: z.enum(["M", "F", "OTHER", "UNKNOWN"]).optional(), phone: z.string().min(6).max(24).nullable().optional(),
+  fullName: z.string().trim().min(2).max(160).optional(), dateOfBirth: z.string().nullable().optional(), sex: z.enum(["M", "F", "OTHER", "UNKNOWN"]).optional(), phone: z.string().min(6).max(24).nullable().optional(),
   email: z.string().email().nullable().optional(), address: z.string().max(300).nullable().optional(), city: z.string().max(80).nullable().optional(), nationality: z.string().max(60).nullable().optional(),
   bloodGroup: z.enum(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]).nullable().optional(), notes: z.string().max(1000).nullable().optional(), conditions: z.array(z.string().max(40)).max(10).optional(),
   preferredLocale: z.enum(["ar", "en"]).optional(), active: z.boolean().optional(),

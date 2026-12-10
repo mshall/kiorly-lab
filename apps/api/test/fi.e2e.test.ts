@@ -76,6 +76,9 @@ describe("shared financial intelligence", () => {
     await step(lab.tokens.OWNER, { type: "assign", assigneeId: lab.staff.FINANCE.id });
     const events = await call(t, "GET", `/fi/actions/${a.id}/events`, { token: lab.tokens.OWNER });
     assert.equal(events.body.events.length, 6);
+    await step(lab.tokens.FINANCE, { type: "start" });
+    assert.equal((await run(lab.tokens.FINANCE, { type: "complete", evidence: [{ sourceType: "order_item", sourceId: "typed-by-hand" }] })).body.code, "EVIDENCE_NOT_FOUND");
+    await step(lab.tokens.FINANCE, { type: "complete", evidence: a.evidence });
     await assert.rejects(t.prisma.$executeRawUnsafe("update fi_action_event set actor_id='x' where action_id=$1", a.id), /append-only/);
     await t.app.get(FiService).runDaily();
     assert.equal((await call(t, "GET", "/fi/actions", { token: lab.tokens.OWNER })).body.items.length, 1);

@@ -63,7 +63,7 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
 
   it("OFF by default (launch-locked): a release notification goes through the existing adapter and nothing is queued for the hub", async () => {
     const since = new Date();
-    await releaseOrder(t, lab, await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Off Synthetic", dateOfBirth: "1990-01-01", phone: "+201000006601" } }));
+    await releaseOrder(t, lab, await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Off Synthetic", sex: "F", dateOfBirth: "1990-01-01", phone: "+201000006601" } }));
     const a = await resultReady(since);
     assert.equal(a.length, 1); assert.match(a[0]!.providerMessageId ?? "", /^mock_/);
     assert.equal((await rows()).length, 0);
@@ -74,7 +74,7 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
   it("shadow (flag on, default mode): the legacy send is unchanged and the hub gets a dryRun copy only", async () => {
     flagsOn();
     const since = new Date();
-    await releaseOrder(t, lab, await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Shadow Synthetic", dateOfBirth: "1990-01-01", phone: "+201000006602" } }));
+    await releaseOrder(t, lab, await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Shadow Synthetic", sex: "F", dateOfBirth: "1990-01-01", phone: "+201000006602" } }));
     const a = (await resultReady(since))[0]!;
     assert.match(a.providerMessageId ?? "", /^mock_/, "legacy provider still sent");
     const r = (await rows({ idempotencyKey: `shadow.${a.id}` }))[0];
@@ -88,7 +88,7 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
   it("primary: the hub sends (legacy provider skipped), the request carries no rendered text and no values, signed with the product key; callbacks update the attempt once", async () => {
     flagsOn(); await setMode("primary");
     const since = new Date();
-    await releaseOrder(t, lab, await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Primary Synthetic", dateOfBirth: "1990-01-01", phone: "+201000006603" } }));
+    await releaseOrder(t, lab, await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Primary Synthetic", sex: "F", dateOfBirth: "1990-01-01", phone: "+201000006603" } }));
     const a = (await resultReady(since))[0]!;
     assert.deepEqual([a.status, a.providerMessageId], ["SENT", "hub:queued"], "no legacy provider call");
     const r = (await rows({ idempotencyKey: a.id }))[0]!;
@@ -122,7 +122,7 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
 
   it("critical value with the hub DOWN: the alert and dashboard are there at once, escalation runs locally, nothing waits on the hub; a hub failure or no delivery in time is a delivery issue, never an acknowledgement", async () => {
     flagsOn(); await setMode("primary"); hubDown = true;
-    const f = await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Critical Synthetic", dateOfBirth: "1990-01-01", phone: "+201000006604" } });
+    const f = await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Critical Synthetic", sex: "F", dateOfBirth: "1990-01-01", phone: "+201000006604" } });
     await toProcessing(t, lab, f);
     const o = (await call(t, "GET", `/orders/${f.orderId}`, { token: lab.tokens.TECHNOLOGIST })).body;
     const test = (await call(t, "GET", `/catalogue/tests/${o.items[0].testId}`, { token: lab.tokens.TECHNOLOGIST })).body;
@@ -161,7 +161,7 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
 
   it("a hub REFUSAL of a critical request (final, not retried) raises the delivery issue at once, in the same dispatch pass; never an acknowledgement", async () => {
     flagsOn(); await setMode("primary"); refuseSafety = true;
-    const f = await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Refused Synthetic", dateOfBirth: "1990-01-01", phone: "+201000006605" } });
+    const f = await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Refused Synthetic", sex: "F", dateOfBirth: "1990-01-01", phone: "+201000006605" } });
     await toProcessing(t, lab, f);
     const o = (await call(t, "GET", `/orders/${f.orderId}`, { token: lab.tokens.TECHNOLOGIST })).body;
     const test = (await call(t, "GET", `/catalogue/tests/${o.items[0].testId}`, { token: lab.tokens.TECHNOLOGIST })).body;
@@ -180,7 +180,7 @@ describe("ADR-101 Lab communications via the Kiorex hub", () => {
     flagsOn(); await setMode("primary");
     const c = await call(t, "POST", "/critical/on-call", { token: lab.tokens.OWNER, body: { name: "On-call Synthetic", roleLabel: "Night cover", phone: "+201000006699", channels: ["SMS"], level: 0 } });
     assert.equal(c.status, 201, JSON.stringify(c.body));
-    const f = await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Ref Synthetic", dateOfBirth: "1990-01-01", phone: "+201000006606" } });
+    const f = await makeOrder(t, lab, ["GLU"], { patient: { fullName: "Hub Ref Synthetic", sex: "F", dateOfBirth: "1990-01-01", phone: "+201000006606" } });
     await toProcessing(t, lab, f);
     const o = (await call(t, "GET", `/orders/${f.orderId}`, { token: lab.tokens.TECHNOLOGIST })).body;
     const test = (await call(t, "GET", `/catalogue/tests/${o.items[0].testId}`, { token: lab.tokens.TECHNOLOGIST })).body;

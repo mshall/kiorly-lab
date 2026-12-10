@@ -49,7 +49,7 @@ describe("integration: Kiorex bookings + Kiorly Clinic handoff (HMAC), outbox, f
   });
 
   it("status events flow to Kiorex as the order progresses (outbox, deduplicated eventIds)", async () => {
-    const a = await post(t, kx, "/integration/v1/orders", booking("kx_ref_2", { patient: { fullName: "Hassan Two", phone: "+201000000556", dateOfBirth: "1988-03-03" } }));
+    const a = await post(t, kx, "/integration/v1/orders", booking("kx_ref_2", { patient: { fullName: "Hassan Two", phone: "+201000000556", sex: "F", dateOfBirth: "1988-03-03" } }));
     const o = await call(t, "GET", `/orders/${a.body.orderId}`, { token: lab.tokens.RECEPTION });
     await call(t, "POST", `/orders/${a.body.orderId}/verify-identity`, { token: lab.tokens.RECEPTION, body: { identifiersChecked: ["phone", "dateOfBirth"] } });
     await call(t, "POST", `/specimens/${o.body.specimens[0].id}/collect`, { token: lab.tokens.RECEPTION, body: { scannedBarcode: o.body.specimens[0].barcode } });
@@ -64,7 +64,7 @@ describe("integration: Kiorex bookings + Kiorly Clinic handoff (HMAC), outbox, f
   });
 
   it("Kiorly Clinic lab-order handoff creates KIORLY_CLINIC orders with a referring doctor for critical alerts", async () => {
-    const r = await post(t, clinic, "/integration/v1/orders", { sourceRef: "cl06_ord_9", patient: { fullName: "Clinic Patient", phone: "+201000000666", dateOfBirth: "1970-07-07", externalId: "clinic_pat_1" }, testCodes: ["GLU"], referringDoctor: { name: "Dr Clinic", ref: "clinic_doc_1", phone: "+201000000777" } });
+    const r = await post(t, clinic, "/integration/v1/orders", { sourceRef: "cl06_ord_9", patient: { fullName: "Clinic Patient", phone: "+201000000666", sex: "F", dateOfBirth: "1970-07-07", externalId: "clinic_pat_1" }, testCodes: ["GLU"], referringDoctor: { name: "Dr Clinic", ref: "clinic_doc_1", phone: "+201000000777" } });
     assert.equal(r.status, 200, JSON.stringify(r.body));
     const o = await call(t, "GET", `/orders/${r.body.orderId}`, { token: lab.tokens.RECEPTION });
     assert.equal(o.body.source, "KIORLY_CLINIC");
@@ -177,7 +177,7 @@ describe("integration: Kiorex bookings + Kiorly Clinic handoff (HMAC), outbox, f
     // booking on an offered slot consumes capacity atomically; the slot disappears when full
     const s0 = slots.body.slots[0] as { startsAt: string; endsAt: string };
     for (let n = 0; n < 4; n++) {
-      const r = await post(t, kx, "/integration/v1/orders", booking(`kx_slot_${n}`, { labId: lab.labId, patient: { fullName: `Slot Patient ${n}`, phone: `+20100000090${n}`, dateOfBirth: "1990-01-01" }, collection: { type: "HOME", address: "1 Test St", windowStart: s0.startsAt, windowEnd: s0.endsAt } }));
+      const r = await post(t, kx, "/integration/v1/orders", booking(`kx_slot_${n}`, { labId: lab.labId, patient: { fullName: `Slot Patient ${n}`, phone: `+20100000090${n}`, sex: "F", dateOfBirth: "1990-01-01" }, collection: { type: "HOME", address: "1 Test St", windowStart: s0.startsAt, windowEnd: s0.endsAt } }));
       assert.equal(r.status, 200, JSON.stringify(r.body));
     }
     const full = await post(t, kx, "/integration/v1/orders", booking("kx_slot_4", { labId: lab.labId, collection: { type: "HOME", address: "1 Test St", windowStart: s0.startsAt, windowEnd: s0.endsAt } }));

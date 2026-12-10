@@ -921,6 +921,7 @@
     "LABEL_MISMATCH": "The scanned label does not match this specimen. Processing is blocked.",
     "ACCESSION_DUPLICATE": "That accession number already exists in this lab.",
     "IDENTITY_NOT_VERIFIED": "Verify two patient identifiers first.",
+    "PATIENT_INCOMPLETE_FOR_COLLECTION": "Add the patient's sex and date of birth to their record before taking the specimen.",
     "TWO_IDENTIFIERS_REQUIRED": "Two different identifiers on the patient record are required.",
     "QC_BLOCK_OPEN": "A QC block is open for this analyte and instrument.",
     "QC_NOT_ACCEPTABLE": "QC coverage is missing, failed or too old.",

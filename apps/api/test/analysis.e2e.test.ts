@@ -188,7 +188,7 @@ describe("analysis: analyzer bridge (simulated ASTM/HL7), dual control, auto-ver
   });
 
   it("release needs consent for every channel (safety.lab.consent_enforcement)", async () => {
-    const r = await call(t, "POST", "/orders", { token: lab.tokens.RECEPTION, body: { patient: { fullName: "No Consent", phone: "+201000000999", dateOfBirth: "1991-01-01" }, testCodes: ["GLU"], identifiersChecked: ["phone", "dateOfBirth"] } });
+    const r = await call(t, "POST", "/orders", { token: lab.tokens.RECEPTION, body: { patient: { fullName: "No Consent", phone: "+201000000999", sex: "F", dateOfBirth: "1991-01-01" }, testCodes: ["GLU"], identifiersChecked: ["phone", "dateOfBirth"] } });
     const f = { orderId: r.body.id, order: r.body, specimens: r.body.specimens.map((s: any) => ({ id: s.id, barcode: s.barcode })) };
     await toProcessing(t, lab, f);
     await qcPass(t, lab, lab.instruments.bench, ["GLU"]);

@@ -53,7 +53,7 @@ describe("Product acquisition block (lab)", () => {
     assert.equal(row.acquisitionLinkId, null);
     assert.deepEqual(await daily(theirs.id), { orders: 0, completed: 0 }); assert.deepEqual(await daily(mine.id), { orders: 0, completed: 0 });
     const clinic = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIORLY_CLINIC" } })).body;
-    const c = await post(t, clinic, "/integration/v1/orders", { sourceRef: `cl_${randomUUID().slice(0, 8)}`, patient: { fullName: "Clinic Patient", phone: "+201000000666", dateOfBirth: "1970-07-07", externalId: "clinic_pat_1" }, testCodes: ["GLU"], acquisition: block(mine.code) });
+    const c = await post(t, clinic, "/integration/v1/orders", { sourceRef: `cl_${randomUUID().slice(0, 8)}`, patient: { fullName: "Clinic Patient", phone: "+201000000666", sex: "F", dateOfBirth: "1970-07-07", externalId: "clinic_pat_1" }, testCodes: ["GLU"], acquisition: block(mine.code) });
     assert.equal(c.status, 200); assert.equal((await t.prisma.labOrder.findUniqueOrThrow({ where: { id: c.body.orderId } })).acquisitionOrigin, null);
     assert.deepEqual(await daily(mine.id), { orders: 0, completed: 0 });
     await assert.rejects(t.prisma.$executeRaw`UPDATE "LabOrder" SET "acquisitionOrigin" = 'BOGUS' WHERE id = ${row.id}`);

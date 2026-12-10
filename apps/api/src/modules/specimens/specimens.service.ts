@@ -11,6 +11,7 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { code128bSvg } from "./code128";
 import { CustodyService } from "./custody.service";
 import { ACTION_EVENT, SCAN_REQUIRED, type SpecimenAction, nextSpecimenStatus } from "./specimen-state";
+import { missingForCollection } from "../orders/patient-identity.contract";
 
 export interface TransitionInput {
   scannedBarcode?: string;
@@ -188,11 +189,16 @@ export class SpecimensService {
   /** Single funnel for every status move: state machine + label scan check + custody event + audit + order status. */
   async transition(u: AuthUser, id: string, action: SpecimenAction, input: TransitionInput = {}) {
     return this.prisma.$transaction(async (tx) => {
-      const sp = await tx.specimen.findFirst({ where: { id, orgId: u.orgId }, include: { order: true } });
+      const sp = await tx.specimen.findFirst({ where: { id, orgId: u.orgId }, include: { order: { include: { patient: { select: { fullName: true, sex: true, dateOfBirth: true } } } } } });
       if (!sp) throw new NotFoundException({ code: "SPECIMEN_NOT_FOUND" });
       if (u.labIds.length && !u.labIds.includes(sp.labId)) throw new BadRequestException({ code: "LAB_NOT_ALLOWED" });
       if (action === "collect" && !sp.order.identityVerified) {
         throw new ConflictException({ code: "IDENTITY_NOT_VERIFIED", message: "verify two patient identifiers before collection (KLORD03)" });
+      }
+      // A referred specimen was already taken by the sending laboratory; every other collection is a new specimen from this record.
+      if (action === "collect" && sp.order.source !== "NETWORK_REFERRAL") {
+        const missing = missingForCollection(sp.order.patient, sp.order.priority === "STAT");
+        if (missing.length) throw new ConflictException({ code: "PATIENT_INCOMPLETE_FOR_COLLECTION", message: "complete the patient record before taking the specimen", missing });
       }
       const next = nextSpecimenStatus(sp.status, action);
       if (!next) throw new ConflictException({ code: "ILLEGAL_SPECIMEN_TRANSITION", from: sp.status, action });

@@ -54,7 +54,7 @@ describe("Lab Device Gateway: order -> analyzer -> result -> validation -> relea
     for (const i of [lab.instruments.astm, lab.instruments.hl7, csvI]) await qcPass(t, lab, i, ["GLU"]);
 
     // order A comes from the Clinic (signed integration call, clinic-import consent); B..E are walk-in orders
-    const placed = await post(t, clinic, "/integration/v1/orders", { sourceRef: "dgw_A", patient: { fullName: "Device Flow Synthetic", phone: "+201000007701", dateOfBirth: "1981-01-01", externalId: "pat_dgw_A" }, testCodes: ["GLU"], identifiersChecked: ["dateOfBirth", "phone"], consentChannels: ["KIORLY_CLINIC_IMPORT", "PRINTED"], referringDoctor: { name: "Dr Synthetic", ref: "doc_dgw", phone: "+201000007702" } });
+    const placed = await post(t, clinic, "/integration/v1/orders", { sourceRef: "dgw_A", patient: { fullName: "Device Flow Synthetic", phone: "+201000007701", sex: "F", dateOfBirth: "1981-01-01", externalId: "pat_dgw_A" }, testCodes: ["GLU"], identifiersChecked: ["dateOfBirth", "phone"], consentChannels: ["KIORLY_CLINIC_IMPORT", "PRINTED"], referringDoctor: { name: "Dr Synthetic", ref: "doc_dgw", phone: "+201000007702" } });
     assert.equal(placed.status, 200, JSON.stringify(placed.body));
     const oA = (await call(t, "GET", `/orders/${placed.body.orderId}`, { token: T().RECEPTION })).body;
     const A = { orderId: oA.id as string, order: oA, specimens: oA.specimens.map((s: any) => ({ id: s.id, barcode: s.barcode })) };

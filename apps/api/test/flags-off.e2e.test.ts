@@ -67,11 +67,11 @@ describe("OFF contract tests (LB-OFF01..04): OFF => 403 FEATURE_DISABLED {key,sc
   });
 
   it("LB-OFF03 lab.home_collection OFF: walk-in only; home endpoints refused; existing home data stays readable", async () => {
-    const home = await call(t, "POST", "/orders", { token: lab.tokens.RECEPTION, body: { patient: { fullName: "Home Pat", phone: "+201000000333", dateOfBirth: "1985-01-01" }, testCodes: ["GLU"], collectionType: "HOME", homeCollection: { address: "12 Nile St, Cairo", geo: { lat: 30.05, lng: 31.24 } } } });
+    const home = await call(t, "POST", "/orders", { token: lab.tokens.RECEPTION, body: { patient: { fullName: "Home Pat", phone: "+201000000333", sex: "F", dateOfBirth: "1985-01-01" }, testCodes: ["GLU"], collectionType: "HOME", homeCollection: { address: "12 Nile St, Cairo", geo: { lat: 30.05, lng: 31.24 } } } });
     assert.equal(home.status, 400, "slot required");
     const slots = await call(t, "GET", "/home-collection/slots?date=2027-01-10", { token: lab.tokens.RECEPTION });
     assert.equal(slots.status, 200);
-    const ok = await call(t, "POST", "/orders", { token: lab.tokens.RECEPTION, body: { patient: { fullName: "Home Pat", phone: "+201000000333", dateOfBirth: "1985-01-01" }, testCodes: ["GLU"], collectionType: "HOME", homeCollection: { slotId: slots.body[0].id, address: "12 Nile St, Cairo", geo: { lat: 30.05, lng: 31.24 } } } });
+    const ok = await call(t, "POST", "/orders", { token: lab.tokens.RECEPTION, body: { patient: { fullName: "Home Pat", phone: "+201000000333", sex: "F", dateOfBirth: "1985-01-01" }, testCodes: ["GLU"], collectionType: "HOME", homeCollection: { slotId: slots.body[0].id, address: "12 Nile St, Cairo", geo: { lat: 30.05, lng: 31.24 } } } });
     assert.equal(ok.status, 201, JSON.stringify(ok.body));
     t.flags.setSnapshot(snapshot([off("lab.home_collection")]));
     FORBIDDEN(await call(t, "POST", "/orders", { token: lab.tokens.RECEPTION, body: { patient: { fullName: "Home Pat 2" }, testCodes: ["GLU"], collectionType: "HOME", homeCollection: { slotId: slots.body[1].id, address: "Somewhere 5" } } }), "lab.home_collection");
@@ -89,7 +89,7 @@ describe("OFF contract tests (LB-OFF01..04): OFF => 403 FEATURE_DISABLED {key,sc
     const kx = (await call(t, "POST", "/integration-clients", { token: owner, body: { source: "KIOREX_BOOKING" } })).body;
     const cl = (await call(t, "POST", "/integration-clients", { token: owner, body: { source: "KIORLY_CLINIC" } })).body;
     const { post } = await import("./helpers/hmac");
-    const body = { sourceRef: "kx_book_1", patient: { fullName: "Kiorex Patient", phone: "+201000000444", dateOfBirth: "1992-02-02" }, testCodes: ["GLU"] };
+    const body = { sourceRef: "kx_book_1", patient: { fullName: "Kiorex Patient", phone: "+201000000444", sex: "F", dateOfBirth: "1992-02-02" }, testCodes: ["GLU"] };
     assert.equal((await post(t, kx, "/integration/v1/orders", body)).status, 200);
     t.flags.setSnapshot(snapshot([off("lab.kiorex_bookings", { org: lab.orgId })]));
     FORBIDDEN(await post(t, kx, "/integration/v1/orders", { ...body, sourceRef: "kx_book_2" }), "lab.kiorex_bookings", "org");

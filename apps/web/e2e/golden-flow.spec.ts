@@ -31,6 +31,7 @@ test("golden flow: order -> collect -> QC -> results (dual control) -> validatio
   await page.goto("/orders/new");
   await page.getByRole("textbox", { name: "Full name" }).fill("Amira Golden");
   await page.locator('input[type="date"]').first().fill("1990-05-10");
+  await page.getByLabel("Sex", { exact: true }).selectOption("F");
   await page.getByRole("textbox", { name: "Phone", exact: true }).fill("+201000000123");
   await page.getByRole("checkbox", { name: "Date of birth" }).check();
   await page.getByRole("checkbox", { name: "Phone" }).check();
@@ -57,7 +58,7 @@ test("golden flow: order -> collect -> QC -> results (dual control) -> validatio
   await act(tech, "Receive");
   await act(tech, "Start processing");
   // a wrong label is blocked in the UI (specimen is already processing, so open a fresh order's label check via the API instead)
-  const o2 = await post(request, "/orders", rec, { patient: { fullName: "Label Check", dateOfBirth: "1991-01-01", phone: "+201000000321" }, testCodes: ["GLU"], identifiersChecked: ["dateOfBirth", "phone"] });
+  const o2 = await post(request, "/orders", rec, { patient: { fullName: "Label Check", sex: "F", dateOfBirth: "1991-01-01", phone: "+201000000321" }, testCodes: ["GLU"], identifiersChecked: ["dateOfBirth", "phone"] });
   await as(page, rec);
   await page.goto("/accessioning");
   await page.getByLabel("Scan or type a barcode").fill(o2.specimens[0].barcode);

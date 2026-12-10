@@ -124,7 +124,7 @@ test("Lab journey: fresh lab created on the onboarding page, every step opens it
   await openStep(page, "first_order", /\/orders/);
   const test = await (await request.get(`${API}/catalogue/tests?pageSize=5`, { headers: auth(tok) })).json() as { items?: { code: string }[] } | { code: string }[];
   const code = (Array.isArray(test) ? test : test.items ?? [])[0]?.code ?? "GLU";
-  const o = await request.post(`${API}/orders`, { headers: auth(tok), data: { patient: { fullName: "QS Patient", dateOfBirth: "1990-01-01", phone: "+201000000555" }, testCodes: [code], identifiersChecked: ["dateOfBirth", "phone"] } });
+  const o = await request.post(`${API}/orders`, { headers: auth(tok), data: { patient: { fullName: "QS Patient", sex: "F", dateOfBirth: "1990-01-01", phone: "+201000000555" }, testCodes: [code], identifiersChecked: ["dateOfBirth", "phone"] } });
   expect(o.ok(), await o.text()).toBeTruthy();
   await flips(page, "first_order", "first_report");
 
@@ -232,7 +232,7 @@ test("Lab first report through the real browser: bench pipeline, then Sign + Rel
   const as = async (token: string) => { await signInWith(page, token); };
 
   // order (API), then collect / receive / process in the UI with the label scan, exactly as in golden-flow.spec.ts
-  const order = (await postJson("/orders", rec!, { patient: { fullName: "QS Report Patient", dateOfBirth: "1990-05-10", phone: "+201000000444" }, testCodes: ["CBC"], identifiersChecked: ["dateOfBirth", "phone"], consentChannels: ["PRINTED", "PATIENT_LINK_OTP"] })) as { id: string; specimens: { barcode: string }[]; accessionNumber?: string };
+  const order = (await postJson("/orders", rec!, { patient: { fullName: "QS Report Patient", sex: "F", dateOfBirth: "1990-05-10", phone: "+201000000444" }, testCodes: ["CBC"], identifiersChecked: ["dateOfBirth", "phone"], consentChannels: ["PRINTED", "PATIENT_LINK_OTP"] })) as { id: string; specimens: { barcode: string }[]; accessionNumber?: string };
   const barcode = order.specimens[0]!.barcode;
   const act = async (token: string, action: string) => {
     await as(token);

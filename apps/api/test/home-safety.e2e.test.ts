@@ -13,7 +13,7 @@ interface Ctx { t: TestApp; lab: Lab; day: string }
 /** A home order on slot `i` of the day; returns the HomeCollection row id. */
 async function homeOrder({ t, lab, day }: Ctx, i: number, name: string, extra: { districtId?: string } = {}) {
   const slots = (await call(t, "GET", `/home-collection/slots?date=${day}`, { token: lab.tokens.RECEPTION })).body;
-  const r = await call(t, "POST", "/orders", { token: lab.tokens.RECEPTION, body: { patient: { fullName: name, phone: "+20100" + Math.floor(100000 + Math.random() * 899999), dateOfBirth: "1991-01-01" }, testCodes: ["GLU"], collectionType: "HOME", homeCollection: { slotId: slots[i].id, address: `${name} street 12, building 3`, geo: { lat: 30.0612345, lng: 31.2234567 }, ...extra } } });
+  const r = await call(t, "POST", "/orders", { token: lab.tokens.RECEPTION, body: { patient: { fullName: name, phone: "+20100" + Math.floor(100000 + Math.random() * 899999), sex: "F", dateOfBirth: "1991-01-01" }, testCodes: ["GLU"], collectionType: "HOME", homeCollection: { slotId: slots[i].id, address: `${name} street 12, building 3`, geo: { lat: 30.0612345, lng: 31.2234567 }, ...extra } } });
   return { r, slot: slots[i] };
 }
 async function homeId(c: Ctx, orderId: string) {

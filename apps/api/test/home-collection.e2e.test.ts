@@ -13,7 +13,7 @@ describe("home collection: slots with capacity, phlebotomist assignment, route, 
   after(async () => t.close());
 
   const order = (slotId: string, name: string, geo: { lat: number; lng: number }) =>
-    call(t, "POST", "/orders", { token: lab.tokens.RECEPTION, body: { patient: { fullName: name, phone: "+20100000" + Math.floor(1000 + Math.random() * 8999), dateOfBirth: "1990-01-01" }, testCodes: ["GLU"], collectionType: "HOME", homeCollection: { slotId, address: `${name} street 1`, geo } } });
+    call(t, "POST", "/orders", { token: lab.tokens.RECEPTION, body: { patient: { fullName: name, phone: "+20100000" + Math.floor(1000 + Math.random() * 8999), sex: "F", dateOfBirth: "1990-01-01" }, testCodes: ["GLU"], collectionType: "HOME", homeCollection: { slotId, address: `${name} street 1`, geo } } });
 
   it("books slots atomically (capacity), assigns, optimises the route and completes collection with scans", async () => {
     const slots = (await call(t, "GET", `/home-collection/slots?date=${DAY}`, { token: lab.tokens.RECEPTION })).body;

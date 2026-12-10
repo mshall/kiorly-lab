@@ -34,7 +34,7 @@ describe("M3 pre-analytics: rejection -> recollection, aliquot volumes, storage 
   });
 
   it("aliquoting by volume draws the parent down and refuses to overdraw", async () => {
-    const f = await makeOrder(t, lab, ["CBC"], { patient: { fullName: "Aliquot Pt", dateOfBirth: "1980-02-02", phone: "+201333000111" } });
+    const f = await makeOrder(t, lab, ["CBC"], { patient: { fullName: "Aliquot Pt", sex: "F", dateOfBirth: "1980-02-02", phone: "+201333000111" } });
     await toProcessing(t, lab, f);
     const parent = f.specimens[0]!;
     const before = (await call(t, "GET", `/specimens/${parent.id}`, { token: T().TECHNOLOGIST })).body;
@@ -55,7 +55,7 @@ describe("M3 pre-analytics: rejection -> recollection, aliquot volumes, storage 
     assert.equal((await call(t, "POST", "/storage/units", { token: T().PHLEBOTOMIST, body: { name: "X" } })).status, 403);
     await call(t, "PUT", "/retention-rules", { token: T().TECHNOLOGIST, body: { specimenType: "Serum", retentionDays: 3 } });
     const mk = async (n: number) => {
-      const f = await makeOrder(t, lab, ["GLU"], { patient: { fullName: `Store ${n}`, dateOfBirth: "1970-01-0" + n, phone: `+20144400000${n}` } });
+      const f = await makeOrder(t, lab, ["GLU"], { patient: { fullName: `Store ${n}`, sex: "F", dateOfBirth: "1970-01-0" + n, phone: `+20144400000${n}` } });
       await toProcessing(t, lab, f);
       return f.specimens[0]!;
     };
@@ -106,7 +106,7 @@ describe("M3 pre-analytics: rejection -> recollection, aliquot volumes, storage 
   it("manifests: inter-branch + send-out, dispatch, courier events, scan receipt with missing item, public tracking without PHI", async () => {
     const branch = { body: await t.prisma.lab.create({ data: { orgId: lab.orgId, name: "Giza Branch", code: "GZ" } }) };
     const mk = async (n: number) => {
-      const f = await makeOrder(t, lab, ["GLU"], { patient: { fullName: `Ship ${n}`, dateOfBirth: "1960-01-0" + n, phone: `+20155500000${n}` } });
+      const f = await makeOrder(t, lab, ["GLU"], { patient: { fullName: `Ship ${n}`, sex: "F", dateOfBirth: "1960-01-0" + n, phone: `+20155500000${n}` } });
       await toProcessing(t, lab, f);
       return f.specimens[0]!;
     };

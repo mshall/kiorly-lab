@@ -25,7 +25,7 @@ describe("Kiorex tab: pause/resume of the whole listing, per-user card dismissal
     assert.deepEqual((await post(t, kx, "/integration/v1/labs", undefined, { method: "GET" })).body.items, []);
     const refused = await post(t, kx, "/integration/v1/orders", booking());
     assert.equal(refused.status, 409); assert.equal(refused.body.code, "LISTING_PAUSED");
-    const c = await post(t, clinic, "/integration/v1/orders", { sourceRef: `cl_${randomUUID().slice(0, 8)}`, patient: { fullName: "Clinic Patient", phone: "+201000000666", dateOfBirth: "1970-07-07", externalId: "clinic_pat_1" }, testCodes: ["GLU"] });
+    const c = await post(t, clinic, "/integration/v1/orders", { sourceRef: `cl_${randomUUID().slice(0, 8)}`, patient: { fullName: "Clinic Patient", phone: "+201000000666", sex: "F", dateOfBirth: "1970-07-07", externalId: "clinic_pat_1" }, testCodes: ["GLU"] });
     assert.equal(c.status, 200, "the lab's own Kiorly Clinic handoff is not a Kiorex listing");
     assert.equal((await call(t, "POST", "/kiorex-connect/front-door/listing/pause", { token: owner(), body: {} })).body.listing.paused, true, "idempotent");
     const r = await call(t, "POST", "/kiorex-connect/front-door/listing/resume", { token: owner() });

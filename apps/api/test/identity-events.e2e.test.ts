@@ -14,8 +14,8 @@ describe("G-P1-07 Lab PatientIdentityMerged behind lab.identity_events", () => {
   const flagOn = () => t.flags.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: [{ key: "lab.identity_events", launchLocked: true, gateSatisfied: true }] } as never);
   const pair = async () => {
     const k = ++n;
-    const a = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: `Identity Synthetic ${k}`, dateOfBirth: "1972-02-02", phone: `+20155500${String(1000 + k)}` } })).body;
-    const b = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: `identity  synthetic ${k}`, dateOfBirth: "1972-02-02", phone: `+20155501${String(1000 + k)}` } })).body;
+    const a = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: `Identity Synthetic ${k}`, sex: "F", dateOfBirth: "1972-02-02", phone: `+20155500${String(1000 + k)}` } })).body;
+    const b = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: `identity  synthetic ${k}`, sex: "F", dateOfBirth: "1972-02-02", phone: `+20155501${String(1000 + k)}` } })).body;
     return { a, b };
   };
   const merge = (src: string, dst: string) => call(t, "POST", `/patients/${src}/merge`, { token: lab.tokens.SUPERVISOR, body: { targetId: dst } });
@@ -52,15 +52,15 @@ describe("G-P1-07 Lab PatientIdentityMerged behind lab.identity_events", () => {
   it("ON: a merge refused for conflicting national ids publishes nothing; a standalone laboratory publishes nothing", async () => {
     flagOn();
     const k = ++n;
-    const a = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: `Conflict Synthetic ${k}`, dateOfBirth: "1975-05-05", nationalId: "27505050100111" } })).body;
-    const b = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: `Conflict Synthetic ${k}`, dateOfBirth: "1975-05-05", nationalId: "27505050100222" } })).body;
+    const a = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: `Conflict Synthetic ${k}`, sex: "F", dateOfBirth: "1975-05-05", nationalId: "27505050100111" } })).body;
+    const b = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: `Conflict Synthetic ${k}`, sex: "F", dateOfBirth: "1975-05-05", nationalId: "27505050100222" } })).body;
     const before = (await rows()).length;
     assert.equal((await merge(b.id, a.id)).body.code, "MERGE_NATIONAL_ID_CONFLICT");
     assert.equal((await rows()).length, before);
     const solo = await makeLab(t);
     await t.prisma.tenant.update({ where: { id: solo.orgId }, data: { integrationMode: "STANDALONE" } });
-    const x = (await call(t, "POST", "/patients", { token: solo.tokens.RECEPTION, body: { fullName: "Solo Synthetic", dateOfBirth: "1980-08-08" } })).body;
-    const y = (await call(t, "POST", "/patients", { token: solo.tokens.RECEPTION, body: { fullName: "solo synthetic", dateOfBirth: "1980-08-08" } })).body;
+    const x = (await call(t, "POST", "/patients", { token: solo.tokens.RECEPTION, body: { fullName: "Solo Synthetic", sex: "F", dateOfBirth: "1980-08-08" } })).body;
+    const y = (await call(t, "POST", "/patients", { token: solo.tokens.RECEPTION, body: { fullName: "solo synthetic", sex: "F", dateOfBirth: "1980-08-08" } })).body;
     assert.equal((await call(t, "POST", `/patients/${y.id}/merge`, { token: solo.tokens.SUPERVISOR, body: { targetId: x.id } })).status, 201);
     assert.equal(await t.prisma.outboxEvent.count({ where: { orgId: solo.orgId, type: "PatientIdentityMerged" } }), 0);
   });

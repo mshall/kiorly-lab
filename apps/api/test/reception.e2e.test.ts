@@ -26,7 +26,7 @@ describe("M2 reception: appointments, queue, order edit/cancel with revisions, I
     const av2 = await call(t, "GET", `/appointments/availability?date=${day}`, { token: lab.tokens.RECEPTION });
     assert.equal(av2.body.find((s: any) => s.startsAt.startsWith(`${day}T09:00`)).free, 0);
 
-    const pat = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: "Appt Patient", dateOfBirth: "1991-02-03", phone: "+201555000111" } })).body;
+    const pat = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: "Appt Patient", sex: "F", dateOfBirth: "1991-02-03", phone: "+201555000111" } })).body;
     const ap = (await mk("Appt Patient", "11:00", { patientId: pat.id, phone: pat.phone })).body;
     const ci = await call(t, "POST", `/appointments/${ap.id}/check-in`, { token: lab.tokens.RECEPTION, body: { priority: "STAT" } });
     assert.equal(ci.status, 201);
@@ -102,7 +102,7 @@ describe("M2 reception: appointments, queue, order edit/cancel with revisions, I
     await call(t, "POST", `/invoices/${inv.body.id}/void`, { token: lab.tokens.RECEPTION, body: { reason: "edit" } });
     assert.equal((await call(t, "POST", `/orders/${f.orderId}/tests`, { token: lab.tokens.RECEPTION, body: { testCodes: ["KFT"] } })).status, 201);
     // package items are locked
-    const pk = await makeOrder(t, lab, [], { packageCodes: ["CHECKUP1"], patient: { fullName: "Pk", dateOfBirth: "1980-01-01", phone: "+201999000111" } });
+    const pk = await makeOrder(t, lab, [], { packageCodes: ["CHECKUP1"], patient: { fullName: "Pk", sex: "F", dateOfBirth: "1980-01-01", phone: "+201999000111" } });
     assert.equal((await call(t, "DELETE", `/orders/${pk.orderId}/tests/${pk.order.items[0].id}`, { token: lab.tokens.RECEPTION })).body.code, "PACKAGE_ITEM_LOCKED");
     // cancel records reason, who and when
     const c = await call(t, "POST", `/orders/${f.orderId}/cancel`, { token: lab.tokens.RECEPTION, body: { reason: "patient left" } });
@@ -115,7 +115,7 @@ describe("M2 reception: appointments, queue, order edit/cancel with revisions, I
   it("ICD-10 hints search and specimen labels carry a QR plus ZPL for the whole order", async () => {
     const r = await call(t, "GET", "/icd/search?q=thyroid", { token: lab.tokens.RECEPTION });
     assert.ok(r.body.length >= 2 && r.body.every((h: any) => h.suggest.length));
-    const f = await makeOrder(t, lab, ["CBC", "GLU"], { patient: { fullName: "Label Pt", dateOfBirth: "1975-05-05", phone: "+201777000222" } });
+    const f = await makeOrder(t, lab, ["CBC", "GLU"], { patient: { fullName: "Label Pt", sex: "F", dateOfBirth: "1975-05-05", phone: "+201777000222" } });
     const labels = await call(t, "GET", `/orders/${f.orderId}/labels`, { token: lab.tokens.PHLEBOTOMIST });
     assert.equal(labels.status, 200);
     assert.equal(labels.body.length, 2);
