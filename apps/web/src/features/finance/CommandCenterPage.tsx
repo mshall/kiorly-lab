@@ -24,7 +24,7 @@ export function CommandCenterPage() {
   const [open, setOpen] = useState<string | null>(null);
   const finance = can("billing.read");
   const shared = can("fi.view");
-  const attention = useQuery({ queryKey: ["command-center"], queryFn: () => api<{ items: { id: string; severity: string; count: number; oldestAt: string | null; route: string }[] }>("/command-center"), refetchInterval: 60_000 });
+  const attention = useQuery({ queryKey: ["command-center"], queryFn: () => api<{ items: { id: string; severity: string; count: number; oldestAt: string | null; route: string; hidden: boolean; mandatory: boolean }[] }>("/command-center"), refetchInterval: 60_000 });
   const intel = useQuery({ queryKey: ["intel", from, to], queryFn: () => api<{ truncated: boolean; metrics: Metric[] }>(`/finance/intelligence?from=${from}&to=${to}`), enabled: finance });
   const rows = useQuery({ queryKey: ["intel-rows", open, from, to], queryFn: () => api<{ currency: string; rows: Record<string, unknown>[] }>(`/finance/intelligence/${open}?from=${from}&to=${to}`), enabled: finance && !!open });
   const when = (v: string | null) => (v ? new Date(v).toLocaleString(i18n.language) : "-");
@@ -40,12 +40,31 @@ export function CommandCenterPage() {
     if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v)) return when(v);
     return String(v);
   };
-  const waiting = attention.data?.items.filter((i) => i.count > 0) ?? [];
+  const [customize, setCustomize] = useState(false);
+  const all = attention.data?.items ?? [];
+  const waiting = all.filter((i) => i.count > 0 && !i.hidden);
+  const save = async (order: string[], hidden: string[]) => { await api("/command-center/layout", { method: "PUT", body: { order, hidden } }); await attention.refetch(); };
+  const hiddenIds = all.filter((i) => i.hidden).map((i) => i.id);
+  const move = (at: number, by: number) => { const order = all.map((i) => i.id); [order[at], order[at + by]] = [order[at + by]!, order[at]!]; return save(order, hiddenIds); };
   return (
     <>
       <PageHeader title={t("cc.title")} sub={t("cc.sub")} />
       <Card>
         <CardTitle>{t("cc.attention")}</CardTitle>
+        <Button variant="outline" size="sm" aria-expanded={customize} onClick={() => setCustomize(!customize)}>{customize ? t("cc.done") : t("cc.customize")}</Button>
+        {customize ? (
+          <ul className="my-2 divide-y">
+            {all.map((i, at) => (
+              <li key={i.id} className="flex flex-wrap items-center gap-2 py-1">
+                <span className="flex-1">{t(`cc.item.${key(i.id)}`)}</span>
+                <Button variant="outline" size="sm" disabled={at === 0} aria-label={`${t("cc.up")}: ${t(`cc.item.${key(i.id)}`)}`} onClick={() => move(at, -1)}>↑</Button>
+                <Button variant="outline" size="sm" disabled={at === all.length - 1} aria-label={`${t("cc.down")}: ${t(`cc.item.${key(i.id)}`)}`} onClick={() => move(at, 1)}>↓</Button>
+                {i.mandatory ? <Badge tone="muted">{t("cc.always")}</Badge> : <Button variant="outline" size="sm" onClick={() => save(all.map((x) => x.id), i.hidden ? hiddenIds.filter((x) => x !== i.id) : [...hiddenIds, i.id])}>{i.hidden ? t("cc.show") : t("cc.hide")}</Button>}
+              </li>
+            ))}
+            <li className="py-1"><Button variant="outline" size="sm" onClick={() => save([], [])}>{t("cc.restore")}</Button></li>
+          </ul>
+        ) : null}
         <ErrorNote error={attention.error} />
         {attention.data && !waiting.length ? <EmptyState title={t("cc.none")} /> : null}
         <ul className="divide-y">

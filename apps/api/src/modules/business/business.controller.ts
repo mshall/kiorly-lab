@@ -34,6 +34,8 @@ const Void = z.object({ reason: z.string().min(1).max(300) }).strict();
 const Close = z.object({ labId: z.string().optional(), businessDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), countedCash: num.nonnegative(), note: z.string().max(300).optional() }).strict();
 const SendOut = z.object({ referralLabName: z.string().min(1), cost: num.nonnegative() }).strict();
 
+const Layout = z.object({ order: z.array(z.string()).max(100).optional(), hidden: z.array(z.string()).max(100).optional() }).strict();
+
 @ApiTags("business")
 @ApiBearerAuth()
 @Controller()
@@ -70,6 +72,7 @@ export class BusinessController {
   @Get("finance/intelligence") @Perm("billing.read") intelligence(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string; labId?: string }) { return this.intel.summary(u, q); }
   @Get("finance/intelligence/:metric") @Perm("billing.read") intelligenceRows(@CurrentUser() u: AuthUser, @Param("metric") metric: string, @Query() q: { from?: string; to?: string; labId?: string }) { return this.intel.drilldown(u, metric, q); }
   @Get("command-center") @Perm("dashboard.read") commandCenter(@CurrentUser() u: AuthUser) { return this.intel.commandCenter(u); }
+  @Put("command-center/layout") @Perm("dashboard.read") @ZBody(Layout) layout(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof Layout>) { return this.intel.saveLayout(u, b); }
   @Get("finance/aging") @Perm("billing.read") aging(@CurrentUser() u: AuthUser, @Query("asOf") asOf?: string) { return this.finance.aging(u, { asOf }); }
   @Get("finance/summary") @Perm("billing.read") summary(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string; labId?: string }) { return this.finance.summary(u, q); }
   @Get("expenses") @Perm("billing.read") expenses(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string; category?: string }) { return this.finance.expenses(u, q); }

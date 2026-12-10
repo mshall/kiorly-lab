@@ -1,4 +1,5 @@
 import { BadRequestException, Inject, Injectable } from "@nestjs/common";
+import { applyLayout, toLayout } from "./layout";
 import type { AuthUser } from "../../auth/auth.types";
 import { D } from "../../common/db";
 import { PrismaService } from "../../prisma/prisma.service";
@@ -196,6 +197,25 @@ export class IntelligenceService {
 
   /** Command Center: what needs a person now. Counts only (no patient data); each one links to the screen where it is worked. */
   async commandCenter(u: AuthUser, now = new Date()) {
+    const items = await this.commandCenterItems(u, now);
+    const [saved] = await this.prisma.$queryRaw<Array<{ body: unknown }>>`select body from command_center_layout where org_id = ${u.orgId} and user_id = ${u.staffId} and surface = 'operations'`;
+    return { generatedAt: now.toISOString(), items: applyLayout(items, saved?.body, (i) => i.severity === "CRITICAL") };
+  }
+
+  /** Order and hiding only; an empty body restores the default. */
+  async saveLayout(u: AuthUser, body: { order?: unknown; hidden?: unknown }) {
+    const items = await this.commandCenterItems(u, new Date());
+    let layout;
+    try { layout = toLayout(body, items.map((i) => i.id), items.filter((i) => i.severity === "CRITICAL").map((i) => i.id)); } catch (e) {
+      if (e instanceof RangeError) throw new BadRequestException({ code: "LAYOUT_INVALID", message: e.message });
+      throw e;
+    }
+    if (!layout.order.length && !layout.hidden.length) await this.prisma.$executeRaw`delete from command_center_layout where org_id = ${u.orgId} and user_id = ${u.staffId} and surface = 'operations'`;
+    else await this.prisma.$executeRaw`insert into command_center_layout(org_id,user_id,surface,body) values (${u.orgId},${u.staffId},'operations',${JSON.stringify(layout)}::jsonb) on conflict (org_id,user_id,surface) do update set body = excluded.body, updated_at = now()`;
+    return layout;
+  }
+
+  private async commandCenterItems(u: AuthUser, now: Date) {
     const orgId = u.orgId, lab = this.labs(u), labIds = u.labIds;
     const instrument = labIds.length ? { instrumentId: { in: (await this.prisma.instrument.findMany({ where: { orgId, ...lab }, select: { id: true } })).map((i) => i.id) } } : {};
     const soon = new Date(now.getTime() + 30 * 86_400_000);
@@ -220,9 +240,7 @@ export class IntelligenceService {
       const t = oldest.filter((x): x is Date => !!x).map((x) => x.getTime());
       return { id, severity, count, oldestAt: t.length ? new Date(Math.min(...t)).toISOString() : null, route, source };
     };
-    return {
-      generatedAt: now.toISOString(),
-      items: [
+    return [
         item("critical.unacknowledged", "CRITICAL", criticals.length, criticals.map((c) => c.notifiedAt), "/critical", "CriticalAlert"),
         item("critical.overdue", "CRITICAL", overdueCriticals, [], "/critical", "CriticalAlert"),
         item("qc.blocked", "HIGH", qcBlocks.length, qcBlocks.map((b) => b.openedAt), "/qc", "QcBlock"),
@@ -235,7 +253,6 @@ export class IntelligenceService {
         item("specimen.awaiting_collection", "MEDIUM", toCollect.length, toCollect.map((x) => x.createdAt), "/phleb", "Specimen"),
         item("specimen.in_transit", "MEDIUM", inTransit.length, inTransit.map((x) => x.createdAt), "/accessioning", "Specimen"),
         item("analyzer.failed_7d", "HIGH", failed.length, failed.map((x) => x.receivedAt), "/devices", "AnalyzerMessage"),
-      ],
-    };
+    ];
   }
 }

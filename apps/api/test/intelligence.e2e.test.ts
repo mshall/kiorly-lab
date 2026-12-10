@@ -85,4 +85,18 @@ describe("lab financial intelligence and command center", () => {
     assert.ok(!JSON.stringify(r.body).includes("Amira"));
     assert.equal((await get("/command-center", other)).body.items.find((i: any) => i.id === "analyzer.unmatched").count, 0);
   });
+
+  it("a person's layout reorders and hides, never hides a critical item, and is theirs alone", async () => {
+    const put = (body: object, role = "TECHNOLOGIST") => call(t, "PUT", "/command-center/layout", { token: lab.tokens[role as keyof Lab["tokens"]], body });
+    const read = async (role = "TECHNOLOGIST") => (await get("/command-center", lab, role as never)).body.items as Array<{ id: string; hidden: boolean }>;
+    assert.equal((await put({ hidden: ["critical.unacknowledged"] })).body.code, "LAYOUT_INVALID");
+    assert.equal((await put({ order: ["nope"] })).body.code, "LAYOUT_INVALID");
+    assert.equal((await put({ order: ["qc.blocked"], hidden: ["reagent.expiring_30d"] })).status, 200);
+    const mine = await read();
+    assert.equal(mine[0]!.id, "qc.blocked");
+    assert.equal(mine.find((i) => i.id === "reagent.expiring_30d")!.hidden, true);
+    assert.equal((await read("OWNER"))[0]!.id, "critical.unacknowledged");
+    assert.equal((await put({})).status, 200);
+    assert.equal((await read())[0]!.id, "critical.unacknowledged");
+  });
 });
