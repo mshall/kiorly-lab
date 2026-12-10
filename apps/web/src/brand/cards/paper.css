@@ -1,0 +1,74 @@
+/* Paper surfaces for the whole app: overrides the shadcn-bridge and --kx-* surface variables with the card-kit paper tokens.
+   Import AFTER tokens.css and shadcn-bridge.css, in the same layer(base). Colours only: layout, type and behaviour stay.
+   Contrast of every text/surface pair is checked by cards.node.test.cjs. */
+:root {
+  --background: 43 13% 89%;
+  --foreground: 240 5% 8%;
+  --card: 45 22% 96%;
+  --card-foreground: 240 5% 8%;
+  --popover: 45 33% 98%;
+  --popover-foreground: 240 5% 8%;
+  --muted: 43 17% 93%;
+  --muted-foreground: 44 8% 27%;
+  --accent: 43 18% 91%;
+  --accent-foreground: 244 55% 34%;
+  --destructive: 0 74% 40%;
+  --danger-text: 0 74% 40%;
+  --success: 143 64% 23%;
+  --success-soft: 141 50% 89%;
+  --warning: 23 83% 29%;
+  --warning-soft: 48 80% 87%;
+  --info: 201 96% 28%;
+  --info-soft: 204 70% 91%;
+  --border: 43 12% 82%;
+  --input: 44 5% 45%;
+  --kx-bg: #e7e5e0;
+  --kx-bg-subtle: #efede8;
+  --kx-surface: #f8f7f4;
+  --kx-surface-raised: #fbfaf8;
+  --kx-surface-sunken: #e7e5e0;
+  --kx-border: #d6d3cc;
+  --kx-border-strong: #b9b5ab;
+  --kx-text: #141416;
+  --kx-text-muted: #5c5951;
+  --kx-text-subtle: #5c5951;
+  --kx-shadow-1: 0 0 0 1px rgba(20,20,22,.05), inset 0 1px 0 #fff, 0 10px 24px -18px rgba(40,34,20,.35);
+  --kx-shadow-2: 0 0 0 1px rgba(20,20,22,.06), inset 0 1px 0 #fff, 0 18px 34px -24px rgba(40,34,20,.38);
+}
+:root[data-theme="dark"], html.dark, .dark {
+  --background: 0 0% 16%;
+  --foreground: 45 15% 95%;
+  --card: 0 0% 21%;
+  --card-foreground: 45 15% 95%;
+  --popover: 0 0% 25%;
+  --popover-foreground: 45 15% 95%;
+  --primary: 244 81% 80%;
+  --primary-foreground: 240 5% 8%;
+  --muted: 0 0% 19%;
+  --muted-foreground: 48 5% 78%;
+  --accent: 0 0% 28%;
+  --accent-foreground: 243 81% 86%;
+  --destructive: 0 91% 77%;
+  --danger-text: 0 93% 80%;
+  --success: 142 69% 66%;
+  --success-soft: 143 35% 18%;
+  --warning: 45 96% 64%;
+  --warning-soft: 38 40% 19%;
+  --info: 198 93% 70%;
+  --info-soft: 203 45% 20%;
+  --border: 0 0% 33%;
+  --input: 0 0% 60%;
+  --ring: 244 81% 84%;
+  --kx-bg: #2a2a2a;
+  --kx-bg-subtle: #303030;
+  --kx-surface: #363636;
+  --kx-surface-raised: #404040;
+  --kx-surface-sunken: #222222;
+  --kx-border: #545454;
+  --kx-border-strong: #6b6b6b;
+  --kx-text: #f4f3f0;
+  --kx-text-muted: #d0cfcb;
+  --kx-text-subtle: #c4c3bf;
+  --kx-shadow-1: 0 0 0 1px rgba(255,255,255,.07), 0 10px 24px -18px rgba(0,0,0,.8);
+  --kx-shadow-2: 0 0 0 1px rgba(255,255,255,.08), 0 18px 34px -24px rgba(0,0,0,.85);
+}
