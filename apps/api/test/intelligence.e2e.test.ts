@@ -56,6 +56,11 @@ describe("lab financial intelligence and command center", () => {
     assert.deepEqual([per.runs, per.costPerRunMinor], [1, 700]);
   });
 
+  it("repeat testing cost is a real zero when nothing was rerun", async () => {
+    const m = metric((await get("/finance/intelligence")).body, "cost.repeat");
+    assert.deepEqual([m.value, m.kind], [0, "ACTUAL"]);
+  });
+
   it("is scoped to the organisation and the role", async () => {
     const o = await get("/finance/intelligence", other);
     assert.equal(metric(o.body, "revenue.booked").value, 0);

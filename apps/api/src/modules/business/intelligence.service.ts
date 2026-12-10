@@ -150,6 +150,14 @@ export class IntelligenceService {
     const margin = reagent == null ? null : revenue - reagent - sendOut;
     const costTotal = costs.length + unrecorded;
 
+    // repeat testing: reagent used by reruns; a rerun with no recorded consumption makes the total unknown
+    const rerunMoves = data.movements.filter((m) => m.refId?.startsWith("rerun:"));
+    const rerunsRun = await this.prisma.rerunRequest.findMany({ where: { orgId: u.orgId, newResultId: { in: data.results.map((r) => r.id) } }, select: { id: true } });
+    const consumed = new Set(rerunMoves.map((m) => m.refId));
+    const rerunCosts = rerunMoves.map((m) => this.movementCost(m).costMinor);
+    const rerunUnknown = rerunCosts.filter((c) => c == null).length + rerunsRun.filter((r) => !consumed.has(`rerun:${r.id}`)).length;
+    const rerunKnown = rerunCosts.reduce<number>((a, c) => a + (c ?? 0), 0);
+
     const perTest = await this.perTest(data);
     const tat = this.turnaroundRows(data, await this.collectedAt(data), now);
     const done = tat.filter((r) => r.releasedAt);
@@ -162,6 +170,7 @@ export class IntelligenceService {
       money("cash.collected", cash, "cash", "sum of successful payments minus refunded amounts", "Payment", newest(data.payments.map((x) => x.createdAt)), data.payments.length, data.payments.length),
       { ...money("receivables.open", open, "open_items", "invoice total minus payments net of refunds, per payer and patient share", "Invoice, Payment", aging.asOf.toISOString(), openRows.length, openRows.length), period: { asOf: aging.asOf.toISOString() } },
       money("cost.reagents", reagent, "operational", "sum of consumed quantity x lot unit cost", "StockMovement", newest(data.movements.map((m) => m.createdAt)), knownMovements, costTotal, reagent == null ? { knownPartMinor: knownCost } : {}),
+      money("cost.repeat", rerunUnknown ? null : rerunKnown, "operational", "reagent cost consumed by repeat runs (already part of reagent cost, not additional)", "StockMovement, RerunRequest", newest(rerunMoves.map((m) => m.createdAt)), rerunCosts.filter((c) => c != null).length, rerunCosts.filter((c) => c != null).length + rerunUnknown, rerunUnknown ? { knownPartMinor: rerunKnown } : {}),
       money("cost.sendout", sendOut, "operational", "sum of recorded referral laboratory costs", "SendOutCost", newest(data.sendOuts.map((s) => s.recordedAt)), data.sendOuts.length, data.sendOuts.length),
       money("margin.gross", margin, "operational", "booked revenue - reagent cost - referral cost (gross margin, not profit: no salaries, rent or overheads)", "Invoice, StockMovement, SendOutCost", newest(data.movements.map((m) => m.createdAt)), knownMovements, costTotal),
       op("cost.per_test", perTest.filter((r) => r.costPerRunMinor != null).length, "count", "tests whose every run has a recorded reagent cost; open the drill-down for the cost of each", "StockMovement, ConsumptionRule", newest(data.movements.map((m) => m.createdAt)), perTest.filter((r) => r.costPerRunMinor != null).length, perTest.length),
