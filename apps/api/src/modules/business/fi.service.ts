@@ -10,6 +10,7 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { type FiOrg, labFiAdapter } from "./fi.adapter";
 import { FinanceService } from "./finance.service";
 import { assertSources } from "./fi.evidence";
+import { alreadyCounted, briefingPeriod, briefingPreview, simulateFromRecords } from "./fi.planning";
 
 export const FI_FLAG = "lab.financial_intelligence";
 const FI_PERMISSIONS: fiActionCenter.Permission[] = ["fi.view", "fi.action.investigate", "fi.action.approve", "fi.action.assign", "fi.action.execute", "fi.action.verify"];
@@ -77,6 +78,23 @@ export class FiService implements OnModuleInit, OnModuleDestroy {
     return fiCommandCenter.buildCommandCenter(this.adapter(u, org, scope.branchRef), this.actor(u), scope, q.locale === "ar" ? "ar" : "en");
   }
 
+  /** The briefing as it would read, for the person asking. Nothing is sent from here. */
+  async briefing(u: AuthUser, q: { cadence?: string; branch?: string; locale?: string }, now = new Date()) {
+    const cadence = q.cadence === "weekly" ? "weekly" : "daily";
+    const { org } = await this.scope(u, { branch: q.branch }, now);
+    return briefingPreview(await this.commandCenter(u, { ...briefingPeriod(cadence, localDay(now, org.timeZone)), branch: q.branch, locale: q.locale }), cadence);
+  }
+
+  /** An estimate over the period's records. It changes nothing. */
+  async simulate(u: AuthUser, q: { from?: string; to?: string; branch?: string }, body: { change?: unknown; assumptions?: unknown; variationBps?: unknown }) {
+    const { scope, org } = await this.scope(u, q);
+    const records = await this.adapter(u, org, scope.branchRef).facts(scope);
+    try { return simulateFromRecords(records, scope, body); } catch (e) {
+      if (e instanceof RangeError) throw new BadRequestException({ code: "SCENARIO_INVALID", message: e.message });
+      throw e;
+    }
+  }
+
   /** Runs the rules and files one action per finding (idempotent), then records escalations. */
   async refresh(u: AuthUser, q: { from?: string; to?: string; branch?: string }, now = new Date()) {
     const { scope, org } = await this.scope(u, q, now);
@@ -109,6 +127,8 @@ export class FiService implements OnModuleInit, OnModuleDestroy {
     await this.item(u, id);
     if (body.command.type === "complete") await assertSources(this.prisma, u.orgId, body.command.evidence);
     if (body.command.type === "measure") await assertSources(this.prisma, u.orgId, body.command.measurement.sources);
+    // one recorded result counts once: a second verification over the same source records is refused
+    if (body.command.type === "verify" && alreadyCounted(await this.item(u, id), await this.store.list(u.orgId))) throw new ConflictException({ code: "DOUBLE_COUNT" });
     if (body.command.type === "assign" && !(await this.prisma.staffUser.findFirst({ where: { id: body.command.assigneeId, orgId: u.orgId, active: true } }))) throw new BadRequestException({ code: "ASSIGNEE_UNKNOWN" });
     try {
       return await this.store.run(u.orgId, id, body.command, this.actor(u), new Date().toISOString(), body.expectedVersion);

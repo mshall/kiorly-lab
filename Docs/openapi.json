@@ -15399,6 +15399,75 @@
         ]
       }
     },
+    "/api/v1/fi/briefing": {
+      "get": {
+        "operationId": "FiController_briefing",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "financial-intelligence"
+        ]
+      }
+    },
+    "/api/v1/fi/simulate": {
+      "post": {
+        "operationId": "FiController_simulate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "change": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  },
+                  "assumptions": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "number"
+                    }
+                  },
+                  "variationBps": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "change"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "financial-intelligence"
+        ]
+      }
+    },
     "/api/v1/fi/refresh": {
       "post": {
         "operationId": "FiController_refresh",

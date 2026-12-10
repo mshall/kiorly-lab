@@ -25,6 +25,7 @@ const Command = z.object({
     z.object({ type: z.literal("compensate"), reason: text, compensation: text }).strict(),
   ]),
 }).strict();
+const Scenario = z.object({ change: z.record(z.string(), z.union([z.string(), z.number()])), assumptions: z.record(z.string(), z.number()).optional(), variationBps: z.number().int().optional() }).strict();
 
 /** Shared Financial Intelligence and Business Action Center (@kiorex/engines). Launch-locked OFF. */
 @ApiTags("financial-intelligence")
@@ -34,6 +35,8 @@ const Command = z.object({
 export class FiController {
   constructor(@Inject(FiService) private readonly fi: FiService) {}
   @Get("command-center") @Perm("fi.view") commandCenter(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string; branch?: string; locale?: string; currency?: string }) { return this.fi.commandCenter(u, q); }
+  @Get("briefing") @Perm("fi.view") briefing(@CurrentUser() u: AuthUser, @Query() q: { cadence?: string; branch?: string; locale?: string }) { return this.fi.briefing(u, q); }
+  @Post("simulate") @Perm("fi.view") @ZBody(Scenario) simulate(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string; branch?: string }, @Body() body: z.infer<typeof Scenario>) { return this.fi.simulate(u, q, body); }
   @Post("refresh") @Perm("fi.action.investigate") refresh(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string; branch?: string; currency?: string }) { return this.fi.refresh(u, q); }
   @Get("actions") @Perm("fi.view") list(@CurrentUser() u: AuthUser) { return this.fi.list(u); }
   @Get("actions/:id/events") @Perm("fi.view") events(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.fi.events(u, id); }

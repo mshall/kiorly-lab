@@ -100,4 +100,19 @@ describe("financial intelligence: currency, business days and completeness", () 
     await t.prisma.sendOutCost.create({ data: { orgId: lab.orgId, orderItemId: f.order.items[0].id, referralLabName: "Synthetic referral lab", cost: 40, recordedBy: "test" } });
     assert.equal((await cost()).status, "complete");
   });
+
+  it("simulates from the records, leaves unrecorded drivers to the person, and previews a briefing without sending it", async () => {
+    const lab = await makeLab(t);
+    await sell(lab, 4, new Date("2026-03-10T09:00:00Z"));
+    const run = (assumptions: object) => call(t, "POST", "/fi/simulate?from=2026-03-10&to=2026-03-10", { token: lab.tokens.OWNER, body: { change: { type: "PRICE", priceMinor: 12000 }, assumptions } });
+    const bare = await run({});
+    assert.deepEqual([bare.body.status, bare.body.missing], ["UNSUPPORTED", ["capacityUnits", "noShowBps", "fixedCostMinor"]], JSON.stringify(bare.body));
+    const r = await run({ capacityUnits: 10, noShowBps: 0, fixedCostMinor: 5000 });
+    // by hand: 4 x 100.00 - 50.00 = 350.00 now; 4 x 120.00 - 50.00 = 430.00 at the new price
+    assert.deepEqual([r.body.status, r.body.baseline.marginMinor, r.body.scenario.marginMinor, r.body.deltaMarginMinor, r.body.executes], ["OK", 35000, 43000, 8000, false]);
+    assert.deepEqual([r.body.baselineSources.priceMinor, r.body.baselineSources.fixedCostMinor], ["RECORDS", "ASSUMPTION"]);
+    const b = await call(t, "GET", "/fi/briefing?cadence=weekly&locale=ar", { token: lab.tokens.OWNER });
+    assert.deepEqual([b.status, b.body.delivery, b.body.cadence, b.body.dir], [200, "NOT_SENT", "weekly", "rtl"], JSON.stringify(b.body));
+    assert.equal((await call(t, "GET", "/fi/briefing", { token: lab.tokens.RECEPTION })).status, 403);
+  });
 });
