@@ -65,6 +65,18 @@ describe("lab financial intelligence and command center", () => {
     assert.equal((await get("/finance/intelligence/nope")).body.code, "METRIC_UNKNOWN");
   });
 
+  it("money on the dashboard is only for roles that may read billing", async () => {
+    assert.ok("paymentsToday" in (await get("/dashboard")).body);
+    const tech = await get("/dashboard", lab, "TECHNOLOGIST");
+    assert.equal(tech.status, 200);
+    assert.ok(!("paymentsToday" in tech.body));
+  });
+
+  it("command center lists specimens that still need a person", async () => {
+    const items = (await get("/command-center", lab, "TECHNOLOGIST")).body.items;
+    for (const id of ["specimen.awaiting_collection", "specimen.in_transit", "specimen.rejected_open", "analyzer.failed_7d", "reagent.low_stock"]) assert.equal(typeof items.find((i: any) => i.id === id).count, "number", id);
+  });
+
   it("command center counts what needs a person, per organisation, without patient data", async () => {
     await t.prisma.unmatchedResult.create({ data: { orgId: lab.orgId, instrumentId: lab.instruments.hl7, messageId: "m", specimenBarcode: "X", testCode: "GLU" } });
     const r = await get("/command-center", lab, "TECHNOLOGIST");

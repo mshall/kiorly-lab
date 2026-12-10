@@ -3981,7 +3981,12 @@
       "analyzer_unmatched": "Analyzer results waiting to be matched",
       "analyzer_unprocessed": "Analyzer messages not processed",
       "turnaround_breached": "Tests past their turnaround time",
-      "reagent_expiring_30d": "Reagent lots expiring within 30 days"
+      "reagent_expiring_30d": "Reagent lots expiring within 30 days",
+      "reagent_low_stock": "Reagents at or below reorder level",
+      "specimen_rejected_open": "Rejected specimens awaiting recollection",
+      "specimen_awaiting_collection": "Specimens awaiting collection",
+      "specimen_in_transit": "Specimens in transit",
+      "analyzer_failed_7d": "Analyzer messages that failed (7 days)"
     },
     "metric": {
       "revenue_booked": "Booked revenue",

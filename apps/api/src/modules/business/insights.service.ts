@@ -1,4 +1,5 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import { hasPermission } from "../../auth/rbac";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
 import { MessagingAdapter } from "../../adapters/messaging.adapter";
@@ -87,7 +88,7 @@ export class InsightsService implements OnModuleInit, OnModuleDestroy {
     return {
       ordersByStatus: Object.fromEntries(byStatus.map((s) => [s.status, s._count])), openQcBlocks: openBlocks, openCriticalAlerts: critical,
       resultsAwaitingTechValidation: pendingTech, resultsAwaitingMedicalValidation: pendingMed, signedNotReleased: unreleased,
-      paymentsToday: D(todayRevenue._sum.amount ?? 0), rejectedToday: rejects, tat: tat.summary,
+      ...(hasPermission(u.role, "billing.read") ? { paymentsToday: D(todayRevenue._sum.amount ?? 0) } : {}), rejectedToday: rejects, tat: tat.summary,
     };
   }
 

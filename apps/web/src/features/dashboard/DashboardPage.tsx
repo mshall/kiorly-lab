@@ -43,7 +43,7 @@ export function DashboardPage() {
         <Stat label={t("dash.openBlocks")} value={d.openQcBlocks} to="/qc" tone="crit" />
         <Stat label={t("dash.tatBreached")} value={d.tat.breached} to="/reports" tone="crit" />
         <Stat label={t("dash.tatAtRisk")} value={d.tat.atRisk} to="/reports" tone="warn" />
-        <Stat label={t("dash.paymentsToday")} value={money(d.paymentsToday, me?.tenant.currency, i18n.language)} to="/billing" />
+        {d.paymentsToday != null && <Stat label={t("dash.paymentsToday")} value={money(d.paymentsToday, me?.tenant.currency, i18n.language)} to="/billing" />}
       </div>
       <Card className="mt-6">
         <h2 className="mb-3 text-sm font-semibold">{t("dash.ordersByStatus")}</h2>

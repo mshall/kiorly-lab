@@ -3981,7 +3981,12 @@
       "analyzer_unmatched": "نتائج أجهزة تنتظر المطابقة",
       "analyzer_unprocessed": "رسائل أجهزة لم تُعالج",
       "turnaround_breached": "تحاليل تجاوزت وقت التسليم",
-      "reagent_expiring_30d": "تشغيلات كواشف تنتهي خلال 30 يومًا"
+      "reagent_expiring_30d": "تشغيلات كواشف تنتهي خلال 30 يومًا",
+      "reagent_low_stock": "كواشف عند حد إعادة الطلب أو أقل",
+      "specimen_rejected_open": "عينات مرفوضة تنتظر إعادة السحب",
+      "specimen_awaiting_collection": "عينات تنتظر السحب",
+      "specimen_in_transit": "عينات في الطريق",
+      "analyzer_failed_7d": "رسائل أجهزة فشلت (٧ أيام)"
     },
     "metric": {
       "revenue_booked": "الإيراد المفوتر",
