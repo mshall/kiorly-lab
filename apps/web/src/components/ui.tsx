@@ -59,7 +59,7 @@ export const CardTitle = ({ className, ...p }: React.HTMLAttributes<HTMLHeadingE
 const tones = {
   ok: "bg-[hsl(var(--success)/0.12)] text-[hsl(var(--success))] ring-1 ring-inset ring-[hsl(var(--success)/0.25)]",
   warn: "bg-[hsl(var(--warning)/0.14)] text-[hsl(var(--warning))] ring-1 ring-inset ring-[hsl(var(--warning)/0.3)]",
-  crit: "bg-[hsl(var(--danger-text)/0.1)] text-[color-mix(in_srgb,hsl(var(--danger-text))_82%,black)] dark:text-[hsl(var(--danger-text))] ring-1 ring-inset ring-[hsl(var(--danger-text)/0.28)]",
+  crit: "bg-[hsl(var(--danger-text)/0.1)] text-[color-mix(in_srgb,hsl(var(--danger-text))_82%,black)] dark:text-[color-mix(in_srgb,hsl(var(--danger-text))_75%,white)] ring-1 ring-inset ring-[hsl(var(--danger-text)/0.28)]",
   info: "bg-[hsl(var(--info)/0.1)] text-[color-mix(in_srgb,hsl(var(--info))_80%,black)] dark:text-[hsl(var(--info))] ring-1 ring-inset ring-[hsl(var(--info)/0.25)]",
   muted: "bg-muted text-muted-foreground ring-1 ring-inset ring-border",
   pulse: "bg-accent text-accent-foreground ring-1 ring-inset ring-primary/25",
