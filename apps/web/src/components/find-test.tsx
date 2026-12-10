@@ -19,7 +19,7 @@ export function FindTest() {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen(true); } };
+    const onKey = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen(true); } };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
   }, []);
   const tests = useQuery({ queryKey: ["tests"], queryFn: () => api<TestRow[]>("/catalogue/tests"), enabled: open, staleTime: 60_000 });

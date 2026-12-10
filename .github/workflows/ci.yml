@@ -81,6 +81,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: package-lock.json
+      - name: Vendored UI kit was not edited by hand
+        run: node apps/web/src/brand/cards/verify-kit.cjs
       - run: npm ci
       - name: Production bundle check
         run: npm run check:dev-test-users -w web

@@ -67,6 +67,13 @@
     "commandCenter": "Command center"
   },
   "shell": {
+    "railExpand": "Expand menu",
+    "railCollapse": "Collapse menu",
+    "palette": "Go to a screen",
+    "paletteHint": "Type a screen name",
+    "paletteEmpty": "No matching screen",
+    "densityCompact": "Use compact rows",
+    "densityComfortable": "Use comfortable rows",
     "noAccessTitle": "You don't have access to this page",
     "noAccessBody": "Your role does not include this area. Ask the lab owner if you need it.",
     "safetyNote": "QC blocks, authorised release and critical-value escalation are always on and cannot be switched off.",

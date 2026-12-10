@@ -16,6 +16,7 @@ import { routeDenied, type GuardedNavItem } from "@/lib/route-access";
 import { moduleNavVisible } from "@/features/lx/chain-pure";
 import { OrgIdentityBar } from "@/components/org-identity-bar";
 import { FindTest } from "@/components/find-test";
+import { CommandPalette, RailToggle, useDensity, useRail } from "@/brand/cards/ShellKit";
 import { KiorlyBrandLockup, KxControlPair, LanguageToggle, ThemeToggle } from "@/brand/ui-kit";
 
 const NAV_GROUPS = [
@@ -83,6 +84,8 @@ export function AppShell() {
   const { me, can, logout, flagOn } = useAuth();
   const switchHref = switchWorkspaceHref(homeUrlFromEnv({ VITE_KIORLY_HOME_URL: import.meta.env.VITE_KIORLY_HOME_URL as string | undefined, DEV: import.meta.env.DEV, localDefault: import.meta.env.DEV ? LOCAL_HOME_URL : undefined }));
   const [open, setOpen] = useState(false);
+  const rail = useRail();
+  const density = useDensity();
   const [moreOpen, setMoreOpen] = useState(false);
   const nav = useNavigate();
   useEffect(() => { applyTenantDefault(me?.tenant.defaultLocale); }, [me?.tenant.defaultLocale]);
@@ -94,10 +97,18 @@ export function AppShell() {
   // Direct-URL guard: a page whose nav entry is hidden for this role says so instead of sitting on a 403-fed skeleton.
   const { pathname } = useLocation();
   const routeBlocked = Boolean(me) && routeDenied(pathname, NAV_GROUPS.flatMap((g): readonly GuardedNavItem[] => g.items), can);
+  // The palette lists exactly what the sidebar lists (same permission and module checks), plus two view preferences.
+  const commands = [
+    ...NAV_GROUPS.flatMap((g) => g.items.filter((n) => navVisible(n)).map((n) => ({ id: n.to, label: t(`nav.${n.key}`), group: t(`nav.groups.${g.key}`), run: () => nav(n.to) }))),
+    { id: "view.rail", label: t(rail.collapsed ? "shell.railExpand" : "shell.railCollapse"), run: rail.toggle },
+    { id: "view.density", label: t(density.density === "compact" ? "shell.densityComfortable" : "shell.densityCompact"), run: density.toggle },
+  ];
   return (
     <div className="flex min-h-screen">
-      <aside className={cn("fixed inset-y-0 inset-s-0 z-40 w-64 shrink-0 border-e border-border bg-card p-4 lg:sticky lg:top-0 lg:h-screen overflow-y-auto transition-transform lg:translate-x-0", open ? "translate-x-0" : "max-lg:-translate-x-full max-lg:rtl:translate-x-full")}>
-        <div className="mb-6 border-b border-border pb-4">
+      <CommandPalette shift commands={commands} labels={{ title: t("shell.palette"), placeholder: t("shell.paletteHint"), empty: t("shell.paletteEmpty") }} />
+      <aside data-kx-rail={rail.state} className={cn("fixed inset-y-0 inset-s-0 z-40 w-64 shrink-0 border-e border-border bg-card p-4 lg:sticky lg:top-0 lg:h-screen overflow-y-auto transition-transform lg:translate-x-0", open ? "translate-x-0" : "max-lg:-translate-x-full max-lg:rtl:translate-x-full")}>
+        <div className="mb-3 hidden justify-center lg:flex"><RailToggle collapsed={rail.collapsed} onToggle={rail.toggle} expandLabel={t("shell.railExpand")} collapseLabel={t("shell.railCollapse")} /></div>
+        <div className="mb-6 border-b border-border pb-4" data-kx-hide>
           <KiorlyBrandLockup height={40} />
           <div className="mt-2 truncate text-xs text-muted-foreground">{me?.tenant.name}</div>
         </div>
@@ -108,22 +119,22 @@ export function AppShell() {
             if (!items.length) return null;
             return (
               <div key={g.key} role="group" aria-label={t(`nav.groups.${g.key}`)} className="space-y-1">
-                <div className="px-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/80 rtl:normal-case rtl:tracking-normal">{t(`nav.groups.${g.key}`)}</div>
+                <div data-kx-hide className="px-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/80 rtl:normal-case rtl:tracking-normal">{t(`nav.groups.${g.key}`)}</div>
                 {items.map((n) => (
-                  <NavLink key={n.to} to={n.to} end={"end" in n} onClick={() => setOpen(false)} className={({ isActive }) => cn("relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-150", isActive ? "bg-accent font-semibold text-accent-foreground before:absolute before:inset-y-2 before:inset-s-0 before:w-[3px] before:rounded-full before:bg-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+                  <NavLink key={n.to} to={n.to} title={rail.collapsed ? t(`nav.${n.key}`) : undefined} end={"end" in n} onClick={() => setOpen(false)} className={({ isActive }) => cn("relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-150", isActive ? "bg-accent font-semibold text-accent-foreground before:absolute before:inset-y-2 before:inset-s-0 before:w-[3px] before:rounded-full before:bg-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
                     <n.icon className="h-4 w-4" />
-                    <span className="flex-1">{t(`nav.${n.key}`)}</span>
-                    {n.key === "critical" && openAlerts > 0 ? <Badge tone="crit">{openAlerts}</Badge> : null}
+                    <span data-kx-hide className="flex-1">{t(`nav.${n.key}`)}</span>
+                    {n.key === "critical" && openAlerts > 0 ? <span data-kx-count><Badge tone="crit">{openAlerts}</Badge></span> : null}
                   </NavLink>
                 ))}
               </div>
             );
           })}
           {can("collection.perform") ? (
-            <NavLink to="/phleb" className="flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"><Smartphone className="h-4 w-4" />{t("nav.phleb")}</NavLink>
+            <NavLink to="/phleb" className="flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"><Smartphone className="h-4 w-4" /><span data-kx-hide>{t("nav.phleb")}</span></NavLink>
           ) : null}
         </nav>
-        <p className="mt-6 text-xs text-muted-foreground">{t("shell.safetyNote")}</p>
+        <p className="mt-6 text-xs text-muted-foreground" data-kx-hide>{t("shell.safetyNote")}</p>
       </aside>
       {open ? <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" onClick={() => setOpen(false)} aria-hidden /> : null}
       <div className="flex min-w-0 flex-1 flex-col">
