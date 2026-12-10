@@ -4057,7 +4057,7 @@
       "turnaround_on_target": "Released within the test's target ÷ released tests that have a target"
     }
   },
-  "fi": {
+  "fi": { "plan": {"briefing": "Business briefing", "cadence": "Period", "daily": "Yesterday", "weekly": "Last seven days", "notSent": "Preview only. Nothing is sent.", "whatIf": "What if (an estimate; nothing changes)", "type": "Change", "t": {"PRICE": "New price", "STAFFING": "Staff", "HOURS": "Working hours", "EQUIPMENT": "Equipment"}, "price": "New average price", "capacityDelta": "Change in capacity (units)", "costDelta": "Change in cost", "capacity": "Current capacity (units), if known", "fixed": "Fixed cost for the period, if known", "noShow": "No-show %, if known", "run": "Estimate", "margin": "Margin", "missing": "Not enough data. Missing"},
     "title": "Shared business view",
     "unavailable": "Not available",
     "actual": "Actual",

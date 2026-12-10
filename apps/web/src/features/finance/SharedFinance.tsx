@@ -4,6 +4,7 @@ import { api, ApiError } from "@/lib/api";
 import { money, today } from "@/lib/format";
 import { Card, CardBoard, CardLabel, Stat } from "@/brand/cards/Cards";
 import { ErrorNote } from "@/components/common";
+import { Planning } from "./Planning";
 
 type Text = { facts: string[]; possibleCauses: string[]; recommendedActions: string[] };
 type Finding = Text & { ar: Text; ruleId: string; dedupeKey: string; title: { en: string; ar: string }; evidence: { sourceType: string; sourceId: string }[]; impact: { amountMinor: number; currency: string; kind: string } | null };
@@ -69,6 +70,7 @@ export function SharedFinance({ from }: { from: string }) {
         <CardLabel>{t("fi.actions")}</CardLabel>
         {s.actions.length ? <ul className="divide-y">{s.actions.map((a) => <li key={a.id} className="py-2 text-sm"><bdi>{a.ruleId}</bdi> · {t(`fi.state.${a.status}`)} · <bdi>{a.ownerRole}</bdi>{a.dueAt ? ` · ${new Date(a.dueAt).toLocaleDateString(i18n.language)}` : ""}</li>)}</ul> : <p className="text-sm">{t("fi.noActions")}</p>}
       </Card>
+      <Planning from={from} />
       {q.data.notChecked.length ? <p className="text-sm">{t("fi.notChecked")}: <bdi>{q.data.notChecked.join(", ")}</bdi></p> : null}
     </section>
   );
