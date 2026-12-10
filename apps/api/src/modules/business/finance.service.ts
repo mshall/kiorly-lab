@@ -19,9 +19,9 @@ export class FinanceService {
   ) {}
 
   /** Outstanding invoices aged from their due date: payer share per B2B account, patient share per patient. */
-  async aging(u: AuthUser, q: { asOf?: string }) {
+  async aging(u: AuthUser, q: { asOf?: string }, db: Pick<PrismaService, "invoice"> = this.prisma) {
     const asOf = q.asOf ? new Date(`${q.asOf}T23:59:59.999Z`) : new Date();
-    const invs = await this.prisma.invoice.findMany({ where: { orgId: u.orgId, status: { in: ["ISSUED", "PARTIALLY_PAID"] }, issuedAt: { lte: asOf } }, include: { payments: { where: { status: "SUCCEEDED" } }, b2bAccount: { select: { id: true, name: true } }, order: { select: { orderNumber: true, patient: { select: { id: true, fullName: true } } } } } });
+    const invs = await db.invoice.findMany({ where: { orgId: u.orgId, status: { in: ["ISSUED", "PARTIALLY_PAID"] }, issuedAt: { lte: asOf } }, include: { payments: { where: { status: "SUCCEEDED" } }, b2bAccount: { select: { id: true, name: true } }, order: { select: { orderNumber: true, patient: { select: { id: true, fullName: true } } } } } });
     type Row = { kind: "PAYER" | "PATIENT"; party: string; partyId: string; invoice: string; invoiceId: string; dueAt: Date; daysOverdue: number; bucket: AgeBucket; outstanding: number };
     const rows: Row[] = [];
     for (const i of invs) {

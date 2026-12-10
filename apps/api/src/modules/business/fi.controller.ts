@@ -33,8 +33,8 @@ const Command = z.object({
 @Controller("fi")
 export class FiController {
   constructor(@Inject(FiService) private readonly fi: FiService) {}
-  @Get("command-center") @Perm("fi.view") commandCenter(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string; branch?: string; locale?: string }) { return this.fi.commandCenter(u, q); }
-  @Post("refresh") @Perm("fi.action.investigate") refresh(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string; branch?: string }) { return this.fi.refresh(u, q); }
+  @Get("command-center") @Perm("fi.view") commandCenter(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string; branch?: string; locale?: string; currency?: string }) { return this.fi.commandCenter(u, q); }
+  @Post("refresh") @Perm("fi.action.investigate") refresh(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string; branch?: string; currency?: string }) { return this.fi.refresh(u, q); }
   @Get("actions") @Perm("fi.view") list(@CurrentUser() u: AuthUser) { return this.fi.list(u); }
   @Get("actions/:id/events") @Perm("fi.view") events(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.fi.events(u, id); }
   // the engine checks the permission each command needs, maker-checker and the version

@@ -3,10 +3,11 @@ import { randomUUID } from "node:crypto";
 import { fiActionCenter, fiActionStore, fiCommandCenter, fiDetectors, type providers } from "@kiorex/engines";
 import type { AuthUser } from "../../auth/auth.types";
 import { hasPermission } from "../../auth/rbac";
+import { localDay, marketTimeZone } from "../../common/business-time";
 import { appConfig } from "../../config/app-config";
 import { FeatureFlagsService } from "../../feature-flags/feature-flags.service";
 import { PrismaService } from "../../prisma/prisma.service";
-import { labFiAdapter } from "./fi.adapter";
+import { type FiOrg, labFiAdapter } from "./fi.adapter";
 import { FinanceService } from "./finance.service";
 
 export const FI_FLAG = "lab.financial_intelligence";
@@ -48,28 +49,37 @@ export class FiService implements OnModuleInit, OnModuleDestroy {
   }
   private mine(u: AuthUser, item: fiActionCenter.ActionItem) { return !u.labIds.length || (item.branchRef !== null && u.labIds.includes(item.branchRef)); }
 
-  private async scope(u: AuthUser, q: { from?: string; to?: string; branch?: string }): Promise<{ orgRef: string; currency: string; from: string; to: string; branchRef?: string }> {
-    const to = q.to || new Date().toISOString().slice(0, 10), from = q.from || `${to.slice(0, 8)}01`;
+  private orgOf(tenant: { currency: string; marketCode: string }): FiOrg {
+    const timeZone = marketTimeZone(tenant.marketCode);
+    if (!timeZone) throw new BadRequestException({ code: "TIMEZONE_UNKNOWN" });
+    if (!/^[A-Z]{3}$/.test(tenant.currency)) throw new BadRequestException({ code: "CURRENCY_UNKNOWN" });
+    return { currency: tenant.currency, timeZone };
+  }
+  private async scope(u: AuthUser, q: { from?: string; to?: string; branch?: string; currency?: string }, now = new Date()): Promise<{ scope: { orgRef: string; currency: string; from: string; to: string; branchRef?: string }; org: FiOrg }> {
+    const tenant = await this.prisma.tenant.findUniqueOrThrow({ where: { id: u.orgId } });
+    const org = this.orgOf(tenant);
+    // there is no exchange rate source, so amounts are only ever reported in the currency they were recorded in
+    if (q.currency && q.currency !== org.currency) throw new BadRequestException({ code: "CURRENCY_UNSUPPORTED" });
+    const to = q.to || localDay(now, org.timeZone), from = q.from || `${to.slice(0, 8)}01`;
     if (!DAY.test(from) || !DAY.test(to) || from > to || Number.isNaN(Date.parse(from)) || Number.isNaN(Date.parse(to))) throw new BadRequestException({ code: "PERIOD_INVALID" });
     // a person limited to branches always looks at one of them
     const branchRef = q.branch || (u.labIds.length ? u.labIds[0] : undefined);
     if (branchRef && ((u.labIds.length && !u.labIds.includes(branchRef)) || !(await this.prisma.lab.findFirst({ where: { id: branchRef, orgId: u.orgId } })))) throw new ForbiddenException({ code: "LAB_NOT_ALLOWED" });
-    const tenant = await this.prisma.tenant.findUniqueOrThrow({ where: { id: u.orgId } });
-    return { orgRef: u.orgId, currency: tenant.currency, from, to, ...(branchRef ? { branchRef } : {}) };
+    return { scope: { orgRef: u.orgId, currency: org.currency, from, to, ...(branchRef ? { branchRef } : {}) }, org };
   }
-  private adapter(u: AuthUser, branchRef?: string) {
-    return labFiAdapter(this.prisma, this.finance, u, async () => (await this.store.list(u.orgId)).filter((a) => this.mine(u, a) && (!branchRef || a.branchRef === branchRef)));
+  private adapter(u: AuthUser, org: FiOrg, branchRef?: string) {
+    return labFiAdapter(this.prisma, this.finance, u, async () => (await this.store.list(u.orgId)).filter((a) => this.mine(u, a) && (!branchRef || a.branchRef === branchRef)), org);
   }
 
-  async commandCenter(u: AuthUser, q: { from?: string; to?: string; branch?: string; locale?: string }) {
-    const scope = await this.scope(u, q);
-    return fiCommandCenter.buildCommandCenter(this.adapter(u, scope.branchRef), this.actor(u), scope, q.locale === "ar" ? "ar" : "en");
+  async commandCenter(u: AuthUser, q: { from?: string; to?: string; branch?: string; locale?: string; currency?: string }) {
+    const { scope, org } = await this.scope(u, q);
+    return fiCommandCenter.buildCommandCenter(this.adapter(u, org, scope.branchRef), this.actor(u), scope, q.locale === "ar" ? "ar" : "en");
   }
 
   /** Runs the rules and files one action per finding (idempotent), then records escalations. */
   async refresh(u: AuthUser, q: { from?: string; to?: string; branch?: string }, now = new Date()) {
-    const scope = await this.scope(u, q);
-    const found = fiDetectors.runDetectors({ orgRef: scope.orgRef, currency: scope.currency, asOf: scope.to }, await this.adapter(u).detectorInput(scope));
+    const { scope, org } = await this.scope(u, q, now);
+    const found = fiDetectors.runDetectors({ orgRef: scope.orgRef, currency: scope.currency, asOf: scope.to }, await this.adapter(u, org).detectorInput(scope));
     let created = 0;
     for (const f of found.findings) if ((await this.store.detect(u.orgId, f, { id: randomUUID(), now: now.toISOString() })).created) created++;
     const escalated = await this.store.escalateOverdue(u.orgId, now.toISOString());
@@ -77,9 +87,11 @@ export class FiService implements OnModuleInit, OnModuleDestroy {
   }
 
   async runDaily(now = new Date()) {
-    const to = now.toISOString().slice(0, 10), from = new Date(now.getTime() - 30 * 86_400_000).toISOString().slice(0, 10);
     for (const t of await this.prisma.tenant.findMany({ select: { id: true, marketCode: true } })) {
       if (!this.flags.evaluate(FI_FLAG, { orgId: t.id, market: t.marketCode }).enabled) continue;
+      const timeZone = marketTimeZone(t.marketCode);
+      if (!timeZone) { this.log.warn(`financial intelligence daily run skipped for ${t.id}: no time zone for ${t.marketCode}`); continue; }
+      const to = localDay(now, timeZone), from = localDay(new Date(now.getTime() - 30 * 86_400_000), timeZone);
       await this.refresh({ orgId: t.id, labIds: [], staffId: "system:fi", role: "OWNER" } as unknown as AuthUser, { from, to }, now);
     }
   }
