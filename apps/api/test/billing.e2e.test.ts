@@ -37,6 +37,12 @@ describe("business: price lists, invoices (VAT lines only), payments (mock PSP),
     const total = f.order.items.reduce((a: number, i: any) => a + i.price, 0);
     assert.equal(total, 360);
     assert.ok(f.order.items.every((i: any) => i.packageCode === "CHECKUP1"));
+    // package profitability: the package's own item prices; no reagent use recorded, so no margin is claimed
+    assert.equal((await call(t, "POST", `/orders/${f.orderId}/invoice`, { token: lab.tokens.RECEPTION, body: {} })).status, 201);
+    const byPackage = await call(t, "GET", "/finance/profitability?by=package", { token: lab.tokens.OWNER });
+    assert.equal(byPackage.status, 200, JSON.stringify(byPackage.body));
+    const row = byPackage.body.rows.find((r: any) => r.key === "CHECKUP1");
+    assert.deepEqual([row.revenueMinor, row.marginMinor], [36_000, null]);
 
     const pl = await call(t, "POST", "/price-lists", { token: lab.tokens.BRANCH_MANAGER, body: { name: "Insurer A" } });
     const test = (await call(t, "GET", "/catalogue/tests?search=GLU", { token: lab.tokens.RECEPTION })).body[0];

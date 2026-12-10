@@ -134,10 +134,10 @@ export class IntelligenceService {
    */
   async profitability(u: AuthUser, q: { by?: string; from?: string; to?: string; labId?: string }) {
     const by = q.by ?? "branch";
-    if (by !== "branch" && by !== "payer") throw new BadRequestException({ code: "GROUP_INVALID" });
+    if (by !== "branch" && by !== "payer" && by !== "package") throw new BadRequestException({ code: "GROUP_INVALID" });
     const data = await this.load(u, q), orgId = u.orgId;
     const orderIds = data.invoices.flatMap((i) => (i.orderId ? [i.orderId] : []));
-    const items = await this.prisma.orderItem.findMany({ where: { orderId: { in: orderIds }, order: { orgId }, status: { not: "CANCELLED" } }, select: { id: true, orderId: true } });
+    const items = await this.prisma.orderItem.findMany({ where: { orderId: { in: orderIds }, order: { orgId }, status: { not: "CANCELLED" } }, select: { id: true, orderId: true, price: true, packageCode: true } });
     const reruns = await this.prisma.rerunRequest.findMany({ where: { orderItemId: { in: items.map((i) => i.id) } }, select: { id: true, orderItemId: true } });
     const itemOfRef = new Map<string, string>([...items.map((i) => [`item:${i.id}`, i.id] as const), ...reruns.map((r) => [`rerun:${r.id}`, r.orderItemId] as const)]);
     const used = await this.prisma.stockMovement.findMany({ where: { orgId, type: "CONSUMPTION", refId: { in: [...itemOfRef.keys()] } } });
@@ -158,14 +158,25 @@ export class IntelligenceService {
       return payer ? { key: `insurer:${payer}`, name: payer } : { key: "self", name: "Self-pay" };
     };
     const rows = new Map<string, { key: string; name: string; invoices: number; revenueMinor: number; knownCostMinor: number; uncosted: number }>();
-    for (const i of data.invoices) {
+    if (by === "package") {
+      // a package is judged on its own items' prices (before invoice discounts) against what those items used
+      const names = new Map((await this.prisma.testPackage.findMany({ where: { orgId }, select: { code: true, nameEn: true } })).map((p) => [p.code, p.nameEn]));
+      const seen = new Set<string>();
+      for (const item of items) {
+        if (!item.packageCode) continue;
+        const row = rows.get(item.packageCode) ?? rows.set(item.packageCode, { key: item.packageCode, name: names.get(item.packageCode) ?? item.packageCode, invoices: 0, revenueMinor: 0, knownCostMinor: 0, uncosted: 0 }).get(item.packageCode)!;
+        if (!seen.has(`${item.packageCode}:${item.orderId}`)) { seen.add(`${item.packageCode}:${item.orderId}`); row.invoices += 1; }
+        row.revenueMinor += minor(item.price);
+        const c = cost.get(item.id); if (c == null) row.uncosted += 1; else row.knownCostMinor += c;
+      }
+    } else for (const i of data.invoices) {
       const g = groupOf(i), row = rows.get(g.key) ?? rows.set(g.key, { ...g, invoices: 0, revenueMinor: 0, knownCostMinor: 0, uncosted: 0 }).get(g.key)!;
       row.invoices += 1; row.revenueMinor += minor(i.subtotal);
       // an invoice with no order has nothing to cost it against
       if (!i.orderId) row.uncosted += 1;
       for (const item of items.filter((x) => x.orderId === i.orderId)) { const c = cost.get(item.id); if (c == null) row.uncosted += 1; else row.knownCostMinor += c; }
     }
-    return { by, from: data.p.from, to: data.p.to, currency: data.currency, basis: "invoiced revenue before VAT, less recorded reagent cost", truncated: data.invoices.length >= MAX_ROWS,
+    return { by, from: data.p.from, to: data.p.to, currency: data.currency, basis: by === "package" ? "package item prices before invoice discounts, less recorded reagent cost" : "invoiced revenue before VAT, less recorded reagent cost", truncated: data.invoices.length >= MAX_ROWS,
       rows: [...rows.values()].map(({ knownCostMinor, uncosted, ...r }) => ({ ...r, reagentCostMinor: uncosted ? null : knownCostMinor, marginMinor: uncosted ? null : r.revenueMinor - knownCostMinor, uncostedItems: uncosted })).sort((a, b) => b.revenueMinor - a.revenueMinor) };
   }
 
