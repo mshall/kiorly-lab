@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { workQueues } from "./insurance-queues";
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
 import { insuranceCore } from "@kiorex/engines";
 import type { AuthUser } from "../../auth/auth.types";
@@ -217,6 +218,15 @@ export class InsuranceService {
     return rows.map((r) => this.view(r.data as unknown as Claim));
   }
   async getClaim(u: AuthUser, claimId: string) { await this.gate(u); return this.view((await this.must(this.prisma, u.orgId, claimId)).data as unknown as Claim); }
+
+  /** What the claims desk has to act on, oldest first. */
+  async queues(u: AuthUser) {
+    await this.gate(u);
+    // ponytail: newest 2000; page when an organisation outgrows it. Lab keeps no pre-authorisation records, so that queue stays empty.
+    const claims = await this.prisma.insuranceClaim.findMany({ where: { orgId: u.orgId }, orderBy: { createdAt: "desc" }, take: 2000 });
+    return workQueues(claims.map((r) => { const c = r.data as unknown as Claim; return { claimId: c.claimId, payerRef: r.payerRef, currency: c.currency, status: c.status, totalMinor: c.totalMinor, approvedMinor: c.approvedMinor, paidMinor: c.paidMinor, since: [...c.history].reverse().find((h) => h.status === c.status)?.at ?? r.createdAt.toISOString() }; }),
+      [], new Date().toISOString().slice(0, 10));
+  }
 
   /** Denials and remittances in one currency: rejected by reason code, partial denials, short payments, still owed by payers. */
   async denials(u: AuthUser, currency: string) {

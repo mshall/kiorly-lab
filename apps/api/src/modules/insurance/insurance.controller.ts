@@ -38,6 +38,7 @@ export class InsuranceController {
   @Put("payers/:payerRef/price-list") @Perm("billing.pricing") @ZBody(PriceList) prices(@CurrentUser() u: AuthUser, @Param("payerRef") ref: string, @Body() b: z.infer<typeof PriceList>) { return this.svc.setPriceList(u, ref, b); }
   @Post("quote") @Perm("billing.invoice") @ZBody(Quote) quote(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof Quote>) { return this.svc.quote(u, b); }
   @Post("eligibility") @Perm("billing.invoice") @ZBody(Eligibility) eligibility(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof Eligibility>) { return this.svc.checkEligibility(u, b); }
+  @Get("queues") @Perm("billing.read") queues(@CurrentUser() u: AuthUser) { return this.svc.queues(u); }
   @Get("claims") @Perm("billing.read") claims(@CurrentUser() u: AuthUser, @Query() query: unknown) { return this.svc.listClaims(u, q(ListQ, query)); }
   @Get("denials") @Perm("billing.read") denials(@CurrentUser() u: AuthUser, @Query() query: unknown) { return this.svc.denials(u, q(DenialQ, query).currency); }
   @Post("claims") @Perm("billing.invoice") @ZBody(Claim) create(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof Claim>, @Headers("idempotency-key") key?: string) { return this.svc.createClaim(u, b, key || undefined); }

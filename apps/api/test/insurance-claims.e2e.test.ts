@@ -94,6 +94,8 @@ describe("E34 Lab insurance and claims (insuranceCore, flag lab.insurance_claims
     const over = await call(t, "POST", `/insurance/claims/${c.claimId}/remit`, { token: as(lab), body: { paidMinor: c.totalMinor + 1, remittanceRef: "RA-1" } });
     assert.equal(over.status, 422, "paying more than approved is refused");
     const rem = await call(t, "POST", `/insurance/claims/${c.claimId}/remit`, { token: as(lab), body: { paidMinor: c.totalMinor - 500, remittanceRef: "RA-1" } });
+    const queues = (await call(t, "GET", "/insurance/queues", { token: as(lab) })).body;
+    assert.equal(queues.queues.settlementExceptions[0].openMinor, 500);
     assert.deepEqual([rem.status, rem.body.status, rem.body.paidMinor], [201, "APPROVED", c.totalMinor - 500], "a short payment is never PAID");
     const rest = await call(t, "POST", `/insurance/claims/${c.claimId}/remit`, { token: as(lab), body: { paidMinor: 500, remittanceRef: "RA-2" } });
     assert.deepEqual([rest.status, rest.body.status, rest.body.paidMinor], [201, "PAID", c.totalMinor]);

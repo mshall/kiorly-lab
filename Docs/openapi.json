@@ -14401,6 +14401,25 @@
         ]
       }
     },
+    "/api/v1/refund-requests": {
+      "get": {
+        "operationId": "BusinessController_refundRequests",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "business"
+        ]
+      }
+    },
     "/api/v1/finance/journal": {
       "get": {
         "operationId": "BusinessController_journal",
@@ -16446,6 +16465,25 @@
         },
         "responses": {
           "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "insurance"
+        ]
+      }
+    },
+    "/api/v1/insurance/queues": {
+      "get": {
+        "operationId": "InsuranceController_queues",
+        "parameters": [],
+        "responses": {
+          "200": {
             "description": ""
           }
         },
