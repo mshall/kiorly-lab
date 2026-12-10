@@ -22,6 +22,8 @@ const Claim = z.object({ invoiceId: z.string().min(1).max(60), payerRef: z.strin
 const Check = z.object({ eligibilityCheckId: z.string().max(80).optional() }).strict();
 const Decision = z.object({ approvedMinor: z.array(Minor).max(500).optional(), rejectionCode: z.string().trim().min(1).max(40).optional(), mock: z.boolean().optional() }).strict();
 const Remit = z.object({ paidMinor: Minor, remittanceRef: z.string().trim().min(1).max(80) }).strict();
+const Appeal = z.object({ reason: z.string().trim().min(5).max(500) }).strict();
+const AppealDecision = z.object({ outcome: z.enum(["UPHELD", "OVERTURNED", "WITHDRAWN"]), note: z.string().trim().max(500).optional() }).strict();
 const ListQ = z.object({ status: z.string().max(30).optional(), invoiceId: z.string().max(60).optional() }).strict();
 const DenialQ = z.object({ currency: Cur }).strict();
 /** Query validation in the handler (ZQuery assigns req.query, which Express 5 makes read-only). */
@@ -49,5 +51,8 @@ export class InsuranceController {
   @Post("claims/:claimId/cancel") @Perm("billing.invoice") cancel(@CurrentUser() u: AuthUser, @Param("claimId") id: string) { return this.svc.cancel(u, id); }
   @Post("claims/:claimId/adjudicate") @Perm("billing.pricing") @ZBody(Decision) adjudicate(@CurrentUser() u: AuthUser, @Param("claimId") id: string, @Body() b: z.infer<typeof Decision>) { return this.svc.adjudicate(u, id, b); }
   @Post("claims/:claimId/remit") @Perm("billing.payment") @ZBody(Remit) remit(@CurrentUser() u: AuthUser, @Param("claimId") id: string, @Body() b: z.infer<typeof Remit>) { return this.svc.remit(u, id, b); }
+  @Get("claims/:claimId/appeals") @Perm("billing.read") appeals(@CurrentUser() u: AuthUser, @Param("claimId") id: string) { return this.svc.appeals(u, id); }
+  @Post("claims/:claimId/appeals") @Perm("billing.invoice") @ZBody(Appeal) appeal(@CurrentUser() u: AuthUser, @Param("claimId") id: string, @Body() b: z.infer<typeof Appeal>) { return this.svc.fileAppeal(u, id, b.reason); }
+  @Post("appeals/:id/decide") @Perm("billing.pricing") @ZBody(AppealDecision) decideAppeal(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof AppealDecision>) { return this.svc.decideAppeal(u, id, b.outcome, b.note); }
   @Post("claims/:claimId/resubmit") @Perm("billing.invoice") resubmit(@CurrentUser() u: AuthUser, @Param("claimId") id: string, @Headers("idempotency-key") key?: string) { return this.svc.resubmit(u, id, key || undefined); }
 }

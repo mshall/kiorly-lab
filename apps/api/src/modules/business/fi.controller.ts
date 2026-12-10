@@ -25,7 +25,7 @@ const Command = z.object({
     z.object({ type: z.literal("compensate"), reason: text, compensation: text }).strict(),
   ]),
 }).strict();
-const Scenario = z.object({ change: z.record(z.string(), z.union([z.string(), z.number()])), assumptions: z.record(z.string(), z.number()).optional(), variationBps: z.number().int().optional() }).strict();
+const Scenario = z.object({ change: z.record(z.string(), z.union([z.string(), z.number()])), assumptions: z.record(z.string(), z.number()).optional(), variationBps: z.number().int().optional(), periods: z.number().int().min(1).max(12).optional() }).strict();
 
 /** Shared Financial Intelligence and Business Action Center (@kiorex/engines). Launch-locked OFF. */
 @ApiTags("financial-intelligence")

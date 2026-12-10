@@ -4951,3 +4951,19 @@ model StaffCredentialAlert {
   @@unique([orgId, dedupeKey])
   @@index([orgId, createdAt])
 }
+
+/// An appeal against a payer's answer. The database also allows only one open appeal per claim.
+model ClaimAppeal {
+  id          String    @id @default(cuid())
+  orgId       String
+  claimId     String
+  reason      String
+  filedBy     String
+  filedAt     DateTime  @default(now())
+  outcome     String?
+  outcomeNote String?
+  decidedBy   String?
+  decidedAt   DateTime?
+
+  @@index([orgId, claimId])
+}

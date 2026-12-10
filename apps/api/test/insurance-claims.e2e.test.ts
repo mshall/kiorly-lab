@@ -112,6 +112,18 @@ describe("E34 Lab insurance and claims (insuranceCore, flag lab.insurance_claims
     const rej = await call(t, "POST", `/insurance/claims/${c.claimId}/adjudicate`, { token: as(lab), body: { mock: true } });
     assert.deepEqual([rej.body.status, rej.body.rejectionCode], ["REJECTED", "MOCK-NE"]);
     const denied = async () => { const d = await call(t, "GET", "/insurance/denials?currency=EGP", { token: as(lab) }); assert.equal(d.status, 200, JSON.stringify(d.body)); return d.body; };
+    // appeal: one open at a time, tracked in the queues, never changes the claim
+    const appeal = (reason: string) => call(t, "POST", `/insurance/claims/${c.claimId}/appeals`, { token: as(lab, "RECEPTION"), body: { reason } });
+    const filed = await appeal("member was covered on the visit date");
+    assert.equal(filed.status, 201, JSON.stringify(filed.body));
+    assert.equal((await appeal("filed twice by mistake")).body.code, "APPEAL_ALREADY_OPEN");
+    const openAppeals = async () => (await call(t, "GET", "/insurance/queues", { token: as(lab) })).body.summary.find((s: { name: string }) => s.name === "appealsOpen").count;
+    assert.equal(await openAppeals(), 1);
+    const decide = () => call(t, "POST", `/insurance/appeals/${filed.body.id}/decide`, { token: as(lab), body: { outcome: "UPHELD" } });
+    assert.equal((await decide()).status, 201);
+    assert.equal((await decide()).body.code, "APPEAL_NOT_OPEN");
+    assert.equal(await openAppeals(), 0);
+    assert.equal((await call(t, "GET", `/insurance/claims/${c.claimId}`, { token: as(lab) })).body.status, "REJECTED");
     const before = await denied();
     assert.equal(before.rejected.byCode["MOCK-NE"].count, 1, "an open rejection is a denial");
     assert.equal(before.shortPaid.count, 0, "the earlier short payment was completed by the second remittance");

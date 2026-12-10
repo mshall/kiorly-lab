@@ -98,6 +98,39 @@ function ClaimPanel({ claimId }: { claimId: string }) {
         ) : null}
       </div>
       <ErrorNote error={act.error} />
+      {c.status === "REJECTED" || c.status === "PARTIALLY_APPROVED" ? <Appeals claimId={claimId} /> : null}
     </Card>
+  );
+}
+
+interface Appeal { id: string; reason: string; filedAt: string; outcome: string | null }
+
+/** A disputed answer is recorded and followed up; it never changes an amount by itself. */
+function Appeals({ claimId }: { claimId: string }) {
+  const { t } = useTranslation();
+  const { can } = useAuth();
+  const qc = useQueryClient();
+  const list = useQuery({ queryKey: ["insurance-appeals", claimId], queryFn: () => api<Appeal[]>(`/insurance/claims/${claimId}/appeals`) });
+  const [reason, setReason] = useState("");
+  const act = useMutation({
+    mutationFn: ({ path, body }: { path: string; body: object }) => api(path, { method: "POST", body }),
+    onSuccess: () => { setReason(""); void qc.invalidateQueries({ queryKey: ["insurance-appeals", claimId] }); void qc.invalidateQueries({ queryKey: ["insurance-queues"] }); },
+  });
+  const open = list.data?.find((a) => !a.outcome);
+  return (
+    <div className="mt-4 border-t pt-3 text-sm">
+      <p className="font-medium">{t("ins.appeals")}</p>
+      <ul className="my-2 space-y-1">{list.data?.map((a) => <li key={a.id}>{dOnly(a.filedAt)} · {a.reason} · {t(`ins.o.${a.outcome ?? "OPEN"}`)}</li>)}</ul>
+      {open && can("billing.pricing") ? (
+        <div className="flex flex-wrap gap-2">{(["UPHELD", "OVERTURNED", "WITHDRAWN"] as const).map((outcome) => <Button key={outcome} size="sm" variant="outline" disabled={act.isPending} onClick={() => act.mutate({ path: `/insurance/appeals/${open.id}/decide`, body: { outcome } })}>{t(`ins.o.${outcome}`)}</Button>)}</div>
+      ) : null}
+      {!open && can("billing.invoice") ? (
+        <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); act.mutate({ path: `/insurance/claims/${claimId}/appeals`, body: { reason } }); }}>
+          <Input className="w-72" required minLength={5} aria-label={t("ins.appealReason")} placeholder={t("ins.appealReason")} value={reason} onChange={(e) => setReason(e.target.value)} />
+          <Button type="submit" size="sm" disabled={act.isPending}>{t("ins.fileAppeal")}</Button>
+        </form>
+      ) : null}
+      <ErrorNote error={act.error} />
+    </div>
   );
 }
