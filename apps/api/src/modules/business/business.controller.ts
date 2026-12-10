@@ -72,6 +72,7 @@ export class BusinessController {
   @Post("invoices/:id/send") @Perm("billing.invoice") @ZBody(SendDocBody) sendDoc(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof SendDocBody>) { return this.payLinks.sendDocument(u, id, b); }
   @Post("payments/:id/refund-requests") @Perm("billing.payment") @ZBody(RefundAsk) askRefund(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof RefundAsk>) { return this.accounting.requestRefund(u, id, b); }
   @Post("refund-requests/:id/approve") @Perm("billing.payment") approveRefund(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.accounting.approveRefund(u, id); }
+  @Get("refund-requests") @Perm("billing.payment") refundRequests(@CurrentUser() u: AuthUser) { return this.accounting.openRefundRequests(u); }
   @Get("finance/journal") @Perm("billing.read") journal(@CurrentUser() u: AuthUser, @Query("month") month?: string) { return this.accounting.journal(u, { month }); }
   @Get("refunds") @Perm("billing.read") refunds(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string }) { return this.billing.refunds(u.orgId, q); }
 

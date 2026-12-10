@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { api, download, newKey } from "@/lib/api";
+import { api, ApiError, download, newKey } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { dt, money, today } from "@/lib/format";
 import { Banknote, CreditCard, Receipt } from "lucide-react";
@@ -38,7 +38,13 @@ export function BillingPage() {
     mutationFn: () => api<any>(`/invoices/${pay.id}/payments`, { idempotencyKey: key, body: { method: p.method, amount: Number(p.amount), ...(p.method === "CARD" ? { cardToken: p.cardToken } : {}) } }),
     onSuccess: () => { setKey(newKey()); setP({ ...p, amount: "" }); refresh(); toast(t("bill.paid")); },
   });
-  const refund = useMutation({ mutationFn: (id: string) => api(`/payments/${id}/refund`, { body: {} }), onSuccess: () => { refresh(); toast(t("bill.refunded")); } });
+  // from the accounting cut-over a refund is asked for here and approved by a second person
+  const [askFor, setAskFor] = useState<string | null>(null);
+  const [why, setWhy] = useState("");
+  const requests = useQuery({ queryKey: ["refund-requests"], queryFn: () => api<{ id: string; amount: number; reason: string; invoice: string; mine: boolean }[]>("/refund-requests"), enabled: can("billing.payment") });
+  const refund = useMutation({ mutationFn: (id: string) => api(`/payments/${id}/refund`, { body: {} }), onSuccess: () => { refresh(); toast(t("bill.refunded")); }, onError: (e, id) => { if (e instanceof ApiError && e.code === "REFUND_NEEDS_APPROVAL") setAskFor(id); } });
+  const ask = useMutation({ mutationFn: () => api(`/payments/${askFor}/refund-requests`, { body: { reason: why } }), onSuccess: () => { setAskFor(null); setWhy(""); refund.reset(); refresh(); toast(t("bill.refundAsked")); } });
+  const approve = useMutation({ mutationFn: (id: string) => api(`/refund-requests/${id}/approve`, { body: {} }), onSuccess: () => { refresh(); toast(t("bill.refunded")); } });
   const close = useMutation({ mutationFn: () => api("/cash-closes", { body: { businessDate: today(), countedCash: Number(counted) } }), onSuccess: () => { setCounted(""); refresh(); toast(t("common.saved")); } });
   const newPl = useMutation({ mutationFn: () => api("/price-lists", { body: { name: plName } }), onSuccess: () => { setPlName(""); refresh(); } });
   const newAcc = useMutation({ mutationFn: () => api("/b2b-accounts", { body: { name: acc.name, priceListId: acc.priceListId || undefined, paymentTermsDays: Number(acc.days) } }), onSuccess: () => { setAcc({ name: "", priceListId: "", days: "30" }); refresh(); } });
@@ -48,6 +54,7 @@ export function BillingPage() {
     <>
       <PageHeader title={t("bill.title")} sub={t("bill.sub")} />
       <Tabs value={tab} onChange={setTab} tabs={[{ id: "invoices", label: t("bill.invoices") }, { id: "cash", label: t("bill.cashClose") }, { id: "prices", label: t("bill.priceLists") }, { id: "b2b", label: t("bill.b2b") }, { id: "recon", label: t("bill.recon") }]} />
+      {requests.data?.length ? <Surface><h2 className="mb-2 text-sm font-semibold">{t("bill.refundRequests")}</h2><ErrorNote error={approve.error} /><ul className="space-y-1 text-sm">{requests.data.map((r) => <li key={r.id} className="flex flex-wrap items-center justify-between gap-2"><span>{r.invoice} · {money(r.amount, undefined, i18n.language)} · {r.reason}</span>{r.mine ? <span className="text-muted-foreground">{t("bill.refundWaiting")}</span> : <Button size="sm" onClick={() => approve.mutate(r.id)}>{t("bill.refundApprove")}</Button>}</li>)}</ul></Surface> : null}
       {tab === "invoices" ? (inv.isLoading ? <Surface><TableSkeleton rows={7} cols={6} /></Surface> : !inv.data?.length ? <EmptyState title={t("common.none")} /> : (() => {
         const all = inv.data;
         const open = all.filter((i) => ["ISSUED", "PARTIALLY_PAID"].includes(i.status));
@@ -136,7 +143,8 @@ export function BillingPage() {
               <Field label={t("bill.amount")}><Input type="number" step="0.01" value={p.amount} onChange={(e) => setP({ ...p, amount: e.target.value })} /></Field>
               {p.method === "CARD" ? <Field label={t("bill.cardToken")} hint={t("bill.cardHint")}><Input value={p.cardToken} onChange={(e) => setP({ ...p, cardToken: e.target.value })} /></Field> : null}
             </div>
-            <ErrorNote error={doPay.error ?? refund.error} />
+            <ErrorNote error={doPay.error ?? refund.error ?? ask.error} />
+            {askFor ? <div className="flex flex-wrap items-end gap-2"><Field label={t("bill.refundReason")}><Input value={why} onChange={(e) => setWhy(e.target.value)} /></Field><Button size="sm" disabled={why.trim().length < 3} onClick={() => ask.mutate()}>{t("bill.refundAsk")}</Button></div> : null}
             <Button disabled={!p.amount || doPay.isPending} onClick={() => doPay.mutate()}>{t("bill.recordPayment")}</Button>
             {d.payments.length ? <ul className="space-y-1 text-sm">{d.payments.map((x: any) => <li key={x.id} className="flex items-center justify-between rounded-md bg-muted px-3 py-1"><span>{dt(x.createdAt, i18n.language)} · {x.method} · {money(x.amount, cur, i18n.language)}</span><span className="flex items-center gap-2"><StatusBadge value={x.status} />{x.status === "SUCCEEDED" && can("billing.payment") ? <Button size="sm" variant="ghost" onClick={() => refund.mutate(x.id)}>{t("bill.refund")}</Button> : null}</span></li>)}</ul> : null}
           </div>

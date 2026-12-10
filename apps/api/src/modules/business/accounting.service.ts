@@ -25,6 +25,12 @@ export class LabAccountingService {
     return { id, paymentId: p.id, amount, status: "PENDING" as const };
   }
 
+  /** Requests not yet paid out. */
+  async openRefundRequests(u: AuthUser) {
+    const rows = await this.prisma.$queryRaw<Array<{ id: string; payment_id: string; amount: unknown; reason: string; requested_by: string; number: string }>>`select r.id, r.payment_id, r.amount, r.reason, r.requested_by, i.number from refund_request r join "Payment" p on p.id = r.payment_id and p."orgId" = r.org_id join "Invoice" i on i.id = p."invoiceId" where r.org_id = ${u.orgId} and r.refund_id is null order by r.created_at limit 200`;
+    return rows.map((r) => ({ id: r.id, paymentId: r.payment_id, amount: D(r.amount as never), reason: r.reason, invoice: r.number, mine: r.requested_by === u.staffId }));
+  }
+
   /** Approves and pays out. Calling it again after a failed payout retries; a paid request cannot be paid twice. */
   async approveRefund(u: AuthUser, id: string) {
     const [r] = await this.prisma.$queryRaw<Array<{ payment_id: string; amount: unknown; reason: string; requested_by: string; approved_by: string | null; refund_id: string | null }>>`select payment_id, amount, reason, requested_by, approved_by, refund_id from refund_request where org_id = ${u.orgId} and id = ${id}`;

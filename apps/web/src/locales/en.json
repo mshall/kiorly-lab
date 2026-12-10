@@ -537,7 +537,7 @@
     "reconciled": "Ledger matches payments and invoices",
     "recordPayment": "Record payment",
     "refund": "Refund",
-    "refunded": "Refunded",
+    "refundAsked": "Refund asked. A different person must approve it.", "refundReason": "Reason for the refund", "refundAsk": "Ask for refund", "refundRequests": "Refunds waiting for approval", "refundWaiting": "Waiting for another person", "refundApprove": "Approve and refund", "refunded": "Refunded",
     "sub": "Invoices with VAT lines, cash and card payments, cash close",
     "subtotal": "Subtotal",
     "terms": "Payment terms",
