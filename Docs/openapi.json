@@ -14467,6 +14467,42 @@
         ]
       }
     },
+    "/api/v1/finance/settings": {
+      "get": {
+        "operationId": "BusinessController_financeSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "business"
+        ]
+      },
+      "put": {
+        "operationId": "BusinessController_saveFinanceSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "business"
+        ]
+      }
+    },
     "/api/v1/finance/profitability": {
       "get": {
         "operationId": "BusinessController_profitability",

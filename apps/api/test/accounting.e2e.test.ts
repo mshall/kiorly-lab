@@ -27,6 +27,10 @@ describe("lab ADR-113 journal and refund second person", () => {
     assert.equal(direct.body.code, "REFUND_NEEDS_APPROVAL", JSON.stringify(direct.body));
     const asked = await call(t, "POST", `/payments/${payment.id}/refund-requests`, { token: lab.tokens.OWNER, body: { reason: "billed twice" } });
     assert.equal(asked.status, 201, JSON.stringify(asked.body));
+    const set = await call(t, "PUT", "/finance/settings", { token: lab.tokens.OWNER, body: { thresholds: { supplierRiseBps: 1500 } } });
+    assert.equal(set.status, 200, JSON.stringify(set.body));
+    assert.deepEqual(set.body.thresholds, { supplierRiseBps: 1500 });
+    assert.equal((await call(t, "PUT", "/finance/settings", { token: lab.tokens.OWNER, body: { cutover: "2020-01-01" } })).status, 400);
     const byBranch = await call(t, "GET", "/finance/profitability?by=branch", { token: lab.tokens.OWNER });
     assert.equal(byBranch.status, 200, JSON.stringify(byBranch.body));
     assert.ok(byBranch.body.rows[0].revenueMinor > 0);

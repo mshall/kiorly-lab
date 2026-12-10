@@ -355,6 +355,8 @@ model Tenant {
   marketCode                String          @default("EG")
   slug                      String?         @unique
   currency                  String          @default("EGP")
+  /// Leakage detector thresholds (basis points); null = the shared engine's defaults.
+  fiThresholds              Json?
   /// Market-pack VAT line rate (percent). NEEDS_HUMAN (NH-LB-004): engineering default 0; shown on invoices/exports only.
   vatRatePercent            Decimal         @default(0) @db.Decimal(5, 2)
   /// NH-LB-003: referring-doctor statements only where counsel confirms they are lawful. Off by default.

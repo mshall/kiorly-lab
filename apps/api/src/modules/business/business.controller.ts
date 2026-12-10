@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Header, Headers, Inject, Param, Post, Put, Query, Res, StreamableFile } from "@nestjs/common";
+import { FiService } from "./fi.service";
 import { LabAccountingService } from "./accounting.service";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import type { Response } from "express";
@@ -49,8 +50,7 @@ export class BusinessController {
     @Inject(IntelligenceService) private readonly intel: IntelligenceService,
     @Inject(FinanceService) private readonly finance: FinanceService,
     @Inject(PayLinksService) private readonly payLinks: PayLinksService,
-    @Inject(LabAccountingService) private readonly accounting: LabAccountingService,
-  ) {}
+    @Inject(LabAccountingService) private readonly accounting: LabAccountingService, private readonly fiSettings: FiService) {}
 
   @Get("price-lists") @Perm("billing.read") priceLists(@CurrentUser() u: AuthUser) { return this.billing.listPriceLists(u.orgId); }
   @Post("price-lists") @Perm("billing.pricing") @RequiresFlag("lab.module") @ZBody(PriceList) createPl(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof PriceList>) { return this.billing.createPriceList(u, b); }
@@ -76,6 +76,9 @@ export class BusinessController {
   @Get("finance/journal") @Perm("billing.read") journal(@CurrentUser() u: AuthUser, @Query("month") month?: string) { return this.accounting.journal(u, { month }); }
   @Get("refunds") @Perm("billing.read") refunds(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string }) { return this.billing.refunds(u.orgId, q); }
 
+  // not behind the Financial Intelligence flag: the accounting cut-over is independent of it
+  @Get("finance/settings") @Perm("billing.read") financeSettings(@CurrentUser() u: AuthUser) { return this.fiSettings.settings(u); }
+  @Put("finance/settings") @Perm("billing.pricing") saveFinanceSettings(@CurrentUser() u: AuthUser, @Body() body: { thresholds?: unknown; cutover?: unknown }) { return this.fiSettings.saveSettings(u, body); }
   @Get("finance/profitability") @Perm("billing.read") profitability(@CurrentUser() u: AuthUser, @Query() q: { by?: string; from?: string; to?: string; labId?: string }) { return this.intel.profitability(u, q); }
   @Get("finance/intelligence") @Perm("billing.read") intelligence(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string; labId?: string }) { return this.intel.summary(u, q); }
   @Get("finance/intelligence/:metric") @Perm("billing.read") intelligenceRows(@CurrentUser() u: AuthUser, @Param("metric") metric: string, @Query() q: { from?: string; to?: string; labId?: string }) { return this.intel.drilldown(u, metric, q); }

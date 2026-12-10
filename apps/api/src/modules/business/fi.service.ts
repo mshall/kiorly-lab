@@ -1,4 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import { accountingCutover } from "./cutover";
+import { checkCutover, type FiThresholds, parseThresholds } from "./fi-settings";
 import { randomUUID } from "node:crypto";
 import { fiActionCenter, fiActionStore, fiCommandCenter, fiDetectors, type providers } from "@kiorex/engines";
 import type { AuthUser } from "../../auth/auth.types";
@@ -73,9 +75,35 @@ export class FiService implements OnModuleInit, OnModuleDestroy {
     return labFiAdapter(this.prisma, this.finance, u, async () => (await this.store.list(u.orgId)).filter((a) => this.mine(u, a) && (!branchRef || a.branchRef === branchRef)), org);
   }
 
+  private async thresholds(orgId: string) {
+    return ((await this.prisma.tenant.findUniqueOrThrow({ where: { id: orgId }, select: { fiThresholds: true } })).fiThresholds ?? {}) as FiThresholds;
+  }
+
+  async settings(u: AuthUser) {
+    return { thresholds: await this.thresholds(u.orgId), cutover: await accountingCutover(this.prisma, u.orgId) };
+  }
+
+  /** Both are reversible; every change is audited. */
+  async saveSettings(u: AuthUser, body: { thresholds?: unknown; cutover?: unknown }) {
+    try {
+      if (body.thresholds !== undefined) await this.prisma.tenant.update({ where: { id: u.orgId }, data: { fiThresholds: parseThresholds(body.thresholds) as object } });
+      if (body.cutover !== undefined) {
+        const next = checkCutover(await accountingCutover(this.prisma, u.orgId), body.cutover, new Date().toISOString().slice(0, 10));
+        if (next) await this.prisma.$executeRaw`insert into accounting_cutover(org_id, starts_on, set_by) values (${u.orgId}, ${next}::date, ${u.staffId}) on conflict (org_id) do update set starts_on = excluded.starts_on, set_by = excluded.set_by, set_at = now()`;
+        else await this.prisma.$executeRaw`delete from accounting_cutover where org_id = ${u.orgId}`;
+      }
+    } catch (e) {
+      if (e instanceof RangeError) throw new BadRequestException({ code: "SETTING_INVALID", reason: e.message });
+      throw e;
+    }
+    const saved = await this.settings(u);
+    await this.prisma.auditLog.create({ data: { orgId: u.orgId, actorId: u.staffId, action: "finance.settings", entityType: "Tenant", entityId: u.orgId, meta: saved as object } });
+    return saved;
+  }
+
   async commandCenter(u: AuthUser, q: { from?: string; to?: string; branch?: string; locale?: string; currency?: string }) {
     const { scope, org } = await this.scope(u, q);
-    return fiCommandCenter.buildCommandCenter(this.adapter(u, org, scope.branchRef), this.actor(u), scope, q.locale === "ar" ? "ar" : "en");
+    return fiCommandCenter.buildCommandCenter(this.adapter(u, org, scope.branchRef), this.actor(u), scope, q.locale === "ar" ? "ar" : "en", await this.thresholds(u.orgId));
   }
 
   /** The briefing as it would read, for the person asking. Nothing is sent from here. */
@@ -98,7 +126,7 @@ export class FiService implements OnModuleInit, OnModuleDestroy {
   /** Runs the rules and files one action per finding (idempotent), then records escalations. */
   async refresh(u: AuthUser, q: { from?: string; to?: string; branch?: string }, now = new Date()) {
     const { scope, org } = await this.scope(u, q, now);
-    const found = fiDetectors.runDetectors({ orgRef: scope.orgRef, currency: scope.currency, asOf: scope.to }, await this.adapter(u, org).detectorInput(scope));
+    const found = fiDetectors.runDetectors({ orgRef: scope.orgRef, currency: scope.currency, asOf: scope.to }, await this.adapter(u, org).detectorInput(scope), await this.thresholds(u.orgId));
     let created = 0;
     for (const f of found.findings) if ((await this.store.detect(u.orgId, f, { id: randomUUID(), now: now.toISOString() })).created) created++;
     const escalated = await this.store.escalateOverdue(u.orgId, now.toISOString());
