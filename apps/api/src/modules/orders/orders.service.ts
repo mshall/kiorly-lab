@@ -120,7 +120,10 @@ export class OrdersService {
     if (source === "KIOREX_BOOKING") assertFlagOn(this.flags, "lab.kiorex_bookings", { orgId: actor.orgId, market: actor.marketCode });
 
     try {
-      const id = await this.prisma.$transaction(async (tx) => this.createInTx(tx, actor, input, source));
+      // read before the transaction opens: a second connection taken inside it starves the pool under concurrent orders
+      const requireComplete = (source === "WALK_IN" || source === "REFERRING_DOCTOR")
+        && (await this.config.resolve(actor.orgId, "orders.require_complete_patient", await resolveLabId(this.prisma, actor as AuthUser, input.labId))).value === true;
+      const id = await this.prisma.$transaction(async (tx) => this.createInTx(tx, actor, input, source, requireComplete));
       return { order: await this.get(actor.orgId, id), created: true };
     } catch (e) {
       // concurrent replay of the same external order
@@ -149,7 +152,7 @@ export class OrdersService {
     if (!n.samples?.length) throw new UnprocessableEntityException({ code: "SAMPLES_REQUIRED" });
   }
 
-  private async createInTx(tx: Prisma.TransactionClient, actor: Actor, input: CreateOrderInput, source: OrderSource): Promise<string> {
+  private async createInTx(tx: Prisma.TransactionClient, actor: Actor, input: CreateOrderInput, source: OrderSource, requireComplete: boolean): Promise<string> {
     const labId = await resolveLabId(tx, actor as AuthUser, input.labId);
     const orgId = actor.orgId;
     let patient = input.patientId ? await tx.patientRef.findFirst({ where: { id: input.patientId, orgId } }) : null;
@@ -160,7 +163,7 @@ export class OrdersService {
     }
 
     // Where the laboratory turns it on, counter-entered orders meet the registration policy before the order exists; STAT never blocks. Orders arriving from outside are gated at collection.
-    if ((source === "WALK_IN" || source === "REFERRING_DOCTOR") && (await this.config.resolve(orgId, "orders.require_complete_patient", labId)).value === true) {
+    if (requireComplete) {
       const missing = missingForCollection(patient, input.priority === "STAT");
       if (missing.length) throw new ConflictException({ code: "PATIENT_INCOMPLETE_FOR_ORDER", message: "complete the patient record before ordering", missing });
     }
