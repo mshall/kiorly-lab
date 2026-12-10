@@ -132,7 +132,16 @@ export function labFiAdapter(prisma: PrismaService, finance: FinanceService, use
         for (const ids of chunks([...new Set(refunds.map((r) => r.paymentId))])) {
           for (const p of await db.payment.findMany({ where: { orgId, id: { in: ids } }, select: { id: true, amount: true, invoice: { select: { currency: true } } } })) paid.set(p.id, { amount: minor(p.amount), currency: p.invoice.currency });
         }
+        // a claim waiting on the payer is late 30 days after it was sent (the same default as the work queues); a draft has no recorded deadline
+        // claims carry no branch: for one branch they are reported as not checked rather than as nothing found
+        const claims = lab.labId ? null : await all((a) => db.insuranceClaim.findMany({ where: { orgId, currency: s.currency, status: { not: "CANCELLED" } }, ...a }));
         return {
+          ...(claims ? { claims: claims.map((c) => {
+            const sent = (c.data as { history?: { status: string; at: string }[] }).history?.find((h) => h.status === "SUBMITTED")?.at;
+            const state = c.status === "PAID" || c.status === "REJECTED" || c.status === "DRAFT" ? c.status : ("SUBMITTED" as const);
+            return { ref: { sourceType: "insurance_claim", sourceId: c.claimId }, amountMinor: Math.max(0, (c.approvedMinor ?? c.totalMinor) - (c.paidMinor ?? 0)), state: state as "DRAFT" | "SUBMITTED" | "PAID" | "REJECTED",
+              ...(state === "SUBMITTED" && sent ? { expectedPaymentBy: day(new Date(Date.parse(sent) + 30 * 86_400_000)) } : {}) };
+          }) } : {}),
           performedServices: items.map((i) => ({ ref: { sourceType: "order_item", sourceId: i.id }, branchRef: i.order.labId, serviceCode: i.test.code, performedOn: day(i.createdAt), ...(i.order.invoices[0] ? { invoiceRef: i.order.invoices[0].id } : {}), expectedPriceMinor: minor(i.price) })),
           // the engine prices a finding in the scope currency, so another currency's refunds are not handed to it
           refunds: refunds.filter((r) => (paid.get(r.paymentId)?.currency ?? s.currency) === s.currency).map((r) => ({ ref: { sourceType: "refund", sourceId: r.id }, branchRef: r.labId, paymentId: r.paymentId, amountMinor: minor(r.amount), paymentAmountMinor: paid.get(r.paymentId)?.amount ?? 0 })),

@@ -50,6 +50,17 @@ describe("shared financial intelligence", () => {
     assert.ok(!JSON.stringify(r.body).includes("Amira"));
   });
 
+  it("finds a claim the payer has not settled 30 days after it was sent, and leaves a recent one alone", async () => {
+    on(t);
+    const claim = (claimId: string, daysAgo: number) => t.prisma.insuranceClaim.create({ data: { orgId: other.orgId, claimId, idempotencyKey: claimId, patientId: "p", payerRef: "payer", status: "SUBMITTED", currency: "EGP", totalMinor: 5000, data: { history: [{ status: "SUBMITTED", at: new Date(Date.now() - daysAgo * 86_400_000).toISOString() }] } } });
+    await claim("late", 45); await claim("recent", 2);
+    const r = await call(t, "GET", q, { token: other.tokens.OWNER });
+    const text = JSON.stringify(r.body);
+    assert.ok(!r.body.notChecked.includes("CLAIM_LATE"), JSON.stringify(r.body.notChecked));
+    assert.ok(text.includes('"late"') && !text.includes('"recent"'), "only the overdue claim is evidence");
+    await t.prisma.insuranceClaim.deleteMany({ where: { orgId: other.orgId } });
+  });
+
   it("files one action per finding even in parallel, and walks it with maker-checker, versions and permissions", async () => {
     on(t);
     const item = await t.prisma.orderItem.findFirstOrThrow({ where: { orderId } });
