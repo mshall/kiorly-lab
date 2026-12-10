@@ -14467,6 +14467,25 @@
         ]
       }
     },
+    "/api/v1/finance/profitability": {
+      "get": {
+        "operationId": "BusinessController_profitability",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "business"
+        ]
+      }
+    },
     "/api/v1/finance/intelligence": {
       "get": {
         "operationId": "BusinessController_intelligence",

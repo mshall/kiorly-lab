@@ -76,6 +76,7 @@ export class BusinessController {
   @Get("finance/journal") @Perm("billing.read") journal(@CurrentUser() u: AuthUser, @Query("month") month?: string) { return this.accounting.journal(u, { month }); }
   @Get("refunds") @Perm("billing.read") refunds(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string }) { return this.billing.refunds(u.orgId, q); }
 
+  @Get("finance/profitability") @Perm("billing.read") profitability(@CurrentUser() u: AuthUser, @Query() q: { by?: string; from?: string; to?: string; labId?: string }) { return this.intel.profitability(u, q); }
   @Get("finance/intelligence") @Perm("billing.read") intelligence(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string; labId?: string }) { return this.intel.summary(u, q); }
   @Get("finance/intelligence/:metric") @Perm("billing.read") intelligenceRows(@CurrentUser() u: AuthUser, @Param("metric") metric: string, @Query() q: { from?: string; to?: string; labId?: string }) { return this.intel.drilldown(u, metric, q); }
   @Get("command-center") @Perm("dashboard.read") commandCenter(@CurrentUser() u: AuthUser) { return this.intel.commandCenter(u); }

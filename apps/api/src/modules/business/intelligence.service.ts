@@ -125,6 +125,47 @@ export class IntelligenceService {
     return new Map((await this.prisma.specimen.findMany({ where: { id: { in: ids } }, select: { id: true, collectedAt: true } })).map((s) => [s.id, s.collectedAt]));
   }
 
+  /**
+   * Revenue less reagent cost by branch or payer, over the invoices issued in the period (V4.3 56). A group with any order item whose
+   * reagent use is not recorded or not priced shows its revenue and no margin. Not profit: staff, equipment and overhead are not recorded.
+   */
+  async profitability(u: AuthUser, q: { by?: string; from?: string; to?: string; labId?: string }) {
+    const by = q.by ?? "branch";
+    if (by !== "branch" && by !== "payer") throw new BadRequestException({ code: "GROUP_INVALID" });
+    const data = await this.load(u, q), orgId = u.orgId;
+    const orderIds = data.invoices.flatMap((i) => (i.orderId ? [i.orderId] : []));
+    const items = await this.prisma.orderItem.findMany({ where: { orderId: { in: orderIds }, order: { orgId }, status: { not: "CANCELLED" } }, select: { id: true, orderId: true } });
+    const reruns = await this.prisma.rerunRequest.findMany({ where: { orderItemId: { in: items.map((i) => i.id) } }, select: { id: true, orderItemId: true } });
+    const itemOfRef = new Map<string, string>([...items.map((i) => [`item:${i.id}`, i.id] as const), ...reruns.map((r) => [`rerun:${r.id}`, r.orderItemId] as const)]);
+    const used = await this.prisma.stockMovement.findMany({ where: { orgId, type: "CONSUMPTION", refId: { in: [...itemOfRef.keys()] } } });
+    const cost = new Map<string, number | null>();
+    for (const m of used) {
+      const item = itemOfRef.get(m.refId!)!, c = this.movementCost(m).costMinor, had = cost.get(item);
+      cost.set(item, c == null || had === null ? null : (had ?? 0) + c);
+    }
+    const [labs, accounts, claims] = await Promise.all([
+      this.prisma.lab.findMany({ where: { orgId }, select: { id: true, name: true } }),
+      this.prisma.b2bAccount.findMany({ where: { orgId }, select: { id: true, name: true } }),
+      this.prisma.insuranceClaim.findMany({ where: { orgId, invoiceId: { in: data.invoices.map((i) => i.id) }, status: { not: "CANCELLED" } }, select: { invoiceId: true, payerRef: true } }),
+    ]);
+    const groupOf = (i: (typeof data.invoices)[number]) => {
+      if (by === "branch") return { key: i.labId, name: labs.find((l) => l.id === i.labId)?.name ?? i.labId };
+      if (i.b2bAccountId) return { key: i.b2bAccountId, name: accounts.find((a) => a.id === i.b2bAccountId)?.name ?? "B2B" };
+      const payer = claims.find((c) => c.invoiceId === i.id)?.payerRef;
+      return payer ? { key: `insurer:${payer}`, name: payer } : { key: "self", name: "Self-pay" };
+    };
+    const rows = new Map<string, { key: string; name: string; invoices: number; revenueMinor: number; knownCostMinor: number; uncosted: number }>();
+    for (const i of data.invoices) {
+      const g = groupOf(i), row = rows.get(g.key) ?? rows.set(g.key, { ...g, invoices: 0, revenueMinor: 0, knownCostMinor: 0, uncosted: 0 }).get(g.key)!;
+      row.invoices += 1; row.revenueMinor += minor(i.subtotal);
+      // an invoice with no order has nothing to cost it against
+      if (!i.orderId) row.uncosted += 1;
+      for (const item of items.filter((x) => x.orderId === i.orderId)) { const c = cost.get(item.id); if (c == null) row.uncosted += 1; else row.knownCostMinor += c; }
+    }
+    return { by, from: data.p.from, to: data.p.to, currency: data.currency, basis: "invoiced revenue before VAT, less recorded reagent cost", truncated: data.invoices.length >= MAX_ROWS,
+      rows: [...rows.values()].map(({ knownCostMinor, uncosted, ...r }) => ({ ...r, reagentCostMinor: uncosted ? null : knownCostMinor, marginMinor: uncosted ? null : r.revenueMinor - knownCostMinor, uncostedItems: uncosted })).sort((a, b) => b.revenueMinor - a.revenueMinor) };
+  }
+
   async summary(u: AuthUser, q: { from?: string; to?: string; labId?: string }, now = new Date()) {
     const data = await this.load(u, q);
     const period = { from: data.p.from, to: data.p.to };
