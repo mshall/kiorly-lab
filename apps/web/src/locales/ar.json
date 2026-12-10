@@ -3984,6 +3984,10 @@
       "reagent_expiring_30d": "تشغيلات كواشف تنتهي خلال 30 يومًا",
       "reagent_low_stock": "كواشف عند حد إعادة الطلب أو أقل",
       "specimen_rejected_open": "عينات مرفوضة تنتظر إعادة السحب",
+      "equipment_gateway_silent": "بوابات أجهزة التحليل المنقطعة",
+      "orders_awaiting_result": "تحاليل تنتظر النتيجة",
+      "orders_awaiting_validation": "نتائج تنتظر المراجعة",
+      "orders_awaiting_release": "نتائج معتمدة تنتظر الإصدار",
       "specimen_awaiting_collection": "عينات تنتظر السحب",
       "specimen_in_transit": "عينات في الطريق",
       "analyzer_failed_7d": "رسائل أجهزة فشلت (٧ أيام)"

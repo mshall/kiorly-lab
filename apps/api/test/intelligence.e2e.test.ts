@@ -79,7 +79,7 @@ describe("lab financial intelligence and command center", () => {
 
   it("command center lists specimens that still need a person", async () => {
     const items = (await get("/command-center", lab, "TECHNOLOGIST")).body.items;
-    for (const id of ["specimen.awaiting_collection", "specimen.in_transit", "specimen.rejected_open", "analyzer.failed_7d", "reagent.low_stock"]) assert.equal(typeof items.find((i: any) => i.id === id).count, "number", id);
+    for (const id of ["specimen.awaiting_collection", "specimen.in_transit", "specimen.rejected_open", "analyzer.failed_7d", "reagent.low_stock", "equipment.gateway_silent", "orders.awaiting_result", "orders.awaiting_validation", "orders.awaiting_release"]) assert.equal(typeof items.find((i: any) => i.id === id).count, "number", id);
   });
 
   it("command center counts what needs a person, per organisation, without patient data", async () => {

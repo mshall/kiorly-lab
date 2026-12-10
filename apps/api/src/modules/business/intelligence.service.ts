@@ -34,6 +34,9 @@ const minor = (v: unknown) => (v == null ? 0 : Math.round(D(v as never) * 100));
 const newest = (xs: (Date | null | undefined)[]) => { const t = Math.max(0, ...xs.map((x) => x?.getTime() ?? 0)); return t ? new Date(t).toISOString() : null; };
 const MAX_ROWS = 5000;
 
+/** Delegated default: a gateway polls continuously, so a quarter of an hour of silence is worth a look. */
+const GATEWAY_SILENT_MS = 15 * 60_000;
+
 @Injectable()
 export class IntelligenceService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Inject(FinanceService) private readonly finance: FinanceService) {}
@@ -269,7 +272,7 @@ export class IntelligenceService {
     const orgId = u.orgId, lab = this.labs(u), labIds = u.labIds;
     const instrument = labIds.length ? { instrumentId: { in: (await this.prisma.instrument.findMany({ where: { orgId, ...lab }, select: { id: true } })).map((i) => i.id) } } : {};
     const soon = new Date(now.getTime() + 30 * 86_400_000);
-    const [criticals, overdueCriticals, qcBlocks, unmatched, stuck, expiring, breached, toCollect, inTransit, rejected, failed, reorder] = await Promise.all([
+    const [criticals, overdueCriticals, qcBlocks, unmatched, stuck, expiring, breached, toCollect, inTransit, rejected, failed, reorder, stages, offline] = await Promise.all([
       this.prisma.criticalAlert.findMany({ where: { orgId, closedAt: null, acknowledgedAt: null, ...(labIds.length ? { result: { specimen: { labId: { in: labIds } } } } : {}) }, select: { notifiedAt: true } }),
       this.prisma.criticalAlert.count({ where: { orgId, closedAt: null, acknowledgedAt: null, ackDeadlineAt: { lt: now }, ...(labIds.length ? { result: { specimen: { labId: { in: labIds } } } } : {}) } }),
       this.prisma.qcBlock.findMany({ where: { orgId, status: "OPEN", ...instrument }, select: { openedAt: true } }),
@@ -283,7 +286,11 @@ export class IntelligenceService {
       this.prisma.specimen.findMany({ where: { orgId, status: "REJECTED", ...lab, order: { status: { not: "CANCELLED" } } }, select: { id: true, createdAt: true } }),
       this.prisma.analyzerMessage.findMany({ where: { orgId, status: "FAILED", receivedAt: { gte: new Date(now.getTime() - 7 * 86_400_000) }, ...instrument }, select: { receivedAt: true } }),
       this.prisma.inventoryItem.findMany({ where: { orgId, active: true, reorderLevel: { gt: 0 } }, select: { reorderLevel: true, lots: { where: { status: "ACTIVE", ...lab }, select: { qtyOnHand: true, expiryDate: true } } } }),
+      this.prisma.orderItem.findMany({ where: { order: { orgId, ...(lab.labId ? { labId: lab.labId } : {}), status: { not: "CANCELLED" } }, status: { in: ["PENDING", "IN_PROGRESS", "RESULTED", "VALIDATED"] } }, select: { status: true, createdAt: true } }),
+      // an analyzer gateway that has not been heard from: results may be waiting on the device side
+      this.prisma.labGateway.findMany({ where: { orgId, status: "ACTIVE", ...lab, OR: [{ lastSeenAt: null }, { lastSeenAt: { lt: new Date(now.getTime() - GATEWAY_SILENT_MS) } }] }, select: { lastSeenAt: true, createdAt: true } }),
     ]);
+    const stage = (id: string, ...statuses: string[]) => { const rows = stages.filter((r) => statuses.includes(r.status)); return item(id, "MEDIUM", rows.length, rows.map((r) => r.createdAt), "/", "OrderItem"); };
     const replaced = new Set((rejected.length ? await this.prisma.specimen.findMany({ where: { orgId, recollectOfId: { in: rejected.map((x) => x.id) } }, select: { recollectOfId: true } }) : []).map((x) => x.recollectOfId));
     const low = reorder.filter((i) => i.lots.reduce((n, l) => n + (!l.expiryDate || l.expiryDate > now ? Number(l.qtyOnHand) : 0), 0) <= Number(i.reorderLevel));
     const item = (id: string, severity: "CRITICAL" | "HIGH" | "MEDIUM", count: number, oldest: (Date | null)[], route: string, source: string) => {
@@ -302,6 +309,10 @@ export class IntelligenceService {
         item("specimen.rejected_open", "HIGH", rejected.filter((x) => !replaced.has(x.id)).length, rejected.filter((x) => !replaced.has(x.id)).map((x) => x.createdAt), "/specimen-exceptions", "Specimen"),
         item("specimen.awaiting_collection", "MEDIUM", toCollect.length, toCollect.map((x) => x.createdAt), "/phleb", "Specimen"),
         item("specimen.in_transit", "MEDIUM", inTransit.length, inTransit.map((x) => x.createdAt), "/accessioning", "Specimen"),
+        item("equipment.gateway_silent", "HIGH", offline.length, offline.map((g) => g.lastSeenAt ?? g.createdAt), "/devices", "LabGateway"),
+        stage("orders.awaiting_result", "PENDING", "IN_PROGRESS"),
+        stage("orders.awaiting_validation", "RESULTED"),
+        stage("orders.awaiting_release", "VALIDATED"),
         item("analyzer.failed_7d", "HIGH", failed.length, failed.map((x) => x.receivedAt), "/devices", "AnalyzerMessage"),
     ];
   }
