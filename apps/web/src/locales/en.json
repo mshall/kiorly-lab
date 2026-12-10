@@ -22,6 +22,7 @@
     "qc": "Quality control",
     "release": "Release",
     "critical": "Critical values",
+    "insurance": "Insurance claims",
     "billing": "Billing",
     "reports": "Reports",
     "catalogue": "Catalogue",
@@ -4096,6 +4097,45 @@
       "VERIFIED": "Verified",
       "DISMISSED": "Dismissed",
       "COMPENSATED": "Reversed"
+    }
+  },
+  "ins": {
+    "title": "Insurance claims",
+    "sub": "What the claims desk has to act on, oldest first",
+    "off": "Insurance claims are not switched on for this laboratory",
+    "empty": "Nothing in this queue",
+    "payer": "Payer",
+    "status": "Status",
+    "since": "Since",
+    "days": "Days",
+    "amount": "Open amount",
+    "open": "Open",
+    "claim": "Claim",
+    "total": "Claimed",
+    "approved": "Approved",
+    "paid": "Paid",
+    "submit": "Mark as sent to payer",
+    "review": "Mark as under review",
+    "rejection": "Rejection code",
+    "decide": "Record payer's decision",
+    "reference": "Remittance reference",
+    "record": "Record payment",
+    "q": {
+      "toSubmit": "To send",
+      "awaitingPayer": "Waiting for payer",
+      "denied": "Rejected",
+      "settlementExceptions": "Short paid",
+      "overdue": "Overdue"
+    },
+    "s": {
+      "DRAFT": "Draft",
+      "SUBMITTED": "Sent",
+      "IN_REVIEW": "Under review",
+      "APPROVED": "Approved",
+      "PARTIALLY_APPROVED": "Partly approved",
+      "REJECTED": "Rejected",
+      "PAID": "Paid",
+      "CANCELLED": "Cancelled"
     }
   }
 }
