@@ -128,7 +128,7 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-border bg-card/90 px-3 py-2 backdrop-blur-sm sm:gap-x-3 sm:px-4 2xl:flex-nowrap">
           <Button variant="ghost" size="icon" className="size-11 shrink-0 lg:hidden" aria-label="menu" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></Button>
-          {me ? <OrgIdentityBar name={me.tenant.name} planLabel={me.tenant.edition} className="min-w-0 flex-1 sm:max-w-xs sm:flex-none" /> : null}
+          {me ? <OrgIdentityBar name={me.tenant.name} planLabel={me.tenant.edition} className="min-w-0 flex-1 max-sm:order-1 max-sm:basis-full sm:max-w-xs sm:flex-none" /> : null}
           {can("orders.create") || can("catalogue.read") ? <FindTest /> : null}
           <div className="hidden flex-1 2xl:block" />
           <div className="hidden items-center gap-3 lg:flex">
@@ -136,9 +136,9 @@ export function AppShell() {
             <Badge tone={me?.tenant.integrationMode === "STANDALONE" ? "muted" : "info"} title={t("set.mode")}>{me?.tenant.integrationMode === "STANDALONE" ? t("shell.standalone") : t("shell.integrated")}</Badge>
             <Badge tone="info"><Microscope className="me-1 h-3 w-3" />{me?.tenant.edition}</Badge>
           </div>
+          <KxControlPair><ThemeToggle labels={{ theme: t("theme.label"), light: t("theme.light"), dark: t("theme.dark"), system: t("theme.system") }} /><LanguageToggle onChange={setLang} /></KxControlPair>
           <button type="button" className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-input text-muted-foreground hover:bg-muted hover:text-foreground 2xl:hidden" aria-expanded={moreOpen} aria-controls="topbar-more" aria-label={t("topbar.more")} data-testid="topbar-more" onClick={() => setMoreOpen((v) => !v)}><EllipsisVertical aria-hidden className="size-5" /></button>
           <div id="topbar-more" className={cn("order-last w-full flex-wrap items-center justify-end gap-2 border-t border-border/60 pt-2 motion-safe:animate-in motion-safe:fade-in 2xl:order-none 2xl:flex 2xl:w-auto 2xl:flex-nowrap 2xl:gap-3 2xl:border-0 2xl:pt-0", moreOpen ? "flex" : "hidden")} data-testid="topbar-more-panel">
-          <KxControlPair><ThemeToggle labels={{ theme: t("theme.label"), light: t("theme.light"), dark: t("theme.dark"), system: t("theme.system") }} /><LanguageToggle onChange={setLang} /></KxControlPair>
           <div className="hidden text-end text-xs md:block">
             <div className="font-medium">{me?.user.displayName}</div>
             <div className="text-muted-foreground">{me ? t(`role.${me.user.role}`) : ""}</div>
