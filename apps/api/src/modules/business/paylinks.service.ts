@@ -1,4 +1,5 @@
 import { BadGatewayException, ConflictException, Inject, Injectable, Logger, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
+import { approvedRefundRequest } from "./cutover";
 import { randomUUID } from "node:crypto";
 import type { NotificationChannel } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
@@ -154,6 +155,8 @@ export class PayLinksService {
     const left = round2(D(link.amount) - D(link.refundedAmount));
     const amount = round2(b.amount ?? left);
     if (!(amount > 0) || amount > left) throw new UnprocessableEntityException({ code: "REFUND_EXCEEDS_PAYMENT", refundable: left });
+    // before any money moves at the provider
+    await approvedRefundRequest(this.prisma, link.orgId, link.paymentId, amount);
     let r;
     try {
       r = await this.psp.refund({ orgId: link.orgId, providerRef: link.providerRef, amount: amount.toFixed(2), currency: link.currency, reason: b.reason, idempotencyKey: `refund:${link.id}:${round2(D(link.refundedAmount) + amount)}` }, link.route);

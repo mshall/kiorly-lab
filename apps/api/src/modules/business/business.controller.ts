@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Header, Headers, Inject, Param, Post, Put, Query, Res, StreamableFile } from "@nestjs/common";
+import { LabAccountingService } from "./accounting.service";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import type { Response } from "express";
 import { CurrentUser, Perm } from "../../auth/decorators";
@@ -34,6 +35,7 @@ const Void = z.object({ reason: z.string().min(1).max(300) }).strict();
 const Close = z.object({ labId: z.string().optional(), businessDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), countedCash: num.nonnegative(), note: z.string().max(300).optional() }).strict();
 const SendOut = z.object({ referralLabName: z.string().min(1), cost: num.nonnegative() }).strict();
 
+const RefundAsk = z.object({ amount: z.number().positive().optional(), reason: z.string().trim().min(3).max(300) }).strict();
 const Layout = z.object({ order: z.array(z.string()).max(100).optional(), hidden: z.array(z.string()).max(100).optional() }).strict();
 
 @ApiTags("business")
@@ -47,6 +49,7 @@ export class BusinessController {
     @Inject(IntelligenceService) private readonly intel: IntelligenceService,
     @Inject(FinanceService) private readonly finance: FinanceService,
     @Inject(PayLinksService) private readonly payLinks: PayLinksService,
+    @Inject(LabAccountingService) private readonly accounting: LabAccountingService,
   ) {}
 
   @Get("price-lists") @Perm("billing.read") priceLists(@CurrentUser() u: AuthUser) { return this.billing.listPriceLists(u.orgId); }
@@ -67,6 +70,9 @@ export class BusinessController {
   @Get("invoices/:id/pay-links") @Perm("billing.read") payLinksFor(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.payLinks.list(u.orgId, id); }
   @Post("pay-links/:id/refund") @Perm("billing.payment") @ZBody(RefundBody) refundPayLink(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof RefundBody>) { return this.payLinks.refund(u, id, b); }
   @Post("invoices/:id/send") @Perm("billing.invoice") @ZBody(SendDocBody) sendDoc(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof SendDocBody>) { return this.payLinks.sendDocument(u, id, b); }
+  @Post("payments/:id/refund-requests") @Perm("billing.payment") @ZBody(RefundAsk) askRefund(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof RefundAsk>) { return this.accounting.requestRefund(u, id, b); }
+  @Post("refund-requests/:id/approve") @Perm("billing.payment") approveRefund(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.accounting.approveRefund(u, id); }
+  @Get("finance/journal") @Perm("billing.read") journal(@CurrentUser() u: AuthUser, @Query("month") month?: string) { return this.accounting.journal(u, { month }); }
   @Get("refunds") @Perm("billing.read") refunds(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string }) { return this.billing.refunds(u.orgId, q); }
 
   @Get("finance/intelligence") @Perm("billing.read") intelligence(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string; labId?: string }) { return this.intel.summary(u, q); }

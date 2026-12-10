@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
+import { approvedRefundRequest } from "./cutover";
 import { PriceApprovalService } from "./price-approval.service";
 import type { InvoiceStatus, PaymentMethod } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
@@ -295,12 +296,14 @@ export class BillingService {
       const amount = round2(b.amount ?? left);
       if (!(amount > 0)) throw new BadRequestException({ code: "AMOUNT_INVALID" });
       if (amount > left) throw new UnprocessableEntityException({ code: "REFUND_EXCEEDS_PAYMENT", refundable: left });
+      const approval = await approvedRefundRequest(tx as never, u.orgId, p.id, amount);
       const refunded = round2(D(p.refundedAmount) + amount);
       const full = refunded >= D(p.amount);
       await tx.payment.update({ where: { id: p.id }, data: { refundedAmount: refunded, status: full ? "REFUNDED" : "SUCCEEDED" } });
       const paid = round2(D(p.invoice.paidTotal) - amount);
       await tx.invoice.update({ where: { id: p.invoiceId }, data: { paidTotal: paid, status: paid <= 0 ? "ISSUED" : "PARTIALLY_PAID" } });
       const r = await tx.refund.create({ data: { orgId: u.orgId, labId: p.labId, paymentId: p.id, invoiceId: p.invoiceId, amount, reason: b.reason, createdBy: u.staffId, idempotencyKey: idemKey ?? null } });
+      if (approval) await tx.$executeRaw`update refund_request set refund_id = ${r.id} where org_id = ${u.orgId} and id = ${approval}`;
       await this.ledger.post({ orgId: u.orgId, refType: "PaymentRefund", refId: r.id, debit: "RECEIVABLES", credit: cashAccount(p.method), amount, currency: p.invoice.currency, memo: `refund ${p.invoice.number}` }, tx);
       await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "payment.refund", entityType: "Payment", entityId: p.id, meta: { amount, full, reasonProvided: Boolean(b.reason) } }, tx);
       return { id: p.id, status: full ? "REFUNDED" : "SUCCEEDED", refunded: amount, refundedTotal: refunded, refundId: r.id };
