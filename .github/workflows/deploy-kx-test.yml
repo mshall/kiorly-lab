@@ -103,7 +103,7 @@ jobs:
 
   release:
     needs: build-push
-    uses: mshall/kiorex-workspace/.github/workflows/kx-test-release.yml@main
+    uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@main
     with:
       tags: lab-api=${{ needs.build-push.outputs.short_sha }}
       smoke_urls: https://labs.test.kiorly.com/api/v1/health/ready
