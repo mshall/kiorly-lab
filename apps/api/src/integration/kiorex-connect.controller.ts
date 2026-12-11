@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { AuthUser } from "../auth/auth.types";
 import { CurrentUser, Perm } from "../auth/decorators";
 import { ZBody } from "../common/zod";
-import { KiorexConnectService } from "./kiorex-connect.service";
+import { MarketplaceConnectService } from "./kiorex-connect.service";
 
 const Terms = z.object({ version: z.string() }).strict();
 const Payout = z.object({ label: z.string().max(60) }).strict();
@@ -16,7 +16,7 @@ const Request = z.object({ rotate: z.boolean().optional(), contactEmail: z.strin
 @ApiBearerAuth()
 @Controller("kiorex-connect")
 export class KiorexConnectController {
-  constructor(@Inject(KiorexConnectService) private readonly svc: KiorexConnectService) {}
+  constructor(@Inject(MarketplaceConnectService) private readonly svc: MarketplaceConnectService) {}
   @Get() @Perm("settings.manage") get(@CurrentUser() u: AuthUser) { return this.svc.get(u.orgId); }
   @Put("terms") @Perm("settings.manage") @ZBody(Terms) terms(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof Terms>) { return this.svc.acceptTerms(u, b.version); }
   @Put("payout") @Perm("settings.manage") @ZBody(Payout) payout(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof Payout>) { return this.svc.setPayout(u, b.label); }

@@ -11,7 +11,7 @@ export { deriveIntakeSigningKey, enrolmentIdOf, newIntakeNonce };
 export type StepStatus = "done" | "action_needed" | "waiting_kiorex" | "blocked";
 export type ConnectStatus = "STANDALONE" | "CONSENTED" | "REQUESTED" | "CHANGES_REQUESTED" | "REJECTED" | "APPROVED" | "PAUSED";
 export interface ConnectStep { key: string; status: StepStatus; optional?: boolean; link?: string; detail?: Record<string, unknown> }
-export const KIOREX_TERMS_VERSION = "2026-11";
+export const MARKETPLACE_TERMS_VERSION = "2026-11";
 
 /**
  * Intake authentication (kiorex-contracts 1.9.0 `intake.ts`, imported, not copied): the FIRST request is signed with the one-time enrolment code that Kiorex ops hand over
@@ -25,7 +25,7 @@ export const deriveStatusToken = (kek: string, orgId: string) => createHmac("sha
 export const newClientKey = (prefix: string) => `${prefix}_${randomBytes(9).toString("hex")}`;
 export const newSecret = () => randomBytes(32).toString("base64url");
 /** Kiorex API base for the intake; the pharmacy / lab only ever stores a host. */
-export const kiorexHost = (env: Record<string, string | undefined> = process.env) => (env.KIOREX_BASE_URL ?? env.KIOREX_API_URL ?? "http://localhost:4000").replace(/\/+$/, "").replace(/\/api\/v1$/, "");
+export const marketplaceHost = (env: Record<string, string | undefined> = process.env) => (env.KIOREX_BASE_URL ?? env.KIOREX_API_URL ?? "http://localhost:4000").replace(/\/+$/, "").replace(/\/api\/v1$/, "");
 export const intakeUrl = (host: string) => `${host}/api/v1${INTAKE_PATH}`;
 export const publicApiBase = (env: Record<string, string | undefined> = process.env) => (env.PUBLIC_API_BASE_URL ?? `http://localhost:${env.PORT ?? "3200"}`).replace(/\/+$/, "");
 

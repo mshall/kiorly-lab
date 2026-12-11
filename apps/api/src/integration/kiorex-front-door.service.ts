@@ -2,8 +2,8 @@ import { ConflictException, BadRequestException, Inject, Injectable, Logger } fr
 import { AuditService } from "../audit/audit.service";
 import type { AuthUser } from "../auth/auth.types";
 import { PrismaService } from "../prisma/prisma.service";
-import { kiorexHost } from "./kiorex-connect.core";
-import { KiorexConnectService } from "./kiorex-connect.service";
+import { marketplaceHost } from "./kiorex-connect.core";
+import { MarketplaceConnectService } from "./kiorex-connect.service";
 import { cleanPauseReason, listingPause, LISTING_ENTITY, LISTING_PAUSED_ACTION, LISTING_RESUMED_ACTION } from "./kiorex-listing-pause";
 import { cleanTalkToUs, frontDoorState, leadHeaders, leadSigningSecret, LeadInputError, newLeadNonce, type TalkToUsInput } from "./kiorex-front-door.core";
 
@@ -14,9 +14,9 @@ const monthStart = () => { const d = new Date(); return new Date(Date.UTC(d.getU
 
 /** Front door of "Connect to Kiorex" for labs (ADR-040). Flags are append-only AuditLog marks (ids only, no PHI): no schema change. Dashboard numbers come from real Kiorex-sourced lab orders. */
 @Injectable()
-export class KiorexFrontDoorService {
+export class MarketplaceFrontDoorService {
   private readonly log = new Logger("kiorex-front-door");
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Inject(AuditService) private readonly audit: AuditService, @Inject(KiorexConnectService) private readonly connect: KiorexConnectService) {}
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Inject(AuditService) private readonly audit: AuditService, @Inject(MarketplaceConnectService) private readonly connect: MarketplaceConnectService) {}
 
   private async marks(orgId: string): Promise<Partial<Record<Mark, string>>> {
     const rows = await this.prisma.auditLog.findMany({ where: { orgId, entityType: ENTITY, action: MARK }, orderBy: { at: "asc" }, select: { meta: true, at: true } });
@@ -77,7 +77,7 @@ export class KiorexFrontDoorService {
     if (!secret) throw err(ConflictException, "KIOREX_NOT_CONFIGURED", "Kiorex connection is not configured for this deployment");
     const body = JSON.stringify({ nonce: newLeadNonce(), kind: "LAB", orgRef: u.orgId, orgName: t.name, ...clean, locale: "en", market: t.marketCode, consent: true });
     let res: Response;
-    try { res = await fetch(`${kiorexHost()}/api/v1/partners/v1/leads`, { method: "POST", headers: leadHeaders(secret, Math.floor(Date.now() / 1000), body), body, signal: AbortSignal.timeout(8000) }); }
+    try { res = await fetch(`${marketplaceHost()}/api/v1/partners/v1/leads`, { method: "POST", headers: leadHeaders(secret, Math.floor(Date.now() / 1000), body), body, signal: AbortSignal.timeout(8000) }); }
     catch { throw err(ConflictException, "KIOREX_UNREACHABLE", "Kiorex could not be reached. Nothing was sent. Try again."); }
     if (!res.ok) throw err(ConflictException, res.status === 429 ? "KIOREX_BUSY" : "KIOREX_REJECTED_REQUEST", "Kiorex did not accept the request", { status: res.status });
     await this.mark(u.orgId, u.staffId, "lead");
@@ -87,7 +87,7 @@ export class KiorexFrontDoorService {
   private async sendFunnel(orgId: string, stage: "INTERESTED" | "STARTED"): Promise<boolean> {
     const secret = leadSigningSecret(); if (!secret) return false;
     const body = JSON.stringify({ nonce: newLeadNonce(), kind: "LAB", orgRef: orgId, stage });
-    try { const r = await fetch(`${kiorexHost()}/api/v1/partners/v1/funnel`, { method: "POST", headers: leadHeaders(secret, Math.floor(Date.now() / 1000), body), body, signal: AbortSignal.timeout(4000) }); return r.ok; }
+    try { const r = await fetch(`${marketplaceHost()}/api/v1/partners/v1/funnel`, { method: "POST", headers: leadHeaders(secret, Math.floor(Date.now() / 1000), body), body, signal: AbortSignal.timeout(4000) }); return r.ok; }
     catch (e) { this.log.warn(`funnel marker not sent (${(e as Error).name})`); return false; }
   }
 }

@@ -10,7 +10,7 @@ export interface VerificationInput { state: FacilityState; licenceNo: string | n
 export interface AccreditationInput { status: string; body: string; expiresAt: Date; testCodes: string[]; scope: string; labId: string | null }
 
 /** Only VERIFIED, EXPIRED and REVOKED travel as such; every other state (pending, under review, rejected, suspended) is shown as NOT_VERIFIED, which is also what a patient sees. */
-export function kiorexVerification(eff: FacilityState): FacilityRecordBody["verification"] {
+export function marketplaceVerification(eff: FacilityState): FacilityRecordBody["verification"] {
   return eff === "VERIFIED" ? "VERIFIED" : eff === "EXPIRED" ? "EXPIRED" : eff === "REVOKED" ? "REVOKED" : "NOT_VERIFIED";
 }
 
@@ -22,7 +22,7 @@ export function buildFacilityRecord(lab: { id: string; name: string }, ver: Veri
   const base: FacilityRecordBody = { labId: lab.id, name: lab.name.slice(0, 200), verification: "NOT_VERIFIED" };
   if (!ver) return base;
   const eff = effectiveFacilityState(ver, now);
-  const out: FacilityRecordBody = { ...base, verification: kiorexVerification(eff), ...(ver.licenceNo ? { licenceNo: ver.licenceNo.slice(0, 80) } : {}), ...(eff === "VERIFIED" && ver.decidedAt ? { verifiedAt: ver.decidedAt.toISOString() } : {}) };
+  const out: FacilityRecordBody = { ...base, verification: marketplaceVerification(eff), ...(ver.licenceNo ? { licenceNo: ver.licenceNo.slice(0, 80) } : {}), ...(eff === "VERIFIED" && ver.decidedAt ? { verifiedAt: ver.decidedAt.toISOString() } : {}) };
   if (eff !== "VERIFIED") return out;
   const ok = accs.filter((a) => a.status === "EVIDENCE_VERIFIED" && a.expiresAt > now && (a.scope === "FACILITY" || (a.scope === "BRANCH" && a.labId === lab.id))).sort((x, y) => y.expiresAt.getTime() - x.expiresAt.getTime())[0];
   if (!ok) return out;

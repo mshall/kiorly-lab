@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Lab, type TestApp, bootApp, makeLab } from "./helpers/app";
-import { KiorexConnectService } from "../src/integration/kiorex-connect.service";
+import { MarketplaceConnectService } from "../src/integration/kiorex-connect.service";
 import { open as unseal, seal } from "../src/common/secret-box";
 
 /** The Kiorex intake key has its own Tenant column (sealed); it never rides in the append-only connect snapshot, and the migration backfills it from old snapshots. */
 describe("Kiorex Connect intake key: settings column, not the audit snapshot", () => {
-  let t: TestApp, lab: Lab, svc: KiorexConnectService, orgId: string;
+  let t: TestApp, lab: Lab, svc: MarketplaceConnectService, orgId: string;
   before(async () => {
-    t = await bootApp(); lab = await makeLab(t); svc = t.app.get(KiorexConnectService);
+    t = await bootApp(); lab = await makeLab(t); svc = t.app.get(MarketplaceConnectService);
     orgId = (await t.prisma.tenant.findFirstOrThrow({ where: { staff: { some: { id: lab.staff.OWNER.id } } } })).id;
   });
   after(async () => { await t.close(); });

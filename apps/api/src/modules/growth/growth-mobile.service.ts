@@ -6,7 +6,7 @@ import { CommissionRateService, RATE_ROLES } from "./commission-rate.service";
 import { CommissionStatementService } from "./commission-statement.service";
 import { isStatementNotConnected, periodRange } from "./commission-statement";
 import { GrowthInsightsService } from "./growth-insights.service";
-import { kiorexWebBase, PRODUCT_LANDING_PATH } from "./link-urls";
+import { marketplaceWebBase, PRODUCT_LANDING_PATH } from "./link-urls";
 import { ProviderLinksService, type CreateLinkBody, type UpdateLinkBody } from "./provider-links.service";
 
 /**
@@ -33,7 +33,7 @@ export class GrowthMobileService {
     return {
       product: "LAB" as const,
       level: access.level, can: { ...access.can, revoke: false /* revoke is web only */, commission: RATE_ROLES.has(u.role) }, plan: access.plan, siteScoped: access.siteScoped,
-      profileUrl: `${kiorexWebBase()}${PRODUCT_LANDING_PATH.LAB}`,
+      profileUrl: `${marketplaceWebBase()}${PRODUCT_LANDING_PATH.LAB}`,
       links: list.items,
       performance: { days: performance.days, links: performance.links, providerOriginated: performance.providerOriginated, marketplaceOriginated: performance.marketplaceOriginated, acquisitionPending: performance.acquisitionPending },
       recommendations: recs.items.slice(0, 5),

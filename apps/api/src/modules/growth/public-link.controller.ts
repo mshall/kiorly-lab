@@ -6,7 +6,7 @@ import { PgRateLimiter, type RawSql } from "../../common/pg-rate-limit";
 import { PrismaService } from "../../prisma/prisma.service";
 import { isLikelyBot } from "./link-counters";
 import { normalizeLinkCode } from "./link-code";
-import { assertAllowedRedirect, kiorexLandingUrl } from "./link-urls";
+import { assertAllowedRedirect, marketplaceLandingUrl } from "./link-urls";
 import { ProviderLinksService } from "./provider-links.service";
 
 /**
@@ -38,7 +38,7 @@ export class PublicLinkController {
     const link = await this.links.findByCode(code);
     if (!link) throw new NotFoundException("Link not found");
     const touch = await this.links.touch(code, { bot: isLikelyBot(req.headers) });
-    const url = kiorexLandingUrl({ product: "LAB", lt: touch?.lt ?? null, channelKind: touch?.link.channelKind, tags: touch?.link.tags });
+    const url = marketplaceLandingUrl({ product: "LAB", lt: touch?.lt ?? null, channelKind: touch?.link.channelKind, tags: touch?.link.tags });
     const safe = assertAllowedRedirect(url);
     if (accept?.includes("application/json")) return res.status(HttpStatus.OK).json({ target: safe, status: link.status });
     return res.redirect(HttpStatus.FOUND, safe);

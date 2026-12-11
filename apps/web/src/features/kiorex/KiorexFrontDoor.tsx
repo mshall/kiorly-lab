@@ -146,7 +146,7 @@ export function KiorexFrontDoor() {
 }
 
 /** One card on the home dashboard for standalone owners/admins. No pop-up and NOT dismissible: it is a pending action and stays until the connection step is done (founder decision, 28 Nov 2026). */
-export function KiorexHomeCard() {
+export function MarketplaceHomeCard() {
   const { t } = useTranslation(); const { me, can } = useAuth();
   const allowed = !!me && can("settings.manage");
   const q = useQuery({ queryKey: ["kiorex-home-card"], queryFn: () => api<Door>(`${BASE}/front-door`), enabled: allowed, retry: false });

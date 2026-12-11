@@ -12,9 +12,9 @@ import { IntegrationAuthService } from "./integration-auth.service";
 import { IntegrationCatalogueService } from "./integration-catalogue.service";
 import { IntegrationController } from "./integration.controller";
 import { KiorexConnectController } from "./kiorex-connect.controller";
-import { KiorexConnectService } from "./kiorex-connect.service";
+import { MarketplaceConnectService } from "./kiorex-connect.service";
 import { KiorexFrontDoorController } from "./kiorex-front-door.controller";
-import { KiorexFrontDoorService } from "./kiorex-front-door.service";
+import { MarketplaceFrontDoorService } from "./kiorex-front-door.service";
 
-@Module({ imports: [CriticalModule, OrdersModule, ReleaseModule, ComplianceModule, ElectronicOrdersModule], controllers: [ElectronicOrdersIntakeController, CriticalAcknowledgementIntakeController, ResultDeliveryIntakeController, CompliancePlatformController, IntegrationController, FlagWebhookController, KiorexConnectController, KiorexFrontDoorController], providers: [ResultDeliveryService, IntegrationAuthService, IntegrationCatalogueService, KiorexConnectService, KiorexFrontDoorService], exports: [IntegrationAuthService] })
+@Module({ imports: [CriticalModule, OrdersModule, ReleaseModule, ComplianceModule, ElectronicOrdersModule], controllers: [ElectronicOrdersIntakeController, CriticalAcknowledgementIntakeController, ResultDeliveryIntakeController, CompliancePlatformController, IntegrationController, FlagWebhookController, KiorexConnectController, KiorexFrontDoorController], providers: [ResultDeliveryService, IntegrationAuthService, IntegrationCatalogueService, MarketplaceConnectService, MarketplaceFrontDoorService], exports: [IntegrationAuthService] })
 export class IntegrationModule {}

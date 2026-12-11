@@ -190,9 +190,9 @@ describe("KNLAB01 nurse-collected samples (KLORD05, KLORD02, KLCRIT02)", () => {
 
   it("client/source binding: only a KIORLY_NURSE client submits nurseCollection, and it must", async () => {
     const h = handoff();
-    const viaKiorex = await post(t, kx, "/integration/v1/orders", h.body);
-    assert.equal(viaKiorex.status, 422);
-    assert.equal(viaKiorex.body.code, "NURSE_COLLECTION_NOT_ALLOWED");
+    const viaMarketplace = await post(t, kx, "/integration/v1/orders", h.body);
+    assert.equal(viaMarketplace.status, 422);
+    assert.equal(viaMarketplace.body.code, "NURSE_COLLECTION_NOT_ALLOWED");
     const { nurseCollection: _n, ...plain } = handoff().body;
     void _n;
     const noBlock = await post(t, nurse, "/integration/v1/orders", plain);
