@@ -2772,7 +2772,7 @@ model ReportTemplate {
   headerTitle    String?
   headerSubtitle String?
   footerText     String?
-  accentColor    String         @default("#362FA2")
+  accentColor    String         @default("#3730A3")
   showQr         Boolean        @default(true)
   showRanges     Boolean        @default(true)
   logo           Bytes?

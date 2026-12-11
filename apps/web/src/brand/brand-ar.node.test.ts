@@ -1,4 +1,4 @@
-// Arabic lockup + footer accent rules (same file vendored in all three web apps; the product comes from KIORLY_PRODUCT).
+// Unified Kiorly brand: logo, Arabic naming and footer accent rules (same file vendored in the Kiorly web apps; the product comes from KIORLY_PRODUCT).
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as React from "react";
@@ -6,8 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import i18next from "i18next";
 import { I18nextProvider } from "react-i18next";
-import { KiorexLogo, langOf } from "./components";
-import { buildScene, PALETTE, PRODUCT_NAMES_AR } from "./components/shared/logo-scene";
+import { KiorlyLogo, REGISTRY, resolveProduct } from "./kiorly-logo";
 import { footSegments } from "./components/shared/foot-text";
 import { KIORLY_PRODUCT, KiorlyBrand, KiorlyFootText } from "./ui-kit";
 
@@ -15,72 +14,59 @@ import { KIORLY_PRODUCT, KiorlyBrand, KiorlyFootText } from "./ui-kit";
 (globalThis as { React?: typeof React }).React = React;
 
 const P = KIORLY_PRODUCT;
-const AR_NAME = { clinic: "كيورلي للعيادات", lab: "كيورلي لاب", pharmacy: "كيورلي للصيدليات" }[P];
-const AR_WORD = { clinic: "للعيادات", lab: "لاب", pharmacy: "للصيدليات" }[P];
-const EN_WORD = { clinic: "Clinic", lab: "Lab", pharmacy: "Pharmacy" }[P];
-const ACCENT = PALETTE.color[P];
-const tx = (t: string) => Number(/translate\(([-\d.]+)/.exec(t)![1]);
+const ID = resolveProduct(P);
+const REG = REGISTRY.products[ID];
+const AR_NAME = REG.nameAr;
+const EN_NAME = REG.name;
+const EN_WORD = REG.label as string;
+const AR_WORD = AR_NAME.replace(/^كيورلي\s*/, "");
+const OLD_INDIGO = ["#362F", "A2"].join("");
 
-test("langOf selects Arabic for ar and ar-* only", () => {
-  assert.equal(langOf("ar"), "ar"); assert.equal(langOf("ar-EG"), "ar"); assert.equal(langOf("en"), "en"); assert.equal(langOf(undefined), "en"); assert.equal(langOf("fr"), "en");
+test("the product resolves in the unified registry and the retired indigo is gone", () => {
+  assert.ok(REG, "registry entry");
+  assert.notEqual(REG.accent.light.toUpperCase(), OLD_INDIGO);
+  assert.equal(REGISTRY.brand.indigo.light, "#3730A3");
+  assert.equal(REGISTRY.brand.indigo.dark, "#6366F1");
 });
 
-test("Arabic scene: ي + the whole product word use the accent, the rest of كيورلي is indigo, mark sits on the right", () => {
-  const sc = buildScene("lockup", P, "ar");
-  const glyphs = sc.nodes.filter((n) => n.k === "glyph") as Extract<(typeof sc.nodes)[number], { k: "glyph" }>[];
-  assert.equal(glyphs.filter((g) => g.role === "indigo").length, 5, "K-I-O-R-L");
-  assert.ok(glyphs.filter((g) => g.role === P).length > 1, "ي + product word glyphs");
-  // the mark (waveform bars) is right of every glyph and of the rule
-  const rule = sc.nodes.find((n) => n.k === "line") as { x1: number };
-  const maxGlyphX = Math.max(...glyphs.map((g) => tx(g.transform)));
-  assert.ok(maxGlyphX < rule.x1, "words are left of the rule (RTL: mark on the start/right side)");
-  const rects = sc.nodes.filter((n) => n.k === "rect") as Extract<(typeof sc.nodes)[number], { k: "rect" }>[];
-  assert.ok(rects.every((b) => b.x > rule.x1), "bars right of the rule");
-  // left bars stay indigo, right bars carry the product accent (founder geometry unchanged)
-  assert.deepEqual([...new Set(rects.map((b) => b.role))], ["indigo", P]);
-});
-
-test("Latin scene is unchanged by the lang parameter", () => {
-  assert.deepEqual(buildScene("lockup", P), buildScene("lockup", P, "en"));
-  assert.equal(buildScene("lockup", "kiorex", "ar").nodes.length, buildScene("lockup", "kiorex").nodes.length, "no Arabic wordmark for Kiorly/Passport/Nurse yet");
-});
-
-test("KiorexLogo renders the Arabic lockup with an Arabic accessible name", () => {
-  const ar = renderToStaticMarkup(createElement(KiorexLogo, { variant: "lockup", product: P, lang: "ar-EG", height: 40 }));
-  assert.match(ar, new RegExp(`aria-label="${AR_NAME}"`)); assert.match(ar, /lang="ar"/);
-  assert.ok(ar.includes(`fill="${ACCENT}"`) && ar.includes(`fill="${PALETTE.color.indigo}"`));
-  const en = renderToStaticMarkup(createElement(KiorexLogo, { variant: "lockup", product: P, height: 40 }));
-  assert.match(en, new RegExp(`aria-label="Kiorly ${EN_WORD}"`)); assert.doesNotMatch(en, /lang="ar"/);
-  assert.equal(PRODUCT_NAMES_AR[P], AR_NAME);
+test("KiorlyLogo renders the Arabic and English names with the product accent on the accent bars only", () => {
+  const ar = renderToStaticMarkup(createElement(KiorlyLogo, { product: P, theme: "light", lang: "ar", size: 40 }));
+  assert.ok(ar.includes(`aria-label="${AR_NAME}"`));
+  assert.ok(ar.includes(`fill="${REG.accent.light}"`) && ar.includes(`fill="${REGISTRY.brand.indigo.light}"`));
+  const en = renderToStaticMarkup(createElement(KiorlyLogo, { product: P, theme: "light", size: 40 }));
+  assert.ok(en.includes(`aria-label="${EN_NAME}"`));
+  assert.ok(!ar.toUpperCase().includes(OLD_INDIGO) && !en.toUpperCase().includes(OLD_INDIGO));
+  const dark = renderToStaticMarkup(createElement(KiorlyLogo, { product: P, theme: "dark", size: 40 }));
+  assert.ok(dark.includes(`fill="${REG.accent.dark}"`));
 });
 
 test("footSegments: Latin = Y + product word accent", () => {
-  assert.deepEqual(footSegments(`Kiorly ${EN_WORD} by Kiorly`, EN_WORD), [
-    { text: "Kiorl", kind: "brand" }, { text: "y", kind: "last" }, { text: " " }, { text: EN_WORD, kind: "word" }, { text: " by Kiorly" },
+  assert.deepEqual(footSegments(`Kiorly ${EN_WORD}`, EN_WORD), [
+    { text: "Kiorl", kind: "brand" }, { text: "y", kind: "last" }, { text: " " }, { text: EN_WORD, kind: "word" },
   ]);
 });
 
 test("footSegments: Arabic = ي + product word accent", () => {
-  assert.deepEqual(footSegments(`${AR_NAME} من كيورلي`, AR_WORD), [
-    { text: "كيورل", kind: "brand" }, { text: "ي", kind: "last" }, { text: " " }, { text: AR_WORD, kind: "word" }, { text: " من كيورلي" },
+  assert.deepEqual(footSegments(AR_NAME, AR_WORD), [
+    { text: "كيورل", kind: "brand" }, { text: "ي", kind: "last" }, { text: " " }, { text: AR_WORD, kind: "word" },
   ]);
 });
 
-test("KiorlyFootText renders accent spans; the ي span changes colour only (keeps Arabic joining)", () => {
-  const html = renderToStaticMarkup(createElement(KiorlyFootText, { text: `${AR_NAME} من كيورلي`, word: AR_WORD }));
+test("KiorlyFootText renders accent spans in the registry accent; the ي span changes colour only (keeps Arabic joining)", () => {
+  const html = renderToStaticMarkup(createElement(KiorlyFootText, { text: AR_NAME, word: AR_WORD }));
   assert.match(html, /font-feature-settings:&quot;rlig&quot; 0/);
-  assert.match(html, /<span data-kx-accent="last" style="color:#[0-9A-Fa-f]{6}">ي<\/span>/);
-  assert.match(html, new RegExp(`<span data-kx-accent="word" style="color:#[0-9A-Fa-f]{6};font-weight:600">${AR_WORD}</span>`));
-  const en = renderToStaticMarkup(createElement(KiorlyFootText, { text: `Kiorly ${EN_WORD} by Kiorly`, word: EN_WORD }));
+  assert.ok(html.includes(`<span data-kx-accent="last" style="color:${REG.accent.dark}">ي</span>`));
+  assert.ok(html.includes(`<span data-kx-accent="word" style="color:${REG.accent.dark};font-weight:600">${AR_WORD}</span>`));
+  const en = renderToStaticMarkup(createElement(KiorlyFootText, { text: `Kiorly ${EN_WORD}`, word: EN_WORD }));
   assert.match(en, /data-kx-accent="last"[^>]*>y</); assert.match(en, new RegExp(`data-kx-accent="word"[^>]*>${EN_WORD}<`));
 });
 
-test("KiorlyBrand follows the UI language (Arabic wordmark when ar)", async () => {
+test("KiorlyBrand follows the UI language (Arabic name when ar)", async () => {
   const inst = i18next.createInstance();
   await inst.init({ lng: "ar", resources: {}, interpolation: { escapeValue: false } });
   const html = renderToStaticMarkup(createElement(I18nextProvider, { i18n: inst }, createElement(KiorlyBrand, { height: 30 })));
   assert.ok(html.includes(`aria-label="${AR_NAME}"`));
   await inst.changeLanguage("en");
   const en = renderToStaticMarkup(createElement(I18nextProvider, { i18n: inst }, createElement(KiorlyBrand, { height: 30 })));
-  assert.ok(en.includes(`aria-label="Kiorly ${EN_WORD}"`));
+  assert.ok(en.includes(`aria-label="${EN_NAME}"`));
 });

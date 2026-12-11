@@ -1,15 +1,15 @@
-// Shared brand-panel surface for the sign-in pages (Clinic, Lab, Pharmacy; Kiorly Home draws the same recipe in CSS). Vendored by _brand/scripts/vendor.cjs; edit HERE.
-// Replaces the old indigo-to-ocean gradient: a calm SOLID indigo (deep indigo in dark mode) with a hairline grid that fades out, and the founder's waveform bars as a very faint watermark (geometry from the shared logo scene, never redrawn).
+// Shared brand-panel surface for the sign-in pages (Clinic, Lab, Pharmacy; Kiorly Home draws the same recipe in CSS). Vendored by _brand/scripts/vendor-kiorly.cjs; edit HERE.
+// Replaces the old indigo-to-ocean gradient: a calm SOLID indigo (deep indigo in dark mode) with a hairline grid that fades out, and the founder's waveform bars as a very faint watermark (geometry from the founder icon SVG via kiorly-logo/model, never redrawn).
 import * as React from "react";
-import { buildScene } from "../shared/logo-scene";
+import { buildLogo } from "../../kiorly-logo/model";
 
 /** Drop as the FIRST child of a `relative overflow-hidden` panel; put content in a sibling with `relative`. */
 export function KxBrandBackdrop({ className }: { className?: string }) {
   const uid = React.useId().replace(/:/g, "");
-  const mark = React.useMemo(() => buildScene("mark", "kiorex"), []);
-  const [x, y, w, h] = mark.viewBox;
+  const mark = React.useMemo(() => buildLogo({ theme: "light", variant: "icon", size: 80 }), []);
+  const [x, y, w, h] = mark.viewBox.split(" ").map(Number);
   return (
-    <div aria-hidden data-kx-backdrop className={`pointer-events-none absolute inset-0 overflow-hidden ${className ?? ""}`} style={{ background: "light-dark(#362FA2, #1B1A4E)" }}>
+    <div aria-hidden data-kx-backdrop className={`pointer-events-none absolute inset-0 overflow-hidden ${className ?? ""}`} style={{ background: "light-dark(#3730A3, #191D30)" }}>
       <svg className="absolute inset-0 size-full" xmlns="http://www.w3.org/2000/svg" focusable="false">
         <defs>
           <pattern id={`g${uid}`} width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#fff" strokeOpacity="0.07" strokeWidth="1" /></pattern>
@@ -19,7 +19,7 @@ export function KxBrandBackdrop({ className }: { className?: string }) {
         <rect width="100%" height="100%" fill={`url(#g${uid})`} mask={`url(#m${uid})`} />
       </svg>
       <svg className="absolute bottom-0 w-[44rem] max-w-none" style={{ insetInlineEnd: "-9rem", bottom: "-5rem" }} viewBox={`${x} ${y} ${w} ${h}`} focusable="false">
-        {mark.nodes.map((n, i) => n.k === "rect" ? <rect key={i} x={n.x} y={n.y} width={n.w} height={n.h} rx={n.r} fill="#fff" fillOpacity="0.06" /> : null)}
+        {mark.pieces.filter((p) => p.shape.tag === "rect").map((p, i) => <rect key={i} x={p.shape.x} y={p.shape.y} width={p.shape.width} height={p.shape.height} rx={p.shape.rx} fill="#fff" fillOpacity="0.06" />)}
       </svg>
     </div>
   );

@@ -13,8 +13,8 @@ import { KIORLY_PRODUCT, KiorlyBrandLockup, LanguageToggle } from "./ui-kit";
 const P = KIORLY_PRODUCT;
 const TAG = { clinic: ["Clinic Management", "إدارة العيادات"], pharmacy: ["Pharmacy Management", "إدارة الصيدليات"], lab: ["Laboratory Management", "إدارة المختبرات"] }[P];
 const NAME = { clinic: ["Kiorly Clinic", "كيورلي للعيادات"], pharmacy: ["Kiorly Pharmacy", "كيورلي للصيدليات"], lab: ["Kiorly Lab", "كيورلي لاب"] }[P];
-/** The logo itself no longer says "by Kiorex" (founder, 11 Dec 2026). */
-const LOGO = NAME.map((n) => n.replace(" by Kiorly", "").replace(" من كيورلي", ""));
+/** The logo carries the registry name (Brand V1.0); the app title keeps its own locale string. */
+const LOGO = P === "lab" ? ["Kiorly Laboratory", "كيورلي للمعامل"] : NAME; // the unified registry names the product "Laboratory"
 const loc = (l: string) => JSON.parse(readFileSync(new URL(`../locales/${l}.json`, import.meta.url), "utf8"));
 
 async function render(lng: "en" | "ar", node: React.ReactElement) {

@@ -41,15 +41,14 @@ const STR = {
   },
 } as const;
 
-/** Kiorex mark, Clinic accent (right chevron teal). Static, no user input. */
-const MARK_SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="206 206 688 468" width="46" height="31" aria-hidden="true">' +
-  '<polyline points="373,237 505,440 373,643" fill="none" stroke="#362FA2" stroke-width="38"/>' +
-  '<polyline points="720,237 588,440 720,643" fill="none" stroke="#0F766E" stroke-width="38"/>' +
-  '<path d="M222 440 H510 L525 428 L540 466 L557 392 L574 460 L588 441 H877" fill="none" stroke="#E8735E" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+/** Kiorly icon with the product accent (generated brand artwork, never redrawn). Static, no user input. */
+const MARK_SVG: Record<PosterProduct, string> = {
+  PHARMACY: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="40" height="40" aria-hidden="true"> <g fill="#3730A3"> <rect x="22.5" y="6" width="4.4" height="26" rx="2.2"/> <rect x="22.5" y="48" width="4.4" height="26" rx="2.2"/> <rect x="31.5" y="14" width="4.4" height="18" rx="2.2"/> <rect x="31.5" y="48" width="4.4" height="18" rx="2.2"/> </g> <g fill="#15803D"> <rect x="40.5" y="10" width="4.4" height="20" rx="2.2"/> <rect x="40.5" y="50" width="4.4" height="20" rx="2.2"/> <rect x="49.5" y="6" width="4.4" height="17" rx="2.2"/> <rect x="49.5" y="57" width="4.4" height="17" rx="2.2"/> </g> <polyline points="12.5,40 47.5,40 50.5,37.5 53.5,31.5 57,48.5 60.5,35.5 63,40 67.5,40" fill="none" stroke="#E8735E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" /> </svg>',
+  LAB: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="40" height="40" aria-hidden="true"> <g fill="#3730A3"> <rect x="22.5" y="6" width="4.4" height="26" rx="2.2"/> <rect x="22.5" y="48" width="4.4" height="26" rx="2.2"/> <rect x="31.5" y="14" width="4.4" height="18" rx="2.2"/> <rect x="31.5" y="48" width="4.4" height="18" rx="2.2"/> </g> <g fill="#7C3AED"> <rect x="40.5" y="10" width="4.4" height="20" rx="2.2"/> <rect x="40.5" y="50" width="4.4" height="20" rx="2.2"/> <rect x="49.5" y="6" width="4.4" height="17" rx="2.2"/> <rect x="49.5" y="57" width="4.4" height="17" rx="2.2"/> </g> <polyline points="12.5,40 47.5,40 50.5,37.5 53.5,31.5 57,48.5 60.5,35.5 63,40 67.5,40" fill="none" stroke="#E8735E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" /> </svg>',
+};
 
 function brandRow(product: PosterProduct, lang: PosterLang): string {
-  return `<div class="brand">${MARK_SVG}<span>${escapeHtml(STR[product][lang].brand)}</span></div>`;
+  return `<div class="brand">${MARK_SVG[product]}<span>${escapeHtml(STR[product][lang].brand)}</span></div>`;
 }
 
 function sheetCss(size: PosterSize): string {
@@ -57,7 +56,7 @@ function sheetCss(size: PosterSize): string {
   const qr = big ? 118 : 84;
   return `
 @page { size: ${size}; margin: 14mm; }
-:root { --ink:#362FA2; --ocean:#0369A1; --coral:#E8735E; --ground:#F4F6FC; --text:#111827; --muted:#4B5563; }
+:root { --ink:#3730A3; --ocean:#0369A1; --coral:#E8735E; --ground:#F8FAFC; --text:#111827; --muted:#4B5563; }
 * { box-sizing: border-box; }
 body { margin:0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Kufi Arabic", system-ui, sans-serif; color: var(--text); background:#fff; text-align:center; }
 .sheet { border: 2px solid var(--ink); border-radius: 6mm; padding: ${big ? 12 : 8}mm; background: var(--ground); }

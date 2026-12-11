@@ -29,7 +29,7 @@ export function renderTablePdf(t: TablePdfInput): Promise<Buffer> {
     const scale = W / widths.reduce((a, b) => a + b, 0);
     const w = widths.map((x) => x * scale);
     const X = (i: number) => L + w.slice(0, i).reduce((a, b) => a + b, 0);
-    doc.font("Helvetica-Bold").fontSize(15).fillColor("#362FA2").text(latin(t.title), L, doc.y);
+    doc.font("Helvetica-Bold").fontSize(15).fillColor("#3730A3").text(latin(t.title), L, doc.y);
     if (t.subtitle) doc.font("Helvetica").fontSize(9).fillColor("#6B7280").text(latin(t.subtitle));
     doc.moveDown(0.8);
     let y = doc.y;
@@ -49,7 +49,7 @@ export function renderTablePdf(t: TablePdfInput): Promise<Buffer> {
     });
     if (t.totals) {
       if (y > doc.page.height - 70) { doc.addPage(); y = doc.page.margins.top; }
-      doc.moveTo(L, y).lineTo(L + W, y).strokeColor("#362FA2").stroke();
+      doc.moveTo(L, y).lineTo(L + W, y).strokeColor("#3730A3").stroke();
       y += 4;
       doc.font("Helvetica-Bold").fontSize(8).fillColor("#111827");
       t.columns.forEach((c, i) => doc.text(latin(fmt(t.totals![c.key])), X(i) + 3, y, { width: w[i]! - 6, align: c.align ?? "left", lineBreak: false }));

@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
 import { EmptyState } from "@/brand/ui-kit";
-import { PulseLine } from "@/brand/components";
+import { PulseLine } from "@/brand/PulseLine";
 
 /** shadcn/ui-style primitives (hand-written, same token scheme as the Kiorly Clinical OS palette). */
 const button = cva("inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[background-color,box-shadow,transform] duration-150 ease-(--kx-ease-standard) active:translate-y-px focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50", {
