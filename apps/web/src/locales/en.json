@@ -9,7 +9,7 @@
   },
   "app": {
     "product": "Kiorly Lab",
-    "docTitle": "Kiorly Lab by Kiorex",
+    "docTitle": "Kiorly Lab",
     "lang": "العربية",
     "tagline": "Laboratory Management"
   },
@@ -46,7 +46,7 @@
     "finance": "Finance",
     "analytics": "Analytics",
     "growth": "Growth & links",
-    "kiorexConnect": "Connect to Kiorex",
+    "kiorexConnect": "Connect to Kiorly",
     "plan": "Plan and subscription",
     "intake": "Electronic orders",
     "criticalFallback": "Critical fallback",
@@ -114,16 +114,16 @@
   },
   "auth": {
     "back": "Back to sign in",
-    "devNote": "Development sign-in. Production uses Kiorex Account; no passwords are stored here.",
+    "devNote": "Development sign-in. Production uses Kiorly Account; no passwords are stored here.",
     "email": "Email",
     "login": "Sign in",
     "logout": "Sign out",
     "switchWorkspace": "Switch workspace",
     "newLab": "Set up a new lab",
     "org": "Lab",
-    "passport": "Sign in with Kiorex Passport",
-    "passportBusy": "Signing you in with Kiorex Passport…",
-    "passportFailed": "Kiorex Passport sign-in failed",
+    "passport": "Sign in with Kiorly Passport",
+    "passportBusy": "Signing you in with Kiorly Passport…",
+    "passportFailed": "Kiorly Passport sign-in failed",
     "handoffBusy": "Signing you in…",
     "handoffFailed": "We could not complete the sign-in from Kiorly. Sign in below.",
     "handoffReason": {
@@ -132,19 +132,19 @@
       "org": "Choose your organisation here to continue.",
       "other": "Sign in here to continue."
     },
-    "passportNote": "Sign in with your Kiorex Passport.",
+    "passportNote": "Sign in with your Kiorly Passport.",
     "method": "Sign-in method",
-    "methodPassport": "Kiorex Passport",
+    "methodPassport": "Kiorly Passport",
     "methodPassword": "Password",
     "passportOr": "or use the development sign-in",
     "user": "User",
     "switchProduct": "Switch product",
     "mfaRequired": {
       "title": "One more step: set up two-step verification",
-      "body": "Your role in this workspace needs a second factor (an authenticator code or a passkey), and your sign-in did not include one. Turn it on in your Kiorex Passport account, then sign in again here.",
-      "step1": "Open your Kiorex Passport account, go to Security and set up the authenticator app.",
-      "step2": "Come back here, sign out and sign in with Kiorex Passport again. Enter the authenticator code when asked (do not skip it).",
-      "openPassport": "Open Kiorex Passport security",
+      "body": "Your role in this workspace needs a second factor (an authenticator code or a passkey), and your sign-in did not include one. Turn it on in your Kiorly Passport account, then sign in again here.",
+      "step1": "Open your Kiorly Passport account, go to Security and set up the authenticator app.",
+      "step2": "Come back here, sign out and sign in with Kiorly Passport again. Enter the authenticator code when asked (do not skip it).",
+      "openPassport": "Open Kiorly Passport security",
       "signOutAgain": "Sign out and sign in again",
       "help": "If your organisation uses a different sign-in method, ask your owner."
     },
@@ -226,13 +226,13 @@
     "sex": "Sex",
     "slotDate": "Collection date",
     "source": "Source",
-    "sub": "Walk-in, clinic and Kiorex orders",
+    "sub": "Walk-in, clinic and Kiorly orders",
     "tests": "Tests",
     "title": "Orders",
     "sources": {
       "WALK_IN": "Walk-in",
       "KIORLY_CLINIC": "Kiorly Clinic",
-      "KIOREX_BOOKING": "Kiorex booking",
+      "KIOREX_BOOKING": "Kiorly marketplace booking",
       "REFERRING_DOCTOR": "Referring doctor",
       "KIORLY_NURSE": "Kiorly Nurse",
       "ELECTRONIC_LAB_ORDER": "Electronic lab order",
@@ -705,8 +705,8 @@
     "channel": "Channel",
     "clients": "Integration clients (HMAC)",
     "entity": "Entity",
-    "flags": "Feature flags (from Kiorex)",
-    "flagsNote": "Evaluated locally from the Kiorex snapshot. OFF returns 403 and never hides data.",
+    "flags": "Feature flags (from Kiorly)",
+    "flagsNote": "Evaluated locally from the Kiorly snapshot. OFF returns 403 and never hides data.",
     "general": "General",
     "inbox": "Message dev inbox (mock)",
     "inboxNote": "Messaging runs on mock adapters until go-live; templates are placeholders pending approval.",
@@ -716,18 +716,18 @@
     "licence": "Licence no.",
     "licenceHint": "Required for signatories",
     "phone": "Mobile number",
-    "phoneHint": "International format, e.g. +201000002010. Links this person's Kiorex Passport on their first Passport sign-in.",
+    "phoneHint": "International format, e.g. +201000002010. Links this person's Kiorly Passport on their first Passport sign-in.",
     "phoneInvalid": "Use the international format: + then country code and number.",
-    "passport": "Kiorex Passport",
+    "passport": "Kiorly Passport",
     "passportLinked": "Linked",
     "passportPending": "Waiting for first sign-in",
     "passportNoPhone": "No number",
-    "staffPassportNote": "Sign-in with Kiorex Passport maps a verified phone number to one staff member. Role, lab access and permissions always come from here, never from Passport.",
+    "staffPassportNote": "Sign-in with Kiorly Passport maps a verified phone number to one staff member. Role, lab access and permissions always come from here, never from Passport.",
     "savePhone": "Save number",
     "loadStarter": "Load starter catalogue",
     "neverFlags": "QC blocks, authorised release, critical-value escalation, audit, consent and tenant isolation are not flags.",
     "newClinicClient": "New Kiorly Clinic client",
-    "newKiorexClient": "New Kiorex client",
+    "newKiorexClient": "New Kiorly client",
     "noTaxNote": "VAT is a configurable line on invoices only. Labs file their own taxes; nothing is reported by this product.",
     "permission": "Permission",
     "purpose": "Purpose",
@@ -760,21 +760,21 @@
     "details": "Details",
     "modes": {
       "STANDALONE": "Standalone (no external services)",
-      "INTEGRATED": "Integrated (optional Kiorly Clinic / Kiorex / Nurse)"
+      "INTEGRATED": "Integrated (optional Kiorly Clinic / Kiorly marketplace / Nurse)"
     },
     "modeNote": {
       "STANDALONE": "Nothing is sent to or accepted from partner systems. Orders, results, billing and reports all work inside this laboratory.",
-      "INTEGRATED": "Partner clients (Kiorex bookings, Kiorly Clinic hand-off, Kiorly Nurse samples) may send orders and receive released-report events. Local work is unchanged."
+      "INTEGRATED": "Partner clients (Kiorly marketplace bookings, Kiorly Clinic hand-off, Kiorly Nurse samples) may send orders and receive released-report events. Local work is unchanged."
     },
     "signinTitle": "Default sign-in method",
     "signinHint": "Both methods stay available on the sign-in page. This only chooses which one is preselected for your team.",
-    "signinPassport": "Kiorex Passport",
+    "signinPassport": "Kiorly Passport",
     "signinPassword": "Password",
     "signinAuto": "Automatic",
-    "signinAutoHint": "Kiorex Passport when this organisation is linked to Kiorex, otherwise Password.",
+    "signinAutoHint": "Kiorly Passport when this organisation is linked to Kiorly, otherwise Password.",
     "signinEffective": "Preselected now: {{method}}",
-    "signinLinked": "Linked to Kiorex",
-    "signinNotLinked": "Not linked to Kiorex",
+    "signinLinked": "Linked to Kiorly",
+    "signinNotLinked": "Not linked to Kiorly",
     "signinSaved": "Default sign-in method saved",
     "signinOwnerOnly": "Only the organisation owner or an administrator can change this."
   },
@@ -860,7 +860,7 @@
     "PRINTED": "Printed report",
     "PATIENT_LINK_OTP": "Patient link (OTP)",
     "KIORLY_CLINIC_IMPORT": "Kiorly Clinic import",
-    "KIOREX_VAULT": "Kiorex vault",
+    "KIOREX_VAULT": "Kiorly vault",
     "KIORLY_NURSE_IMPORT": "Kiorly Nurse import",
     "REFERRER_PORTAL": "Doctor portal",
     "LAB_NETWORK": "Sending laboratory (referral)"
@@ -1221,7 +1221,7 @@
     "ITEM_NOT_FOUND": "One of the items does not exist or is inactive.",
     "NOT_YOUR_REQUEST": "Only the person who made a request, or an approver, can cancel it.",
     "NATIONAL_ID_INVALID": "This is not a valid Egyptian National ID (14 digits: century, birth date, governorate).",
-    "PASSPORT_TOKEN_INVALID": "This is not a valid Kiorex Passport code.",
+    "PASSPORT_TOKEN_INVALID": "This is not a valid Kiorly Passport code.",
     "PASSPORT_TOKEN_EXPIRED": "This code has expired. Ask the patient to show a new one.",
     "PASSPORT_TOKEN_REPLAYED": "This code was already used. Ask the patient to show a new one.",
     "PASSPORT_TOKEN_REVOKED": "The patient cancelled this code. Ask for a new one.",
@@ -1230,14 +1230,14 @@
     "PASSPORT_GRANT_REQUIRED": "The patient has not shared their identity with this lab yet.",
     "PASSPORT_SUBJECT_UNAVAILABLE": "The person behind this code is no longer available.",
     "PASSPORT_APPROVAL_NOT_FOUND": "This approval request was not found.",
-    "PASSPORT_DISABLED": "The Kiorex Passport is switched off. Register the patient manually.",
-    "PASSPORT_NOT_AVAILABLE": "The Kiorex Passport is not available right now. Register the patient manually.",
+    "PASSPORT_DISABLED": "The Kiorly Passport is switched off. Register the patient manually.",
+    "PASSPORT_NOT_AVAILABLE": "The Kiorly Passport is not available right now. Register the patient manually.",
     "PASSPORT_RATE_LIMITED": "Too many scans. Wait a minute and try again.",
-    "PASSPORT_UNREACHABLE": "Kiorex could not be reached. Register the patient manually or try again.",
-    "PASSPORT_NOT_CONNECTED": "This lab is not connected to Kiorex yet.",
-    "PASSPORT_REFUSED": "Kiorex refused this request.",
-    "PASSPORT_REF_ALREADY_LINKED": "This Kiorex patient is already linked to a patient here. Open that record.",
-    "PATIENT_LINKED_TO_OTHER_PASSPORT": "This patient is already linked to a different Kiorex patient."
+    "PASSPORT_UNREACHABLE": "Kiorly could not be reached. Register the patient manually or try again.",
+    "PASSPORT_NOT_CONNECTED": "This lab is not connected to Kiorly yet.",
+    "PASSPORT_REFUSED": "Kiorly refused this request.",
+    "PASSPORT_REF_ALREADY_LINKED": "This Kiorly marketplace patient is already linked to a patient here. Open that record.",
+    "PATIENT_LINKED_TO_OTHER_PASSPORT": "This patient is already linked to a different Kiorly marketplace patient."
   },
   "theme": {
     "label": "Theme",
@@ -1332,7 +1332,7 @@
       "p1": "Dual-control entry, QC gating and delta checks built in.",
       "p2": "Authorised sign-off with consented release channels only.",
       "p3": "Collector app for home visits with label-matched custody.",
-      "foot": "Kiorly Lab by Kiorex",
+      "foot": "Kiorly Lab",
       "footWord": "Lab"
     },
     "onboarding": {
@@ -1424,9 +1424,9 @@
       }
     },
     "passport": {
-      "title": "Kiorex Passport",
-      "open": "Scan Kiorex Passport",
-      "hint": "Ask the patient to show their Kiorex Passport code. The patient approves on their own phone; you only receive what they allow.",
+      "title": "Kiorly Passport",
+      "open": "Scan Kiorly Passport",
+      "hint": "Ask the patient to show their Kiorly Passport code. The patient approves on their own phone; you only receive what they allow.",
       "token": "Code text",
       "tokenHint": "Paste or type the text of the code, or use the camera.",
       "camera": "Scan with camera",
@@ -1437,7 +1437,7 @@
       "notGranted": "Not shared",
       "candidates": "Possible existing patients",
       "none": "No existing patient matches. You can register a new one from the shared details.",
-      "linked": "Already linked to this Kiorex patient",
+      "linked": "Already linked to this Kiorly marketplace patient",
       "link": "Link this patient",
       "create": "Register from passport",
       "fill": "Details filled from the passport. Review them, then save.",
@@ -2164,32 +2164,32 @@
     "arabic": "Arabic"
   },
   "kiorexConnect": {
-    "title": "Connect to Kiorex",
-    "subtitle": "Kiorly Lab works fully on its own. When you are ready, finish these steps and ask Kiorex to register your lab so patients can book tests with you.",
+    "title": "Connect to Kiorly",
+    "subtitle": "Kiorly Lab works fully on its own. When you are ready, finish these steps and ask Kiorly marketplace to register your lab so patients can book tests with you.",
     "policy": {
       "title": "Credential requirements",
       "hint": "Shared Egypt policy pack for labs. Automated checks never approve an MOH licence.",
       "risk": "Risk {{tier}}",
       "credentials": "Credentials",
-      "govHuman": "MOH / government registry APIs stay off until founder confirmation — Kiorex ops verifies licences by hand."
+      "govHuman": "MOH / government registry APIs stay off until founder confirmation — Kiorly ops verifies licences by hand."
     },
     "progress": "Progress",
-    "legacy": "Your lab is already connected to Kiorex.",
+    "legacy": "Your lab is already connected to Kiorly.",
     "fix": "Fix it",
     "optional": "Optional",
     "status": {
       "STANDALONE": "Standalone",
       "CONSENTED": "Ready to request",
-      "REQUESTED": "Waiting for Kiorex",
+      "REQUESTED": "Waiting for Kiorly",
       "CHANGES_REQUESTED": "Changes requested",
       "REJECTED": "Not approved",
-      "APPROVED": "Live on Kiorex",
-      "PAUSED": "Paused by Kiorex"
+      "APPROVED": "Live on Kiorly",
+      "PAUSED": "Paused by Kiorly"
     },
     "state": {
       "done": "Done",
       "action_needed": "Action needed",
-      "waiting_kiorex": "Waiting on Kiorex",
+      "waiting_kiorex": "Waiting on Kiorly",
       "blocked": "Blocked"
     },
     "step": {
@@ -2223,15 +2223,15 @@
       },
       "terms": {
         "title": "Marketplace terms",
-        "hint": "Accept the Kiorex marketplace terms. Fees follow the published market schedule."
+        "hint": "Accept the Kiorly marketplace terms. Fees follow the published market schedule."
       },
       "request": {
         "title": "Request partner registration",
-        "hint": "Kiorex checks your credentials, runs a signed handshake and reviews your licence. Approval is by a person."
+        "hint": "Kiorly checks your credentials, runs a signed handshake and reviews your licence. Approval is by a person."
       },
       "live": {
-        "title": "Live on Kiorex",
-        "hint": "Kiorex has approved and activated your lab."
+        "title": "Live on Kiorly",
+        "hint": "Kiorly has approved and activated your lab."
       }
     },
     "detail": {
@@ -2243,7 +2243,7 @@
     "terms": {
       "accept": "Accept terms",
       "accepted": "Terms accepted",
-      "body": "I accept the Kiorex marketplace terms (version {{version}}). Kiorex handles patient payment; Kiorly Lab stays my system of record."
+      "body": "I accept the Kiorly marketplace terms (version {{version}}). Kiorly marketplace handles patient payment; Kiorly Lab stays my system of record."
     },
     "payout": {
       "label": "Payout label (for example: Main settlement account)",
@@ -2256,27 +2256,27 @@
       "settings": "Enter licence number in Settings"
     },
     "request": "Request registration",
-    "requested": "Request sent. Kiorex will review it.",
+    "requested": "Request sent. Kiorly will review it.",
     "enrolment": {
-      "label": "Enrolment code from Kiorex",
-      "hint": "Kiorex gives you a one-time code to start the connection. Paste it here. It is used once and is not stored.",
+      "label": "Enrolment code from Kiorly",
+      "hint": "Kiorly gives you a one-time code to start the connection. Paste it here. It is used once and is not stored.",
       "placeholder": "kxe_..."
     },
     "refresh": "Refresh status",
     "rotate": "Rotate credentials",
     "decision": {
-      "CHANGES_REQUESTED": "Kiorex asked for changes before it can approve your request. The details were sent to the contact e-mail of your request. Fix the open steps, then send the request again.",
-      "REJECTED": "Kiorex did not approve this request. Your organisation keeps working on its own. Contact Kiorex support if you think this is a mistake.",
-      "PAUSED": "Kiorex paused your listing. Patients cannot book you until it is resumed. Contact Kiorex support."
+      "CHANGES_REQUESTED": "Kiorly asked for changes before it can approve your request. The details were sent to the contact e-mail of your request. Fix the open steps, then send the request again.",
+      "REJECTED": "Kiorly did not approve this request. Your organisation keeps working on its own. Contact Kiorly support if you think this is a mistake.",
+      "PAUSED": "Kiorly paused your listing. Patients cannot book you until it is resumed. Contact Kiorly support."
     },
     "dismiss": "Done, I have copied them",
-    "rotated": "New credentials were sent to Kiorex. Copy them now: they are shown once.",
+    "rotated": "New credentials were sent to Kiorly. Copy them now: they are shown once.",
     "secretsOnce": "Shown once. Store them in your password manager.",
     "clientKey": "Client key",
     "clientSecret": "Client secret",
     "webhookSecret": "Webhook secret",
     "passport": {
-      "title": "You are live: switch your team to Kiorex Passport",
+      "title": "You are live: switch your team to Kiorly Passport",
       "body": "Make Passport the default sign-in and ask staff to link their phone to Passport. Both sign-in methods stay available.",
       "set": "Make Passport the default",
       "done": "Passport is the default",
@@ -2284,24 +2284,24 @@
     },
     "err": {
       "CONNECT_NOT_READY": "Finish every required step first",
-      "KIOREX_UNREACHABLE": "Kiorex could not be reached. Nothing was sent. Try again.",
-      "ENROLMENT_CODE_REQUIRED": "Enter the enrolment code Kiorex gave you.",
-      "ENROLMENT_CODE_INVALID": "That enrolment code is not valid. Copy it exactly as Kiorex gave it to you.",
-      "ENROLMENT_CODE_REJECTED": "Kiorex did not accept the enrolment code. Check it, or ask Kiorex for a new one.",
-      "KIOREX_BUSY": "Kiorex is busy right now. Try again shortly.",
+      "KIOREX_UNREACHABLE": "Kiorly could not be reached. Nothing was sent. Try again.",
+      "ENROLMENT_CODE_REQUIRED": "Enter the enrolment code Kiorly gave you.",
+      "ENROLMENT_CODE_INVALID": "That enrolment code is not valid. Copy it exactly as Kiorly gave it to you.",
+      "ENROLMENT_CODE_REJECTED": "Kiorly did not accept the enrolment code. Check it, or ask Kiorly for a new one.",
+      "KIOREX_BUSY": "Kiorly is busy right now. Try again shortly.",
       "PAYOUT_LOOKS_LIKE_ACCOUNT_NUMBER": "Enter a short label only. Bank details are never stored here",
       "PAYOUT_LABEL_INVALID": "Enter a short label (2 to 40 characters)",
       "TERMS_VERSION_MISMATCH": "The terms changed: reload the page"
     }
   },
   "kiorexMarketing": {
-    "headline": "Reach more patients with Kiorex",
-    "intro": "Your lab keeps working exactly as it does today. Kiorex is an optional way for patients to find you and book tests.",
+    "headline": "Reach more patients with Kiorly",
+    "intro": "Your lab keeps working exactly as it does today. Kiorly is an optional way for patients to find you and book tests.",
     "benefitsTitle": "What you get",
     "benefits": {
       "search": {
-        "title": "Found in Kiorex search",
-        "body": "Patients find your lab on Kiorex and see the tests and prices you publish."
+        "title": "Found in Kiorly search",
+        "body": "Patients find your lab on Kiorly and see the tests and prices you publish."
       },
       "booking": {
         "title": "Test bookings from your own price list",
@@ -2313,7 +2313,7 @@
       },
       "queue": {
         "title": "Same orders list, no double entry",
-        "body": "Kiorex bookings arrive in your Orders next to walk-in work."
+        "body": "Kiorly marketplace bookings arrive in your Orders next to walk-in work."
       },
       "consent": {
         "title": "Results released with consent",
@@ -2331,12 +2331,12 @@
         "body": "Accept the marketplace terms and send your request."
       },
       "review": {
-        "title": "Kiorex reviews",
-        "body": "The Kiorex team reviews your request. You can see the status here."
+        "title": "Kiorly reviews",
+        "body": "The Kiorly team reviews your request. You can see the status here."
       },
       "live": {
         "title": "Go live",
-        "body": "Your doctors appear in Kiorex search and patients can book."
+        "body": "Your doctors appear in Kiorly search and patients can book."
       }
     },
     "readinessTitle": "Your readiness",
@@ -2344,20 +2344,20 @@
     "readinessDone": "Done",
     "readinessMissing": "Still to do",
     "feeTitle": "Fees",
-    "fee": "Kiorex charges {{fee}} for each new patient who books through Kiorex and attends the visit. This is the fee published for your market; you see and accept the exact terms before anything goes live.",
-    "feeUnconfigured": "Fees are confirmed by the Kiorex team before you go live. You will see and accept them before anything is published.",
+    "fee": "Kiorly charges {{fee}} for each new patient who books through Kiorly and attends the visit. This is the fee published for your market; you see and accept the exact terms before anything goes live.",
+    "feeUnconfigured": "Fees are confirmed by the Kiorly team before you go live. You will see and accept them before anything is published.",
     "reassureTitle": "You stay in control",
     "reassure": {
       "optional": "Connecting is optional. Your practice works fully without it.",
       "reversible": "It is reversible: you can pause your listing at any time.",
       "data": "You keep your data and your sign-in. Nothing is moved or copied away.",
-      "choose": "You choose which tests and sites are offered on Kiorex."
+      "choose": "You choose which tests and sites are offered on Kiorly."
     },
     "start": "Start connecting",
     "continue": "Continue connecting",
     "talk": "Talk to us",
-    "talkTitle": "Talk to the Kiorex team",
-    "talkIntro": "Leave your details and someone from Kiorex will contact you at the time you choose. Nothing is changed in your account.",
+    "talkTitle": "Talk to the Kiorly team",
+    "talkIntro": "Leave your details and someone from Kiorly will contact you at the time you choose. Nothing is changed in your account.",
     "form": {
       "name": "Your name",
       "role": "Your role",
@@ -2365,11 +2365,11 @@
       "email": "E-mail",
       "time": "Best time to contact you",
       "note": "Anything you would like us to know (optional)",
-      "consent": "I agree that Kiorex may contact me about connecting my organisation.",
+      "consent": "I agree that Kiorly may contact me about connecting my organisation.",
       "send": "Send",
       "cancel": "Cancel",
       "contactHint": "Give a phone number or an e-mail (or both).",
-      "sent": "Thank you. The Kiorex team will contact you.",
+      "sent": "Thank you. The Kiorly team will contact you.",
       "sentAgain": "We already have your request. Send it again to update your details.",
       "times": {
         "MORNING": "Morning",
@@ -2382,15 +2382,15 @@
       "CONSENT_REQUIRED": "Please agree to be contacted.",
       "CONTACT_REQUIRED": "Give a phone number or an e-mail.",
       "INVALID_FIELD": "Please check the highlighted field.",
-      "KIOREX_UNREACHABLE": "Kiorex could not be reached. Nothing was sent. Try again.",
+      "KIOREX_UNREACHABLE": "Kiorly could not be reached. Nothing was sent. Try again.",
       "KIOREX_BUSY": "Too many requests. Try again in a few minutes.",
-      "KIOREX_REJECTED_REQUEST": "Kiorex could not accept the request. Try again later.",
-      "KIOREX_NOT_CONFIGURED": "This installation is not connected to Kiorex.",
+      "KIOREX_REJECTED_REQUEST": "Kiorly could not accept the request. Try again later.",
+      "KIOREX_NOT_CONFIGURED": "This installation is not connected to Kiorly.",
       "generic": "Something went wrong. Nothing was sent."
     },
     "homeCard": {
-      "title": "Connect to Kiorex",
-      "body": "Optional: let patients find your lab and book tests on Kiorex. Your lab keeps working as it does today.",
+      "title": "Connect to Kiorly",
+      "body": "Optional: let patients find your lab and book tests on Kiorly. Your lab keeps working as it does today.",
       "open": "Learn more"
     }
   },
@@ -2398,12 +2398,12 @@
     "state": {
       "NOT_CONNECTED": "Not connected",
       "IN_PROGRESS": "Connecting",
-      "WAITING": "Waiting for Kiorex",
-      "LIVE": "Live on Kiorex",
+      "WAITING": "Waiting for Kiorly",
+      "LIVE": "Live on Kiorly",
       "ATTENTION": "Needs attention"
     },
     "progress": {
-      "title": "Your connection to Kiorex",
+      "title": "Your connection to Kiorly",
       "next": "Next step",
       "allDone": "Every step is done",
       "open": "Open the full checklist",
@@ -2411,28 +2411,28 @@
       "of": "{{done}} of {{total}} done"
     },
     "waiting": {
-      "title": "Kiorex is reviewing your request",
-      "body": "You do not need to do anything. Kiorex reviews it and your listings go live automatically once approved. This page refreshes by itself.",
+      "title": "Kiorly is reviewing your request",
+      "body": "You do not need to do anything. Kiorly reviews it and your listings go live automatically once approved. This page refreshes by itself.",
       "next": "What happens next",
-      "n1": "The Kiorex team checks your documents and details.",
+      "n1": "The Kiorly team checks your documents and details.",
       "n2": "If something is missing they ask for a change and you see it here.",
-      "n3": "When approved, your doctors appear in Kiorex search."
+      "n3": "When approved, your doctors appear in Kiorly search."
     },
     "attention": {
-      "PAUSED": "Your Kiorex listing is paused",
-      "CHANGES_REQUESTED": "Kiorex asked for changes",
+      "PAUSED": "Your Kiorly listing is paused",
+      "CHANGES_REQUESTED": "Kiorly asked for changes",
       "REJECTED": "Your request was not approved",
       "fix": "What is missing",
       "howTo": "Fix the open steps in the checklist, then send the request again.",
-      "howToPaused": "Contact Kiorex support to resume. Patients cannot book you meanwhile."
+      "howToPaused": "Contact Kiorly support to resume. Patients cannot book you meanwhile."
     },
     "live": {
-      "title": "Kiorex at a glance",
+      "title": "Kiorly at a glance",
       "month": "This month",
       "listings": "Lab sites",
       "listingsHint": "Per site",
-      "recent": "Recent Kiorex bookings",
-      "noRecent": "No Kiorex bookings yet.",
+      "recent": "Recent Kiorly marketplace bookings",
+      "noRecent": "No Kiorly marketplace bookings yet.",
       "pause": "Pause",
       "resume": "Resume",
       "pausedByYou": "Paused by you",
@@ -2450,7 +2450,7 @@
         "RESCHEDULED": "Rescheduled"
       },
       "tile": {
-        "orders": "Kiorex bookings",
+        "orders": "Kiorly marketplace bookings",
         "completed": "Resulted",
         "rejected": "Cancelled"
       },
@@ -2460,14 +2460,14 @@
         "IN_LAB": "At the lab",
         "HOME": "At home"
       },
-      "listingLiveTitle": "Your Kiorex listing is on",
-      "listingLiveBody": "Patients can find you and place orders. Pausing hides every location from Kiorex until you resume; nothing else changes.",
-      "listingPausedTitle": "Your Kiorex listing is paused",
-      "listingPausedBody": "No new Kiorex orders arrive. Orders already placed are not affected. Resume when you are ready.",
+      "listingLiveTitle": "Your Kiorly listing is on",
+      "listingLiveBody": "Patients can find you and place orders. Pausing hides every location from Kiorly until you resume; nothing else changes.",
+      "listingPausedTitle": "Your Kiorly listing is paused",
+      "listingPausedBody": "No new Kiorly orders arrive. Orders already placed are not affected. Resume when you are ready.",
       "pauseListing": "Pause listing",
       "resumeListing": "Resume listing"
     },
-    "unavailable": "Kiorex information is available to clinic owners and managers.",
+    "unavailable": "Kiorly information is available to clinic owners and managers.",
     "loading": "Loading"
   },
   "catReset": {
@@ -2490,7 +2490,7 @@
     "openTitle": "Open orders use these tests: {{count}}",
     "openBody": "They keep working. Their tests are archived, not deleted, so results can still be entered and released. Only new orders cannot use the archived tests until you add tests again.",
     "openAck": "I understand that open orders continue with the archived tests",
-    "kiorex": "Your lab is connected to Kiorex: patients will see no bookable tests until you add tests again.",
+    "kiorex": "Your lab is connected to Kiorly: patients will see no bookable tests until you add tests again.",
     "backupTitle": "Back up first (recommended)",
     "backupBody": "Download your current tests and prices as a CSV file. You can import it again later.",
     "backupTests": "Download backup CSV",
@@ -2735,7 +2735,7 @@
     },
     "fac": {
       "tab": "Facility verification",
-      "honesty": "The lab states its licence and evidence and submits it. Two different Kiorex platform reviewers decide. Nothing on this page approves the lab itself, and a lab is shown as verified only after both have approved.",
+      "honesty": "The lab states its licence and evidence and submits it. Two different Kiorly platform reviewers decide. Nothing on this page approves the lab itself, and a lab is shown as verified only after both have approved.",
       "none": "No facility record yet. Add your licence details to start.",
       "org": "Organisation",
       "editOrg": "Licence details",
@@ -2856,8 +2856,8 @@
       "safe2": "Work already in progress continues its normal flow.",
       "safe3": "The audit trail records who turned it off and when.",
       "marketplace": {
-        "title": "Kiorex marketplace",
-        "desc": "Lets patients find and book this lab through Kiorex. Needs connected mode and a verified facility."
+        "title": "Kiorly marketplace",
+        "desc": "Lets patients find and book this lab through Kiorly. Needs connected mode and a verified facility."
       },
       "verification": {
         "title": "Verification network",
@@ -2874,7 +2874,7 @@
       "title": "Lab Network",
       "sub": "Partner labs, quotes, referral orders with custody, results received back, B2B invoices and disputes.",
       "switchOff": "The B2B referral switch is off for this lab, so new offers and referrals are refused. Existing records stay visible. Turn it on under Verification and policy.",
-      "honesty": "Lab-to-lab referrals carry no Kiorex commission. There is no payment rail: payments are recorded by one lab and confirmed by the other. Received results are shown read-only as the performing lab reported them.",
+      "honesty": "Lab-to-lab referrals carry no Kiorly marketplace commission. There is no payment rail: payments are recorded by one lab and confirmed by the other. Received results are shown read-only as the performing lab reported them.",
       "partners": "Partners",
       "offers": "Our offers",
       "referrals": "Referrals",
@@ -2884,7 +2884,7 @@
       "invite": "Invite a lab",
       "invited": "Invitation sent.",
       "slug": "Partner lab code",
-      "slugHint": "The short name the other lab uses in Kiorex.",
+      "slugHint": "The short name the other lab uses in Kiorly.",
       "partner": "Partner",
       "direction": "Direction",
       "dir": {
@@ -3073,7 +3073,7 @@
       "weAreOwed": "We are owed",
       "weOwe": "We owe",
       "net": "Net",
-      "settlementNote": "Confirmed payments and credit notes only. No Kiorex commission applies to lab-to-lab referrals.",
+      "settlementNote": "Confirmed payments and credit notes only. No Kiorly marketplace commission applies to lab-to-lab referrals.",
       "withdraw": "Withdraw",
       "onlyIssuer": "Only the issuing lab can resolve"
     },
@@ -3481,7 +3481,7 @@
       "settings": "Settings",
       "bookings": "Booking requests",
       "preview": "Preview",
-      "honesty": "This page carries your own name and colour only. Kiorex is not shown, nothing here says the lab is verified, and a booking request is not a confirmed order until your staff confirm it.",
+      "honesty": "This page carries your own name and colour only. Kiorly is not shown, nothing here says the lab is verified, and a booking request is not a confirmed order until your staff confirm it.",
       "slug": "Page address",
       "slugHint": "Lowercase letters, numbers and hyphens. The page is served at /s/ followed by this name.",
       "brandColor": "Brand colour",

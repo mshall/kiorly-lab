@@ -4,7 +4,7 @@ import { SIGN_IN_METHOD_KEY, parseSignInMethod, readSignInMethod, rememberSignIn
 
 const memoryStore = (init: Record<string, string> = {}) => { const m = new Map(Object.entries(init)); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), m }; };
 
-describe("sign-in method: Kiorex Passport is the default", () => {
+describe("sign-in method: Kiorly Passport is the default", () => {
   it("is Passport on a fresh device when Passport is offered", () => {
     assert.equal(resolveSignInMethod(true, null), "passport");
     assert.equal(resolveSignInMethod(true, undefined), "passport");

@@ -248,7 +248,7 @@ describe("KNLAB01 nurse-collected samples (KLORD05, KLORD02, KLCRIT02)", () => {
     const pdf = await post(t, nurse, `/integration/v1/reports/${rep.body.id}/pdf`, undefined, { method: "GET" });
     assert.equal(pdf.status, 200);
     assert.equal(pdf.raw.subarray(0, 4).toString(), "%PDF");
-    assert.equal((await post(t, kx, `/integration/v1/reports/${rep.body.id}/pdf`, undefined, { method: "GET" })).status, 403, "Kiorex vault was not consented");
+    assert.equal((await post(t, kx, `/integration/v1/reports/${rep.body.id}/pdf`, undefined, { method: "GET" })).status, 403, "Kiorly vault was not consented");
     const released = await t.prisma.outboxEvent.findFirstOrThrow({ where: { orgId: lab.orgId, type: "LabResultReleased", aggregateId: { contains: "" }, payload: { path: ["data", "orderId"], equals: a.body.orderId } } });
     assert.equal(validateEnvelope(released.payload).valid, true);
     assert.equal(validateEvent("LabResultReleased", released.payload).valid, true);

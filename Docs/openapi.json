@@ -22954,7 +22954,7 @@
             "description": ""
           }
         },
-        "summary": "HMAC: create (idempotent on sourceRef) a lab order from Kiorex or Kiorly Clinic",
+        "summary": "HMAC: create (idempotent on sourceRef) a lab order from Kiorly marketplace or Kiorly Clinic",
         "tags": [
           "integration"
         ]
@@ -24367,7 +24367,7 @@
             "description": ""
           }
         },
-        "summary": "HMAC: Kiorex reports the lab's commission rate view; idempotent, newest version wins",
+        "summary": "HMAC: Kiorly reports the lab's commission rate view; idempotent, newest version wins",
         "tags": [
           "integration"
         ]
@@ -24387,7 +24387,7 @@
             "bearer": []
           }
         ],
-        "summary": "What the signed-in user can do in Growth, plan limits, whether the lab is connected to Kiorex",
+        "summary": "What the signed-in user can do in Growth, plan limits, whether the lab is connected to Kiorly",
         "tags": [
           "growth"
         ]
@@ -24434,7 +24434,7 @@
             "bearer": []
           }
         ],
-        "summary": "Create a link (ORG, BRANCH (site) or DESK scope); 8-character code, audited, registry event to Kiorex",
+        "summary": "Create a link (ORG, BRANCH (site) or DESK scope); 8-character code, audited, registry event to Kiorly",
         "tags": [
           "growth"
         ]
@@ -24463,7 +24463,7 @@
             "bearer": []
           }
         ],
-        "summary": "Rename, retag, pause, resume or revoke a link (revoke is permanent and immediately stops attribution at Kiorex)",
+        "summary": "Rename, retag, pause, resume or revoke a link (revoke is permanent and immediately stops attribution at Kiorly)",
         "tags": [
           "growth"
         ]
@@ -24639,7 +24639,7 @@
             "bearer": []
           }
         ],
-        "summary": "COM-2: the lab's effective Kiorex commission rate, the default, any own rate and the history (read only; set by Kiorex; owner, lab director, branch manager, finance)",
+        "summary": "COM-2: the lab's effective Kiorly marketplace commission rate, the default, any own rate and the history (read only; set by Kiorly; owner, lab director, branch manager, finance)",
         "tags": [
           "growth"
         ]
@@ -24668,7 +24668,7 @@
             "bearer": []
           }
         ],
-        "summary": "COM-3: settlement statement of one period (YYYY-MM): the same figures Kiorex finance sees (read only; owner, lab director, branch manager, finance)",
+        "summary": "COM-3: settlement statement of one period (YYYY-MM): the same figures Kiorly finance sees (read only; owner, lab director, branch manager, finance)",
         "tags": [
           "growth"
         ]
@@ -24771,7 +24771,7 @@
             "bearer": []
           }
         ],
-        "summary": "Bookings originated through your links versus the Kiorex marketplace (counts only, no money)",
+        "summary": "Bookings originated through your links versus the Kiorly marketplace (counts only, no money)",
         "tags": [
           "growth"
         ]
@@ -24869,7 +24869,7 @@
             "bearer": []
           }
         ],
-        "summary": "COM-2: the Kiorex commission rate, read only (owner, branch manager, chain operations)",
+        "summary": "COM-2: the Kiorly marketplace commission rate, read only (owner, branch manager, chain operations)",
         "tags": [
           "mobile"
         ]
@@ -24988,7 +24988,7 @@
             "description": ""
           }
         },
-        "summary": "QR short link: 302 to the Kiorex lab page with the signed touch (JSON `{target,status}` when Accept: application/json)",
+        "summary": "QR short link: 302 to the Kiorly lab page with the signed touch (JSON `{target,status}` when Accept: application/json)",
         "tags": [
           "public"
         ]
@@ -28303,7 +28303,7 @@
   },
   "info": {
     "title": "Kiorly Lab API",
-    "description": "Kiorly Lab LIMS API (KX-07). Bearer JWT (Kiorex Account in production, dev login locally); HMAC for /integration/v1.",
+    "description": "Kiorly Lab LIMS API (KX-07). Bearer JWT (Kiorly Account in production, dev login locally); HMAC for /integration/v1.",
     "version": "1.0.0",
     "contact": {}
   },

@@ -52,7 +52,7 @@ export class PasswordAuthService {
 
   /** Verifies the password and applies the lockout; returns the staff row. Throws the uniform 401. */
   async verifyCredentials(email: string, password: string, orgSlug?: string) {
-    if (!appConfig.localLogin()) throw new HttpException({ statusCode: 404, code: "LOCAL_LOGIN_DISABLED", message: "Sign in with Kiorex Passport" }, 404);
+    if (!appConfig.localLogin()) throw new HttpException({ statusCode: 404, code: "LOCAL_LOGIN_DISABLED", message: "Sign in with Kiorly Passport" }, 404);
     const rows = await this.candidates(email, orgSlug);
     // the same e-mail may exist in two organisations: only the organisation slug can tell them apart (never guess)
     const row = rows.length === 1 ? rows[0]! : null;
@@ -72,7 +72,7 @@ export class PasswordAuthService {
 
   async login(email: string, password: string, orgSlug?: string) {
     const staff = await this.verifyCredentials(email, password, orgSlug);
-    if (await passwordRoleRefused(staff.role)) throw new HttpException({ statusCode: 403, code: "PASSPORT_REQUIRED_FOR_ROLE", message: "This role signs in with Kiorex Passport (two-step verification). Use Sign in with Kiorex Passport." }, 403);
+    if (await passwordRoleRefused(staff.role)) throw new HttpException({ statusCode: 403, code: "PASSPORT_REQUIRED_FOR_ROLE", message: "This role signs in with Kiorly Passport (two-step verification). Use Sign in with Kiorly Passport." }, 403);
     await this.prisma.staffUser.update({ where: { id: staff.id }, data: { failedLogins: 0, lockedUntil: null, lastLoginAt: new Date() } });
     await this.audit.record({ orgId: staff.orgId, actorId: staff.id, action: "auth.login", entityType: "StaffUser", entityId: staff.id, meta: { via: "password" } });
     return { token: await this.tokens.issuePasswordSession(staff.id), user: { id: staff.id, displayName: staff.displayName, role: staff.role } };

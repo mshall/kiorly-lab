@@ -28,7 +28,7 @@ export function configureApp(app: INestApplication): void {
   if (swaggerEnabled()) { // off in production unless SWAGGER_ENABLED=true
     const doc = SwaggerModule.createDocument(
       app,
-      new DocumentBuilder().setTitle("Kiorly Lab API").setDescription("Kiorly Lab LIMS API (KX-07). Bearer JWT (Kiorex Account in production, dev login locally); HMAC for /integration/v1.").setVersion("1.0.0").addBearerAuth().build(),
+      new DocumentBuilder().setTitle("Kiorly Lab API").setDescription("Kiorly Lab LIMS API (KX-07). Bearer JWT (Kiorly Account in production, dev login locally); HMAC for /integration/v1.").setVersion("1.0.0").addBearerAuth().build(),
     );
     SwaggerModule.setup("docs", app, doc);
   }

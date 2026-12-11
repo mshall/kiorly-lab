@@ -9,7 +9,7 @@ import { verifyControlPlaneRequest } from "@kiorex/contracts";
 const snap = (flags: object[]) => ({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: flags as never });
 
 describe("feature flag evaluator (stub)", () => {
-  it("defaults every flag ON when no snapshot is loaded, except launch-locked ones, which stay OFF until Kiorex marks their gate satisfied", () => {
+  it("defaults every flag ON when no snapshot is loaded, except launch-locked ones, which stay OFF until Kiorly marks their gate satisfied", () => {
     const s = new FeatureFlagsService();
     for (const f of FLAG_DEFINITIONS) assert.equal(s.isEnabled(f.key), !f.launchLocked, f.key);
     assert.deepEqual(s.evaluate("lab.comms_via_hub"), { key: "lab.comms_via_hub", enabled: false, scope: "dependency" }, "OFF through its launch-locked dependency");
@@ -66,7 +66,7 @@ describe("feature flag evaluator (stub)", () => {
     assert.equal(s.getSnapshotVersion(), 1);
   });
 
-  it("REGRESSION: the snapshot poll is signed exactly as Kiorex's control plane verifies it (ms timestamp, query-less path; ISO timestamps were a 401)", async () => {
+  it("REGRESSION: the snapshot poll is signed exactly as Kiorly's control plane verifies it (ms timestamp, query-less path; ISO timestamps were a 401)", async () => {
     process.env.KIOREX_FLAGS_URL = "http://localhost:4000/api/v1/control/v1/flags/snapshot";
     process.env.KIOREX_PRODUCT_KEY = "ff_kiorly-lab_dev";
     process.env.KIOREX_PRODUCT_SECRET = "ff_dev_secret_change_me";

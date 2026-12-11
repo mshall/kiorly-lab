@@ -12,9 +12,9 @@ import { KIORLY_PRODUCT, KiorlyBrandLockup, LanguageToggle } from "./ui-kit";
 (globalThis as { React?: typeof React }).React = React;
 const P = KIORLY_PRODUCT;
 const TAG = { clinic: ["Clinic Management", "إدارة العيادات"], pharmacy: ["Pharmacy Management", "إدارة الصيدليات"], lab: ["Laboratory Management", "إدارة المختبرات"] }[P];
-const NAME = { clinic: ["Kiorly Clinic by Kiorex", "كيورلي للعيادات من كيوريكس"], pharmacy: ["Kiorly Pharmacy by Kiorex", "كيورلي للصيدليات من كيوريكس"], lab: ["Kiorly Lab by Kiorex", "كيورلي لاب من كيوريكس"] }[P];
+const NAME = { clinic: ["Kiorly Clinic", "كيورلي للعيادات"], pharmacy: ["Kiorly Pharmacy", "كيورلي للصيدليات"], lab: ["Kiorly Lab", "كيورلي لاب"] }[P];
 /** The logo itself no longer says "by Kiorex" (founder, 11 Dec 2026). */
-const LOGO = NAME.map((n) => n.replace(" by Kiorex", "").replace(" من كيوريكس", ""));
+const LOGO = NAME.map((n) => n.replace(" by Kiorly", "").replace(" من كيورلي", ""));
 const loc = (l: string) => JSON.parse(readFileSync(new URL(`../locales/${l}.json`, import.meta.url), "utf8"));
 
 async function render(lng: "en" | "ar", node: React.ReactElement) {

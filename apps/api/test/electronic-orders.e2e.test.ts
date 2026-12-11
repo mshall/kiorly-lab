@@ -40,7 +40,7 @@ describe("electronic lab orders: intake and acceptance", () => {
     assert.equal((await send({ ...issued("lo_bad", 1), data: { labOrderId: "lo_bad" } })).status, 400, "contract violation");
     assert.equal((await post(t, clinic, PATH, issued("lo_x", 1), { secret: "wrong" })).status, 401);
     const pharm = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIORLY_NURSE" } })).body;
-    assert.equal((await send(issued("lo_y", 1), pharm)).status, 404, "only the clinic and Kiorex issue orders");
+    assert.equal((await send(issued("lo_y", 1), pharm)).status, 404, "only the clinic and Kiorly issue orders");
     assert.equal((await send({ ...issued("lo_kx", 1, { issuerKind: "EXTERNAL_DOCTOR" }), eventId: "evt_kx1" }, kx)).body.status, "AVAILABLE");
   });
 

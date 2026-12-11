@@ -6,7 +6,7 @@ import { draftFromFields, mapPassportError } from "./passport-scan.service";
 const conn = { baseUrl: "http://kiorex.test", clientKey: "k1", clientSecret: "s".repeat(24) };
 const code = async (p: Promise<unknown>) => { try { await p; return "OK"; } catch (e) { return e instanceof PassportClientError ? `${e.status}:${e.code}` : "OTHER"; } };
 
-describe("Kiorex passport client (mock mode)", () => {
+describe("Kiorly passport client (mock mode)", () => {
   let c: MockMarketplacePassportClient;
   beforeEach(() => { c = new MockMarketplacePassportClient(); });
   it("mode defaults to mock", () => { assert.equal(passportMode({}), "mock"); assert.equal(passportMode({ KIOREX_PASSPORT_MODE: "real" }), "real"); assert.equal(passportMode({ KIOREX_PASSPORT_MODE: "x" }), "mock"); });
@@ -33,7 +33,7 @@ describe("Kiorex passport client (mock mode)", () => {
       await c.approval("org1", null, id); assert.equal((await c.approval("org1", null, id)).kind, kind);
     }
   });
-  it("refusals carry the Kiorex codes; a token is single use", async () => {
+  it("refusals carry the Kiorly codes; a token is single use", async () => {
     assert.equal(await code(c.redeem("o", null, { token: "kxhp1.mock.expired.x" })), "410:PASSPORT_TOKEN_EXPIRED");
     assert.equal(await code(c.redeem("o", null, { token: "kxhp1.mock.invalid.x" })), "401:PASSPORT_TOKEN_INVALID");
     assert.equal(await code(c.redeem("o", null, { token: "garbage" })), "401:PASSPORT_TOKEN_INVALID");
@@ -48,7 +48,7 @@ describe("Kiorex passport client (mock mode)", () => {
   });
 });
 
-describe("Kiorex passport client (real mode)", () => {
+describe("Kiorly passport client (real mode)", () => {
   const fake = (status: number, body: unknown, seen: { url?: string; init?: RequestInit } = {}) => (async (url: string, init: RequestInit) => { seen.url = url; seen.init = init; return new Response(JSON.stringify(body), { status }); }) as unknown as typeof fetch;
   it("signs the partner request and maps 202 and 200", async () => {
     const seen: { url?: string; init?: RequestInit } = {};
@@ -60,7 +60,7 @@ describe("Kiorex passport client (real mode)", () => {
     const g = await new RealMarketplacePassportClient(fake(200, { status: "GRANTED", kiorexPatientRef: "kxpr_abcdefgh", grantedFields: ["name"], notGrantedFields: [], fields: { name: { en: "A B" } } })).approval("o", conn, "ap1");
     assert.equal(g.kind, "GRANTED");
   });
-  it("maps refusals and an unreachable Kiorex; no integration client is a closed error", async () => {
+  it("maps refusals and an unreachable Kiorly; no integration client is a closed error", async () => {
     assert.equal(await code(new RealMarketplacePassportClient(fake(410, { code: "PASSPORT_TOKEN_EXPIRED" })).redeem("o", conn, { token: "t" })), "410:PASSPORT_TOKEN_EXPIRED");
     assert.equal(await code(new RealMarketplacePassportClient((async () => { throw new Error("down"); }) as unknown as typeof fetch).redeem("o", conn, { token: "t" })), "503:PASSPORT_UNREACHABLE");
     assert.equal(await code(new RealMarketplacePassportClient(fake(200, {})).redeem("o", null, { token: "t" })), "503:PASSPORT_NOT_CONNECTED");
@@ -73,7 +73,7 @@ describe("draft and error mapping", () => {
     assert.deepEqual(draftFromFields({ name: { en: "Only English" } }), { fullName: "Only English", nameEn: "Only English" });
     assert.equal(draftFromFields({ dob: "1990-01-01" }), null);
   });
-  it("Kiorex refusals become closed staff-facing codes", () => {
+  it("Kiorly refusals become closed staff-facing codes", () => {
     for (const [k, status, c] of [["PASSPORT_TOKEN_EXPIRED", 410, "PASSPORT_TOKEN_EXPIRED"], ["FEATURE_DISABLED", 409, "PASSPORT_DISABLED"], ["HEALTH_PASSPORT_KEYS_NOT_CONFIGURED", 503, "PASSPORT_NOT_AVAILABLE"], ["WHATEVER", 400, "PASSPORT_REFUSED"]] as const) {
       assert.throws(() => mapPassportError(new PassportClientError(k === "WHATEVER" ? 400 : status, k)), (e: { getResponse(): { code: string }; getStatus(): number }) => e.getResponse().code === c && e.getStatus() === status);
     }

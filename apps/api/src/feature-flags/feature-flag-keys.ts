@@ -14,7 +14,7 @@ export const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
   { key: "lab.module", cls: "Module", dependsOn: [], launchLocked: false, offBehaviour: "No new sign-ups; existing tenants read-only with export" },
   { key: "lab.analyzer_interfaces", cls: "Integration", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Manual entry with dual control" },
   { key: "lab.home_collection", cls: "Module", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Walk-in collection only" },
-  { key: "lab.kiorex_bookings", cls: "Module", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Not bookable from Kiorex" },
+  { key: "lab.kiorex_bookings", cls: "Module", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Not bookable from Kiorly" },
   // ADR-101 (contracts 1.28.0): launch-locked, so effectively OFF until Kiorex marks the gate satisfied. The Kiorex-owned ingress flag is listed because the Lab flag depends on it.
   { key: "kiorex.comms_ingress", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "The hub refuses product requests; the Lab keeps its existing senders" },
   { key: "lab.comms_via_hub", cls: "Launch-locked", dependsOn: ["kiorex.comms_ingress"], launchLocked: true, offBehaviour: "Lab sends through its existing messaging adapter (unchanged); critical-value escalation is local either way" },
@@ -40,7 +40,7 @@ export const PENDING_CATALOGUE_FLAGS: readonly FlagDefinition[] = [
   { key: "lab.financial_intelligence", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Shared Financial Intelligence and Action Center routes answer 403 FEATURE_DISABLED; the daily detector job does nothing" },
   { key: "lab.insurance_claims", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Insurance routes answer 403 FEATURE_DISABLED; B2B and insurance accounts (coverage percent, payer settlements) work as today" },
   /** ADR-110 Final Closure: evaluate-only marketplace acquisition scaffold; launch-locked OFF; never sends. */
-  { key: "lab.marketplace_acquisition", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "No Kiorex marketplace invitation eligibility evaluate after local patient create; registration never blocked" },
+  { key: "lab.marketplace_acquisition", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "No Kiorly marketplace invitation eligibility evaluate after local patient create; registration never blocked" },
 ];
 export const EVALUATED_FLAG_DEFINITIONS: readonly FlagDefinition[] = [...FLAG_DEFINITIONS, ...PENDING_CATALOGUE_FLAGS];
 

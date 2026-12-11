@@ -6,7 +6,7 @@ import { computeLabSteps, type LabConnectFacts } from "./kiorex-connect.logic";
 const ready = (o: Partial<LabConnectFacts> = {}): LabConnectFacts => ({ status: "CONSENTED", labs: 1, activeTests: 20, pricedTests: 20, labsMissingHours: 0, labsMissingLicenceNo: 0, licenceDocument: true, homeCollectionConfigured: false, payoutLabel: true, termsAccepted: true, liveOnKiorex: false, ...o });
 const st = (f: LabConnectFacts, k: string) => computeLabSteps(f).find((s) => s.key === k)!.status;
 
-describe("lab Connect to Kiorex (ADR-040)", () => {
+describe("lab Connect to Kiorly (ADR-040)", () => {
   it("a complete standalone lab can request registration; home collection is optional", () => {
     const steps = computeLabSteps(ready());
     assert.equal(canRequest(steps, "CONSENTED"), true); assert.equal(steps.find((s) => s.key === "home_collection")?.optional, true); assert.equal(st(ready(), "request"), "action_needed");
@@ -19,7 +19,7 @@ describe("lab Connect to Kiorex (ADR-040)", () => {
   it("licence needs the licence number on every lab and the uploaded document", () => {
     assert.equal(st(ready({ labsMissingLicenceNo: 1 }), "licence"), "action_needed"); assert.equal(st(ready({ licenceDocument: false }), "licence"), "action_needed");
   });
-  it("any gap blocks the request; once sent it waits on Kiorex; approved and live is 100 percent", () => {
+  it("any gap blocks the request; once sent it waits on Kiorly; approved and live is 100 percent", () => {
     for (const o of [{ labs: 0 }, { payoutLabel: false }, { termsAccepted: false }, { labsMissingHours: 1 }] as const) assert.equal(st(ready(o), "request"), "blocked");
     assert.equal(st(ready({ status: "REQUESTED" }), "request"), "waiting_kiorex");
     assert.equal(progressPct(computeLabSteps(ready({ status: "APPROVED", liveOnKiorex: true }))), 100);

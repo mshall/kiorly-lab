@@ -41,7 +41,7 @@ const EN = {
     "safety_contact": "Add a safety contact",
     "first_order": "Create your first order",
     "first_report": "Release your first report",
-    "connect_kiorex": "Connect to Kiorex"
+    "connect_kiorex": "Connect to Kiorly"
   },
   "why": {
     "lab_licence": "The licence number and address print on reports.",
@@ -52,7 +52,7 @@ const EN = {
     "safety_contact": "A phone number alerted if a collector raises a safety concern.",
     "first_order": "Register a patient and create a lab order.",
     "first_report": "Run a result through validation and release the report.",
-    "connect_kiorex": "Optional. Let patients find and book you on Kiorex."
+    "connect_kiorex": "Optional. Let patients find and book you on Kiorly."
   },
   "roles": {
     "OWNER": "Owner",
@@ -106,7 +106,7 @@ const AR = {
     "safety_contact": "أضف جهة اتصال للسلامة",
     "first_order": "أنشئ أول طلب",
     "first_report": "أصدر أول تقرير",
-    "connect_kiorex": "الربط مع كيوريكس"
+    "connect_kiorex": "الربط مع كيورلي"
   },
   "why": {
     "lab_licence": "رقم الترخيص والعنوان يُطبعان على التقارير.",
@@ -117,7 +117,7 @@ const AR = {
     "safety_contact": "رقم هاتف نُنبّهه عند وجود قلق على سلامة القائم بالسحب.",
     "first_order": "سجّل مريضًا وأنشئ طلب تحاليل.",
     "first_report": "أدخل نتيجة واعتمدها ثم أصدر التقرير.",
-    "connect_kiorex": "اختياري. دع المرضى يجدونك ويحجزون عندك عبر كيوريكس."
+    "connect_kiorex": "اختياري. دع المرضى يجدونك ويحجزون عندك عبر كيورلي."
   },
   "roles": {
     "OWNER": "المالك",

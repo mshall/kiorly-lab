@@ -50,7 +50,7 @@ describe("GRW-P4-B1 signed link touch (lt)", () => {
     if (v.ok) assert.deepEqual(Object.keys(v.claims).sort(), ["c", "o", "t", "v"]);
     assert.ok(!/[+/=]/.test(t));
   });
-  it("is byte-identical to the Clinic token for the same inputs (Kiorex verifies one format)", () => {
+  it("is byte-identical to the Clinic token for the same inputs (Kiorly verifies one format)", () => {
     const t = signLinkTouch({ orgId: "org1", code: "7K3M9QXA", now }, secret)!;
     assert.equal(t, "eyJvIjoib3JnMSIsImMiOiI3SzNNOVFYQSIsInQiOjE3OTU1MTQ0MDAwMDAsInYiOjF9.Sh98JqND49syYon0dVDPnRiJUd6swxQZWs1o_YH7wSs", "token produced by the Clinic link-touch.ts for the same inputs");
   });
@@ -69,7 +69,7 @@ describe("GRW-P4-B1 signed link touch (lt)", () => {
 });
 
 describe("GRW-P4-B1 redirect safety (open redirect)", () => {
-  it("builds the destination from configuration only and always on the configured Kiorex host", () => {
+  it("builds the destination from configuration only and always on the configured Kiorly host", () => {
     const lt = signLinkTouch({ orgId: "o1", code: "7K3M9QXA" }, "s")!;
     const u = new URL(marketplaceLandingUrl({ product: "LAB", lt, channelKind: "QR_DESK" }, ENV));
     assert.equal(u.origin, "https://kiorex.test"); assert.equal(u.pathname, "/lab"); assert.equal(u.searchParams.get("lt"), lt);
@@ -124,7 +124,7 @@ describe("GRW-P4-B1 QR and printable cards", () => {
     assert.ok(!/<script/.test(en)); assert.ok(/<script>window\.addEventListener/.test(renderPosterHtml({ ...base, lang: "en", autoPrint: true })));
     assert.notEqual(renderPosterHtml({ ...base, lang: "en", size: "A5" }), en);
     assert.match(renderPosterHtml({ ...base, lang: "en", kind: "DESK", subtitleEn: "Counter 2" }), /Counter 2/);
-    assert.match(en, /Kiorly Lab by Kiorex/); assert.match(renderPosterHtml({ ...base, product: "PHARMACY", lang: "ar" }), /كيورلي فارمسي/);
+    assert.match(en, /Kiorly Lab/); assert.match(renderPosterHtml({ ...base, product: "PHARMACY", lang: "ar" }), /كيورلي فارمسي/);
   });
 });
 

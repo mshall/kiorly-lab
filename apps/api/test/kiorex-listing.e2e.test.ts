@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { type Lab, type TestApp, bootApp, call, makeLab } from "./helpers/app";
 import { post } from "./helpers/hmac";
 
-describe("Kiorex tab: pause/resume of the whole listing, per-user card dismissal, shared sign-in throttle", () => {
+describe("Kiorly tab: pause/resume of the whole listing, per-user card dismissal, shared sign-in throttle", () => {
   let t: TestApp, lab: Lab, kx: { key: string; secret: string }, clinic: { key: string; secret: string };
   before(async () => {
     t = await bootApp(); lab = await makeLab(t);
@@ -15,7 +15,7 @@ describe("Kiorex tab: pause/resume of the whole listing, per-user card dismissal
   const owner = () => lab.tokens.OWNER;
   const booking = () => ({ sourceRef: `kx_${randomUUID().slice(0, 8)}`, patient: { fullName: "Hassan Booking", phone: "+201000000555", dateOfBirth: "1988-03-03", externalId: "sub_01JF3Z0001", sex: "M" }, testCodes: ["CBC"], consentChannels: ["KIOREX_VAULT"] });
 
-  it("pausing hides the labs and refuses new Kiorex bookings (409 LISTING_PAUSED) but not Clinic orders; resume restores; audited", async () => {
+  it("pausing hides the labs and refuses new Kiorly marketplace bookings (409 LISTING_PAUSED) but not Clinic orders; resume restores; audited", async () => {
     assert.equal((await post(t, kx, "/integration/v1/labs", undefined, { method: "GET" })).body.items.length > 0, true);
     const st = await call(t, "GET", "/kiorex-connect/front-door", { token: owner() });
     assert.equal(st.body.state, "LIVE"); assert.equal(st.body.listing.paused, false);
@@ -26,7 +26,7 @@ describe("Kiorex tab: pause/resume of the whole listing, per-user card dismissal
     const refused = await post(t, kx, "/integration/v1/orders", booking());
     assert.equal(refused.status, 409); assert.equal(refused.body.code, "LISTING_PAUSED");
     const c = await post(t, clinic, "/integration/v1/orders", { sourceRef: `cl_${randomUUID().slice(0, 8)}`, patient: { fullName: "Clinic Patient", phone: "+201000000666", sex: "F", dateOfBirth: "1970-07-07", externalId: "clinic_pat_1" }, testCodes: ["GLU"] });
-    assert.equal(c.status, 200, "the lab's own Kiorly Clinic handoff is not a Kiorex listing");
+    assert.equal(c.status, 200, "the lab's own Kiorly Clinic handoff is not a Kiorly marketplace listing");
     assert.equal((await call(t, "POST", "/kiorex-connect/front-door/listing/pause", { token: owner(), body: {} })).body.listing.paused, true, "idempotent");
     const r = await call(t, "POST", "/kiorex-connect/front-door/listing/resume", { token: owner() });
     assert.equal(r.body.listing.paused, false);

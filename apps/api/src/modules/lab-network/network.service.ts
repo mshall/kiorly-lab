@@ -403,7 +403,7 @@ export class NetworkService {
     const rows = await this.prisma.networkInvoice.findMany({ where: { issuedAt: range, OR: [{ issuerOrgId: u.orgId, payerOrgId: partnerOrgId }, { issuerOrgId: partnerOrgId, payerOrgId: u.orgId }] }, orderBy: { issuedAt: "asc" } });
     const side = (xs: typeof rows) => ({ invoices: xs.length, invoiced: round2(xs.reduce((a, i) => a + D(i.total), 0)), confirmedPaid: round2(xs.reduce((a, i) => a + D(i.paidTotal), 0)), credited: round2(xs.reduce((a, i) => a + D(i.creditedTotal), 0)), outstanding: round2(xs.reduce((a, i) => a + outstanding(D(i.total), D(i.paidTotal), D(i.creditedTotal)), 0)), disputed: xs.filter((i) => i.status === "DISPUTED").length });
     const receivable = side(rows.filter((i) => i.issuerOrgId === u.orgId)), payable = side(rows.filter((i) => i.payerOrgId === u.orgId));
-    return { partnerName: await this.orgName(partnerOrgId), period: { from: range.gte, to: range.lt }, weAreOwed: receivable, weOwe: payable, net: round2(receivable.outstanding - payable.outstanding), note: "Confirmed payments and credit notes only. No Kiorex commission applies to laboratory-to-laboratory referrals.", lines: rows.map((i) => this.invView(i, u.orgId)) };
+    return { partnerName: await this.orgName(partnerOrgId), period: { from: range.gte, to: range.lt }, weAreOwed: receivable, weOwe: payable, net: round2(receivable.outstanding - payable.outstanding), note: "Confirmed payments and credit notes only. No Kiorly marketplace commission applies to laboratory-to-laboratory referrals.", lines: rows.map((i) => this.invView(i, u.orgId)) };
   }
 }
 

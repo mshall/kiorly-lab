@@ -53,7 +53,7 @@ export class PassportService {
         return { ...staff, subject: claims.sub };
       }
     }
-    throw new ForbiddenException({ code: "PASSPORT_NOT_LINKED", message: "This Kiorex Passport is not linked to a lab staff account. Ask your lab owner to add your verified phone number." });
+    throw new ForbiddenException({ code: "PASSPORT_NOT_LINKED", message: "This Kiorly Passport is not linked to a lab staff account. Ask your lab owner to add your verified phone number." });
   }
 
   /** Web sign-in: server-side code exchange (no CORS on the IdP), then a product session for the mapped staff. */
@@ -77,7 +77,7 @@ export class PassportService {
       if (access.sub !== idClaims.sub) throw new Error("sub mismatch");
     } catch (e) {
       this.log.warn(`Passport exchange failed: ${e instanceof Error ? e.message : String(e)}`);
-      throw new UnauthorizedException({ code: "PASSPORT_EXCHANGE_FAILED", message: "Kiorex Passport sign-in failed" });
+      throw new UnauthorizedException({ code: "PASSPORT_EXCHANGE_FAILED", message: "Kiorly Passport sign-in failed" });
     }
     const staff = await this.resolveStaff({ ...idClaims, ...access }, cfg);
     await this.audit.record({ orgId: staff.orgId, actorId: staff.id, action: "auth.passport_login", entityType: "StaffUser", entityId: staff.id });

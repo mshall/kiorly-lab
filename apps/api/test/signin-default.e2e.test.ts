@@ -38,7 +38,7 @@ describe("default sign-in method per organisation", () => {
     delete process.env.SIGNIN_DEFAULT_METHOD;
   });
 
-  it("an org linked to Kiorex is PASSPORT automatically; the owner can override it, with an audit entry", async () => {
+  it("an org linked to Kiorly is PASSPORT automatically; the owner can override it, with an audit entry", async () => {
     const s = await slug();
     const me = await call(t, "GET", "/settings", { token: lab.tokens.OWNER });
     assert.equal(me.body.defaultSignInMethod, null);

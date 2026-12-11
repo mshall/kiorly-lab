@@ -54,7 +54,7 @@ describe("white-label storefront and conversation inbox", () => {
     await clearThrottle();
   });
 
-  it("restricted tests cannot be self-booked (country policy); staff confirm creates an order with source STOREFRONT that no marketplace path can see: no Kiorex event, no acquisition block, no commission", async () => {
+  it("restricted tests cannot be self-booked (country policy); staff confirm creates an order with source STOREFRONT that no marketplace path can see: no Kiorly event, no acquisition block, no commission", async () => {
     const D = T().LAB_DIRECTOR;
     const rule = await call(t, "POST", "/policy/rules", { token: T().OWNER, body: { kind: "RESTRICTED_TEST", subjectKey: "TSH", value: { requiresReferral: true } } });
     await call(t, "POST", `/policy/rules/${rule.body.id}/approve`, { token: D });
@@ -72,7 +72,7 @@ describe("white-label storefront and conversation inbox", () => {
     assert.deepEqual([o.source, o.sourceRef, o.items.length, o.acquisitionOrigin, o.identityVerified], ["STOREFRONT", r.body.reference, 2, null, false]);
     const inv = await call(t, "POST", `/orders/${o.id}/invoice`, { token: T().RECEPTION });
     await call(t, "POST", `/invoices/${inv.body.id}/payments`, { token: T().RECEPTION, headers: { "idempotency-key": "store-1" }, body: { method: "CASH", amount: inv.body.total } });
-    assert.equal(await t.prisma.outboxEvent.count({ where: { orgId: lab.orgId, aggregateId: { in: [o.id, inv.body.id] } } }), 0, "nothing about a storefront order is ever sent to Kiorex");
+    assert.equal(await t.prisma.outboxEvent.count({ where: { orgId: lab.orgId, aggregateId: { in: [o.id, inv.body.id] } } }), 0, "nothing about a storefront order is ever sent to Kiorly");
     assert.equal((await pub("GET", `/public/storefront/${slug}/bookings/${r.body.reference}`)).body.status, "CONFIRMED");
     assert.equal((await call(t, "POST", `/storefront/bookings/${bk.id}/confirm`, { token: T().RECEPTION, body: {} })).body.code, "BOOKING_NOT_OPEN");
     // decline and expiry

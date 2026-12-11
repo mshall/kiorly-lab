@@ -149,7 +149,7 @@ test.describe("live stack: the org setting drives the real login", () => {
     // always PASSWORD (sign-in-default.ts), and the Passport panel is correctly absent. CI starts no Passport, so this live-stack case runs only where one
     // is configured (local stack, :4400); the mocked cases above cover the panel and the preselection either way.
     const cfg = (await (await request.get("/api/v1/auth/config")).json()) as { passportAvailable?: boolean };
-    test.skip(!cfg.passportAvailable, "no Kiorex Passport on this stack (passportAvailable=false): covered by the mocked cases");
+    test.skip(!cfg.passportAvailable, "no Kiorly Passport on this stack (passportAvailable=false): covered by the mocked cases");
     await setDefault(request, "PASSWORD");
     await page.goto(`${LOGIN}?org=${ORG}`); await selected(page, "password");
     await setDefault(request, "PASSPORT");

@@ -110,7 +110,7 @@ export class AuthController {
   async handoffLogin(@Body() b: z.infer<typeof HandoffLogin>, @Headers("origin") origin: string | undefined, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     res.setHeader("Cache-Control", "no-store");
     if (!isHomeOrigin(origin)) throw new ForbiddenException({ code: "HANDOFF_ORIGIN_NOT_ALLOWED", message: "This sign-in start is not allowed from here" });
-    if (!appConfig.localLogin()) throw new HttpException({ statusCode: 404, code: "LOCAL_LOGIN_DISABLED", message: "Sign in with Kiorex Passport" }, 404);
+    if (!appConfig.localLogin()) throw new HttpException({ statusCode: 404, code: "LOCAL_LOGIN_DISABLED", message: "Sign in with Kiorly Passport" }, 404);
     await throttle(this.prisma, `ip:${req.ip ?? "anon"}`, Number(process.env.SIGNIN_RATE_PER_IP_PER_MINUTE) || 30);
     await throttle(this.prisma, `${b.orgSlug ?? "*"}|${b.email.toLowerCase()}`);
     let s;
@@ -121,7 +121,7 @@ export class AuthController {
       if (!s) throw new UnauthorizedException({ statusCode: 401, code: "LOGIN_FAILED", message: "Invalid organisation or e-mail" });
     } else {
       s = await this.pw.verifyCredentials(b.email, b.password ?? "", b.orgSlug);
-      if (await passwordRoleRefused(s.role)) throw new HttpException({ statusCode: 403, code: "PASSPORT_REQUIRED_FOR_ROLE", message: "This role signs in with Kiorex Passport (two-step verification). Use Sign in with Kiorex Passport." }, 403);
+      if (await passwordRoleRefused(s.role)) throw new HttpException({ statusCode: 403, code: "PASSPORT_REQUIRED_FOR_ROLE", message: "This role signs in with Kiorly Passport (two-step verification). Use Sign in with Kiorly Passport." }, 403);
     }
     const { code, expiresInSeconds } = await this.handoffCodes().issue({ subjectId: s.id, origin: origin! });
     await this.audit.record({ orgId: s.orgId, actorId: s.id, action: "auth.handoff_issued", entityType: "StaffUser", entityId: s.id, meta: { via: "kiorly-home" } });

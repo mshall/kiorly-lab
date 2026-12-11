@@ -48,7 +48,7 @@ export class WebhookTransport {
     const key = process.env.KIOREX_PRODUCT_KEY, secret = process.env.KIOREX_PRODUCT_SECRET;
     if (!key || !secret) return { ok: false, status: 0, error: "KIOREX_PRODUCT_KEY / KIOREX_PRODUCT_SECRET not configured" };
     const origin = await this.kiorexOrigin(d.orgId);
-    if (!origin) return { ok: false, status: 0, error: "Kiorex base URL not configured" };
+    if (!origin) return { ok: false, status: 0, error: "Kiorly base URL not configured" };
     const body = JSON.stringify((JSON.parse(d.body) as { data: unknown }).data);
     const path = "/api/v1/lab/facility-records";
     const signed = signControlPlaneRequest({ productKey: key, productSecret: secret, method: "POST", path, body });

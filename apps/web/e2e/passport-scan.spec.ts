@@ -30,7 +30,7 @@ for (const [lang, theme] of [["en", "light"], ["ar", "light"], ["en", "dark"], [
     await page.evaluate(([t, l, th]) => { localStorage.setItem("kiorly.lab.token", t!); localStorage.setItem("kiorly.lang", l!); try { localStorage.setItem("kx-theme", th!); } catch { /* ignore */ } }, [rec, lang, theme]);
     await page.goto("/patients");
     await page.getByRole("button", { name: lang === "ar" ? /مريض جديد/ : /New patient/i }).first().click();
-    await page.getByRole("button", { name: lang === "ar" ? "مسح جواز كيوريكس" : "Scan Kiorex Passport" }).click();
+    await page.getByRole("button", { name: lang === "ar" ? "مسح جواز كيورلي" : "Scan Kiorly Passport" }).click();
     const person = ["p1", "p2", "p3", "p4"][["en-light", "ar-light", "en-dark", "ar-dark"].indexOf(`${lang}-${theme}`)];
     await page.getByLabel(lang === "ar" ? "نص الرمز" : "Code text").fill(`kxhp1.mock.approve.${person}_${randomUUID().slice(0, 8)}`);
     await audit(page, `passport-panel-${lang}-${theme}`);
@@ -50,10 +50,10 @@ test("passport scan: a malformed code is refused with a clear message", async ({
   await page.evaluate(([t]) => { localStorage.setItem("kiorly.lab.token", t!); localStorage.setItem("kiorly.lang", "en"); }, [rec]);
   await page.goto("/patients");
   await page.getByRole("button", { name: /New patient/i }).first().click();
-  await page.getByRole("button", { name: "Scan Kiorex Passport" }).click();
+  await page.getByRole("button", { name: "Scan Kiorly Passport" }).click();
   await page.getByLabel("Code text").fill("not-a-passport-code");
   await page.getByRole("button", { name: "Read code" }).click();
-  await expect(page.getByText("This is not a valid Kiorex Passport code.")).toBeVisible();
+  await expect(page.getByText("This is not a valid Kiorly Passport code.")).toBeVisible();
 });
 
 test("new order: an inline patient that already exists is shown in the match panel and can be used", async ({ page, request }) => {

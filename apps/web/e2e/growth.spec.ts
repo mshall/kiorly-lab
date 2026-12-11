@@ -39,7 +39,7 @@ test.describe("Growth & links (lab)", () => {
   test("1 not connected (REAL standalone organisation): explains why, offers the Connect button, no links UI, axe-clean", async ({ page }) => {
     await open(page, SOLO);
     await expect(page.getByTestId("growth-not-connected")).toBeVisible();
-    await expect(page.getByTestId("growth-not-connected").getByRole("link", { name: "Connect to Kiorex" })).toHaveAttribute("href", "/kiorex-connect");
+    await expect(page.getByTestId("growth-not-connected").getByRole("link", { name: "Connect to Kiorly" })).toHaveAttribute("href", "/kiorex-connect");
     await expect(page.getByTestId("growth-create")).toHaveCount(0); await expect(page.getByTestId("growth-link-row")).toHaveCount(0);
     await shot(page, "1-not-connected"); await axe(page);
   });

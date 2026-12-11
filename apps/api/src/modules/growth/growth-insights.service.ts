@@ -55,7 +55,7 @@ export class GrowthInsightsService {
     const items = buildRecommendations({
       activeLinks: active.length,
       hasDeskLink: active.some((l) => l.ownerScope === "DESK"),
-      branchesNotListed: paused.paused ? labs : 0, // a lab has no per-site listing switch: a paused Kiorex listing means no site is offered
+      branchesNotListed: paused.paused ? labs : 0, // a lab has no per-site listing switch: a paused Kiorly listing means no site is offered
       unusedLinks: active.filter((l) => l.createdAt < stale && !visited.has(l.id)).length,
       kiorexOrders30d: total,
       rejectedOrCancelled30d: bad,

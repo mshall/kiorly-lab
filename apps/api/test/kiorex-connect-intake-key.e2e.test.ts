@@ -7,7 +7,7 @@ import { MarketplaceConnectService } from "../src/integration/kiorex-connect.ser
 import { open as unseal, seal } from "../src/common/secret-box";
 
 /** The Kiorex intake key has its own Tenant column (sealed); it never rides in the append-only connect snapshot, and the migration backfills it from old snapshots. */
-describe("Kiorex Connect intake key: settings column, not the audit snapshot", () => {
+describe("Kiorly Connect intake key: settings column, not the audit snapshot", () => {
   let t: TestApp, lab: Lab, svc: MarketplaceConnectService, orgId: string;
   before(async () => {
     t = await bootApp(); lab = await makeLab(t); svc = t.app.get(MarketplaceConnectService);

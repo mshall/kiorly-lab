@@ -67,7 +67,7 @@ export class PassportSessions {
    */
   async backchannelLogout(logoutToken: unknown): Promise<{ revoked: number }> {
     const cfg = passportConfig();
-    if (!cfg) throw new NotFoundException({ code: "PASSPORT_DISABLED", message: "Sign in with Kiorex Passport is not enabled" });
+    if (!cfg) throw new NotFoundException({ code: "PASSPORT_DISABLED", message: "Sign in with Kiorly Passport is not enabled" });
     let v;
     try {
       v = await verifyLogoutToken(logoutToken, cfg, this.keyResolver ? this.keyResolver(cfg.jwksUrl) : (jwks(cfg.jwksUrl) as JWTVerifyGetKey));

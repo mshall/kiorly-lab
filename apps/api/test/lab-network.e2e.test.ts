@@ -152,7 +152,7 @@ describe("lab network", () => {
     const p2 = await pay(70, "BANK-0002"); await call(t, "POST", `/network/payments/${p2.body.id}/confirm`, { token: b().FINANCE });
     const st = await call(t, "GET", `/network/partners/${partnerId}/settlement`, { token: b().FINANCE });
     assert.deepEqual([st.body.weAreOwed.invoiced, st.body.weAreOwed.confirmedPaid, st.body.weAreOwed.credited, st.body.weAreOwed.outstanding, st.body.net], [200.5, 170, 30.5, 0, 0]);
-    assert.match(st.body.note, /No Kiorex commission/);
+    assert.match(st.body.note, /No Kiorly marketplace commission/);
     assert.equal((await call(t, "GET", "/network/invoices?role=issued", { token: b().FINANCE })).body[0].status, "PAID");
     await assert.rejects(t.prisma.networkInvoice.update({ where: { id: invoice.id }, data: { paidTotal: 9999 } }), /money_chk/);
     assert.equal((await call(t, "GET", "/network/disputes", { token: a().FINANCE })).body.length, 1);

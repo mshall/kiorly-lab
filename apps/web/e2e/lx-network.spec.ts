@@ -149,7 +149,7 @@ test("B2B invoice: the paying lab records a payment, raises a dispute; the issui
   await page.getByRole("tab", { name: "Settlement" }).click();
   await page.getByRole("combobox", { name: "Partner", exact: true }).selectOption({ label: A.name });
   await expect(page.getByText("We are owed")).toBeVisible();
-  await expect(page.getByText("No Kiorex commission applies")).toBeVisible();
+  await expect(page.getByText("No Kiorly marketplace commission applies")).toBeVisible();
 });
 
 test("layout: EN and AR, light and dark, 360 and 1280 px, axe clean, no horizontal scroll", async ({ page }) => {

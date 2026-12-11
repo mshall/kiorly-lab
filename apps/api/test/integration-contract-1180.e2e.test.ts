@@ -79,7 +79,7 @@ describe("integration contract 1.18.0 (Lab side)", () => {
     const plain = await post(t, kx, "/integration/v1/orders", order("ref_plain", null));
     assert.equal(plain.status, 200);
     const nurse = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_NURSE" } })).body;
-    assert.equal((await post(t, nurse, "/integration/v1/orders", order("ref_nurse", e1.data))).status, 400, "only the clinic and Kiorex may name an electronic order");
+    assert.equal((await post(t, nurse, "/integration/v1/orders", order("ref_nurse", e1.data))).status, 400, "only the clinic and Kiorly may name an electronic order");
   });
 
   it("status events of an order created from an electronic order carry labOrderId and validate; a desk-accepted order uses the clinic order id as sourceRef", async () => {
@@ -122,14 +122,14 @@ describe("integration contract 1.18.0 (Lab side)", () => {
     assert.ok(await t.prisma.auditLog.findFirst({ where: { orgId: lab.orgId, action: "report.structured_not_shared", entityId: r2.reportId } }));
   });
 
-  it("a Kiorex booking that carries the vault consent reference is stored with it, so structured results can flow; other clients and a missing vault channel are refused", async () => {
+  it("a Kiorly marketplace booking that carries the vault consent reference is stored with it, so structured results can flow; other clients and a missing vault channel are refused", async () => {
     const base = (ref: string, over: Record<string, unknown> = {}) => order(ref, null, { consentChannels: ["KIOREX_VAULT"], vaultConsentToken: "kxlo1.vault_consent_ref_01", patient: { fullName: "Vault Booking Synthetic", dateOfBirth: "1990-02-02", sex: "F", phone: "+201000007711", externalId: "sub_vb_1" }, ...over });
     const r = await post(t, kx, "/integration/v1/orders", base("ref_vault_1"));
     assert.equal(r.status, 200, JSON.stringify(r.body));
     const lo = await t.prisma.labOrder.findUniqueOrThrow({ where: { id: r.body.orderId } });
     assert.deepEqual([lo.vaultConsentToken, lo.consentShareChannels, Boolean(lo.consentCapturedAt)], ["kxlo1.vault_consent_ref_01", ["KIOREX_VAULT"], true]);
     assert.equal((await post(t, kx, "/integration/v1/orders", base("ref_vault_2", { consentChannels: ["PRINTED"] }))).status, 400);
-    assert.equal((await post(t, clinic, "/integration/v1/orders", base("ref_vault_3"))).status, 400, "only a Kiorex booking can carry the vault reference");
+    assert.equal((await post(t, clinic, "/integration/v1/orders", base("ref_vault_3"))).status, 400, "only a Kiorly marketplace booking can carry the vault reference");
     assert.equal((await post(t, kx, "/integration/v1/orders", base("ref_vault_4", { vaultConsentToken: "short" }))).status, 400);
   });
 
@@ -147,7 +147,7 @@ describe("integration contract 1.18.0 (Lab side)", () => {
     assert.ok(up.status === 200 || up.status === 201, JSON.stringify(up.body)); assert.deepEqual(up.body.coordinatedWith, ["CBC"]);
   });
 
-  it("facility state goes to Kiorex through the outbox on every decision (verified with accreditation, then revoked), and the signed delivery is accepted by the control-plane verifier", async () => {
+  it("facility state goes to Kiorly through the outbox on every decision (verified with accreditation, then revoked), and the signed delivery is accepted by the control-plane verifier", async () => {
     const ev = { licenceAuthority: "Ministry of Health (synthetic)", licenceNo: "MOH-SYN-1800", licenceExpiresAt: FUTURE, directorName: "Dr Director Synthetic", directorLicenceNo: "DIR-1800", licenceEvidenceRef: "sha256:" + "a".repeat(64) };
     await call(t, "PUT", "/facility", { token: T().OWNER, body: ev });
     await call(t, "POST", "/facility/submit", { token: T().OWNER, body: {} });

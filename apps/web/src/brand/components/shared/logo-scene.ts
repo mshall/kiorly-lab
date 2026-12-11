@@ -50,11 +50,11 @@ export const canonicalProduct = (p: Product): Product => (p === "kiorly" ? "clin
 export const accentRole = (p: Product): Role => { const c = canonicalProduct(p); return c === "staff" ? "purple" : c === "nurse" ? "rose" : c === "clinic" || c === "lab" || c === "pharmacy" || c === "dental" || c === "radiology" || c === "business" ? c : "ocean"; };
 /** English product name used in aria-labels/titles, e.g. "Kiorly Clinic". */
 export const PRODUCT_NAMES: Record<Product, string> = {
-  kiorex: "Kiorex", kiorly: "Kiorly Clinic", clinic: "Kiorly Clinic", lab: "Kiorly Lab", pharmacy: "Kiorly Pharmacy",
-  passport: "Kiorex Passport", nurse: "Kiorly Nurse", staff: "Kiorly", dental: "Kiorly Dental", radiology: "Kiorly Radiology", business: "Kiorly for Business",
+  kiorex: "Kiorly", kiorly: "Kiorly Clinic", clinic: "Kiorly Clinic", lab: "Kiorly Lab", pharmacy: "Kiorly Pharmacy",
+  passport: "Kiorly Passport", nurse: "Kiorly Nurse", staff: "Kiorly", dental: "Kiorly Dental", radiology: "Kiorly Radiology", business: "Kiorly for Business",
 };
 /** Accessible name of the bare mark. */
-export const markName = (p: Product) => (p === "kiorex" || p === "passport" ? "Kiorex mark" : "Kiorly mark");
+export const markName = (p: Product) => (p === "kiorex" || p === "passport" ? "Kiorly marketplace mark" : "Kiorly mark");
 
 /** Arabic accessible names (aria-label/title). */
 export const PRODUCT_NAMES_AR: Partial<Record<Product, string>> = {

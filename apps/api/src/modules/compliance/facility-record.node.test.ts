@@ -7,7 +7,7 @@ const lab = { id: "lab_a", name: "Synthetic Lab" };
 const ver = (o: Partial<VerificationInput> = {}): VerificationInput => ({ state: "VERIFIED", licenceNo: "L-1", licenceExpiresAt: new Date("2028-01-01"), validUntil: new Date("2027-12-01"), decidedAt: new Date("2027-01-10"), ...o });
 const acc = (o: Partial<AccreditationInput> = {}): AccreditationInput => ({ status: "EVIDENCE_VERIFIED", body: "Synthetic Accreditation Body", expiresAt: new Date("2027-09-01"), testCodes: ["GLU", "CBC"], scope: "FACILITY", labId: null, ...o });
 
-describe("facility record for Kiorex (contracts 1.18.0)", () => {
+describe("facility record for Kiorly (contracts 1.18.0)", () => {
   it("only VERIFIED, EXPIRED and REVOKED travel as such; pending, review, rejected and suspended are NOT_VERIFIED", () => {
     assert.equal(marketplaceVerification("VERIFIED"), "VERIFIED");
     assert.equal(marketplaceVerification("EXPIRED"), "EXPIRED");

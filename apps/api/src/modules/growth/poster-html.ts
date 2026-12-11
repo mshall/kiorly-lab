@@ -32,12 +32,12 @@ export function escapeHtml(s: string): string {
 
 const STR = {
   PHARMACY: {
-    en: { brand: "Kiorly Pharmacy by Kiorex", poster: "Scan to order from this pharmacy on Kiorex", desk: "Order your medicines online", scan: "Scan with your phone camera" },
-    ar: { brand: "كيورلي فارمسي من كيوريكس", poster: "امسح الرمز للطلب من هذه الصيدلية عبر كيوريكس", desk: "اطلب أدويتك عبر الإنترنت", scan: "امسح الرمز بكاميرا هاتفك" },
+    en: { brand: "Kiorly Pharmacy", poster: "Scan to order from this pharmacy on Kiorly", desk: "Order your medicines online", scan: "Scan with your phone camera" },
+    ar: { brand: "كيورلي فارمسي", poster: "امسح الرمز للطلب من هذه الصيدلية عبر سوق كيورلي", desk: "اطلب أدويتك عبر الإنترنت", scan: "امسح الرمز بكاميرا هاتفك" },
   },
   LAB: {
-    en: { brand: "Kiorly Lab by Kiorex", poster: "Scan to book your tests with this lab on Kiorex", desk: "Book your next test online", scan: "Scan with your phone camera" },
-    ar: { brand: "كيورلي لاب من كيوريكس", poster: "امسح الرمز لحجز تحاليلك مع هذا المعمل عبر كيوريكس", desk: "احجز تحليلك القادم عبر الإنترنت", scan: "امسح الرمز بكاميرا هاتفك" },
+    en: { brand: "Kiorly Lab", poster: "Scan to book your tests with this lab on Kiorly", desk: "Book your next test online", scan: "Scan with your phone camera" },
+    ar: { brand: "كيورلي لاب", poster: "امسح الرمز لحجز تحاليلك مع هذا المعمل عبر سوق كيورلي", desk: "احجز تحليلك القادم عبر الإنترنت", scan: "امسح الرمز بكاميرا هاتفك" },
   },
 } as const;
 

@@ -3,7 +3,7 @@ import { createHash, createHmac } from "node:crypto";
 import { describe, it } from "node:test";
 import { cleanTalkToUs, frontDoorState, leadHeaders, leadSigningSecret, LeadInputError } from "./kiorex-front-door.core";
 
-describe("Kiorex tab front door (ADR-040)", () => {
+describe("Kiorly tab front door (ADR-040)", () => {
   it("maps every connect status to one of the five states", () => {
     const f = (status: Parameters<typeof frontDoorState>[0]["status"], started = false, legacy = false) => frontDoorState({ legacy, status, started });
     assert.equal(f("STANDALONE"), "NOT_CONNECTED");
@@ -27,7 +27,7 @@ describe("Kiorex tab front door (ADR-040)", () => {
     assert.equal(code({ ...ok, note: "x".repeat(501) }), "INVALID_FIELD");
     assert.equal(code({ ...ok, phone: undefined, email: "a@b.co" }), "ok");
   });
-  it("signs like the Kiorex lead endpoint (sha256 hex of the secret as the HMAC key over ts.body); a dev secret exists only outside production", () => {
+  it("signs like the Kiorly lead endpoint (sha256 hex of the secret as the HMAC key over ts.body); a dev secret exists only outside production", () => {
     const h = leadHeaders("s3cret", 1700000000, "{\"a\":1}");
     const key = createHash("sha256").update("s3cret").digest("hex");
     assert.equal(h["X-Kiorly-Signature"], `sha256=${createHmac("sha256", key).update("1700000000.{\"a\":1}").digest("hex")}`);

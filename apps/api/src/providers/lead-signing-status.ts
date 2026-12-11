@@ -15,5 +15,5 @@ export function leadSigningStatus(env: Env = process.env): LeadSigningStatus {
 
 /** Startup notice: the product keeps working without it ("Talk to us" reports the service as unavailable), so this warns instead of refusing to boot. */
 export function warnIfLeadSigningMissing(log: (message: string) => void = (m) => console.warn(m), env: Env = process.env): void {
-  if (leadSigningStatus(env).status === "not configured") log("lead signing: not configured (KIOREX_LEAD_SIGNING_SECRET missing or shorter than 32 characters); Kiorex 'Talk to us' stays unavailable until it is set.");
+  if (leadSigningStatus(env).status === "not configured") log("lead signing: not configured (KIOREX_LEAD_SIGNING_SECRET missing or shorter than 32 characters); Kiorly 'Talk to us' stays unavailable until it is set.");
 }

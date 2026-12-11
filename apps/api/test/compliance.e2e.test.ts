@@ -96,7 +96,7 @@ describe("compliance: facility verification, policy rules, participation switche
     const o = await call(t, "GET", `/orders/${a.body.orderId}`, { token: T().RECEPTION });
     await call(t, "POST", `/orders/${a.body.orderId}/verify-identity`, { token: T().RECEPTION, body: { identifiersChecked: ["phone", "dateOfBirth"] } });
     assert.equal((await call(t, "POST", `/specimens/${o.body.specimens[0].id}/collect`, { token: T().RECEPTION, body: { scannedBarcode: o.body.specimens[0].barcode } })).status, 201);
-    assert.ok(await t.prisma.outboxEvent.findFirst({ where: { orgId: lab.orgId, type: "LabOrderStatusChanged", aggregateId: a.body.orderId } }), "in-flight order still reports to Kiorex");
+    assert.ok(await t.prisma.outboxEvent.findFirst({ where: { orgId: lab.orgId, type: "LabOrderStatusChanged", aggregateId: a.body.orderId } }), "in-flight order still reports to Kiorly");
     assert.equal((await call(t, "GET", `/orders/${walk.orderId}`, { token: T().RECEPTION })).status, 200);
     // records preserved
     assert.equal(await t.prisma.invoice.count({ where: { orgId: lab.orgId } }), invBefore);
