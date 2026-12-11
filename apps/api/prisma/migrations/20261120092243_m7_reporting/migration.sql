@@ -14,7 +14,7 @@ CREATE TABLE "ReportTemplate" (
     "headerTitle" TEXT,
     "headerSubtitle" TEXT,
     "footerText" TEXT,
-    "accentColor" TEXT NOT NULL DEFAULT '#3730A3',
+    "accentColor" TEXT NOT NULL DEFAULT '#362FA2',
     "showQr" BOOLEAN NOT NULL DEFAULT true,
     "showRanges" BOOLEAN NOT NULL DEFAULT true,
     "logo" BYTEA,

@@ -39,8 +39,8 @@ export const PULSE_LENGTH = 920;
 export const PULSE_VIEWBOX = "240 348 620 182";
 
 export const PALETTE: Record<Tone, Record<Role, string>> = {
-  color: { indigo: "#3730A3", ocean: "#0369A1", coral: "#E8735E", sub: "#5F6888", rose: "#E11D48", violet: "#6D28D9", purple: "#A855F7", dental: "#0E7490", radiology: "#475569", business: "#B45309", clinic: "#0D9488", lab: "#7C3AED", pharmacy: "#16A34A" },
-  inverse: { indigo: "#FFFFFF", ocean: "#7DD3FC", coral: "#F08A75", sub: "#C7CBEA", rose: "#FB7185", violet: "#FFFFFF", purple: "#D8B4FE", dental: "#22D3EE", radiology: "#94A3B8", business: "#FBBF24", clinic: "#2DD4BF", lab: "#A78BFA", pharmacy: "#4ADE80" },
+  color: { indigo: "#362FA2", ocean: "#0369A1", coral: "#E8735E", sub: "#5F6888", rose: "#E11D48", violet: "#362FA2", purple: "#8B85F0", dental: "#0E7490", radiology: "#475569", business: "#B45309", clinic: "#0D9488", lab: "#7C3AED", pharmacy: "#16A34A" },
+  inverse: { indigo: "#FFFFFF", ocean: "#7DD3FC", coral: "#F08A75", sub: "#C7CBEA", rose: "#FB7185", violet: "#FFFFFF", purple: "#A29DF5", dental: "#22D3EE", radiology: "#94A3B8", business: "#FBBF24", clinic: "#2DD4BF", lab: "#A78BFA", pharmacy: "#4ADE80" },
   mono: { indigo: "currentColor", ocean: "currentColor", coral: "currentColor", sub: "currentColor", rose: "currentColor", violet: "currentColor", purple: "currentColor", dental: "currentColor", radiology: "currentColor", business: "currentColor", clinic: "currentColor", lab: "currentColor", pharmacy: "currentColor" },
 };
 

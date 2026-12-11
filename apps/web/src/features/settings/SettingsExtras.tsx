@@ -37,7 +37,7 @@ export function TemplatesTab() {
   const m = can("templates.manage");
   return (
     <div className="space-y-3">
-      {m ? <Button size="sm" onClick={() => setForm({ name: "", language: "BILINGUAL", headerTitle: "", headerSubtitle: "", footerText: "", accentColor: "#3730A3", showQr: true, showRanges: true, labId: "" })}><Plus aria-hidden className="size-4" />{t("tpl.new")}</Button> : null}
+      {m ? <Button size="sm" onClick={() => setForm({ name: "", language: "BILINGUAL", headerTitle: "", headerSubtitle: "", footerText: "", accentColor: "#362FA2", showQr: true, showRanges: true, labId: "" })}><Plus aria-hidden className="size-4" />{t("tpl.new")}</Button> : null}
       <input ref={file} type="file" accept="image/png,image/jpeg" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
       <ErrorNote error={logo.error ?? def.error ?? rm.error} />
       {!list.data?.length ? <EmptyState title={t("tpl.none")} description={t("tpl.noneHint")} /> : (

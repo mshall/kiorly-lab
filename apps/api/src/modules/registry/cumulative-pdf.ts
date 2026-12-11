@@ -15,7 +15,7 @@ const MAX_ROWS = 8;
 export function renderCumulativePdf(m: CumulativeModel): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const lang = m.template?.language ?? "EN";
-    const accent = /^#[0-9a-fA-F]{6}$/.test(m.template?.accentColor ?? "") ? m.template!.accentColor : "#3730A3";
+    const accent = /^#[0-9a-fA-F]{6}$/.test(m.template?.accentColor ?? "") ? m.template!.accentColor : "#362FA2";
     const doc = new PDFDocument({ size: "A4", margin: 48, bufferPages: true, info: { Title: `Cumulative report ${m.patient.name}`, Producer: "Kiorly Lab" } });
     const chunks: Buffer[] = [];
     doc.on("data", (c: Buffer) => chunks.push(c));

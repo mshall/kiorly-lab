@@ -15,7 +15,7 @@
   --kx-indigo-500: #8480C6;
   --kx-indigo-600: #6C67BC;
   --kx-indigo-700: #544EB0;
-  --kx-indigo-800: #3730A3;
+  --kx-indigo-800: #362FA2;
   --kx-indigo-900: #221E62;
   --kx-indigo-950: #11102E;
   --kx-ocean-50: #EDF5F8;
@@ -134,9 +134,9 @@
   --kx-focus-offset: 2px;
   --kx-touch-min: 44px;
   --kx-touch-nurse: 56px;
-  --kx-gradient: linear-gradient(135deg, #3730A3 0%, #0369A1 100%);
+  --kx-gradient: linear-gradient(135deg, #362FA2 0%, #0369A1 100%);
   --kx-nurse-rose: #E11D48;
-  --kx-brand-indigo: #3730A3;
+  --kx-brand-indigo: #362FA2;
   --kx-brand-indigo-lift: #6366F1;
   --kx-brand-ocean: #0369A1;
   --kx-brand-ocean-lift: #38BDF8;
@@ -163,9 +163,9 @@
   --kx-text-muted: #4B5275;
   --kx-text-subtle: #5F6888;
   --kx-text-inverse: #FFFFFF;
-  --kx-primary: #3730A3;
-  --kx-primary-hover: #2E2788;
-  --kx-primary-soft: #EEEDFB;
+  --kx-primary: #362FA2;
+  --kx-primary-hover: #2A2580;
+  --kx-primary-soft: #EDECF8;
   --kx-on-primary: #FFFFFF;
   --kx-secondary: #0369A1;
   --kx-secondary-soft: #E0F2FE;
@@ -174,7 +174,7 @@
   --kx-accent-soft: #FDEDE9;
   --kx-link: #0369A1;
   --kx-input: #7D86A6;
-  --kx-focus: #3730A3;
+  --kx-focus: #362FA2;
   --kx-overlay: rgba(15,16,36,0.48);
   --kx-success: #15803D;
   --kx-success-soft: #DCFCE7;

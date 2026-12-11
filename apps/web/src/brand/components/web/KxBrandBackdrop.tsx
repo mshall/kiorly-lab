@@ -9,7 +9,7 @@ export function KxBrandBackdrop({ className }: { className?: string }) {
   const mark = React.useMemo(() => buildScene("mark", "kiorex"), []);
   const [x, y, w, h] = mark.viewBox;
   return (
-    <div aria-hidden data-kx-backdrop className={`pointer-events-none absolute inset-0 overflow-hidden ${className ?? ""}`} style={{ background: "light-dark(#3730A3, #1B1A4E)" }}>
+    <div aria-hidden data-kx-backdrop className={`pointer-events-none absolute inset-0 overflow-hidden ${className ?? ""}`} style={{ background: "light-dark(#362FA2, #1B1A4E)" }}>
       <svg className="absolute inset-0 size-full" xmlns="http://www.w3.org/2000/svg" focusable="false">
         <defs>
           <pattern id={`g${uid}`} width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#fff" strokeOpacity="0.07" strokeWidth="1" /></pattern>
