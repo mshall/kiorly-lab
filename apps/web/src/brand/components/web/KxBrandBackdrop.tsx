@@ -1,5 +1,5 @@
 // Shared brand-panel surface for the sign-in pages (Clinic, Lab, Pharmacy; Kiorly Home draws the same recipe in CSS). Vendored by _brand/scripts/vendor.cjs; edit HERE.
-// Replaces the old indigo-to-ocean gradient: a calm SOLID indigo (deep indigo in dark mode) with a hairline grid that fades out, and the founder's chevrons as a very faint watermark (geometry from the shared logo scene, never redrawn).
+// Replaces the old indigo-to-ocean gradient: a calm SOLID indigo (deep indigo in dark mode) with a hairline grid that fades out, and the founder's waveform bars as a very faint watermark (geometry from the shared logo scene, never redrawn).
 import * as React from "react";
 import { buildScene } from "../shared/logo-scene";
 
@@ -19,7 +19,7 @@ export function KxBrandBackdrop({ className }: { className?: string }) {
         <rect width="100%" height="100%" fill={`url(#g${uid})`} mask={`url(#m${uid})`} />
       </svg>
       <svg className="absolute bottom-0 w-[44rem] max-w-none" style={{ insetInlineEnd: "-9rem", bottom: "-5rem" }} viewBox={`${x} ${y} ${w} ${h}`} focusable="false">
-        {mark.nodes.map((n, i) => n.k === "poly" ? <polyline key={i} points={n.points} fill="none" stroke="#fff" strokeOpacity="0.06" strokeWidth={n.sw} /> : null)}
+        {mark.nodes.map((n, i) => n.k === "rect" ? <rect key={i} x={n.x} y={n.y} width={n.w} height={n.h} rx={n.r} fill="#fff" fillOpacity="0.06" /> : null)}
       </svg>
     </div>
   );
