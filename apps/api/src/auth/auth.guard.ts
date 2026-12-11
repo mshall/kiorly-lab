@@ -1,4 +1,4 @@
-import { CanActivate, ExecutionContext, ForbiddenException, Inject, Injectable, Optional, UnauthorizedException } from "@nestjs/common";
+import { CanActivate, ConflictException, ExecutionContext, ForbiddenException, Inject, Injectable, Optional, UnauthorizedException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { appConfig } from "../config/app-config";
 import { PrismaService } from "../prisma/prisma.service";
@@ -10,6 +10,7 @@ import { mfaMandatoryForRole } from "./mfa-policy";
 import { PassportService } from "./passport.service";
 import { PassportSessions } from "./passport-sessions.service";
 import { passportConfig } from "./passport";
+import { WORKSPACE_HEADER, workspaceStale } from "./workspace-gate";
 import { isMobilePlanGated } from "../modules/mobile/mobile-gate";
 
 /**
@@ -61,6 +62,9 @@ export class AuthGuard implements CanActivate {
       signatoryLicenceNo: staff.signatoryLicenceNo,
       signatoryLicenceExpiresAt: staff.signatoryLicenceExpiresAt,
     };
+    if (staff.subject && await workspaceStale({ sub: staff.subject, localOrgId: staff.orgId, contextId: req.headers[WORKSPACE_HEADER] })) {
+      throw new ConflictException({ code: "WORKSPACE_STALE", message: "This workspace changed. Open it again from the workspace switcher." });
+    }
     const need = this.reflector.getAllAndOverride<Permission[] | undefined>(PERMS, [ctx.getHandler(), ctx.getClass()]);
     // plan-gated /mobile routes: FEATURE_DISABLED (MobileGuard) must win over FORBIDDEN, so the RBAC check runs there after the entitlement check
     if (need?.length && isMobilePlanGated(req)) {
