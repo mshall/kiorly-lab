@@ -93,11 +93,11 @@
   "F4-revoke": [
    {
     "file": "apps/api/test/g-p0-01-lab-events.e2e.test.ts",
-    "title": "revocation flows to Kiorex and the ordering Clinic"
+    "title": "revocation flows to Kiorly and the ordering Clinic"
    },
    {
     "file": "apps/api/test/closure-flow.e2e.test.ts",
-    "title": "8. revocation of the corrected version reaches the Clinic and Kiorex once"
+    "title": "8. revocation of the corrected version reaches the Clinic and Kiorly once"
    },
    {
     "file": "apps/api/test/report-revocation.e2e.test.ts",

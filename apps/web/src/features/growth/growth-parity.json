@@ -218,8 +218,8 @@
    }
   },
   "counsel.label": {
-   "en": "Funds-flow review by Kiorex",
-   "ar": "مراجعة كيوريكس لتدفق الأموال",
+   "en": "Funds-flow review by Kiorly",
+   "ar": "مراجعة كيورلي لتدفق الأموال",
    "keys": {
     "clinic": "kiorexCom.counsel.label",
     "lab": "growth.rate.counselLabel",
@@ -281,8 +281,8 @@
    }
   },
   "params.title": {
-   "en": "Collection timeline set by Kiorex",
-   "ar": "الجدول الزمني للتحصيل كما حددته كيوريكس",
+   "en": "Collection timeline set by Kiorly",
+   "ar": "الجدول الزمني للتحصيل كما حددته كيورلي",
    "keys": {
     "clinic": "kiorexCom.params.title",
     "lab": "growth.rate.paramsTitle",
@@ -524,8 +524,8 @@
    }
   },
   "stmt.unavailable": {
-   "en": "The Kiorex statement is not available right now. Nothing has changed in your account; try again later.",
-   "ar": "كشف كيوريكس غير متاح حاليًا. لم يتغير شيء في حسابك؛ حاول لاحقًا.",
+   "en": "The Kiorly statement is not available right now. Nothing has changed in your account; try again later.",
+   "ar": "كشف كيورلي غير متاح حاليًا. لم يتغير شيء في حسابك؛ حاول لاحقًا.",
    "keys": {
     "clinic": "kiorexCom.stmt.unavailable",
     "lab": "growth.stmt.unavailable",

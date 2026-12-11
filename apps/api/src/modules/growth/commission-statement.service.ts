@@ -30,9 +30,9 @@ export class CommissionStatementService {
   }
 
   private async fetchKiorex(orgId: string, tail: string, r: { from: Date; to: Date }, accept: string): Promise<Response> {
-    if (appConfig.kiorexMode() !== "real") throw new ServiceUnavailableException({ code: "STATEMENT_NOT_CONNECTED", message: "The Kiorex statement is not connected in this environment" });
+    if (appConfig.kiorexMode() !== "real") throw new ServiceUnavailableException({ code: "STATEMENT_NOT_CONNECTED", message: "The Kiorly statement is not connected in this environment" });
     const ref = await this.rates.kiorexOrgRef(orgId); const t = await this.target(orgId);
-    if (!ref || !t) throw new ServiceUnavailableException({ code: "STATEMENT_NOT_CONNECTED", message: "The Kiorex statement is not connected yet" });
+    if (!ref || !t) throw new ServiceUnavailableException({ code: "STATEMENT_NOT_CONNECTED", message: "The Kiorly statement is not connected yet" });
     const url = new URL(`${t.base}/api/v1/partner/commissions/settlement-statement${tail}`);
     url.searchParams.set("from", r.from.toISOString()); url.searchParams.set("to", r.to.toISOString());
     // the signature covers the full path without the query, exactly as the partner endpoints of Kiorex verify it
@@ -44,12 +44,12 @@ export class CommissionStatementService {
       assertStatementUrl(url);
       // redirect "error": a redirect would carry the signed headers to another host, so it fails closed instead of being followed
       const res = await fetch(url, { redirect: "error", headers: { ...statementWireHeaders(signed.headers as Record<string, string>), [QUERY_SIGNATURE_HEADER]: querySignature, "x-kiorly-org-ref": ref, accept }, signal: AbortSignal.timeout(8000) });
-      if (!res.ok) throw new ServiceUnavailableException({ code: "STATEMENT_UNAVAILABLE", message: `Kiorex answered ${res.status}` });
+      if (!res.ok) throw new ServiceUnavailableException({ code: "STATEMENT_UNAVAILABLE", message: `Kiorly answered ${res.status}` });
       return res;
     } catch (e) {
       if (e instanceof ServiceUnavailableException) throw e;
       this.log.warn(`statement fetch failed: ${e instanceof Error ? e.message : String(e)}`);
-      throw new ServiceUnavailableException({ code: "STATEMENT_UNAVAILABLE", message: "The Kiorex statement could not be reached" });
+      throw new ServiceUnavailableException({ code: "STATEMENT_UNAVAILABLE", message: "The Kiorly statement could not be reached" });
     }
   }
 
@@ -59,7 +59,7 @@ export class CommissionStatementService {
     const ref = (await this.rates.kiorexOrgRef(user.orgId)) ?? user.orgId;
     const body = await (await this.fetchKiorex(user.orgId, "", r, "application/json")).json().catch(() => null);
     const v = normalizeStatement(body, { orgRef: ref, from: r.from, to: r.to });
-    if (!v) throw new ServiceUnavailableException({ code: "STATEMENT_UNAVAILABLE", message: "Kiorex sent an unreadable statement" });
+    if (!v) throw new ServiceUnavailableException({ code: "STATEMENT_UNAVAILABLE", message: "Kiorly sent an unreadable statement" });
     await this.prisma.auditLog.create({ data: { orgId: user.orgId, action: "kiorex.commission_statement.viewed", entityType: "KiorexCommissionStatement", entityId: r.key, meta: { by: user.staffId } } as never }).catch(() => undefined);
     // Lab keeps no marketplace fee ledger of its own: fees appear only when Kiorex sends the figure (never estimated here)
     const feesSource: "KIOREX" | null = v.deductions.feesMinor === null ? null : "KIOREX";

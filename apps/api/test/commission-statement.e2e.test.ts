@@ -50,7 +50,7 @@ describe("COM-3 lab: disclosure, counsel status, settlement statement", () => {
     assert.equal((await call(t, "GET", "/mobile/growth/commission-statement?period=2026-12", { token: f.tokens.RECEPTION, headers: mh })).status, 403);
   });
 
-  it("feesMinor: Lab keeps no fee ledger, so it shows Kiorex's figure or none (never estimated); printable statement", async () => {
+  it("feesMinor: Lab keeps no fee ledger, so it shows Kiorly's figure or none (never estimated); printable statement", async () => {
     process.env.KIOREX_MODE = "real";
     const st = () => get(f.tokens.OWNER, "/growth/commission-statement?period=2026-12");
     let r = await st(); assert.deepEqual([r.body.deductions.feesMinor, r.body.feesSource], [100, "KIOREX"]);
@@ -71,7 +71,7 @@ describe("COM-3 lab: disclosure, counsel status, settlement statement", () => {
     fees = 100;
   });
 
-  it("real mode: the statement comes from the Kiorex statement API with the partner HMAC; roles, isolation, CSV, bad period", async () => {
+  it("real mode: the statement comes from the Kiorly statement API with the partner HMAC; roles, isolation, CSV, bad period", async () => {
     process.env.KIOREX_MODE = "real";
     const ok = await get(f.tokens.OWNER, "/growth/commission-statement?period=2026-12");
     assert.equal(ok.status, 200);

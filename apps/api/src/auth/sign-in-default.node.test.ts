@@ -7,7 +7,7 @@ test("deployment default: PASSWORD unless SIGNIN_DEFAULT_METHOD says PASSPORT", 
   assert.equal(deploymentDefaultMethod({ SIGNIN_DEFAULT_METHOD: "passport" }), "PASSPORT");
   assert.equal(deploymentDefaultMethod({ SIGNIN_DEFAULT_METHOD: "carrier-pigeon" }), "PASSWORD");
 });
-test("org default: explicit choice wins; automatic follows the Kiorex link", () => {
+test("org default: explicit choice wins; automatic follows the Kiorly link", () => {
   assert.equal(effectiveOrgDefault({ stored: null, linkedToKiorex: false }), "PASSWORD");
   assert.equal(effectiveOrgDefault({ stored: null, linkedToKiorex: true }), "PASSPORT");
   assert.equal(effectiveOrgDefault({ stored: "PASSWORD", linkedToKiorex: true }), "PASSWORD");

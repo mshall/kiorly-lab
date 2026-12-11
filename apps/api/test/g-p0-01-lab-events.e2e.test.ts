@@ -12,7 +12,7 @@ import { type Received, consumer } from "./helpers/event-sinks";
  * budget and replayed only by an authorised person of the same organisation, audited. Real database, real HTTP consumer fixtures, synthetic data only.
  */
 
-describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the ordering Clinic, ordering, DLQ, scoped replay, consent", () => {
+describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorly and the ordering Clinic, ordering, DLQ, scoped replay, consent", () => {
   let t: TestApp;
   let lab: Lab;
   let other: Lab;
@@ -93,7 +93,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
     return { ...f, v1 };
   };
 
-  it("release then correction after release: the ordering Clinic and Kiorex each apply release v1, release v2 and the correction exactly once, in version order, signed, without PHI", async () => {
+  it("release then correction after release: the ordering Clinic and Kiorly each apply release v1, release v2 and the correction exactly once, in version order, signed, without PHI", async () => {
     const f = await releasedOrder("g01_corr_1");
     const v2 = await correct(f.orderId, 140);
     await release(v2);
@@ -120,7 +120,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
     assert.ok(clinicSink.applied.every((e) => e.target === "KIORLY_CLINIC"));
     // the Clinic places events by its own order id first (labOrderId, Clinic 49f89028): every direct copy carries it, so a correction needs no prior status event
     for (const e of clinicSink.applied.filter((x) => x.data.orderId === f.orderId)) assert.equal(e.data.labOrderId, "g01_corr_1", `${e.type} carries the Clinic's order id`);
-    assert.ok(kiorexSink.applied.filter((x) => x.data.orderId === f.orderId && x.type !== "LabOrderStatusChanged").every((x) => x.data.labOrderId === undefined), "the Kiorex copy is unchanged (the relay adds it)");
+    assert.ok(kiorexSink.applied.filter((x) => x.data.orderId === f.orderId && x.type !== "LabOrderStatusChanged").every((x) => x.data.labOrderId === undefined), "the Kiorly copy is unchanged (the relay adds it)");
     assert.ok(kiorexSink.applied.every((e) => e.target === "KIOREX"));
     // the same logical event id reaches both consumers
     const CLINIC_TYPES = ["LabOrderStatusChanged", "LabResultReleased", "LabReportCorrected", "LabReportRevoked", "LabCriticalEscalated"];
@@ -135,7 +135,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
     assert.equal((await post(t, clinicB, `/integration/v1/reports/${v2}/pdf`, undefined, { method: "GET" })).status, 404, "another partner clinic of the same lab cannot read this order's report");
   });
 
-  it("G-XP-05: a direct clinic order receives the structured values under KIORLY_CLINIC_IMPORT; the corrected values replace the old ones; Kiorex gets no copy without vault consent", async () => {
+  it("G-XP-05: a direct clinic order receives the structured values under KIORLY_CLINIC_IMPORT; the corrected values replace the old ones; Kiorly gets no copy without vault consent", async () => {
     const f = await releasedOrder("g01_struct_1");
     const v2 = await correct(f.orderId, 140);
     await release(v2);
@@ -155,7 +155,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
     // the relay order of events per order: release v2, then its values, then the correction notice
     const seq = clinicSink.applied.filter((e) => e.data.orderId === f.orderId && e.data.reportVersion === 2).map((e) => e.type);
     assert.deepEqual(seq, ["LabResultReleased", "LabStructuredResultsShared", "LabReportCorrected"]);
-    assert.equal(kiorexSink.applied.filter((e) => e.type === "LabStructuredResultsShared" && e.data.orderId === f.orderId).length, 0, "no vault consent: Kiorex receives no values");
+    assert.equal(kiorexSink.applied.filter((e) => e.type === "LabStructuredResultsShared" && e.data.orderId === f.orderId).length, 0, "no vault consent: Kiorly receives no values");
     // idempotent: a repeated release of the same version adds no second structured row
     await call(t, "POST", `/reports/${v2}/release`, { token: T().RECEPTION, body: { channels: ["KIORLY_CLINIC_IMPORT"] } });
     assert.equal(await t.prisma.outboxEvent.count({ where: { orgId: lab.orgId, type: "LabStructuredResultsShared", orderingKey: `order:${f.orderId}` } }), 2);
@@ -204,7 +204,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
     assert.equal(new Set(seq).size, seq.length, "each exactly once");
   });
 
-  it("revocation flows to Kiorex and the ordering Clinic; the scoped API stops serving the revoked version", async () => {
+  it("revocation flows to Kiorly and the ordering Clinic; the scoped API stops serving the revoked version", async () => {
     const f = await releasedOrder("g01_revoke_1");
     await call(t, "PUT", "/settings", { token: T().OWNER, body: { reportRevokeApproval: "SINGLE_SIGNATORY" } });
     const r = await call(t, "POST", `/reports/${f.v1}/revoke`, { token: T().AUTHORIZED_SIGNATORY, body: { reason: "attached to the wrong patient record", reasonCode: "WRONG_PATIENT" } });
@@ -254,7 +254,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
     await call(t, "PUT", "/settings", { token: T().OWNER, body: { reportRevokeApproval: null } });
     await drain(3);
     assert.equal(clinicSink.applied.filter((e) => e.data.orderId === f.orderId && e.type === "LabReportRevoked").length, 0, "no notice about a report the clinic never got");
-    assert.ok(kiorexSink.applied.some((e) => e.data.orderId === f.orderId && e.type === "LabReportRevoked"), "Kiorex still gets it");
+    assert.ok(kiorexSink.applied.some((e) => e.data.orderId === f.orderId && e.type === "LabReportRevoked"), "Kiorly still gets it");
   });
 
   it("an order released without the clinic channel is not sent to the clinic at all", async () => {
@@ -316,7 +316,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
     void dead;
   });
 
-  it("clinic delivery is OFF by default: without LAB_CLINIC_EVENTS=on only Kiorex rows are written", async () => {
+  it("clinic delivery is OFF by default: without LAB_CLINIC_EVENTS=on only Kiorly rows are written", async () => {
     process.env.LAB_CLINIC_EVENTS = "";
     try {
       const f = await releasedOrder("g01_off_1");
@@ -325,7 +325,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
     } finally { process.env.LAB_CLINIC_EVENTS = "on"; }
   });
 
-  it("standalone mode: Kiorex offline is irrelevant, the lab releases and corrects with no outbox rows at all", async () => {
+  it("standalone mode: Kiorly offline is irrelevant, the lab releases and corrects with no outbox rows at all", async () => {
     const sa = await makeLab(t);
     await t.prisma.tenant.update({ where: { id: sa.orgId }, data: { integrationMode: "STANDALONE" } });
     const r = await call(t, "POST", "/orders", { token: sa.tokens.RECEPTION, body: { patient: { fullName: "Standalone Synthetic", phone: "+201000004409", sex: "F", dateOfBirth: "1990-01-01" }, testCodes: ["GLU"], identifiersChecked: ["dateOfBirth", "phone"], consentChannels: ["PRINTED"] } });

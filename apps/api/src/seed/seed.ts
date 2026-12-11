@@ -78,7 +78,7 @@ async function main() {
     await linkPassportDemoStaff(prisma, existing.id);
     // Tenants seeded before field safety (KLORD04) have no safety contact, which blocks starting any home collection (SAFETY_CONTACT_REQUIRED): backfill the synthetic dev one, never overwrite a real one.
     if (!existing.safetyContactPhone) await prisma.tenant.update({ where: { id: existing.id }, data: { safetyContactName: "Demo safety contact (synthetic)", safetyContactPhone: "+201000000900" } });
-    console.log(`demo tenant "${SLUG}" already exists: dev Kiorex client ${PARTNER_DEV_DEFAULTS.lab.clientKey} ensured`);
+    console.log(`demo tenant "${SLUG}" already exists: dev Kiorly client ${PARTNER_DEV_DEFAULTS.lab.clientKey} ensured`);
     await app.close();
     return;
   }
@@ -185,7 +185,7 @@ async function main() {
   await home.optimiseRoute(users.RECEPTION, today, users.PHLEBOTOMIST.staffId, { lat: 30.0444, lng: 31.2357 });
 
   // Kiorex booking (simulated inbound)
-  await orders.create({ orgId: tenant.id, staffId: "system:kiorex_booking", labIds: [], marketCode: "EG", system: true }, { source: "KIOREX_BOOKING", sourceRef: "kx_demo_booking_1", patient: { fullName: "Hana Kiorex", phone: "+201000000700", dateOfBirth: "1993-09-09", externalId: "sub_demo_hana" }, testCodes: ["CBC"], consentChannels: ["KIOREX_VAULT"] });
+  await orders.create({ orgId: tenant.id, staffId: "system:kiorex_booking", labIds: [], marketCode: "EG", system: true }, { source: "KIOREX_BOOKING", sourceRef: "kx_demo_booking_1", patient: { fullName: "Hana Kiorly", phone: "+201000000700", dateOfBirth: "1993-09-09", externalId: "sub_demo_hana" }, testCodes: ["CBC"], consentChannels: ["KIOREX_VAULT"] });
 
   // B2B payer + dev integration clients (secrets printed once)
   const pl = await prisma.priceList.create({ data: { orgId: tenant.id, name: "Insurer demo", currency: "EGP" } });
@@ -199,7 +199,7 @@ async function main() {
   await seedLis(app, tenant);
   console.log(`seeded demo tenant "${SLUG}" (org ${tenant.id}).`);
   console.log(`dev login: POST /api/v1/auth/dev-login {"orgSlug":"${SLUG}","email":"<role>@${SLUG}.test"} with owner|director|signatory|tech|phleb|reception|manager|supervisor|finance`);
-  console.log("integration dev clients: kl_dev_kiorex / dev_kiorex_secret_change_me, kl_dev_clinic / dev_clinic_secret_change_me, kl_dev_nurse / dev_nurse_secret_change_me (KIORLY_NURSE, relayed by Kiorex; local only)");
+  console.log("integration dev clients: kl_dev_kiorex / dev_kiorex_secret_change_me, kl_dev_clinic / dev_clinic_secret_change_me, kl_dev_nurse / dev_nurse_secret_change_me (KIORLY_NURSE, relayed by Kiorly; local only)");
   await app.close();
 }
 

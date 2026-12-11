@@ -30,7 +30,7 @@ export class PublicLinkController {
   }
 
   @Get("q/:code") @Header("Cache-Control", "no-store") @Header("Referrer-Policy", "no-referrer")
-  @ApiOperation({ summary: "QR short link: 302 to the Kiorex lab page with the signed touch (JSON `{target,status}` when Accept: application/json)" })
+  @ApiOperation({ summary: "QR short link: 302 to the Kiorly lab page with the signed touch (JSON `{target,status}` when Accept: application/json)" })
   async resolve(@Param("code") rawCode: string, @Headers("accept") accept: string | undefined, @Req() req: Request, @Res() res: Response) {
     const code = normalizeLinkCode(rawCode);
     if (!code) throw new NotFoundException("Link not found");

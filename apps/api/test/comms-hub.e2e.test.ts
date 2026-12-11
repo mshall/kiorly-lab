@@ -15,7 +15,7 @@ import { type Lab, type TestApp, NORMAL, bootApp, call, makeLab, makeOrder, qcPa
  * synthetic data only, no provider, no credentials. Proves: OFF = no change; shadow = legacy unchanged plus a dryRun copy; primary = the hub sends and the legacy
  * provider is skipped; signed, replay-safe status callbacks; critical values keep the local alert and escalation with the hub down and never wait on it.
  */
-describe("ADR-101 Lab communications via the Kiorex hub", () => {
+describe("ADR-101 Lab communications via the Kiorly hub", () => {
   let t: TestApp, lab: Lab;
   const SECRET = "synthetic-comms-request-secret", CB = "synthetic-comms-callback-secret";
   const seen: { path: string; body: any; ok: boolean }[] = [];

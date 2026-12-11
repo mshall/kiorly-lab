@@ -21,7 +21,7 @@ const REFUSAL: Record<string, [number, string]> = {
   PASSPORT_UNREACHABLE: [503, "PASSPORT_UNREACHABLE"], PASSPORT_NOT_CONNECTED: [503, "PASSPORT_NOT_CONNECTED"],
 };
 export const mapPassportError = (e: unknown): never => {
-  if (e instanceof PassportClientError) { const [status, code] = REFUSAL[e.code] ?? [e.status >= 500 ? 502 : 400, "PASSPORT_REFUSED"]; throw new HttpException({ statusCode: status, code, message: "The Kiorex Passport request was refused" }, status); }
+  if (e instanceof PassportClientError) { const [status, code] = REFUSAL[e.code] ?? [e.status >= 500 ? 502 : 400, "PASSPORT_REFUSED"]; throw new HttpException({ statusCode: status, code, message: "The Kiorly Passport request was refused" }, status); }
   throw e;
 };
 
@@ -105,12 +105,12 @@ export class PassportScanService {
       if (!d.patientId) throw new BadRequestException({ code: "PATIENT_REQUIRED", message: "patientId is required to link" });
       const p = await this.prisma.patientRef.findFirst({ where: { id: d.patientId, orgId: u.orgId, active: true, mergedIntoId: null } });
       if (!p) throw new NotFoundException({ code: "PATIENT_NOT_FOUND" });
-      if (taken && taken.id !== p.id) throw new ConflictException({ code: "PASSPORT_REF_ALREADY_LINKED", message: "This Kiorex patient is already linked to another patient", patientId: taken.id });
-      if (p.kiorexPassportRef && p.kiorexPassportRef !== d.kiorexPatientRef) throw new ConflictException({ code: "PATIENT_LINKED_TO_OTHER_PASSPORT", message: "This patient is already linked to a different Kiorex patient" });
+      if (taken && taken.id !== p.id) throw new ConflictException({ code: "PASSPORT_REF_ALREADY_LINKED", message: "This Kiorly marketplace patient is already linked to another patient", patientId: taken.id });
+      if (p.kiorexPassportRef && p.kiorexPassportRef !== d.kiorexPatientRef) throw new ConflictException({ code: "PATIENT_LINKED_TO_OTHER_PASSPORT", message: "This patient is already linked to a different Kiorly marketplace patient" });
       if (!p.kiorexPassportRef) { await this.prisma.patientRef.update({ where: { id: p.id }, data: { kiorexPassportRef: d.kiorexPatientRef } }); await this.rec(u, "patient.passport_link", p.id, { via: "passport" }); }
       return { action: "LINK", patientId: p.id, mrn: p.mrn, alreadyLinked: !!p.kiorexPassportRef };
     }
-    if (taken) throw new ConflictException({ code: "PASSPORT_REF_ALREADY_LINKED", message: "This Kiorex patient is already registered here: open the existing record", patientId: taken.id });
+    if (taken) throw new ConflictException({ code: "PASSPORT_REF_ALREADY_LINKED", message: "This Kiorly marketplace patient is already registered here: open the existing record", patientId: taken.id });
     if (!d.draft?.fullName) throw new BadRequestException({ code: "DRAFT_REQUIRED", message: "A name is required to create a patient" });
     const created = await this.patients.createNew(u, d.draft, d.kiorexPatientRef);
     return { action: "CREATE", patientId: created.id, mrn: created.mrn };

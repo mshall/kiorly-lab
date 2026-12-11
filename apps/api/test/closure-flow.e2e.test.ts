@@ -122,7 +122,7 @@ describe("closure flow: Clinic order to Lab release, correction, revocation and 
     assert.equal((await call(t, "POST", `/results/${e.body.id}/tech-validate`, { token: T().TECHNOLOGIST, body: {} })).status, 201);
   });
 
-  it("6. validation, signature and release on the clinic channel; Kiorex and the Clinic receive LabResultReleased v1 once, signed, without values", async () => {
+  it("6. validation, signature and release on the clinic channel; Kiorly and the Clinic receive LabResultReleased v1 once, signed, without values", async () => {
     const mv = await call(t, "POST", `/orders/${state.orderId}/medical-validate`, { token: T().AUTHORIZED_SIGNATORY });
     assert.ok(mv.body.every((r: any) => r.ok), JSON.stringify(mv.body));
     const s = await call(t, "POST", `/orders/${state.orderId}/reports`, { token: T().AUTHORIZED_SIGNATORY });
@@ -155,7 +155,7 @@ describe("closure flow: Clinic order to Lab release, correction, revocation and 
     assert.deepEqual(clinicSink.state.get(state.orderId)!.superseded, [state.v1]);
   });
 
-  it("8. revocation of the corrected version reaches the Clinic and Kiorex once; the scoped API answers 410 for it", async () => {
+  it("8. revocation of the corrected version reaches the Clinic and Kiorly once; the scoped API answers 410 for it", async () => {
     await call(t, "PUT", "/settings", { token: T().OWNER, body: { reportRevokeApproval: "SINGLE_SIGNATORY" } });
     const r = await call(t, "POST", `/reports/${state.v2}/revoke`, { token: T().AUTHORIZED_SIGNATORY, body: { reason: "wrong document was attached", reasonCode: "WRONG_DOCUMENT" } });
     await call(t, "PUT", "/settings", { token: T().OWNER, body: { reportRevokeApproval: null } });

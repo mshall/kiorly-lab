@@ -8,7 +8,7 @@ import { post } from "./helpers/hmac";
 import { createServer } from "node:http";
 import { verifyWebhook } from "@kiorex/contracts";
 
-describe("integration: Kiorex bookings + Kiorly Clinic handoff (HMAC), outbox, flag webhook, contracts", () => {
+describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC), outbox, flag webhook, contracts", () => {
   let t: TestApp;
   let lab: Lab;
   let kx: { key: string; secret: string };
@@ -29,7 +29,7 @@ describe("integration: Kiorex bookings + Kiorly Clinic handoff (HMAC), outbox, f
     ...extra,
   });
 
-  it("creates a Kiorex booking order idempotently, with a home-collection window, and emits LabOrderCreated", async () => {
+  it("creates a Kiorly marketplace booking order idempotently, with a home-collection window, and emits LabOrderCreated", async () => {
     const body = booking("kx_ref_1", { collection: { type: "HOME", address: "5 Zamalek St, Cairo", windowStart: "2027-02-01T09:00:00.000Z", windowEnd: "2027-02-01T10:00:00.000Z", geo: { lat: 30.06, lng: 31.22 } } });
     const a = await post(t, kx, "/integration/v1/orders", body);
     assert.equal(a.status, 200, JSON.stringify(a.body));
@@ -48,7 +48,7 @@ describe("integration: Kiorex bookings + Kiorly Clinic handoff (HMAC), outbox, f
     assert.equal(validateEvent("LabOrderCreated", ev[0].payload).valid, true, "LabOrderCreated is a draft contract since kiorex-contracts 1.3.0 (NH-LB-025)");
   });
 
-  it("status events flow to Kiorex as the order progresses (outbox, deduplicated eventIds)", async () => {
+  it("status events flow to Kiorly as the order progresses (outbox, deduplicated eventIds)", async () => {
     const a = await post(t, kx, "/integration/v1/orders", booking("kx_ref_2", { patient: { fullName: "Hassan Two", phone: "+201000000556", sex: "F", dateOfBirth: "1988-03-03" } }));
     const o = await call(t, "GET", `/orders/${a.body.orderId}`, { token: lab.tokens.RECEPTION });
     await call(t, "POST", `/orders/${a.body.orderId}/verify-identity`, { token: lab.tokens.RECEPTION, body: { identifiersChecked: ["phone", "dateOfBirth"] } });
@@ -91,7 +91,7 @@ describe("integration: Kiorex bookings + Kiorly Clinic handoff (HMAC), outbox, f
     assert.equal((await post(t, kx, "/integration/v1/orders", { sourceRef: "x" })).status, 400);
   });
 
-  it("the Kiorex client cannot read another tenant's data and cannot call staff endpoints", async () => {
+  it("the Kiorly client cannot read another tenant's data and cannot call staff endpoints", async () => {
     const other = await makeLab(t);
     assert.equal((await call(t, "GET", "/orders", { headers: { "x-kiorly-client-key": kx.key } })).status, 401);
     const o = await call(t, "GET", "/orders", { token: other.tokens.RECEPTION });
@@ -136,7 +136,7 @@ describe("integration: Kiorex bookings + Kiorly Clinic handoff (HMAC), outbox, f
     assert.equal(await t.prisma.outboxEvent.count({ where: { id } }), 1);
   });
 
-  it("1.4.0 marketplace read side: labs, test catalogue + quote in minor units, slots with capacity; Kiorex clients only", async () => {
+  it("1.4.0 marketplace read side: labs, test catalogue + quote in minor units, slots with capacity; Kiorly clients only", async () => {
     const labs = await post(t, kx, "/integration/v1/labs", undefined, { method: "GET" });
     assert.equal(labs.status, 200, JSON.stringify(labs.body));
     assert.deepEqual(labs.body.items.map((l: { id: string; homeCollection: boolean }) => [l.id, l.homeCollection]), [[lab.labId, true]]);
@@ -201,7 +201,7 @@ describe("integration: Kiorex bookings + Kiorly Clinic handoff (HMAC), outbox, f
     } finally { flags.setSnapshot(null); }
   });
 
-  it("real mode: events go to the tenant's Kiorex base /api/v1/webhooks/lab with the per-partner secret and X-Kiorly-Client-Key", async () => {
+  it("real mode: events go to the tenant's Kiorly marketplace base /api/v1/webhooks/lab with the per-partner secret and X-Kiorly-Client-Key", async () => {
     const seen: Array<{ url: string; h: Record<string, string>; body: string }> = [];
     const srv = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { seen.push({ url: req.url!, h: req.headers as Record<string, string>, body: b }); res.end("{}"); }); });
     await new Promise<void>((r) => srv.listen(0, "127.0.0.1", r));

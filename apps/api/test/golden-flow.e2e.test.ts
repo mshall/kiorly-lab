@@ -72,7 +72,7 @@ describe("golden flow: order -> accession -> custody -> QC -> results -> validat
     const d1 = await t.outbox.dispatchDue(new Date(Date.now() + 1000), 5000); // the shared test DB holds pending events of earlier suites
     assert.ok(d1.sent >= 1);
     const received = t.outbox.transport.received.get(ev.id);
-    assert.ok(received, "mock Kiorex receiver accepted the event");
+    assert.ok(received, "mock Kiorly receiver accepted the event");
     assert.equal(verifyWebhook({ secret: "kx_dev_webhook_secret", body: received.body, timestamp: String(Math.floor(Date.now() / 1000)), signature: `sha256=${(await import("node:crypto")).createHmac("sha256", "kx_dev_webhook_secret").update(`${Math.floor(Date.now() / 1000)}.${received.body}`).digest("hex")}` }).ok, true);
     assert.equal(JSON.parse(received.body).target, "KIOREX");
 

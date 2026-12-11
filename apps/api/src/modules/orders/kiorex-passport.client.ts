@@ -113,14 +113,14 @@ export class RealMarketplacePassportClient implements MarketplacePassportClient 
   constructor(private readonly doFetch: typeof fetch = fetch) {}
 
   private async call(conn: PassportConn | null, method: "GET" | "POST", path: string, body?: unknown): Promise<{ status: number; json: Record<string, unknown> }> {
-    if (!conn) throw new PassportClientError(503, "PASSPORT_NOT_CONNECTED", "This lab has no Kiorex integration client");
+    if (!conn) throw new PassportClientError(503, "PASSPORT_NOT_CONNECTED", "This lab has no Kiorly integration client");
     const raw = body === undefined ? "" : JSON.stringify(body);
     const signed = signKiorlyRequest({ clientKey: conn.clientKey, clientSecret: conn.clientSecret, method, path, body: raw });
     const { [KIORLY_HEADERS.clientSecret]: _secret, ...signedHeaders } = signed.headers as Record<string, string>; // the secret only signs: it is never sent on the wire
     void _secret;
     let res: Response;
     try { res = await this.doFetch(`${conn.baseUrl.replace(/\/+$/, "")}${path}`, { method, headers: { ...signedHeaders, ...(raw ? { "content-type": "application/json" } : {}) }, body: raw || undefined, signal: AbortSignal.timeout(8000) }); }
-    catch { throw new PassportClientError(503, "PASSPORT_UNREACHABLE", "Kiorex could not be reached"); }
+    catch { throw new PassportClientError(503, "PASSPORT_UNREACHABLE", "Kiorly could not be reached"); }
     const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     if (res.status >= 400) throw new PassportClientError(res.status, typeof json.code === "string" ? json.code : `KIOREX_${res.status}`);
     return { status: res.status, json };

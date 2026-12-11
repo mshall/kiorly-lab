@@ -17,7 +17,7 @@ describe("Growth provider links (lab)", () => {
   before(async () => {
     t = await bootApp(); prisma = t.prisma as unknown as PrismaClient;
     f = await makeLab(t); other = await makeLab(t);
-    kx = (await call(t, "POST", "/integration-clients", { token: f.tokens.OWNER, body: { source: "KIOREX_BOOKING" } })).body; // a Kiorex client makes the lab a (legacy) connected lab
+    kx = (await call(t, "POST", "/integration-clients", { token: f.tokens.OWNER, body: { source: "KIOREX_BOOKING" } })).body; // a Kiorly client makes the lab a (legacy) connected lab
     kxOther = (await call(t, "POST", "/integration-clients", { token: other.tokens.OWNER, body: { source: "KIOREX_BOOKING" } })).body;
   });
   after(async () => { t.flags.setSnapshot(null); await t.close(); });
@@ -86,7 +86,7 @@ describe("Growth provider links (lab)", () => {
     assert.equal((await patch(l.id, { status: "ACTIVE", label: "Renamed link" })).body.label, "Renamed link");
     assert.equal((await patch(l.id, { status: "BOGUS" })).status, 400);
     const rev = await patch(l.id, { status: "REVOKED" }); assert.equal(rev.status, 200); assert.equal(rev.body.status, "REVOKED");
-    const l2 = await look(); assert.equal(l2.status, "REVOKED"); assert.ok(l2.revokedAt, "revoked is visible to Kiorex immediately");
+    const l2 = await look(); assert.equal(l2.status, "REVOKED"); assert.ok(l2.revokedAt, "revoked is visible to Kiorly immediately");
     const ev = (await events(f.orgId, "ReferralLinkRevoked")).find((e) => (e.payload as { data: { linkCode: string } }).data.linkCode === l.code)!;
     assert.equal(validateEvent("ReferralLinkRevoked", ev.payload as never).valid, true); assert.equal((ev.payload as { data: { product: string } }).data.product, "LAB");
     assert.equal((await patch(l.id, { status: "ACTIVE" })).status, 409);
@@ -113,13 +113,13 @@ describe("Growth provider links (lab)", () => {
     for (const p of [`${G}/${l.id}/qr.svg`, `${G}/${l.id}/qr.png`, `${G}/${l.id}/poster`]) assert.equal((await call(t, "GET", p, { token: them })).status, 404, p);
     assert.equal((await patch(l.id, { status: "REVOKED" }, them)).status, 404);
     assert.equal((await call(t, "GET", `${G}/${l.id}/qr.svg`, { token: f.tokens.OWNER })).status, 200, "still intact");
-    assert.equal((await lookup(kxOther, `/integration/v1/referral-links/${l.code}`)).status, 404, "a Kiorex client key of another organisation cannot read it");
+    assert.equal((await lookup(kxOther, `/integration/v1/referral-links/${l.code}`)).status, 404, "a Kiorly client key of another organisation cannot read it");
     assert.equal(((await lookup(kxOther, "/integration/v1/referral-links")).body.items as Array<{ code: string }>).some((x) => x.code === l.code), false);
     assert.equal(((await lookup(kx, "/integration/v1/referral-links")).body.items as Array<{ code: string }>).some((x) => x.code === l.code), true);
     assert.equal((await call(t, "GET", `/integration/v1/referral-links/${l.code}`)).status, 401, "unsigned");
     assert.equal((await lookup(kx, "/integration/v1/referral-links/NOTACODE1")).status, 404);
     const clinic = (await call(t, "POST", "/integration-clients", { token: f.tokens.OWNER, body: { source: "KIORLY_CLINIC" } })).body;
-    assert.equal((await lookup(clinic, `/integration/v1/referral-links/${l.code}`)).status, 404, "only the Kiorex booking client reads the registry");
+    assert.equal((await lookup(clinic, `/integration/v1/referral-links/${l.code}`)).status, 404, "only the Kiorly marketplace booking client reads the registry");
     assert.equal(((await call(t, "GET", "/growth/summary", { token: them })).body.byLink as Array<{ linkId: string }>).some((x) => x.linkId === l.id), false);
   });
 
@@ -130,7 +130,7 @@ describe("Growth provider links (lab)", () => {
     for (const it of [...page1.items, ...page2.items]) { assert.equal(it.orgRef, f.orgId); assert.equal(it.product, "LAB"); }
   });
 
-  it("public resolver: 302 to the Kiorex lab page with a verifiable lt, UTM tags, one visit per non-bot hit, no PII stored; bots are not counted", async () => {
+  it("public resolver: 302 to the Kiorly lab page with a verifiable lt, UTM tags, one visit per non-bot hit, no PII stored; bots are not counted", async () => {
     const l = await mk({ ownerScope: "DESK", labId: f.labId, channelKind: "QR_DESK", tags: { utm_campaign: "desk-26" } });
     const res = await pub(`/public/links/q/${l.code.toLowerCase()}`, { "user-agent": UA, "x-forwarded-for": "203.0.113.9" });
     assert.equal(res.status, 302);
@@ -174,7 +174,7 @@ describe("Growth provider links (lab)", () => {
     assert.equal((await prisma.providerReferralLinkDaily.aggregate({ where: { linkId: l.id }, _sum: { visits: true } }))._sum.visits ?? 0, before, "no counting once paused or revoked");
   });
 
-  it("a lab that is not connected to Kiorex: every Growth route is 403 KIOREX_NOT_CONNECTED, the public link opens the plain page and counts nothing", async () => {
+  it("a lab that is not connected to Kiorly: every Growth route is 403 KIOREX_NOT_CONNECTED, the public link opens the plain page and counts nothing", async () => {
     const l = await mk({ ownerScope: "ORG" });
     await prisma.tenant.update({ where: { id: f.orgId }, data: { integrationMode: "STANDALONE" } });
     try {
@@ -187,13 +187,13 @@ describe("Growth provider links (lab)", () => {
       assert.equal(await prisma.providerReferralLinkDaily.count({ where: { linkId: l.id } }), 0);
     } finally { await prisma.tenant.update({ where: { id: f.orgId }, data: { integrationMode: "INTEGRATED" } }); }
     assert.equal((await call(t, "GET", G, { token: f.tokens.OWNER })).status, 200);
-    await prisma.auditLog.create({ data: { orgId: f.orgId, action: "kiorex_connect.state", entityType: "KiorexConnect", entityId: f.orgId, meta: { status: "PAUSED" } } }); // a paused Kiorex connection is not connected either
+    await prisma.auditLog.create({ data: { orgId: f.orgId, action: "kiorex_connect.state", entityType: "KiorexConnect", entityId: f.orgId, meta: { status: "PAUSED" } } }); // a paused Kiorly connection is not connected either
     assert.equal((await call(t, "GET", G, { token: f.tokens.OWNER })).body.code, "KIOREX_NOT_CONNECTED");
     await prisma.auditLog.create({ data: { orgId: f.orgId, action: "kiorex_connect.state", entityType: "KiorexConnect", entityId: f.orgId, meta: { status: "APPROVED" } } });
     assert.equal((await call(t, "GET", G, { token: f.tokens.OWNER })).status, 200);
   });
 
-  it("flag growth.provider_links OFF: nothing new can be created or printed, existing links keep resolving and counting, a revoke still reaches Kiorex", async () => {
+  it("flag growth.provider_links OFF: nothing new can be created or printed, existing links keep resolving and counting, a revoke still reaches Kiorly", async () => {
     const l = await mk({ ownerScope: "ORG" });
     t.flags.setSnapshot(snap([{ key: "growth.provider_links", values: { global: "OFF" } }]));
     try {
@@ -217,7 +217,7 @@ describe("Growth provider links (lab)", () => {
     assert.equal((await call(t, "POST", G, { token: w, body: { label: "Fourth link", ownerScope: "ORG" } })).status, 201);
   });
 
-  it("performance and recommendations: counts only, no money, closed catalogue; a paused Kiorex listing is recommended to fix", async () => {
+  it("performance and recommendations: counts only, no money, closed catalogue; a paused Kiorly listing is recommended to fix", async () => {
     const perf = (await call(t, "GET", "/growth/performance", { token: f.tokens.OWNER })).body;
     assert.ok(perf.links.visits >= 1); assert.equal(perf.acquisitionPending, true); assert.equal(perf.statement.configured, false);
     const keys: string[] = []; const walk = (o: unknown) => { if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) { keys.push(k); walk(v); } }; walk(perf);

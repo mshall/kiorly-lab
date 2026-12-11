@@ -65,7 +65,7 @@ export class ProviderLinksService {
 
   /** Every Growth route needs a Kiorex-connected lab (links hand off to Kiorex): 403 KIOREX_NOT_CONNECTED otherwise. */
   async assertConnected(orgId: string): Promise<void> {
-    if (!(await isMarketplaceConnected(this.prisma, orgId))) throw forbidden(GROWTH_ERROR.NOT_CONNECTED, "Connect this lab to Kiorex to use Growth links");
+    if (!(await isMarketplaceConnected(this.prisma, orgId))) throw forbidden(GROWTH_ERROR.NOT_CONNECTED, "Connect this lab to Kiorly to use Growth links");
   }
 
   /** A site-scoped user (labIds not empty) may only see org-wide links and links of their own labs. */

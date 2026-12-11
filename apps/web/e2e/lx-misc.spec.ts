@@ -22,7 +22,7 @@ test("KPI: an empty window says 'no data yet', targets are labelled unvalidated,
 
 test("storefront: settings, preview that sends nothing, a public booking without sign-in, and staff confirmation", async ({ page, browser }) => {
   await open(page, lab.tok.owner!, "/storefront");
-  await expect(page.getByText("Kiorex is not shown")).toBeVisible();
+  await expect(page.getByText("Kiorly is not shown")).toBeVisible();
   await page.getByLabel("Page address").fill("Bad Slug!");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Use 3 to 40 lowercase letters" })).toBeVisible();
@@ -44,7 +44,7 @@ test("storefront: settings, preview that sends nothing, a public booking without
   await page.getByRole("tab", { name: "Preview" }).click();
   const view = page.getByTestId("storefront-view");
   await expect(view).toContainText("Welcome to our synthetic lab");
-  await expect(view).not.toContainText("Kiorex");
+  await expect(view).not.toContainText("Kiorly");
   await expect(view.getByRole("button", { name: /disabled in preview/ })).toBeDisabled();
   await axe(page, "storefront-preview");
   // a visitor, not signed in

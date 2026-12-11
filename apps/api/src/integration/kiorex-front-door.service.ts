@@ -45,7 +45,7 @@ export class MarketplaceFrontDoorService {
   /** Owner pauses the WHOLE Kiorex listing (every lab): the catalogue is empty and new Kiorex bookings are refused (409 LISTING_PAUSED). Only a live listing can be paused. */
   async pauseListing(u: AuthUser, reason?: unknown) {
     const st = await this.get(u.orgId);
-    if (st.state !== "LIVE") throw err(ConflictException, "NOT_LIVE", "Only a live Kiorex listing can be paused");
+    if (st.state !== "LIVE") throw err(ConflictException, "NOT_LIVE", "Only a live Kiorly listing can be paused");
     if (st.listing.paused) return st;
     await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: LISTING_PAUSED_ACTION, entityType: LISTING_ENTITY, entityId: u.orgId, meta: { reason: cleanPauseReason(reason) ?? null } });
     return this.get(u.orgId);
@@ -74,12 +74,12 @@ export class MarketplaceFrontDoorService {
     const c = await this.connect.get(u.orgId, { pull: false }); if (c.legacy) throw err(ConflictException, "ALREADY_CONNECTED", "This lab is already connected");
     let clean; try { clean = cleanTalkToUs(input ?? {}); } catch (e) { if (e instanceof LeadInputError) throw err(BadRequestException, e.code, "Check the form", { field: e.field }); throw e; }
     const secret = leadSigningSecret(); const t = await this.prisma.tenant.findUniqueOrThrow({ where: { id: u.orgId } });
-    if (!secret) throw err(ConflictException, "KIOREX_NOT_CONFIGURED", "Kiorex connection is not configured for this deployment");
+    if (!secret) throw err(ConflictException, "KIOREX_NOT_CONFIGURED", "Kiorly connection is not configured for this deployment");
     const body = JSON.stringify({ nonce: newLeadNonce(), kind: "LAB", orgRef: u.orgId, orgName: t.name, ...clean, locale: "en", market: t.marketCode, consent: true });
     let res: Response;
     try { res = await fetch(`${marketplaceHost()}/api/v1/partners/v1/leads`, { method: "POST", headers: leadHeaders(secret, Math.floor(Date.now() / 1000), body), body, signal: AbortSignal.timeout(8000) }); }
-    catch { throw err(ConflictException, "KIOREX_UNREACHABLE", "Kiorex could not be reached. Nothing was sent. Try again."); }
-    if (!res.ok) throw err(ConflictException, res.status === 429 ? "KIOREX_BUSY" : "KIOREX_REJECTED_REQUEST", "Kiorex did not accept the request", { status: res.status });
+    catch { throw err(ConflictException, "KIOREX_UNREACHABLE", "Kiorly could not be reached. Nothing was sent. Try again."); }
+    if (!res.ok) throw err(ConflictException, res.status === 429 ? "KIOREX_BUSY" : "KIOREX_REJECTED_REQUEST", "Kiorly did not accept the request", { status: res.status });
     await this.mark(u.orgId, u.staffId, "lead");
     return this.get(u.orgId);
   }

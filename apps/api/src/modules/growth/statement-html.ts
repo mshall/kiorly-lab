@@ -10,24 +10,24 @@ export type StatementProduct = "PHARMACY" | "LAB";
 
 const L = {
   en: {
-    title: "Settlement statement", period: "Period", org: "Organisation", source: "These are the same figures Kiorex finance sees for your organization.",
-    bankOnly: "Payouts are made by bank transfer to your bank account only. Kiorex never holds or pays out cash: any commission on a cash payment is accrued and netted in your next settlement.",
+    title: "Settlement statement", period: "Period", org: "Organisation", source: "These are the same figures Kiorly finance sees for your organization.",
+    bankOnly: "Payouts are made by bank transfer to your bank account only. Kiorly never holds or pays out cash: any commission on a cash payment is accrued and netted in your next settlement.",
     reconciliation: "Reconciliation", MATCHED: "Matched", UNMATCHED: "Unmatched", DISPUTED: "Disputed", NO_PAYOUT: "No payout in this month",
     cOnline: "Online collections", cCashAccrued: "Cash commission accrued", cCashNetted: "Cash commission netted", cCashOpen: "Cash commission still open",
     cCashOnlyAccrued: "Of which cash at the visit: accrued", cCashOnlyNetted: "Of which cash at the visit: netted", cCashTransferAccrued: "Of which cash transfer: accrued", cCashTransferNetted: "Of which cash transfer: netted", cUnknownTender: "Visits with payment method not reported (exception)",
     cDedCommission: "Deduction: commission", cDedFees: "Deduction: fees", cDedRefunds: "Deduction: refunds", cDedChargebacks: "Deduction: chargebacks", cNet: "Net payable", cPaid: "Paid by bank transfer",
     payouts: "Payouts", noPayouts: "No payout in this month.", colPayout: "Payout", colDate: "Date", colCash: "Paid", colDeducted: "Commission kept", colBank: "Bank reference", colStatus: "Status",
-    product: { PHARMACY: "Kiorly Pharmacy by Kiorex", LAB: "Kiorly Lab by Kiorex" },
+    product: { PHARMACY: "Kiorly Pharmacy", LAB: "Kiorly Lab" },
   },
   ar: {
-    title: "كشف التسوية", period: "الفترة", org: "المنشأة", source: "هذه هي الأرقام نفسها التي يراها المالية في كيوريكس لمنشأتك.",
-    bankOnly: "تُدفع المستحقات بتحويل بنكي إلى حسابك البنكي فقط. لا تحتفظ كيوريكس بأي أموال نقدية ولا تدفعها: تُحتسب أي عمولة على دفعة نقدية وتُخصم في تسويتك القادمة.",
+    title: "كشف التسوية", period: "الفترة", org: "المنشأة", source: "هذه هي الأرقام نفسها التي يراها المالية في كيورلي لمنشأتك.",
+    bankOnly: "تُدفع المستحقات بتحويل بنكي إلى حسابك البنكي فقط. لا تحتفظ كيورلي بأي أموال نقدية ولا تدفعها: تُحتسب أي عمولة على دفعة نقدية وتُخصم في تسويتك القادمة.",
     reconciliation: "المطابقة", MATCHED: "مطابق", UNMATCHED: "غير مطابق", DISPUTED: "محل اعتراض", NO_PAYOUT: "لا توجد مدفوعات في هذا الشهر",
     cOnline: "التحصيلات الإلكترونية", cCashAccrued: "عمولة نقدية مستحقة", cCashNetted: "عمولة نقدية مخصومة", cCashOpen: "عمولة نقدية متبقية",
     cCashOnlyAccrued: "منها نقد عند الزيارة: مستحقة", cCashOnlyNetted: "منها نقد عند الزيارة: مخصومة", cCashTransferAccrued: "منها تحويل نقدي: مستحقة", cCashTransferNetted: "منها تحويل نقدي: مخصومة", cUnknownTender: "زيارات لم تُبلَّغ طريقة دفعها (استثناء)",
     cDedCommission: "خصم: العمولة", cDedFees: "خصم: الرسوم", cDedRefunds: "خصم: المبالغ المستردة", cDedChargebacks: "خصم: المطالبات المرتدة", cNet: "صافي المستحق", cPaid: "المدفوع بتحويل بنكي",
     payouts: "المدفوعات", noPayouts: "لا توجد مدفوعات في هذا الشهر.", colPayout: "الدفعة", colDate: "التاريخ", colCash: "المدفوع", colDeducted: "العمولة المخصومة", colBank: "مرجع البنك", colStatus: "الحالة",
-    product: { PHARMACY: "كيورلي فارمسي من كيوريكس", LAB: "كيورلي لاب من كيوريكس" },
+    product: { PHARMACY: "كيورلي فارمسي", LAB: "كيورلي لاب" },
   },
 } as const;
 

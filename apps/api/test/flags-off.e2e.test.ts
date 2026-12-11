@@ -89,7 +89,7 @@ describe("OFF contract tests (LB-OFF01..04): OFF => 403 FEATURE_DISABLED {key,sc
     const kx = (await call(t, "POST", "/integration-clients", { token: owner, body: { source: "KIOREX_BOOKING" } })).body;
     const cl = (await call(t, "POST", "/integration-clients", { token: owner, body: { source: "KIORLY_CLINIC" } })).body;
     const { post } = await import("./helpers/hmac");
-    const body = { sourceRef: "kx_book_1", patient: { fullName: "Kiorex Patient", phone: "+201000000444", sex: "F", dateOfBirth: "1992-02-02" }, testCodes: ["GLU"] };
+    const body = { sourceRef: "kx_book_1", patient: { fullName: "Kiorly marketplace Patient", phone: "+201000000444", sex: "F", dateOfBirth: "1992-02-02" }, testCodes: ["GLU"] };
     assert.equal((await post(t, kx, "/integration/v1/orders", body)).status, 200);
     t.flags.setSnapshot(snapshot([off("lab.kiorex_bookings", { org: lab.orgId })]));
     FORBIDDEN(await post(t, kx, "/integration/v1/orders", { ...body, sourceRef: "kx_book_2" }), "lab.kiorex_bookings", "org");

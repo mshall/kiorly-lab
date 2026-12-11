@@ -73,7 +73,7 @@ export class SliService {
 
     const [pay, payFailed] = await Promise.all([p.payment.count({ where: { orgId, createdAt: { gte: since } } }), p.payment.count({ where: { orgId, createdAt: { gte: since }, status: "FAILED" } })]);
     add("payment_failures", { failedPercent: rate(payFailed, pay), failed: payFailed }, pay);
-    out.push({ id: "settlement_discrepancies", status: "NOT_MEASURABLE_HERE", value: {}, sample: 0, note: "the settlement statement is held by Kiorex; the Lab displays it and cannot compute discrepancies" });
+    out.push({ id: "settlement_discrepancies", status: "NOT_MEASURABLE_HERE", value: {}, sample: 0, note: "the settlement statement is held by Kiorly; the Lab displays it and cannot compute discrepancies" });
     const [lines, varied] = await Promise.all([p.stockCountLine.count({ where: { orgId, countedQty: { not: null }, count: { createdAt: { gte: since } } } }), p.stockCountLine.count({ where: { orgId, NOT: { variance: null }, variance: { not: 0 }, count: { createdAt: { gte: since } } } })]);
     add("inventory_discrepancies", { linesWithVariance: varied, linesCounted: lines }, lines);
 

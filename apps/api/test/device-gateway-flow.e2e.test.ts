@@ -17,7 +17,7 @@ const run = promisify(execFile);
  * Failure paths in the same run: a garbled frame (NAK, resent), a duplicate result, an unknown test code, the gateway offline then catching up, a host query
  * answered from the cached worklist while offline. No device, no credential, no deploy.
  */
-describe("Lab Device Gateway: order -> analyzer -> result -> validation -> release -> Clinic and Kiorex", () => {
+describe("Lab Device Gateway: order -> analyzer -> result -> validation -> release -> Clinic and Kiorly", () => {
   let t: TestApp, lab: Lab;
   const saved: Record<string, string | undefined> = {};
   const SECRET = "synthetic-clinic-secret-dgw-0001";

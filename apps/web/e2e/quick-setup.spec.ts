@@ -171,7 +171,7 @@ test("Lab multi-lab: per-lab rows with their own state and deep link; a new lab 
   await expect(page.getByTestId("setup-steps")).toBeVisible();
 });
 
-test("Lab role-restricted: reception sees who can do owner steps, never a dead click; Connect to Kiorex is hidden", async ({ page, request }) => {
+test("Lab role-restricted: reception sees who can do owner steps, never a dead click; Connect to Kiorly is hidden", async ({ page, request }) => {
   const org = await freshLab(request);
   const email = `rec@${org.slug}.test`;
   expect((await request.post(`${API}/staff`, { headers: auth(org.token), data: { email, displayName: "QS Reception", role: "RECEPTION" } })).ok()).toBeTruthy();

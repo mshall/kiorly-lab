@@ -6,7 +6,7 @@ const PASSPORT = { issuer: "http://localhost:4400", clientId: "x", authorization
 const config = (page: Page, passport: boolean) => page.route("**/api/v1/auth/config*", (r) => r.fulfill({ json: { localLogin: true, passport: passport ? PASSPORT : null, passportAvailable: passport, defaultMethod: passport ? "PASSPORT" : "PASSWORD" } }));
 
 test.describe("Login: Passport default, password toggle, last-method memory", () => {
-  test("a fresh browser shows Kiorex Passport and the password form together (unified card, ADR-061: no tabs, no toggle)", async ({ page }) => {
+  test("a fresh browser shows Kiorly Passport and the password form together (unified card, ADR-061: no tabs, no toggle)", async ({ page }) => {
     await config(page, true);
     await page.goto("/login");
     await expect(page.getByTestId("unified-signin")).toBeVisible();

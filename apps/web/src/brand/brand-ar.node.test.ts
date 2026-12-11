@@ -42,7 +42,7 @@ test("Arabic scene: ي + the whole product word use the accent, the rest of كي
 
 test("Latin scene is unchanged by the lang parameter", () => {
   assert.deepEqual(buildScene("lockup", P), buildScene("lockup", P, "en"));
-  assert.equal(buildScene("lockup", "kiorex", "ar").nodes.length, buildScene("lockup", "kiorex").nodes.length, "no Arabic wordmark for Kiorex/Passport/Nurse yet");
+  assert.equal(buildScene("lockup", "kiorex", "ar").nodes.length, buildScene("lockup", "kiorex").nodes.length, "no Arabic wordmark for Kiorly/Passport/Nurse yet");
 });
 
 test("KiorexLogo renders the Arabic lockup with an Arabic accessible name", () => {
@@ -55,23 +55,23 @@ test("KiorexLogo renders the Arabic lockup with an Arabic accessible name", () =
 });
 
 test("footSegments: Latin = Y + product word accent", () => {
-  assert.deepEqual(footSegments(`Kiorly ${EN_WORD} by Kiorex`, EN_WORD), [
-    { text: "Kiorl", kind: "brand" }, { text: "y", kind: "last" }, { text: " " }, { text: EN_WORD, kind: "word" }, { text: " by Kiorex" },
+  assert.deepEqual(footSegments(`Kiorly ${EN_WORD} by Kiorly`, EN_WORD), [
+    { text: "Kiorl", kind: "brand" }, { text: "y", kind: "last" }, { text: " " }, { text: EN_WORD, kind: "word" }, { text: " by Kiorly" },
   ]);
 });
 
 test("footSegments: Arabic = ي + product word accent", () => {
-  assert.deepEqual(footSegments(`${AR_NAME} من كيوريكس`, AR_WORD), [
-    { text: "كيورل", kind: "brand" }, { text: "ي", kind: "last" }, { text: " " }, { text: AR_WORD, kind: "word" }, { text: " من كيوريكس" },
+  assert.deepEqual(footSegments(`${AR_NAME} من كيورلي`, AR_WORD), [
+    { text: "كيورل", kind: "brand" }, { text: "ي", kind: "last" }, { text: " " }, { text: AR_WORD, kind: "word" }, { text: " من كيورلي" },
   ]);
 });
 
 test("KiorlyFootText renders accent spans; the ي span changes colour only (keeps Arabic joining)", () => {
-  const html = renderToStaticMarkup(createElement(KiorlyFootText, { text: `${AR_NAME} من كيوريكس`, word: AR_WORD }));
+  const html = renderToStaticMarkup(createElement(KiorlyFootText, { text: `${AR_NAME} من كيورلي`, word: AR_WORD }));
   assert.match(html, /font-feature-settings:&quot;rlig&quot; 0/);
   assert.match(html, /<span data-kx-accent="last" style="color:#[0-9A-Fa-f]{6}">ي<\/span>/);
   assert.match(html, new RegExp(`<span data-kx-accent="word" style="color:#[0-9A-Fa-f]{6};font-weight:600">${AR_WORD}</span>`));
-  const en = renderToStaticMarkup(createElement(KiorlyFootText, { text: `Kiorly ${EN_WORD} by Kiorex`, word: EN_WORD }));
+  const en = renderToStaticMarkup(createElement(KiorlyFootText, { text: `Kiorly ${EN_WORD} by Kiorly`, word: EN_WORD }));
   assert.match(en, /data-kx-accent="last"[^>]*>y</); assert.match(en, new RegExp(`data-kx-accent="word"[^>]*>${EN_WORD}<`));
 });
 

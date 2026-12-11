@@ -22,7 +22,7 @@ export class GrowthMobileController {
   @Get("links") @ApiOperation({ summary: "My provider links with last-30-day counts" })
   links(@CurrentUser() u: AuthUser) { return this.svc.linksOnly(u); }
 
-  @Get("commission-rate") @ApiOperation({ summary: "COM-2: the Kiorex commission rate, read only (owner, branch manager, chain operations)" })
+  @Get("commission-rate") @ApiOperation({ summary: "COM-2: the Kiorly marketplace commission rate, read only (owner, branch manager, chain operations)" })
   commissionRate(@CurrentUser() u: AuthUser) { return this.svc.commissionRate(u); }
 
   @Get("commission-statement") @ApiOperation({ summary: "COM-3: settlement statement of one period YYYY-MM, read only (owner, branch manager, chain operations)" })

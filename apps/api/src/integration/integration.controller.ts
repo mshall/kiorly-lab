@@ -95,7 +95,7 @@ export class IntegrationController {
   @Public()
   @Post("orders")
   @HttpCode(200)
-  @ApiOperation({ summary: "HMAC: create (idempotent on sourceRef) a lab order from Kiorex or Kiorly Clinic" })
+  @ApiOperation({ summary: "HMAC: create (idempotent on sourceRef) a lab order from Kiorly marketplace or Kiorly Clinic" })
   async create(@Req() req: AuthedRequest & { body: unknown }) {
     const client = await this.auth.authenticate(req);
     const parsed = InboundOrder.safeParse(req.body);
@@ -105,7 +105,7 @@ export class IntegrationController {
       const gate = await this.participation.marketplaceGate(client.orgId);
       if (!gate.ok) throw new ConflictException({ code: gate.code, message: gate.code === "MARKETPLACE_DISABLED" ? "this lab does not take marketplace bookings now" : "this lab's facility verification is suspended, expired or revoked" });
     }
-    if (client.source === "KIOREX_BOOKING" && (await listingPause(this.prisma, client.orgId)).paused) throw new ConflictException({ code: "LISTING_PAUSED", message: "This lab paused its Kiorex listing and is not taking new bookings" });
+    if (client.source === "KIOREX_BOOKING" && (await listingPause(this.prisma, client.orgId)).paused) throw new ConflictException({ code: "LISTING_PAUSED", message: "This lab paused its Kiorly listing and is not taking new bookings" });
     const tenant = await this.prisma.tenant.findUniqueOrThrow({ where: { id: client.orgId } });
     const actor: Actor = { orgId: client.orgId, staffId: `system:${client.source.toLowerCase()}`, labIds: [], marketCode: tenant.marketCode, system: true };
     const home = b.collection?.type === "HOME";

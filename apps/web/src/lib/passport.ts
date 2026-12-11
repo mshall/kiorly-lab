@@ -59,7 +59,7 @@ export async function completePassportSignIn(search: string): Promise<{ token: s
     body: JSON.stringify({ code, codeVerifier: txn.verifier, redirectUri: txn.redirectUri, nonce: txn.nonce }),
   });
   const data = (await res.json().catch(() => ({}))) as { token?: string; endSessionUrl?: string; code?: string; message?: string };
-  if (!res.ok || !data.token) throw new ApiError(res.status, data.code ?? "PASSPORT_FAILED", data.message ?? "Kiorex Passport sign-in failed");
+  if (!res.ok || !data.token) throw new ApiError(res.status, data.code ?? "PASSPORT_FAILED", data.message ?? "Kiorly Passport sign-in failed");
   try { if (data.endSessionUrl) localStorage.setItem(END_SESSION_KEY, data.endSessionUrl); else localStorage.removeItem(END_SESSION_KEY); } catch { /* storage unavailable */ }
   return { token: data.token };
 }

@@ -110,8 +110,8 @@ export class MarketplaceConnectService {
     if (!rotating && !state.canRequest && state.status !== "REQUESTED") throw err(ConflictException, "CONNECT_NOT_READY", "Finish every required step first", { open: state.steps.filter((s) => !s.optional && !["request", "live"].includes(s.key) && s.status !== "done").map((s) => s.key) });
     // the first request needs the one-time enrolment code Kiorex ops handed over; later ones are signed with the intake key Kiorex issued then
     const code = o.enrolmentCode?.trim(); const intakeKey = await this.intakeKey(u.orgId);
-    if (code && !isEnrolmentCode(code)) throw err(BadRequestException, "ENROLMENT_CODE_INVALID", "That enrolment code is not valid. Copy it exactly as Kiorex gave it to you");
-    if (!code && !intakeKey) throw err(ConflictException, "ENROLMENT_CODE_REQUIRED", "Enter the enrolment code Kiorex gave you");
+    if (code && !isEnrolmentCode(code)) throw err(BadRequestException, "ENROLMENT_CODE_INVALID", "That enrolment code is not valid. Copy it exactly as Kiorly gave it to you");
+    if (!code && !intakeKey) throw err(ConflictException, "ENROLMENT_CODE_REQUIRED", "Enter the enrolment code Kiorly gave you");
     const t = await this.prisma.tenant.findUniqueOrThrow({ where: { id: u.orgId } }); const host = marketplaceHost();
     const clientKey = newClientKey("kl"); const clientSecret = newSecret(); const webhookSecret = newSecret();
     await this.prisma.integrationClient.create({ data: { orgId: u.orgId, key: clientKey, secretEnc: seal(clientSecret), source: "KIOREX_BOOKING", kiorexBaseUrl: host, webhookSecretEnc: seal(webhookSecret) } });
@@ -124,8 +124,8 @@ export class MarketplaceConnectService {
     const ts = Math.floor(Date.now() / 1000); const undo = () => this.prisma.integrationClient.updateMany({ where: { orgId: u.orgId, key: clientKey }, data: { active: false } });
     let res: Response;
     try { res = await fetch(intakeUrl(host), { method: "POST", headers: intakeHeaders(code ?? intakeKey!, ts, body, code), body, signal: AbortSignal.timeout(8000) }); }
-    catch { await undo(); throw err(ConflictException, "KIOREX_UNREACHABLE", "Kiorex could not be reached. Nothing was sent. Try again."); }
-    if (!res.ok) { await undo(); throw err(ConflictException, res.status === 401 ? "ENROLMENT_CODE_REJECTED" : res.status === 429 ? "KIOREX_BUSY" : "KIOREX_REJECTED_REQUEST", res.status === 401 ? "Kiorex did not accept the enrolment code. Check it, or ask Kiorex for a new one" : "Kiorex did not accept the request", { status: res.status }); }
+    catch { await undo(); throw err(ConflictException, "KIOREX_UNREACHABLE", "Kiorly could not be reached. Nothing was sent. Try again."); }
+    if (!res.ok) { await undo(); throw err(ConflictException, res.status === 401 ? "ENROLMENT_CODE_REJECTED" : res.status === 429 ? "KIOREX_BUSY" : "KIOREX_REJECTED_REQUEST", res.status === 401 ? "Kiorly did not accept the enrolment code. Check it, or ask Kiorly for a new one" : "Kiorly did not accept the request", { status: res.status }); }
     const sent = (await res.json()) as { id: string; intakeKey?: string };
     await this.save(u.orgId, u.staffId, (d) => ({ ...d, status: rotating ? d.status : "REQUESTED", request: { id: sent.id, submittedAt: new Date().toISOString(), clientKey }, contactEmail: o.contactEmail ?? d.contactEmail}));
     if (sent.intakeKey) await this.storeIntakeKey(u.orgId, sent.intakeKey);
@@ -145,6 +145,6 @@ export class MarketplaceConnectService {
       if (d.kiorex?.status === s.status && (!next || d.status === next)) return; // idempotent: no new snapshot when nothing changed
       await this.save(orgId, null, (cur) => ({ ...cur, kiorex: { status: s.status, at: new Date().toISOString() }, ...(next ? { status: next } : {}) }));
       if (next === "REJECTED") await this.prisma.tenant.update({ where: { id: orgId }, data: { integrationMode: "STANDALONE" } });
-    } catch { /* Kiorex unreachable: keep the last known state */ }
+    } catch { /* Kiorly unreachable: keep the last known state */ }
   }
 }

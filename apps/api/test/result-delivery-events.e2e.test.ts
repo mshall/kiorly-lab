@@ -8,7 +8,7 @@ import { post } from "./helpers/hmac";
  * merge) and the resolution. The Lab accepts them only from its Kiorex client, contract-checked, for its own report, deduplicated by event id, audited; nothing
  * clinical changes. Synthetic data, private database.
  */
-describe("Kiorex result-delivery hold events (LabResultDeliveryHeld / Resolved)", () => {
+describe("Kiorly result-delivery hold events (LabResultDeliveryHeld / Resolved)", () => {
   let t: TestApp, lab: Lab, other: Lab;
   let kx: { id: string; key: string; secret: string };
   let clinic: { id: string; key: string; secret: string };
@@ -42,7 +42,7 @@ describe("Kiorex result-delivery hold events (LabResultDeliveryHeld / Resolved)"
   });
 
   it("refused: another client kind, an off-contract body (a patient reference or values), another organisation's report, an unknown type", async () => {
-    assert.equal((await post(t, clinic, "/integration/v1/result-delivery-events", env("LabResultDeliveryHeld", held()))).status, 404, "only the Kiorex client");
+    assert.equal((await post(t, clinic, "/integration/v1/result-delivery-events", env("LabResultDeliveryHeld", held()))).status, 404, "only the Kiorly client");
     const pii = await post(t, kx, "/integration/v1/result-delivery-events", env("LabResultDeliveryHeld", { ...held(), patientRef: "sub_123" }));
     assert.deepEqual([pii.status, pii.body.code], [400, "EVENT_CONTRACT_VIOLATION"]);
     const vals = await post(t, kx, "/integration/v1/result-delivery-events", env("LabResultDeliveryHeld", { ...held(), values: [92] }));

@@ -19,7 +19,7 @@ describe("LAB statement keeps the cash vs cash-transfer split", () => {
     assert.deepEqual(v.cashBreakdown?.cashTransfer, { accruedMinor: 2000, nettedMinor: 0, openMinor: 2000, charges: 2, byDetail: { BANK_TRANSFER: 1, INSTAPAY: 1, CARD_TERMINAL: 0 }, unspecifiedDetail: 0 });
     assert.deepEqual(v.unknownTender, { charges: 2, commissionMinor: 700 });
   });
-  it("an older Kiorex without the split reads as null, never as zero cash", () => {
+  it("an older Kiorly without the split reads as null, never as zero cash", () => {
     const v = normalizeStatement({ netPayableMinor: 1 }, { orgRef: "org_1", from, to })!;
     assert.equal(v.cashBreakdown, null); assert.equal(v.unknownTender, null);
   });

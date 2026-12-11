@@ -22,14 +22,14 @@ const mock = async (page: Page, d: unknown) => { await page.route(/\/api\/v1\/ki
 const SOLO = { email: "owner@basic-lab.test", org: "basic-lab" }; // real stack: a standalone lab that never connected (NOT_CONNECTED), no mocks
 const open = async (page: Page, lang: "en" | "ar" = "en", who: { email: string; org: string } = { email: "director@demo-lab.test", org: "demo-lab" }) => { await signedIn(page, who.email, lang, who.org); await page.goto("/kiorex-connect"); await expect(page.getByTestId("kiorex-state")).toBeVisible({ timeout: 60_000 }); };
 
-test.describe("Connect to Kiorex front door (lab)", () => {
+test.describe("Connect to Kiorly front door (lab)", () => {
   test("1 not connected (REAL standalone lab, no mocks): landing, true benefits, how it works, readiness, reassurance, fees confirmed by the team, Start and Talk to us", async ({ page }) => {
     await open(page, "en", SOLO);
-    await expect(page.getByRole("heading", { name: /Reach more (customers|patients) with Kiorex/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Reach more (customers|patients) with Kiorly/ })).toBeVisible();
     await expect(page.locator('[data-testid^="benefit-"]')).toHaveCount(5);
     await expect(page.getByTestId("landing-how").locator("li")).toHaveCount(4);
     await expect(page.getByTestId("landing-readiness-count")).toContainText(/\d+ of/);
-    await expect(page.getByTestId("landing-fee")).toContainText("confirmed by the Kiorex team");
+    await expect(page.getByTestId("landing-fee")).toContainText("confirmed by the Kiorly team");
     await expect(page.getByTestId("landing-reassure")).toContainText("reversible");
     await expect(page.getByTestId("landing-start")).toBeVisible();
     await shot(page, "1-not-connected-1440"); await axe(page);
@@ -70,7 +70,7 @@ test.describe("Connect to Kiorex front door (lab)", () => {
   });
   for (const theme of ["light", "dark"]) test(`Arabic RTL ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 }); if (theme === "dark") await page.addInitScript(() => { try { localStorage.setItem("kx-theme", "dark"); } catch { /* ignore */ } });
-    await open(page, "ar", SOLO); await expect(page.locator("html")).toHaveAttribute("dir", "rtl"); await expect(page.getByRole("heading", { name: /اوصل إلى (عملاء|مرضى) أكثر مع كيوريكس/ })).toBeVisible();
+    await open(page, "ar", SOLO); await expect(page.locator("html")).toHaveAttribute("dir", "rtl"); await expect(page.getByRole("heading", { name: /اوصل إلى (عملاء|مرضى) أكثر مع كيورلي/ })).toBeVisible();
     await noOverflow(page); await shot(page, `not_connected-ar-${theme}`); await axe(page);
   });
   test("home card (REAL): a pending action, it has no dismiss control and stays after a reload and for a fresh browser (founder decision, 28 Nov 2026)", async ({ page }) => {

@@ -17,16 +17,16 @@ import { ProviderLinksService, type CreateLinkBody, type UpdateLinkBody } from "
 export class ProviderLinksController {
   constructor(@Inject(ProviderLinksService) private readonly links: ProviderLinksService, @Inject(GrowthInsightsService) private readonly insights: GrowthInsightsService, @Inject(CommissionRateService) private readonly rates: CommissionRateService, @Inject(CommissionStatementService) private readonly statements: CommissionStatementService) {}
 
-  @Get("access") @ApiOperation({ summary: "What the signed-in user can do in Growth, plan limits, whether the lab is connected to Kiorex" })
+  @Get("access") @ApiOperation({ summary: "What the signed-in user can do in Growth, plan limits, whether the lab is connected to Kiorly" })
   access(@CurrentUser() u: AuthUser) { return this.links.access(u); }
 
   @Get("links") @ApiOperation({ summary: "Provider links with last-30-day counters (counts only)" })
   list(@CurrentUser() u: AuthUser, @Query("status") status?: string) { return this.links.list(u, { status }); }
 
-  @RequiresGrowthLinks() @Post("links") @ApiOperation({ summary: "Create a link (ORG, BRANCH (site) or DESK scope); 8-character code, audited, registry event to Kiorex" })
+  @RequiresGrowthLinks() @Post("links") @ApiOperation({ summary: "Create a link (ORG, BRANCH (site) or DESK scope); 8-character code, audited, registry event to Kiorly" })
   create(@CurrentUser() u: AuthUser, @Body() b: CreateLinkBody) { return this.links.create(u, b ?? {}); }
 
-  @Patch("links/:id") @ApiOperation({ summary: "Rename, retag, pause, resume or revoke a link (revoke is permanent and immediately stops attribution at Kiorex)" })
+  @Patch("links/:id") @ApiOperation({ summary: "Rename, retag, pause, resume or revoke a link (revoke is permanent and immediately stops attribution at Kiorly)" })
   update(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: UpdateLinkBody) { return this.links.update(u, id, b ?? {}); }
 
   // Content-Type is set only after the service succeeded, so an error answers as JSON (a decorator would force the image type onto the error body).
@@ -51,9 +51,9 @@ export class ProviderLinksController {
   @Get("summary") @ApiOperation({ summary: "Visits, bookings and completed through your links (counts only)" })
   summary(@CurrentUser() u: AuthUser, @Query("days") days?: string) { return this.links.summary(u, { days: days ? Number(days) : undefined }); }
 
-  @Get("commission-rate") @ApiOperation({ summary: "COM-2: the lab's effective Kiorex commission rate, the default, any own rate and the history (read only; set by Kiorex; owner, lab director, branch manager, finance)" })
+  @Get("commission-rate") @ApiOperation({ summary: "COM-2: the lab's effective Kiorly marketplace commission rate, the default, any own rate and the history (read only; set by Kiorly; owner, lab director, branch manager, finance)" })
   commissionRate(@CurrentUser() u: AuthUser) { return this.rates.rate(u); }
-  @Get("commission-statement") @ApiOperation({ summary: "COM-3: settlement statement of one period (YYYY-MM): the same figures Kiorex finance sees (read only; owner, lab director, branch manager, finance)" })
+  @Get("commission-statement") @ApiOperation({ summary: "COM-3: settlement statement of one period (YYYY-MM): the same figures Kiorly finance sees (read only; owner, lab director, branch manager, finance)" })
   commissionStatement(@CurrentUser() u: AuthUser, @Query("period") period?: string) { return this.statements.statement(u, period); }
   @Get("commission-statement/:period/export.csv") @ApiOperation({ summary: "COM-3: settlement statement CSV of one period (audited)" })
   async commissionStatementCsv(@CurrentUser() u: AuthUser, @Param("period") period: string, @Res({ passthrough: true }) res: Response) {
@@ -66,7 +66,7 @@ export class ProviderLinksController {
   async commissionStatementPrint(@CurrentUser() u: AuthUser, @Param("period") period: string, @Res({ passthrough: true }) res: Response, @Query("lang") lang?: string, @Query("print") print?: string) {
     const html = await this.statements.printHtml(u, period, { lang, print: print === "1" }); res.type("text/html; charset=utf-8").setHeader("Cache-Control", "no-store"); return html;
   }
-  @Get("performance") @ApiOperation({ summary: "Bookings originated through your links versus the Kiorex marketplace (counts only, no money)" })
+  @Get("performance") @ApiOperation({ summary: "Bookings originated through your links versus the Kiorly marketplace (counts only, no money)" })
   performance(@CurrentUser() u: AuthUser, @Query("days") days?: string) { return this.insights.performance(u, { days: days ? Number(days) : undefined }); }
 
   @Get("recommendations") @ApiOperation({ summary: "Recommendations from a closed catalogue of five rules" })

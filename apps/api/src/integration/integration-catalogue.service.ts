@@ -31,7 +31,7 @@ export class IntegrationCatalogueService {
   private async gate(orgId: string) {
     const t = await this.prisma.tenant.findUniqueOrThrow({ where: { id: orgId } });
     assertFlagOn(this.flags, "lab.kiorex_bookings", { orgId, market: t.marketCode });
-    if ((await listingPause(this.prisma, orgId)).paused) throw new ConflictException({ code: "LISTING_PAUSED", message: "This lab paused its Kiorex listing" });
+    if ((await listingPause(this.prisma, orgId)).paused) throw new ConflictException({ code: "LISTING_PAUSED", message: "This lab paused its Kiorly listing" });
     return t;
   }
   private async homeOk(orgId: string, market: string) {

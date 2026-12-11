@@ -36,7 +36,7 @@ describe("payment vs clinical state separation, commission eligibility", () => {
     assert.deepEqual(await snapshot(f.orderId), before);
   });
 
-  it("a Kiorex booking: the payment event is emitted, the order is not advanced by it, and no commission figure is computed or sent by the Lab", async () => {
+  it("a Kiorly marketplace booking: the payment event is emitted, the order is not advanced by it, and no commission figure is computed or sent by the Lab", async () => {
     const a = await post(t, kx, "/integration/v1/orders", { sourceRef: "sep_kx_1", patient: { fullName: "Separation Booking", phone: "+201000007801", dateOfBirth: "1990-01-01", externalId: "sub_sep_1", sex: "F" }, testCodes: ["GLU"], consentChannels: ["KIOREX_VAULT"] });
     assert.equal(a.status, 200, JSON.stringify(a.body));
     const before = await snapshot(a.body.orderId);
@@ -50,7 +50,7 @@ describe("payment vs clinical state separation, commission eligibility", () => {
     assert.ok(!/commission|feeMinor|kiorexFee|rateBps/i.test(text), "Lab never computes or sends a commission");
   });
 
-  it("walk-in and standalone orders emit nothing for Kiorex on invoice or payment: nothing exists that could accrue commission", async () => {
+  it("walk-in and standalone orders emit nothing for Kiorly on invoice or payment: nothing exists that could accrue commission", async () => {
     const countBefore = await t.prisma.outboxEvent.count({ where: { orgId: lab.orgId, type: { in: ["LabPaymentRecorded", "LabInvoiceIssued"] } } });
     const f = await makeOrder(t, lab, ["GLU"]);
     await payInFull(f.orderId, "sep-walkin-2");
