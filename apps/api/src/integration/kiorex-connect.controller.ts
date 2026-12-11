@@ -15,7 +15,7 @@ const Request = z.object({ rotate: z.boolean().optional(), contactEmail: z.strin
 @ApiTags("kiorex-connect")
 @ApiBearerAuth()
 @Controller("kiorex-connect")
-export class MarketplaceConnectController {
+export class KiorexConnectController {
   constructor(@Inject(MarketplaceConnectService) private readonly svc: MarketplaceConnectService) {}
   @Get() @Perm("settings.manage") get(@CurrentUser() u: AuthUser) { return this.svc.get(u.orgId); }
   @Put("terms") @Perm("settings.manage") @ZBody(Terms) terms(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof Terms>) { return this.svc.acceptTerms(u, b.version); }

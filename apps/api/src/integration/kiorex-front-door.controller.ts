@@ -14,7 +14,7 @@ const Pause = z.object({ reason: z.string().max(200).optional() }).strict();
 @ApiTags("kiorex-connect")
 @ApiBearerAuth()
 @Controller("kiorex-connect/front-door")
-export class MarketplaceFrontDoorController {
+export class KiorexFrontDoorController {
   constructor(@Inject(MarketplaceFrontDoorService) private readonly svc: MarketplaceFrontDoorService) {}
   @Get() @Perm("settings.manage") get(@CurrentUser() u: AuthUser) { return this.svc.get(u.orgId); }
   @Post("interest") @HttpCode(200) @Perm("settings.manage") interest(@CurrentUser() u: AuthUser) { return this.svc.interest(u.orgId); }
