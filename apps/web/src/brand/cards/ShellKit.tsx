@@ -8,8 +8,9 @@ const read = (key: string) => { try { return localStorage.getItem(key); } catch 
 const write = (key: string, v: string) => { try { localStorage.setItem(key, v); } catch { /* storage may be blocked */ } };
 
 /** Collapsed by default; an explicit choice is remembered. Put `data-kx-rail={rail.state}` on the <aside>. Applies from 1024px up (shell.css). */
-export function useRail(key = "kx-rail") {
-  const [collapsed, setCollapsed] = useState(() => read(key) !== "expanded");
+/** Collapsed unless the person expanded it; pass `false` where users already know a wide sidebar. */
+export function useRail(key = "kx-rail", collapsedByDefault = true) {
+  const [collapsed, setCollapsed] = useState(() => { const v = read(key); return v ? v === "collapsed" : collapsedByDefault; });
   const toggle = useCallback(() => setCollapsed((c) => { write(key, c ? "expanded" : "collapsed"); return !c; }), [key]);
   return { collapsed, state: collapsed ? "collapsed" : "expanded", toggle } as const;
 }

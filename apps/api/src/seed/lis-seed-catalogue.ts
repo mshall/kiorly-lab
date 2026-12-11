@@ -104,7 +104,7 @@ export async function seedCatalogue(c: Ctx): Promise<void> {
   // ---- microbiology starter catalogue, report template
   await c.app.get(MicrobiologyService).loadStarter(org);
   const tpl = c.app.get(TemplatesService);
-  if (!(await prisma.reportTemplate.findFirst({ where: { orgId: org } }))) await tpl.create(users.OWNER, { name: "Bilingual standard (demo)", language: "BILINGUAL", headerTitle: "Demo Diagnostics Laboratory", headerSubtitle: "Cairo Central Lab - Demo address, Cairo - +20 2 5555 0000", footerText: "Synthetic demo report. Results relate to the specimen as received. Not for clinical use.", accentColor: "#362FA2", showQr: true, showRanges: true });
+  if (!(await prisma.reportTemplate.findFirst({ where: { orgId: org } }))) await tpl.create(users.OWNER, { name: "Bilingual standard (demo)", language: "BILINGUAL", headerTitle: "Demo Diagnostics Laboratory", headerSubtitle: "Cairo Central Lab - Demo address, Cairo - +20 2 5555 0000", footerText: "Synthetic demo report. Results relate to the specimen as received. Not for clinical use.", accentColor: "#3730A3", showQr: true, showRanges: true });
   const n = await prisma.testDefinition.count({ where: { orgId: org } });
   c.log(`catalogue ready: ${n} tests, ${analytes.size} analytes, ${PACKAGES.length + 1} packages, ${mats.length} QC materials`);
 }

@@ -10,7 +10,7 @@
   [data-kx-rail="collapsed"] a, [data-kx-rail="collapsed"] [role="group"] > button { justify-content: center; position: relative; gap: 0; padding-inline: 0; }
   [data-kx-rail="collapsed"] a > svg { width: 1.15rem; height: 1.15rem; flex: none; }
   [data-kx-rail="collapsed"] [data-kx-count] { position: absolute; inset-block-start: 0; inset-inline-end: 0; transform: scale(.8); }
-  [data-kx-rail="collapsed"] [role="group"] + [role="group"] { border-block-start: 1px solid hsl(var(--border)); padding-block-start: .5rem; }
+  [data-kx-rail="collapsed"] :is([role="group"] + [role="group"], ul + ul) { border-block-start: 1px solid hsl(var(--border)); padding-block-start: .5rem; }
 }
 .kx-palette { inline-size: min(36rem, calc(100vw - 2rem)); max-block-size: min(70vh, 34rem); margin: 12vh auto auto; padding: 0; border: 1px solid hsl(var(--border)); border-radius: 18px; background: hsl(var(--popover)); color: hsl(var(--foreground)); box-shadow: 0 30px 60px -30px rgba(0,0,0,.55); overflow: hidden; }
 .kx-palette::backdrop { background: rgba(10, 10, 14, .5); }
@@ -26,3 +26,9 @@
 :root[data-density="compact"] :is(td, th) { padding-block: .35rem !important; }
 :root[data-density="compact"] .kx-card { padding: 1rem !important; }
 :root[data-density="compact"] main { padding-block: .75rem; }
+/* Expandable sidebar sections (a header button over a nested list). */
+@media (min-width: 1024px) {
+  [data-kx-rail="collapsed"] nav [aria-expanded] { justify-content: center; gap: 0; padding-inline: 0; }
+  [data-kx-rail="collapsed"] ul { padding-inline-start: 0; }
+}
+.kx-rail-toggle { margin-block-end: .5rem; }

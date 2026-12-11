@@ -1,5 +1,5 @@
 /**
- * Kiorly Clinic / Lab / Pharmacy by Kiorex — shared layout primitives (vendored per repo; keep in sync with the copy in the other Kiorly apps).
+ * Kiorly Clinic / Lab / Pharmacy — shared layout primitives (vendored per repo; keep in sync with the copy in the other Kiorly apps).
  * Props carry already-translated strings, so this file has no i18n or routing dependency.
  */
 import { useId, useState, type HTMLAttributes, type ReactNode } from "react";
@@ -7,7 +7,8 @@ import { CountUp } from "./cards/Cards";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useTranslation } from "react-i18next";
-import { KiorexLogo, PulseLine } from "./components";
+import { KiorlyLogo, REGISTRY, resolveProduct } from "./kiorly-logo";
+import { PulseLine } from "./PulseLine";
 import { footSegments } from "./components/shared/foot-text";
 import { KxControlPair, KxLanguageToggle, KxThemeToggle, withThemeTransition, type KxLang } from "./components/web/KxControls";
 export { KxControlPair };
@@ -77,7 +78,7 @@ export function EmptyState({ title, description, action, tone = "empty", classNa
   return (
     <div role={tone === "error" ? "alert" : "status"} className={kcn("flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card/50 px-6 text-center", compact ? "py-8" : "py-14", className)}>
       <div className={kcn("flex items-center gap-3", tone === "offline" && "opacity-60 grayscale")}>
-        <KiorexLogo variant="mark" product={KIORLY_PRODUCT} height={compact ? 36 : 52} title="" />
+        <KiorlyLogo variant="icon" product={KIORLY_PRODUCT} size={compact ? 36 : 52} decorative />
       </div>
       <Pulse size={compact ? 14 : 18} />
       <div className="text-base font-semibold">{title}</div>
@@ -127,26 +128,24 @@ export function Stepper({ steps, current, className }: { steps: string[]; curren
   );
 }
 
-/** The product this app is. The ONLY line that differs between the vendored copies of this file ("clinic" | "lab" | "pharmacy"); it selects the lockup text ("Kiorly Lab by Kiorex") and accent colour. */
+/** The product this app is. The ONLY line that differs between the vendored copies of this file ("clinic" | "lab" | "pharmacy"); it selects the lockup text ("Kiorly Lab") and accent colour. */
 export const KIORLY_PRODUCT: "clinic" | "lab" | "pharmacy" = "lab";
 
-/** "Kiorly <Product> by Kiorex" lockup for sidebars/headers (Nurse edition of Clinic uses the Nurse lockup). Switches to the inverse tone in dark mode and to the Arabic wordmark («كيورلي للعيادات من كيوريكس», mark on the right) when the UI language is Arabic. */
+/** "Kiorly <Product>" lockup for sidebars/headers (Nurse edition of Clinic uses the Nurse lockup). Switches to the inverse tone in dark mode and to the Arabic wordmark («كيورلي للعيادات من كيوريكس», mark on the right) when the UI language is Arabic. */
 export function KiorlyBrand({ nurse, height = 30, className }: { nurse?: boolean; height?: number; className?: string }) {
   const product = nurse ? "nurse" : KIORLY_PRODUCT;
   const { i18n } = useTranslation();
   const lang = i18n.language;
   return (
     <span className={kcn("inline-flex", className)}>
-      <KiorexLogo variant="lockup" product={product} lang={lang} tone="color" height={height} className="dark:hidden" />
-      <KiorexLogo variant="lockup" product={product} lang={lang} tone="inverse" height={height} className="hidden dark:block" />
+      <KiorlyLogo variant="full" product={product} lang={lang?.startsWith("ar") ? "ar" : "en"} size={height} />
     </span>
   );
 }
 /** Text version of the lockup (e.g. a login footer on the dark hero): the last letter of KIORLY (Y; ي in Arabic) and the WHOLE product word are set in the product accent (inverse tint), the rest inherits.
  *  Letter joining: the ي span changes ONLY the colour (no weight/font change), so Arabic shaping stays connected across the span boundary. */
-const KIORLY_ACCENT_ON_DARK = { clinic: "#2DD4BF", lab: "#A78BFA", pharmacy: "#4ADE80" } as const;
 export function KiorlyFootText({ text, word }: { text: string; word: string }) {
-  const accent = KIORLY_ACCENT_ON_DARK[KIORLY_PRODUCT];
+  const accent = REGISTRY.products[resolveProduct(KIORLY_PRODUCT)].accent.dark;
   const segs = footSegments(text, word);
   const node = (seg: (typeof segs)[number], i: number) => seg.kind === "last"
     ? <span key={i} data-kx-accent="last" style={{ color: accent }}>{seg.text}</span>
@@ -167,8 +166,7 @@ export function KiorlyMark({ size = 28, nurse }: { size?: number; nurse?: boolea
   const product = nurse ? "nurse" : KIORLY_PRODUCT;
   return (
     <span className="inline-flex">
-      <KiorexLogo variant="mark" tone="color" height={size} product={product} className="dark:hidden" />
-      <KiorexLogo variant="mark" tone="inverse" height={size} product={product} className="hidden dark:block" />
+      <KiorlyLogo variant="icon" product={product} size={size} />
     </span>
   );
 }
@@ -208,7 +206,7 @@ export function LanguageToggle({ onChange, className }: { onChange: (next: KxLan
   const { t, i18n } = useTranslation();
   return <KxLanguageToggle lang={i18n.language} onChange={onChange} className={className} labels={{ language: t("lang.label"), english: t("lang.english"), arabic: t("lang.arabic") }} />;
 }
-/** The lockup ("Kiorly <Product> by Kiorex") with the localised product tagline ("<Product> Management") beneath it: sidebar, drawer, login and onboarding all use this. */
+/** The lockup ("Kiorly <Product>") with the localised product tagline ("<Product> Management") beneath it: sidebar, drawer, login and onboarding all use this. */
 export function KiorlyBrandLockup({ height = 44, tagline = true, nurse, className }: { height?: number; tagline?: boolean; nurse?: boolean; className?: string }) {
   const { t } = useTranslation();
   return (
