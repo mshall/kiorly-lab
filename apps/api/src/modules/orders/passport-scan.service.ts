@@ -6,8 +6,8 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { PASSPORT_SYSTEM, PatientIdentityService, type IdentityMatchResponse } from "./patient-identity";
 import { PatientsService, type PatientInput } from "./patients.service";
 import {
-  MockKiorexPassportClient, PASSPORT_REQUEST_FIELDS, PassportClientError, RealKiorexPassportClient, passportMode,
-  type KiorexPassportClient, type PassportConn, type PassportFields, type PassportResult,
+  MockMarketplacePassportClient, PASSPORT_REQUEST_FIELDS, PassportClientError, RealMarketplacePassportClient, passportMode,
+  type MarketplacePassportClient, type PassportConn, type PassportFields, type PassportResult,
 } from "./kiorex-passport.client";
 
 export const PASSPORT_REF_RE = /^kxpr_[A-Za-z0-9_-]{8,64}$/;
@@ -37,12 +37,12 @@ export function draftFromFields(f: PassportFields): PassportDraft | null {
 }
 
 export const PASSPORT_CLIENT = Symbol("PASSPORT_CLIENT");
-export const passportClientFactory = (): KiorexPassportClient => (passportMode() === "real" ? new RealKiorexPassportClient() : new MockKiorexPassportClient());
+export const passportClientFactory = (): MarketplacePassportClient => (passportMode() === "real" ? new RealMarketplacePassportClient() : new MockMarketplacePassportClient());
 
 @Injectable()
 export class PassportScanService {
   constructor(
-    @Inject(PrismaService) private readonly prisma: PrismaService, @Inject(AuditService) private readonly audit: AuditService, @Inject(PASSPORT_CLIENT) private readonly client: KiorexPassportClient,
+    @Inject(PrismaService) private readonly prisma: PrismaService, @Inject(AuditService) private readonly audit: AuditService, @Inject(PASSPORT_CLIENT) private readonly client: MarketplacePassportClient,
     @Inject(PatientIdentityService) private readonly identity: PatientIdentityService, @Inject(PatientsService) private readonly patients: PatientsService,
   ) {}
 

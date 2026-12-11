@@ -14,7 +14,7 @@ import { isLikelyBot } from "./link-counters";
 import { REFERRAL_LINK_CREATED, REFERRAL_LINK_REVOKED, linkEventData, toReferralLinkRecord } from "./link-registry";
 import { effectiveTags, sanitizeLinkTags } from "./link-tags";
 import { LINK_TOUCH_DEFAULT_TTL_MS, signLinkTouch, verifyLinkTouch } from "./link-touch";
-import { allowedRedirectHosts, assertAllowedRedirect, kiorexLandingUrl, shortUrl } from "./link-urls";
+import { allowedRedirectHosts, assertAllowedRedirect, marketplaceLandingUrl, shortUrl } from "./link-urls";
 import { renderPosterHtml } from "./poster-html";
 import { qrPng, qrSvg } from "./qr-svg";
 
@@ -71,11 +71,11 @@ describe("GRW-P4-B1 signed link touch (lt)", () => {
 describe("GRW-P4-B1 redirect safety (open redirect)", () => {
   it("builds the destination from configuration only and always on the configured Kiorex host", () => {
     const lt = signLinkTouch({ orgId: "o1", code: "7K3M9QXA" }, "s")!;
-    const u = new URL(kiorexLandingUrl({ product: "LAB", lt, channelKind: "QR_DESK" }, ENV));
+    const u = new URL(marketplaceLandingUrl({ product: "LAB", lt, channelKind: "QR_DESK" }, ENV));
     assert.equal(u.origin, "https://kiorex.test"); assert.equal(u.pathname, "/lab"); assert.equal(u.searchParams.get("lt"), lt);
     assert.equal(u.searchParams.get("utm_medium"), "qr");
-    assert.equal(new URL(kiorexLandingUrl({ product: "PHARMACY" }, ENV)).pathname, "/pharmacy");
-    assert.equal(new URL(kiorexLandingUrl({ product: "LAB" }, ENV)).search, "", "no lt, no tags: plain page");
+    assert.equal(new URL(marketplaceLandingUrl({ product: "PHARMACY" }, ENV)).pathname, "/pharmacy");
+    assert.equal(new URL(marketplaceLandingUrl({ product: "LAB" }, ENV)).search, "", "no lt, no tags: plain page");
   });
   it("assertAllowedRedirect refuses other hosts, userinfo tricks, schemes and plain http", () => {
     assert.ok(assertAllowedRedirect("https://kiorex.test/pharmacy?lt=x", ENV));

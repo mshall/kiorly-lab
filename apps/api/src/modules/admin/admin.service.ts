@@ -11,7 +11,7 @@ import { passwordPolicyError } from "../../auth/password-auth.service";
 import { PassportSessions } from "../../auth/passport-sessions.service";
 import { AuditService } from "../../audit/audit.service";
 import { effectiveOrgDefault, type SignInDefaultMethod } from "../../auth/sign-in-default";
-import { tenantLinkedToKiorex } from "../../auth/sign-in-config";
+import { tenantLinkedToMarketplace } from "../../auth/sign-in-config";
 import { appConfig } from "../../config/app-config";
 import { page } from "../../common/pagination";
 import { open as _open, seal } from "../../common/secret-box";
@@ -201,8 +201,8 @@ export class AdminService {
   }
   /** Org default sign-in method: the stored choice (null = automatic), what is effective now, and whether the org is linked to Kiorex. */
   private async signInSettings(t: { id: string; externalOrgId: string | null; defaultSignInMethod: SignInDefaultMethod | null }) {
-    const linkedToKiorex = await tenantLinkedToKiorex(this.prisma, t);
-    return { defaultSignInMethod: t.defaultSignInMethod, effectiveSignInMethod: effectiveOrgDefault({ stored: t.defaultSignInMethod, linkedToKiorex }), linkedToKiorex };
+    const linkedToMarketplace = await tenantLinkedToMarketplace(this.prisma, t);
+    return { defaultSignInMethod: t.defaultSignInMethod, effectiveSignInMethod: effectiveOrgDefault({ stored: t.defaultSignInMethod, linkedToKiorex: linkedToMarketplace }), linkedToKiorex: linkedToMarketplace };
   }
   async updateSettings(u: AuthUser, b: { integrationMode?: "STANDALONE" | "INTEGRATED"; defaultLocale?: "ar" | "en"; name?: string; vatRatePercent?: number; referringDoctorStatements?: boolean; qcValidityHours?: number; safetyContactName?: string | null; safetyContactPhone?: string | null; homeBufferBeforeMin?: number; homeBufferAfterMin?: number; homeDailyCap?: number | null; defaultSignInMethod?: SignInDefaultMethod | null; reportRevokeApproval?: "REQUIRE_SECOND_SIGNATORY" | "SINGLE_SIGNATORY" | null }) {
     const before = b.defaultSignInMethod !== undefined ? await this.prisma.tenant.findUniqueOrThrow({ where: { id: u.orgId }, select: { defaultSignInMethod: true } }) : null;
@@ -241,11 +241,11 @@ export class AdminService {
     return this.prisma.integrationClient.findMany({ where: { orgId }, select: { id: true, key: true, source: true, kiorexBaseUrl: true, callbackUrl: true, active: true, createdAt: true } });
   }
   /** Issues an HMAC client (key + secret). The secret is returned ONCE and stored encrypted. */
-  async createClient(u: AuthUser, source: "KIOREX_BOOKING" | "KIORLY_CLINIC" | "KIORLY_NURSE", kiorexBaseUrl?: string) {
+  async createClient(u: AuthUser, source: "KIOREX_BOOKING" | "KIORLY_CLINIC" | "KIORLY_NURSE", marketplaceBaseUrl?: string) {
     const key = `kl_${randomBytes(9).toString("hex")}`;
     const secret = randomBytes(32).toString("base64url");
     const webhookSecret = randomBytes(32).toString("base64url");
-    const c = await this.prisma.integrationClient.create({ data: { orgId: u.orgId, key, secretEnc: seal(secret), source, kiorexBaseUrl, webhookSecretEnc: seal(webhookSecret) } });
+    const c = await this.prisma.integrationClient.create({ data: { orgId: u.orgId, key, secretEnc: seal(secret), source, kiorexBaseUrl: marketplaceBaseUrl, webhookSecretEnc: seal(webhookSecret) } });
     await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "integration_client.create", entityType: "IntegrationClient", entityId: c.id, meta: { source } });
     return { id: c.id, key, secret, webhookSecret, source };
   }

@@ -20,7 +20,7 @@ describe("closure flow: Clinic order to Lab release, correction, revocation and 
   let otherClinic: { id: string; key: string; secret: string };
   const SECRET = "synthetic-clinic-issued-secret-0002";
   const clinicSink = consumer("clinic", () => SECRET);
-  const kiorexSink = consumer("kiorex", () => kx.webhookSecret);
+  const marketplaceSink = consumer("kiorex", () => kx.webhookSecret);
   const saved: Record<string, string | undefined> = {};
   const T = () => lab.tokens;
   const drain = async (n = 6) => { for (let i = 0; i < n; i++) await t.outbox.dispatchDue(new Date(Date.now() + 3_600_000 * (i + 1)), 500); };
@@ -37,7 +37,7 @@ describe("closure flow: Clinic order to Lab release, correction, revocation and 
     for (const k of ["KIOREX_MODE", "LAB_CLINIC_EVENTS"]) saved[k] = process.env[k];
     process.env.KIOREX_MODE = "real"; process.env.LAB_CLINIC_EVENTS = "on";
     t = await bootApp(); lab = await makeLab(t); other = await makeLab(t);
-    kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIOREX_BOOKING", kiorexBaseUrl: await kiorexSink.listen() } })).body;
+    kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIOREX_BOOKING", kiorexBaseUrl: await marketplaceSink.listen() } })).body;
     clinic = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_CLINIC" } })).body;
     otherClinic = (await call(t, "POST", "/integration-clients", { token: other.tokens.OWNER, body: { source: "KIORLY_CLINIC" } })).body;
     const url = `${await clinicSink.listen()}/marketplace/v1/lab-order-documents/events`;
@@ -45,7 +45,7 @@ describe("closure flow: Clinic order to Lab release, correction, revocation and 
   });
   after(async () => {
     for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
-    clinicSink.server.close(); kiorexSink.server.close(); await t.close();
+    clinicSink.server.close(); marketplaceSink.server.close(); await t.close();
   });
 
   it("1. the Clinic's electronic order arrives signed; a replayed webhook (same event id) is a duplicate; an unsigned call is refused", async () => {
@@ -131,7 +131,7 @@ describe("closure flow: Clinic order to Lab release, correction, revocation and 
     await drain();
     const rel = ofOrder("LabResultReleased");
     assert.deepEqual(rel.map((e) => e.data.reportVersion), [1]);
-    assert.ok(kiorexSink.applied.some((e) => e.type === "LabResultReleased" && e.data.orderId === state.orderId));
+    assert.ok(marketplaceSink.applied.some((e) => e.type === "LabResultReleased" && e.data.orderId === state.orderId));
     assert.ok(!/650|Closure Flow Synthetic/.test(JSON.stringify(rel[0]!.data)));
     assert.equal((await post(t, clinic, `/integration/v1/reports/${state.v1}/pdf`, undefined, { method: "GET" })).status, 200, "content through the scoped API");
     assert.equal((await t.prisma.electronicLabOrder.findFirstOrThrow({ where: { orgId: lab.orgId, labOrderId: LO } })).status, "FULFILLED");
@@ -162,7 +162,7 @@ describe("closure flow: Clinic order to Lab release, correction, revocation and 
     assert.equal(r.body.status, "REVOKED", JSON.stringify(r.body));
     await drain();
     assert.equal(ofOrder("LabReportRevoked").length, 1);
-    assert.equal(kiorexSink.applied.filter((e) => e.type === "LabReportRevoked" && e.data.orderId === state.orderId).length, 1);
+    assert.equal(marketplaceSink.applied.filter((e) => e.type === "LabReportRevoked" && e.data.orderId === state.orderId).length, 1);
     assert.equal((await post(t, clinic, `/integration/v1/reports/${state.v2}/pdf`, undefined, { method: "GET" })).status, 410);
   });
 

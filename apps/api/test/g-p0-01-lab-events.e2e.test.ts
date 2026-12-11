@@ -33,8 +33,8 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorex and the o
     lab = await makeLab(t);
     other = await makeLab(t);
     const clinicUrl = await clinicSink.listen();
-    const kiorexUrl = await kiorexSink.listen();
-    kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIOREX_BOOKING", kiorexBaseUrl: kiorexUrl } })).body;
+    const marketplaceUrl = await kiorexSink.listen();
+    kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIOREX_BOOKING", kiorexBaseUrl: marketplaceUrl } })).body;
     clinic = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_CLINIC" } })).body;
     clinicB = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_CLINIC" } })).body;
     const cb = await call(t, "PUT", `/integration-clients/${clinic.id}/callback`, { token: T().OWNER, body: { callbackUrl: `${clinicUrl}/marketplace/v1/lab-order-documents/events`, callbackKey: "kc_synthetic_lab_client", callbackSecret: CLINIC_CALLBACK_SECRET } });

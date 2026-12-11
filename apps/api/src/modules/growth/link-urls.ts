@@ -26,7 +26,7 @@ export function shortUrl(code: string, env: Env = process.env): string {
   return `${shortLinkBase(env)}/q/${encodeURIComponent(code)}`;
 }
 
-export function kiorexWebBase(env: Env = process.env): string {
+export function marketplaceWebBase(env: Env = process.env): string {
   return trim(env.KIOREX_PATIENT_WEB_URL?.trim() || "http://localhost:5180");
 }
 
@@ -42,8 +42,8 @@ export interface LandingTarget {
 }
 
 /** Kiorex landing URL with the signed touch and UTM tags (consumed by the Kiorex touch endpoint, then stripped from the canonical URL). */
-export function kiorexLandingUrl(t: LandingTarget, env: Env = process.env): string {
-  const url = new URL(`${kiorexWebBase(env)}${PRODUCT_LANDING_PATH[t.product]}`);
+export function marketplaceLandingUrl(t: LandingTarget, env: Env = process.env): string {
+  const url = new URL(`${marketplaceWebBase(env)}${PRODUCT_LANDING_PATH[t.product]}`);
   if (t.lt) {
     url.searchParams.set("lt", t.lt);
     if (t.channelKind) for (const [k, v] of Object.entries(effectiveTags(t.channelKind, t.tags))) if (v) url.searchParams.set(k, v);
@@ -53,7 +53,7 @@ export function kiorexLandingUrl(t: LandingTarget, env: Env = process.env): stri
 
 export function allowedRedirectHosts(env: Env = process.env): Set<string> {
   const hosts = new Set<string>();
-  for (const raw of [kiorexWebBase(env), env.KIOREX_ALLOWED_REDIRECT_HOSTS]) {
+  for (const raw of [marketplaceWebBase(env), env.KIOREX_ALLOWED_REDIRECT_HOSTS]) {
     for (const part of String(raw ?? "").split(",")) {
       const v = part.trim();
       if (!v) continue;

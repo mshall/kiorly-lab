@@ -23,8 +23,8 @@ const CriticalPage = lazy(() => import("@/features/release/CriticalPage").then((
 const BillingPage = lazy(() => import("@/features/billing/BillingPage").then((m) => ({ default: m.BillingPage })));
 const ReportsPage = lazy(() => import("@/features/reports/ReportsPage").then((m) => ({ default: m.ReportsPage })));
 const CataloguePage = lazy(() => import("@/features/catalogue/CataloguePage").then((m) => ({ default: m.CataloguePage })));
-const KiorexFrontDoor = lazy(() => import("@/features/kiorex/KiorexFrontDoor").then((m) => ({ default: m.KiorexFrontDoor })));
-const KiorexConnectPage = lazy(() => import("@/features/kiorex/KiorexConnectPage").then((m) => ({ default: m.KiorexConnectPage })));
+const MarketplaceFrontDoor = lazy(() => import("@/features/kiorex/KiorexFrontDoor").then((m) => ({ default: m.KiorexFrontDoor })));
+const MarketplaceConnectPage = lazy(() => import("@/features/kiorex/KiorexConnectPage").then((m) => ({ default: m.KiorexConnectPage })));
 const GrowthPage = lazy(() => import("@/features/growth/GrowthPage").then((m) => ({ default: m.GrowthPage })));
 const PlanPage = lazy(() => import("@/features/subscription/PlanPage").then((m) => ({ default: m.Plan })));
 const SettingsPage = lazy(() => import("@/features/settings/SettingsPage").then((m) => ({ default: m.SettingsPage })));
@@ -134,8 +134,8 @@ export function App() {
           <Route path="fhir-export" element={<FhirPage />} />
           <Route path="inventory-extras" element={<InventoryExtrasPage />} />
           <Route path="quality-extras" element={<QualityExtrasPage />} />
-          <Route path="kiorex-connect" element={<KiorexFrontDoor />} />
-          <Route path="kiorex-connect/steps" element={<KiorexConnectPage />} />
+          <Route path="kiorex-connect" element={<MarketplaceFrontDoor />} />
+          <Route path="kiorex-connect/steps" element={<MarketplaceConnectPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

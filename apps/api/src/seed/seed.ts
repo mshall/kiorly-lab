@@ -40,7 +40,7 @@ function rng(seed: number) {
 const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
 
 /** DEV registration of Kiorex as a booking client of the demo tenant (kiorex-contracts PARTNER_DEV_DEFAULTS; local only, idempotent). */
-async function ensureDevKiorexClient(prisma: PrismaService, orgId: string) {
+async function ensureDevMarketplaceClient(prisma: PrismaService, orgId: string) {
   const d = PARTNER_DEV_DEFAULTS.lab;
   const data = { orgId, secretEnc: seal(d.clientSecret), webhookSecretEnc: seal(d.webhookSecret), kiorexBaseUrl: process.env.KIOREX_BASE_URL ?? "http://localhost:4000", source: "KIOREX_BOOKING", active: true };
   await prisma.integrationClient.upsert({ where: { key: d.clientKey }, create: { key: d.clientKey, ...data }, update: data });
@@ -73,7 +73,7 @@ async function main() {
   const prisma = app.get(PrismaService);
   const existing = await prisma.tenant.findUnique({ where: { slug: SLUG } });
   if (existing) {
-    await ensureDevKiorexClient(prisma, existing.id);
+    await ensureDevMarketplaceClient(prisma, existing.id);
     await ensureDevNurseClient(prisma, existing.id);
     await linkPassportDemoStaff(prisma, existing.id);
     // Tenants seeded before field safety (KLORD04) have no safety contact, which blocks starting any home collection (SAFETY_CONTACT_REQUIRED): backfill the synthetic dev one, never overwrite a real one.
@@ -191,7 +191,7 @@ async function main() {
   const pl = await prisma.priceList.create({ data: { orgId: tenant.id, name: "Insurer demo", currency: "EGP" } });
   await prisma.b2bAccount.create({ data: { orgId: tenant.id, name: "Demo Insurance Co", priceListId: pl.id, paymentTermsDays: 45 } });
   const admin = app.get(AdminService);
-  await ensureDevKiorexClient(prisma, tenant.id);
+  await ensureDevMarketplaceClient(prisma, tenant.id);
   await ensureDevNurseClient(prisma, tenant.id);
   const cl = await admin.createClient(users.OWNER, "KIORLY_CLINIC");
   await prisma.integrationClient.update({ where: { id: cl.id }, data: { key: "kl_dev_clinic", secretEnc: seal("dev_clinic_secret_change_me") } });

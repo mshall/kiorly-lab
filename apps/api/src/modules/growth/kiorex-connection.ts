@@ -5,7 +5,7 @@ import type { PrismaService } from "../../prisma/prisma.service";
  * connected when its recorded connection status (latest `kiorex_connect.state` audit snapshot) is APPROVED, or it is a legacy connection (no recorded
  * state, an active KIOREX_BOOKING client, integration mode INTEGRATED). A paused, requested or STANDALONE lab is NOT connected, so no link event reaches Kiorex.
  */
-export async function isKiorexConnected(prisma: Pick<PrismaService, "tenant" | "integrationClient" | "auditLog">, orgId: string): Promise<boolean> {
+export async function isMarketplaceConnected(prisma: Pick<PrismaService, "tenant" | "integrationClient" | "auditLog">, orgId: string): Promise<boolean> {
   const t = await prisma.tenant.findUnique({ where: { id: orgId }, select: { integrationMode: true } });
   if (!t) return false;
   const row = await prisma.auditLog.findFirst({ where: { orgId, entityType: "KiorexConnect", action: "kiorex_connect.state" }, orderBy: { at: "desc" }, select: { meta: true } });

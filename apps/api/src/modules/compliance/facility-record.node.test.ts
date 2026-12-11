@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { buildFacilityRecord, kiorexVerification, type AccreditationInput, type VerificationInput } from "./facility-record";
+import { buildFacilityRecord, marketplaceVerification, type AccreditationInput, type VerificationInput } from "./facility-record";
 
 const now = new Date("2027-03-01T00:00:00Z");
 const lab = { id: "lab_a", name: "Synthetic Lab" };
@@ -9,10 +9,10 @@ const acc = (o: Partial<AccreditationInput> = {}): AccreditationInput => ({ stat
 
 describe("facility record for Kiorex (contracts 1.18.0)", () => {
   it("only VERIFIED, EXPIRED and REVOKED travel as such; pending, review, rejected and suspended are NOT_VERIFIED", () => {
-    assert.equal(kiorexVerification("VERIFIED"), "VERIFIED");
-    assert.equal(kiorexVerification("EXPIRED"), "EXPIRED");
-    assert.equal(kiorexVerification("REVOKED"), "REVOKED");
-    for (const s of ["PENDING", "UNDER_REVIEW", "REJECTED", "SUSPENDED"] as const) assert.equal(kiorexVerification(s), "NOT_VERIFIED");
+    assert.equal(marketplaceVerification("VERIFIED"), "VERIFIED");
+    assert.equal(marketplaceVerification("EXPIRED"), "EXPIRED");
+    assert.equal(marketplaceVerification("REVOKED"), "REVOKED");
+    for (const s of ["PENDING", "UNDER_REVIEW", "REJECTED", "SUSPENDED"] as const) assert.equal(marketplaceVerification(s), "NOT_VERIFIED");
   });
   it("no record at all is NOT_VERIFIED and carries no accreditation", () => {
     const r = buildFacilityRecord(lab, null, [acc()], now);

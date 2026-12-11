@@ -1,7 +1,7 @@
 import * as React from "react";
 import { buildScene, microScene, PULSE, PULSE_VIEWBOX, langOf, markName, PALETTE, productName, PULSE_LENGTH, type Product, type Tone, type Variant } from "../shared/logo-scene";
 
-export interface KiorexLogoProps extends Omit<React.SVGProps<SVGSVGElement>, "ref" | "height"> {
+export interface MarketplaceLogoProps extends Omit<React.SVGProps<SVGSVGElement>, "ref" | "height"> {
   variant?: Variant;
   tone?: Tone;
   /** "kiorex" (default) | "staff" (the Kiorly staff app / Kiorly Home brand: Indigo + Periwinkle, KIORLY, no sub-line) | "clinic" | "lab" | "pharmacy" ("Kiorly <Product> by Kiorex", each with its own accent) | "passport" (adds PASSPORT) | "nurse" (Nurse Rose accent). "kiorly" = deprecated alias of "clinic". */
@@ -18,7 +18,7 @@ export interface KiorexLogoProps extends Omit<React.SVGProps<SVGSVGElement>, "re
 
 
 /** The Kiorex brand logo family — built from the founder's artwork geometry; never redrawn. */
-export function KiorexLogo({ variant = "lockup", tone = "color", product = "kiorex", lang, height = 32, animated = false, title, ...rest }: KiorexLogoProps) {
+export function MarketplaceLogo({ variant = "lockup", tone = "color", product = "kiorex", lang, height = 32, animated = false, title, ...rest }: MarketplaceLogoProps) {
   const L = langOf(lang);
   const micro = variant === "mark" && typeof height === "number" && height < 32;
   const scene = React.useMemo(() => (micro ? microScene(product) : buildScene(variant, product, L)), [micro, variant, product, L]);
@@ -63,4 +63,4 @@ export function PulseLine({ size = 48, tone = "color", loop = false, label = "Lo
     </svg>
   );
 }
-export default KiorexLogo;
+export default MarketplaceLogo;
