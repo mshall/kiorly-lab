@@ -30,6 +30,8 @@ interface Doc { status: ConnectStatus; terms?: { at: string; userId: string; ver
 const err = (E: new (b: object) => Error, code: string, message: string, extra: object = {}) => new E({ code, message, ...extra });
 const kek = () => process.env.INTEGRATION_KEK ?? "dev-kek-change-me-dev-kek-change-me!";
 const ENTITY = "KiorlyConnect";
+/** Snapshots written before the rename carry the earlier entity type; they stay in the append-only log, so reads accept both (newest wins). */
+export const CONNECT_ENTITY_READ = [ENTITY, "KiorexConnect"];
 
 /**
  * Connect to Kiorly for a standalone lab (ADR-040). The state is an append-only snapshot in AuditLog (entityType KiorlyConnect, ids and statuses only:
@@ -40,7 +42,7 @@ export class MarketplaceConnectService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Inject(AuditService) private readonly audit: AuditService, @Inject(StorageAdapter) private readonly storage: StorageAdapter, @Inject(UploadScanService) private readonly scan: UploadScanService) {}
 
   private async doc(orgId: string): Promise<Doc | undefined> {
-    const row = await this.prisma.auditLog.findFirst({ where: { orgId, entityType: ENTITY, action: "kiorex_connect.state" }, orderBy: { at: "desc" } });
+    const row = await this.prisma.auditLog.findFirst({ where: { orgId, entityType: { in: CONNECT_ENTITY_READ }, action: "kiorex_connect.state" }, orderBy: { at: "desc" } });
     if (!row?.meta) return undefined;
     const { intakeKeyEnc: _legacy, ...doc } = row.meta as unknown as Doc & { intakeKeyEnc?: string }; // pre-column snapshots carried the sealed key: never copy it forward (it now lives in Tenant.kiorexIntakeKeyEnc)
     void _legacy;
