@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { analyzerView, tatState, type InstrumentLoad } from "./control-tower";
 
@@ -15,6 +15,8 @@ export class ControlTowerService {
     const windowHours = Math.min(72, Math.max(1, opts.windowHours ?? 4));
     const since = new Date(now.getTime() - windowHours * 3_600_000);
     const itemSince = new Date(now.getTime() - 7 * 24 * 3_600_000);
+    // A branch id from the query must belong to the caller's organisation; otherwise it is unknown (never echoed, never used as a filter).
+    if (opts.labId && !(await p.lab.findFirst({ where: { id: opts.labId, orgId }, select: { id: true } }))) throw new NotFoundException("Unknown branch");
     const lab = opts.labId ? { labId: opts.labId } : {};
     const [specimens, items, openItems, criticals, qcBlocks, instruments, recent] = await Promise.all([
       p.specimen.groupBy({ by: ["status"], where: { orgId, ...lab, createdAt: { gte: itemSince } }, _count: { _all: true } }),
