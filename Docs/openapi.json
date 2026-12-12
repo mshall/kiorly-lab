@@ -25094,6 +25094,34 @@
         ]
       }
     },
+    "/api/v1/control-tower/reorder-drafts": {
+      "get": {
+        "operationId": "ControlTowerController_reorderDrafts",
+        "parameters": [
+          {
+            "name": "labId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "control-tower"
+        ]
+      }
+    },
     "/api/v1/network/partners": {
       "get": {
         "operationId": "NetworkController_partners",

@@ -38,6 +38,8 @@ export const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
  */
 export const PENDING_CATALOGUE_FLAGS: readonly FlagDefinition[] = [
   { key: "lab.financial_intelligence", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Shared Financial Intelligence and Action Center routes answer 403 FEATURE_DISABLED; the daily detector job does nothing" },
+  { key: "lab.reagent_reorder_drafts", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "The reorder-draft route answers 403 FEATURE_DISABLED; stock, purchase orders and reorder levels work as today" },
+  { key: "lab.quality_findings", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "The Control Tower omits quality findings (qualityFindings.enabled is false); QC, calibration and quality records work as today" },
   { key: "lab.insurance_claims", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Insurance routes answer 403 FEATURE_DISABLED; B2B and insurance accounts (coverage percent, payer settlements) work as today" },
   /** ADR-110 Final Closure: evaluate-only marketplace acquisition scaffold; launch-locked OFF; never sends. */
   { key: "lab.marketplace_acquisition", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "No Kiorly marketplace invitation eligibility evaluate after local patient create; registration never blocked" },

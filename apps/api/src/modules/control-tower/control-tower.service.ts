@@ -1,6 +1,9 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
+import { FeatureFlagsService } from "../../feature-flags/feature-flags.service";
+import { localDay, marketTimeZone } from "../../common/business-time";
 import { analyzerView, tatState, type InstrumentLoad } from "./control-tower";
+import { qualityFindings, reorderDrafts, type ItemFacts } from "./procurement-quality";
 
 const OPEN_ITEM = ["PENDING", "IN_PROGRESS", "RESULTED", "VALIDATED"] as const;
 /** Reads only. A cap on the delayed-item scan is reported, never hidden. */
@@ -8,9 +11,46 @@ const ITEM_SCAN_CAP = 2000;
 
 @Injectable()
 export class ControlTowerService {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Inject(FeatureFlagsService) private readonly flags: FeatureFlagsService) {}
 
-  async snapshot(orgId: string, opts: { labId?: string; windowHours?: number } = {}, now = new Date()) {
+  private on(key: string, orgId: string, market: string) { return this.flags.evaluate(key, { orgId, market }).enabled; }
+
+  /** Draft reorder suggestions from stock, open purchase orders and recorded consumption. Creates nothing: a person turns a draft into a purchase order. */
+  async reorderDrafts(orgId: string, market: string, labId?: string, now = new Date()) {
+    const p = this.prisma; const windowDays = 30; const since = new Date(now.getTime() - windowDays * 86_400_000);
+    const soon = new Date(now.getTime() + 30 * 86_400_000);
+    if (labId && !(await p.lab.findFirst({ where: { id: labId, orgId }, select: { id: true } }))) throw new NotFoundException("Unknown branch");
+    const lab = labId ? { labId } : {};
+    const [items, lots, openLines, used] = await Promise.all([
+      p.inventoryItem.findMany({ where: { orgId, active: true }, select: { id: true, code: true, name: true, unit: true, reorderLevel: true, reorderQty: true, supplierId: true, supplier: { select: { leadTimeDays: true } } } }),
+      p.inventoryLot.findMany({ where: { orgId, ...lab, status: "ACTIVE", qtyOnHand: { gt: 0 } }, select: { itemId: true, qtyOnHand: true, expiryDate: true } }),
+      p.purchaseOrderLine.findMany({ where: { orgId, po: { status: { in: ["SENT", "PARTIAL"] }, ...lab } }, select: { itemId: true, qtyOrdered: true, qtyReceived: true } }),
+      p.stockMovement.groupBy({ by: ["itemId"], where: { orgId, ...lab, type: "CONSUMPTION", createdAt: { gte: since } }, _sum: { qty: true } }),
+    ]);
+    const usable = new Map<string, number>(), short = new Map<string, number>(), ordered = new Map<string, number>(), consumed = new Map<string, number>();
+    for (const l of lots) {
+      if (l.expiryDate && l.expiryDate.getTime() <= now.getTime()) continue;
+      usable.set(l.itemId, (usable.get(l.itemId) ?? 0) + Number(l.qtyOnHand));
+      if (l.expiryDate && l.expiryDate.getTime() <= soon.getTime()) short.set(l.itemId, (short.get(l.itemId) ?? 0) + Number(l.qtyOnHand));
+    }
+    for (const o of openLines) ordered.set(o.itemId, (ordered.get(o.itemId) ?? 0) + Math.max(0, Number(o.qtyOrdered) - Number(o.qtyReceived)));
+    for (const u of used) consumed.set(u.itemId, Math.abs(Number(u._sum.qty ?? 0)));
+    const facts: ItemFacts[] = items.map((i) => ({ itemId: i.id, code: i.code, name: i.name, unit: i.unit, reorderLevel: Number(i.reorderLevel), reorderQty: Number(i.reorderQty), leadTimeDays: i.supplier?.leadTimeDays ?? 7, usableQty: usable.get(i.id) ?? 0, shortDatedQty: short.get(i.id) ?? 0, onOrderQty: ordered.get(i.id) ?? 0, consumedQty: consumed.get(i.id) ?? 0, windowDays, hasApprovedSupplier: i.supplierId != null }));
+    return { generatedAt: now.toISOString(), ...reorderDrafts(facts), note: "Drafts only. No purchase order was created and none is sent automatically. A supplier on the item is not an approval of that supplier." };
+  }
+
+  private async quality(orgId: string, lab: { labId?: string }, tz: string, now: Date) {
+    const p = this.prisma; const today = localDay(now, tz);
+    const instruments = await p.instrument.findMany({ where: { orgId, active: true, ...lab }, select: { id: true, name: true } });
+    const ids = instruments.map((i) => i.id);
+    const [cals, qcs] = await Promise.all([
+      p.calibrationRecord.findMany({ where: { orgId, instrumentId: { in: ids } }, orderBy: { performedAt: "desc" }, distinct: ["instrumentId"], select: { id: true, instrumentId: true, performedAt: true, status: true } }),
+      p.qcRun.findMany({ where: { orgId, instrumentId: { in: ids } }, orderBy: { runAt: "desc" }, distinct: ["instrumentId"], select: { id: true, instrumentId: true, runAt: true, status: true } }),
+    ]);
+    return { enabled: true as const, ...qualityFindings({ today, instruments, calibrations: cals.map((c) => ({ instrumentId: c.instrumentId, ref: c.id, on: localDay(c.performedAt, tz), pass: c.status === "PASS" })), qcRuns: qcs.map((q) => ({ instrumentId: q.instrumentId, ref: q.id, on: localDay(q.runAt, tz), pass: q.status === "PASS" })) }) };
+  }
+
+  async snapshot(orgId: string, opts: { labId?: string; windowHours?: number; market?: string } = {}, now = new Date()) {
     const p = this.prisma;
     const windowHours = Math.min(72, Math.max(1, opts.windowHours ?? 4));
     const since = new Date(now.getTime() - windowHours * 3_600_000);
@@ -54,6 +94,7 @@ export class ControlTowerService {
       criticals: { unacknowledged: criticals.length, pastDeadline: criticals.filter((c) => c.ackDeadlineAt.getTime() < now.getTime()).length, escalated: criticals.filter((c) => c.status === "ESCALATED").length,
         note: "A sent notification is not an acknowledgement: these are alerts nobody has acknowledged." },
       analyzers: { ...view, openQcBlocks: [...blocksBy.values()].reduce((a, b) => a + b, 0), method: "Load is results entered in the window, not queue length. Suggestions are proposals for a supervisor; nothing is moved automatically, and a peer must serve the same section and have no open QC block." },
+      qualityFindings: opts.market && this.on("lab.quality_findings", orgId, opts.market) && marketTimeZone(opts.market) ? await this.quality(orgId, lab, marketTimeZone(opts.market) as string, now) : { enabled: false as const },
       honesty: "Reads existing records only. Reagent availability, staff workload and cost are on their own screens and are not repeated here.",
     };
   }
