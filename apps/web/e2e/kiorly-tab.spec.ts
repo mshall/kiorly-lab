@@ -10,8 +10,8 @@ const signedIn = async (page: Page, email: string, lang: "en" | "ar", orgSlug = 
   await page.addInitScript(([t, l]) => { try { localStorage.setItem("kiorly.lab.token", t!); localStorage.setItem("kiorly.lang", l!); } catch { /* ignore */ } }, [token, lang]);
 };
 
-/** The "Connect to Kiorex" nav item is a state-aware front door (ADR-040). NOT_CONNECTED (basic-lab), LIVE (demo-lab, legacy-connected), pause/resume and the non-dismissible home card run against the REAL dev stack; IN_PROGRESS, WAITING and ATTENTION are mocked on a real session because producing them would mutate shared demo data and need Kiorex ops decisions; backend flows: e2e/test/24-kiorex-front-door.e2e.ts in the workspace repo. */
-const SHOTS = process.env.KIOREX_TAB_SHOTS_DIR;
+/** The "Connect to Kiorly" nav item is a state-aware front door (ADR-040). NOT_CONNECTED (basic-lab), LIVE (demo-lab, legacy-connected), pause/resume and the non-dismissible home card run against the REAL dev stack; IN_PROGRESS, WAITING and ATTENTION are mocked on a real session because producing them would mutate shared demo data and need Kiorly ops decisions; backend flows: e2e/test/24-kiorex-front-door.e2e.ts in the workspace repo. */
+const SHOTS = process.env.KIORLY_TAB_SHOTS_DIR;
 const shot = async (page: Page, name: string) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `lab-${name}.png`), fullPage: true }); };
 const KEYS = ["lab_site", "catalogue", "price_list", "hours_collection", "home_collection", "licence", "payout", "terms", "request", "live"];
 const steps = (done: number, extra: Record<string, string> = {}) => KEYS.map((key, i) => ({ key, status: extra[key] ?? (i < done ? "done" : i === done ? "action_needed" : "blocked") }));

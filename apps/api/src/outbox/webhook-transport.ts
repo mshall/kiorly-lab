@@ -4,9 +4,10 @@ import { Inject } from "@nestjs/common";
 import { appConfig } from "../config/app-config";
 import { open } from "../common/secret-box";
 import { PrismaService } from "../prisma/prisma.service";
+import { kiorlyEnv } from "../common/env-compat";
 
 export interface WebhookDelivery {
-  /** Tenant of the event: selects the per-partner Kiorex URL, secret and client key (IntegrationClient KIOREX_BOOKING). */
+  /** Tenant of the event: selects the per-partner Kiorly URL, secret and client key (IntegrationClient KIOREX_BOOKING). */
   orgId?: string;
   body: string;
   eventId: string;
@@ -21,7 +22,7 @@ export interface WebhookResult {
 }
 
 /**
- * Kiorex webhook transport (KIOREX_MODE=mock|real). Both sign with the contract HMAC scheme (X-Kiorly-* headers).
+ * Kiorly webhook transport (KIORLY_MODE=mock|real). Both sign with the contract HMAC scheme (X-Kiorly-* headers).
  * Target resolution (kiorex-contracts 1.4.0): the tenant's KIOREX_BOOKING IntegrationClient gives `${kiorexBaseUrl}/api/v1/webhooks/lab`, the
  * per-partner webhook secret and the X-Kiorly-Client-Key header; env values are the single-tenant fallback.
  */
@@ -29,15 +30,15 @@ export interface WebhookResult {
 export class WebhookTransport {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
-  /** Mock sink: what a Kiorex receiver would have accepted (de-duplicated on eventId). Test/dev inspection only. */
+  /** Mock sink: what a Kiorly receiver would have accepted (de-duplicated on eventId). Test/dev inspection only. */
   readonly received = new Map<string, { type: string; body: string }>();
   failNext = 0;
 
-  /** Where the product-key (control plane) calls of this tenant go: the tenant's Kiorex base (its KIOREX_BOOKING client), else the origin of KIOREX_FLAGS_URL. */
+  /** Where the product-key (control plane) calls of this tenant go: the tenant's Kiorly base (its KIOREX_BOOKING client), else the origin of KIORLY_FLAGS_URL. */
   private async kiorexOrigin(orgId?: string): Promise<string | null> {
     const client = orgId ? await this.prisma.integrationClient.findFirst({ where: { orgId, source: "KIOREX_BOOKING", active: true }, orderBy: { createdAt: "asc" } }) : null;
     if (client?.kiorexBaseUrl) return client.kiorexBaseUrl.replace(/\/+$/, "");
-    try { return process.env.KIOREX_FLAGS_URL ? new URL(process.env.KIOREX_FLAGS_URL).origin : null; } catch { return null; }
+    try { return kiorlyEnv(process.env, "FLAGS_URL") ? new URL(kiorlyEnv(process.env, "FLAGS_URL")!).origin : null; } catch { return null; }
   }
 
   /**
@@ -45,8 +46,8 @@ export class WebhookTransport {
    * Without a product key the delivery fails and is retried; it is never dropped silently. Only the event data travels (verification facts, no documents).
    */
   private async deliverFacility(d: WebhookDelivery): Promise<WebhookResult> {
-    const key = process.env.KIOREX_PRODUCT_KEY, secret = process.env.KIOREX_PRODUCT_SECRET;
-    if (!key || !secret) return { ok: false, status: 0, error: "KIOREX_PRODUCT_KEY / KIOREX_PRODUCT_SECRET not configured" };
+    const key = kiorlyEnv(process.env, "PRODUCT_KEY"), secret = kiorlyEnv(process.env, "PRODUCT_SECRET");
+    if (!key || !secret) return { ok: false, status: 0, error: "KIORLY_PRODUCT_KEY / KIORLY_PRODUCT_SECRET not configured" };
     const origin = await this.kiorexOrigin(d.orgId);
     if (!origin) return { ok: false, status: 0, error: "Kiorly base URL not configured" };
     const body = JSON.stringify((JSON.parse(d.body) as { data: unknown }).data);
@@ -114,7 +115,7 @@ export class WebhookTransport {
         return { ok: false, status: 0, error: (e as Error).message };
       }
     }
-    // mock: exercise the same signing + verification path a real Kiorex receiver uses.
+    // mock: exercise the same signing + verification path a real Kiorly receiver uses.
     if (this.failNext > 0) {
       this.failNext--;
       return { ok: false, status: 503, error: "mock receiver unavailable" };

@@ -1,7 +1,7 @@
 import type { ProviderReferralLink } from "../../generated/prisma/client";
 
 /**
- * Partner side of the link registry (contracts 1.11.0 and 1.12.0 `product`, GRW-P4-B1): the partner owns link codes, Kiorex learns the code -> organisation
+ * Partner side of the link registry (contracts 1.11.0 and 1.12.0 `product`, GRW-P4-B1): the partner owns link codes, Kiorly learns the code -> organisation
  * mapping from `ReferralLinkCreated` and `ReferralLinkRevoked` (outbox, target KIOREX, `product` LAB, `orgRef` = Tenant.id) and can read any code back
  * through the signed lookup. Payloads carry the code, scope, channel and ids only: never a person, never an order.
  */

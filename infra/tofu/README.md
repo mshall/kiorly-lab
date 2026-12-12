@@ -39,7 +39,7 @@ Image first: an App Runner service needs its image, so the first apply is two-ph
 `tofu apply -target=<module>.module.container_service.aws_ecr_repository.this`, push the image tagged `$GIT_SHA`, then the full apply
 (the workflows do this).
 `prod` tfvars carry `aws_account_id = "REPLACE_WITH_PROD_ACCOUNT_ID"` on purpose: **NEEDS_HUMAN** decide the production
-account (HB05); the validation fails until then. Staging targets the Kiorex account 599243104052.
+account (HB05); the validation fails until then. Staging targets the Kiorly account 599243104052.
 
 ## 4. Adopting existing resources (migration path T4-alt)
 If real data already lives in the CDK stack: set CDK removal policies to RETAIN, then add `import` blocks, e.g.

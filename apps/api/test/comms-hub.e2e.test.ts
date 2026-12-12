@@ -11,7 +11,7 @@ import { OnCallService } from "../src/modules/critical/on-call.service";
 import { type Lab, type TestApp, NORMAL, bootApp, call, makeLab, makeOrder, qcPass, releaseOrder, toProcessing } from "./helpers/app";
 
 /**
- * ADR-101 part D: the Lab on the Kiorex communication hub, behind lab.comms_via_hub (launch-locked, OFF). A local fake hub verifies the product-key signature;
+ * ADR-101 part D: the Lab on the Kiorly communication hub, behind lab.comms_via_hub (launch-locked, OFF). A local fake hub verifies the product-key signature;
  * synthetic data only, no provider, no credentials. Proves: OFF = no change; shadow = legacy unchanged plus a dryRun copy; primary = the hub sends and the legacy
  * provider is skipped; signed, replay-safe status callbacks; critical values keep the local alert and escalation with the hub down and never wait on it.
  */
@@ -23,7 +23,7 @@ describe("ADR-101 Lab communications via the Kiorly hub", () => {
   let refuseSafety = false;
   let srv: Server;
   const saved: Record<string, string | undefined> = {};
-  const ENV = ["KIOREX_COMMS_URL", "KIOREX_COMMS_PRODUCT_KEY", "KIOREX_COMMS_REQUEST_SECRET", "KIOREX_COMMS_CALLBACK_SECRETS"];
+  const ENV = ["KIORLY_COMMS_URL", "KIORLY_COMMS_PRODUCT_KEY", "KIORLY_COMMS_REQUEST_SECRET", "KIORLY_COMMS_CALLBACK_SECRETS"];
   const flagsOn = () => t.flags.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: [{ key: "kiorex.comms_ingress", launchLocked: true, gateSatisfied: true }, { key: "lab.comms_via_hub", launchLocked: true, gateSatisfied: true }] } as never);
   const setMode = (m: string | null) => m === null ? t.prisma.configEntry.deleteMany({ where: { orgId: lab.orgId, key: "comms_hub.mode" } }) : t.prisma.configEntry.upsert({ where: { orgId_key_level_scope: { orgId: lab.orgId, key: "comms_hub.mode", level: "org", scope: lab.orgId } }, create: { orgId: lab.orgId, key: "comms_hub.mode", level: "org", scope: lab.orgId, value: m }, update: { value: m } });
   const hub = () => t.app.get(CommsHubService);
@@ -47,7 +47,7 @@ describe("ADR-101 Lab communications via the Kiorly hub", () => {
       });
     });
     await new Promise<void>((r) => srv.listen(0, "127.0.0.1", r));
-    Object.assign(process.env, { KIOREX_COMMS_URL: `http://127.0.0.1:${(srv.address() as AddressInfo).port}`, KIOREX_COMMS_PRODUCT_KEY: "ff_kiorly-lab_synthetic", KIOREX_COMMS_REQUEST_SECRET: SECRET, KIOREX_COMMS_CALLBACK_SECRETS: CB });
+    Object.assign(process.env, { KIORLY_COMMS_URL: `http://127.0.0.1:${(srv.address() as AddressInfo).port}`, KIORLY_COMMS_PRODUCT_KEY: "ff_kiorly-lab_synthetic", KIORLY_COMMS_REQUEST_SECRET: SECRET, KIORLY_COMMS_CALLBACK_SECRETS: CB });
     t = await bootApp(); lab = await makeLab(t);
     await qcPass(t, lab, lab.instruments.bench, Object.keys(NORMAL));
   });
@@ -261,11 +261,11 @@ describe("ADR-101 Lab communications via the Kiorly hub", () => {
   });
 
   it("callbacks are refused when no callback secret is configured", async () => {
-    const prev = process.env.KIOREX_COMMS_CALLBACK_SECRETS;
-    delete process.env.KIOREX_COMMS_CALLBACK_SECRETS;
+    const prev = process.env.KIORLY_COMMS_CALLBACK_SECRETS;
+    delete process.env.KIORLY_COMMS_CALLBACK_SECRETS;
     try {
       const r = await callback({ eventId: `evt_${randomUUID()}`, type: "CommunicationRead", occurredAt: new Date().toISOString(), data: { orgId: lab.orgId } });
       assert.equal(r.status, 401);
-    } finally { process.env.KIOREX_COMMS_CALLBACK_SECRETS = prev; }
+    } finally { process.env.KIORLY_COMMS_CALLBACK_SECRETS = prev; }
   });
 });

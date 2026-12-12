@@ -1,10 +1,10 @@
 import type { PrismaService } from "../prisma/prisma.service";
 
 /**
- * The lab's own "pause my whole Kiorex listing" switch (separate from Kiorex ops pausing a partner). No schema change: the latest
+ * The lab's own "pause my whole Kiorly listing" switch (separate from Kiorly ops pausing a partner). No schema change: the latest
  * `kiorex_listing.paused|resumed` audit row of the organisation IS the state, so the audit trail and the state can never disagree.
  */
-export const LISTING_ENTITY = "KiorexListing";
+export const LISTING_ENTITY = "KiorlyListing";
 export const LISTING_PAUSED_ACTION = "kiorex_listing.paused";
 export const LISTING_RESUMED_ACTION = "kiorex_listing.resumed";
 export interface ListingPause { paused: boolean; pausedAt: string | null; reason: string | null }

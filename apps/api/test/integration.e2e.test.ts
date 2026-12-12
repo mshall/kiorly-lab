@@ -205,9 +205,9 @@ describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC
     const seen: Array<{ url: string; h: Record<string, string>; body: string }> = [];
     const srv = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { seen.push({ url: req.url!, h: req.headers as Record<string, string>, body: b }); res.end("{}"); }); });
     await new Promise<void>((r) => srv.listen(0, "127.0.0.1", r));
-    const prev = process.env.KIOREX_MODE;
+    const prev = process.env.KIORLY_MODE;
     try {
-      process.env.KIOREX_MODE = "real";
+      process.env.KIORLY_MODE = "real";
       const made = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIOREX_BOOKING", kiorexBaseUrl: `http://127.0.0.1:${(srv.address() as { port: number }).port}` } })).body;
       await t.prisma.integrationClient.updateMany({ where: { orgId: lab.orgId, source: "KIOREX_BOOKING", id: { not: made.id } }, data: { active: false } });
       await t.outbox.dispatchDue(new Date(Date.now() + 600_000), 500);
@@ -221,7 +221,7 @@ describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC
       assert.equal(hit.h["x-kiorly-client-key"], made.key);
       assert.equal(verifyWebhook({ secret: made.webhookSecret, body: hit.body, timestamp: hit.h["x-kiorly-timestamp"], signature: hit.h["x-kiorly-signature"] }).ok, true);
     } finally {
-      if (prev === undefined) delete process.env.KIOREX_MODE; else process.env.KIOREX_MODE = prev;
+      if (prev === undefined) delete process.env.KIORLY_MODE; else process.env.KIORLY_MODE = prev;
       srv.close();
     }
   });
@@ -238,13 +238,13 @@ describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC
     const body = JSON.stringify({ type: "flag.changed", product: "kiorly-lab" });
     const bad = await call(t, "POST", "/feature-flags/kiorex/changed", { rawBody: body, headers: { "x-kiorly-timestamp": String(Math.floor(Date.now() / 1000)), "x-kiorly-signature": "sha256=deadbeef" } });
     assert.equal(bad.status, 401);
-    const signed = signWebhook({ secret: process.env.KIOREX_FLAGS_WEBHOOK_SECRET ?? process.env.KIOREX_PRODUCT_SECRET ?? "ff_dev_secret_change_me", body });
+    const signed = signWebhook({ secret: process.env.KIORLY_FLAGS_WEBHOOK_SECRET ?? process.env.KIORLY_PRODUCT_SECRET ?? "ff_dev_secret_change_me", body });
     const ok = await call(t, "POST", "/feature-flags/kiorex/changed", { rawBody: body, headers: signed.headers });
     assert.equal(ok.status, 202);
     // persistence: write a snapshot via refresh, then a fresh service instance restores it
-    process.env.KIOREX_FLAGS_URL = "http://localhost:4000/api/v1/control/v1/flags/snapshot";
-    process.env.KIOREX_PRODUCT_KEY = "k";
-    process.env.KIOREX_PRODUCT_SECRET = "s";
+    process.env.KIORLY_FLAGS_URL = "http://localhost:4000/api/v1/control/v1/flags/snapshot";
+    process.env.KIORLY_PRODUCT_KEY = "k";
+    process.env.KIORLY_PRODUCT_SECRET = "s";
     const snap = { product: "kiorly-lab", version: 42, generatedAt: new Date().toISOString(), flags: [{ key: "lab.home_collection", values: { global: "OFF" } }] };
     assert.equal(await t.flags.refresh((async () => new Response(JSON.stringify(snap), { status: 200, headers: { etag: '"v42"' } })) as typeof fetch), "updated");
     const { FeatureFlagsService } = await import("../src/feature-flags/feature-flags.service");
@@ -273,7 +273,7 @@ describe("contract conformance (kiorex-contracts)", () => {
       assert.equal(validateEvent("LabResultReleased", { ...ex, data: noLink }).valid, false);
     }
   });
-  it("our Kiorex->Lab request signature is the contract scheme (round trip with the contract verifier)", () => {
+  it("our Kiorly->Lab request signature is the contract scheme (round trip with the contract verifier)", () => {
     const s = signKiorlyRequest({ clientKey: "k", clientSecret: "s", method: "POST", path: "/api/v1/integration/v1/orders", body: "{}" });
     assert.ok(s.headers["X-Kiorly-Signature"]);
   });

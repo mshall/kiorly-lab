@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
-/** Provider-side Kiorex Passport scan on the new-patient dialog (mock mode) and the inline match panel on the new-order page. Synthetic people only. */
+/** Provider-side Kiorly Passport scan on the new-patient dialog (mock mode) and the inline match panel on the new-order page. Synthetic people only. */
 const API = `${process.env.LAB_API_ORIGIN ?? "http://127.0.0.1:3200"}/api/v1`;
 const slug = `pid${Date.now().toString(36)}`;
 

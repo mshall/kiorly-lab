@@ -8,8 +8,8 @@ import { useAuth } from "@/lib/auth";
 import { Button, Input, Textarea } from "@/components/ui";
 
 /**
- * State-aware front door of "Connect to Kiorex" (ADR-040). Marketing wording lives ONLY in the `kiorexMarketing` locale namespace (NEEDS_HUMAN: founder and counsel approve it
- * before launch); functional labels are in `kiorexDoor`. No prices or numbers are invented: counts come from real state and the dashboard from real Kiorex orders.
+ * State-aware front door of "Connect to Kiorly" (ADR-040). Marketing wording lives ONLY in the `kiorexMarketing` locale namespace (NEEDS_HUMAN: founder and counsel approve it
+ * before launch); functional labels are in `kiorexDoor`. No prices or numbers are invented: counts come from real state and the dashboard from real Kiorly orders.
  */
 type StepStatus = "done" | "action_needed" | "waiting_kiorex" | "blocked";
 interface Step { key: string; status: StepStatus; optional?: boolean }
@@ -136,8 +136,8 @@ function Wrap({ d, children }: { d?: Door; children: ReactNode }) {
   return <div className="space-y-6" data-testid="kiorex-front-door"><div><h1 className="text-xl font-semibold">{t("kiorexConnect.title")}</h1>{d ? <p className="mt-1 inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium" data-testid="kiorex-state" data-state={d.state}>{t(`kiorexDoor.state.${d.state}`)}</p> : null}</div>{children}</div>;
 }
 
-/** The page behind the "Connect to Kiorex" nav item: picks the right state. The old checklist moved to `/kiorex-connect/steps`. */
-export function KiorexFrontDoor() {
+/** The page behind the "Connect to Kiorly" nav item: picks the right state. The old checklist moved to `/kiorex-connect/steps`. */
+export function KiorlyFrontDoor() {
   const { t } = useTranslation();
   const q = useDoor(); const d = q.data;
   if (q.isError) return <Wrap d={d}><p className="text-sm text-destructive" data-testid="kiorex-load-error">{t("kiorexDoor.unavailable")}</p></Wrap>;

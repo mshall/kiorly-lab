@@ -6,8 +6,8 @@ import type { AuthUser } from "../auth/auth.types";
 import { open as unseal, seal } from "../common/secret-box";
 import { PrismaService } from "../prisma/prisma.service";
 import { StorageAdapter } from "../adapters/storage.adapter";
-import { MARKETPLACE_TERMS_VERSION, canRequest, deriveStatusToken, intakeHeaders, intakeUrl, isEnrolmentCode, marketplaceHost, newClientKey, newIntakeNonce, newSecret, progressPct, publicApiBase, validatePayoutLabel, type ConnectStatus } from "./kiorex-connect.core";
-import { computeLabSteps } from "./kiorex-connect.logic";
+import { MARKETPLACE_TERMS_VERSION, canRequest, deriveStatusToken, intakeHeaders, intakeUrl, isEnrolmentCode, marketplaceHost, newClientKey, newIntakeNonce, newSecret, progressPct, publicApiBase, validatePayoutLabel, type ConnectStatus } from "./kiorly-connect.core";
+import { computeLabSteps } from "./kiorly-connect.logic";
 import { providerOnboarding } from "@kiorly/engines";
 
 /**
@@ -29,10 +29,10 @@ export function labConnectAdvice(i: { marketCode?: string | null; connectStatus:
 interface Doc { status: ConnectStatus; terms?: { at: string; userId: string; version: string }; payoutLabel?: string; licenceDocument?: { at: string; bytes: number }; request?: { id: string; submittedAt: string; clientKey: string }; kiorex?: { status: string; at: string }; contactEmail?: string }
 const err = (E: new (b: object) => Error, code: string, message: string, extra: object = {}) => new E({ code, message, ...extra });
 const kek = () => process.env.INTEGRATION_KEK ?? "dev-kek-change-me-dev-kek-change-me!";
-const ENTITY = "KiorexConnect";
+const ENTITY = "KiorlyConnect";
 
 /**
- * Connect to Kiorex for a standalone lab (ADR-040). The state is an append-only snapshot in AuditLog (entityType KiorexConnect, ids and statuses only:
+ * Connect to Kiorly for a standalone lab (ADR-040). The state is an append-only snapshot in AuditLog (entityType KiorlyConnect, ids and statuses only:
  * no schema change, full history for free). Secrets are shown once and never written to the log; the status token is derived, never stored.
  */
 @Injectable()
@@ -46,7 +46,7 @@ export class MarketplaceConnectService {
     void _legacy;
     return doc;
   }
-  /** The intake key Kiorex issued, unsealed (undefined until the first request was accepted). */
+  /** The intake key Kiorly issued, unsealed (undefined until the first request was accepted). */
   async intakeKey(orgId: string): Promise<string | undefined> {
     const t = await this.prisma.tenant.findUnique({ where: { id: orgId }, select: { kiorexIntakeKeyEnc: true } });
     return t?.kiorexIntakeKeyEnc ? unseal(t.kiorexIntakeKeyEnc) : undefined;
@@ -70,7 +70,7 @@ export class MarketplaceConnectService {
     const steps = computeLabSteps({
       status, labs: labs.length, activeTests: tests.length, pricedTests: priced.length, labsMissingHours: labs.filter((l) => !(l.openingHour < l.closingHour)).length,
       labsMissingLicenceNo: labs.filter((l) => !l.licenceNo?.trim()).length, licenceDocument: !!d?.licenceDocument, homeCollectionConfigured: labs.some((l) => l.coverageDistricts.length > 0),
-      payoutLabel: !!d?.payoutLabel, termsAccepted: !!d?.terms, liveOnKiorex: status === "APPROVED",
+      payoutLabel: !!d?.payoutLabel, termsAccepted: !!d?.terms, liveOnKiorly: status === "APPROVED",
     });
     const providerPolicy = labConnectAdvice({
       marketCode: (tenant as { marketCode?: string }).marketCode ?? "EG",
@@ -108,7 +108,7 @@ export class MarketplaceConnectService {
     if (state.legacy) throw err(ConflictException, "ALREADY_CONNECTED", "This lab is already connected");
     const rotating = !!o.rotate && state.status === "APPROVED";
     if (!rotating && !state.canRequest && state.status !== "REQUESTED") throw err(ConflictException, "CONNECT_NOT_READY", "Finish every required step first", { open: state.steps.filter((s) => !s.optional && !["request", "live"].includes(s.key) && s.status !== "done").map((s) => s.key) });
-    // the first request needs the one-time enrolment code Kiorex ops handed over; later ones are signed with the intake key Kiorex issued then
+    // the first request needs the one-time enrolment code Kiorly ops handed over; later ones are signed with the intake key Kiorly issued then
     const code = o.enrolmentCode?.trim(); const intakeKey = await this.intakeKey(u.orgId);
     if (code && !isEnrolmentCode(code)) throw err(BadRequestException, "ENROLMENT_CODE_INVALID", "That enrolment code is not valid. Copy it exactly as Kiorly gave it to you");
     if (!code && !intakeKey) throw err(ConflictException, "ENROLMENT_CODE_REQUIRED", "Enter the enrolment code Kiorly gave you");

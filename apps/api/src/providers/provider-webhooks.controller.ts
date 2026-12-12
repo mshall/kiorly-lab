@@ -4,11 +4,11 @@ import { Public } from "../auth/decorators";
 import type { AuthedRequest } from "../auth/auth.types";
 import { ProviderEventsService } from "./provider-events.service";
 import { WEBHOOK_KINDS, type ProviderKind } from "./provider-env";
-import { SIGNATURE_HEADER } from "./webhook-signature";
+import { LEGACY_SIGNATURE_HEADER, SIGNATURE_HEADER } from "./webhook-signature";
 import { providerConfig } from "./provider-env";
 import { VENDOR_WEBHOOKS, vendorOf } from "./vendor-kit";
 
-/** Public, HMAC-authenticated callbacks: POST /api/v1/webhooks/providers/{sms|email|whatsapp|payment} (header X-Kiorex-Signature: t=<unix>,v1=<hmac>). */
+/** Public, HMAC-authenticated callbacks: POST /api/v1/webhooks/providers/{sms|email|whatsapp|payment} (header X-Kiorly-Provider-Signature, legacy X-Kiorly-Signature accepted: t=<unix>,v1=<hmac>). */
 @ApiTags("provider-webhooks")
 @Controller("webhooks/providers")
 export class ProviderWebhooksController {
@@ -17,9 +17,10 @@ export class ProviderWebhooksController {
   @Public()
   @Post(":kind")
   @HttpCode(200)
-  receive(@Param("kind") kindParam: string, @Req() req: AuthedRequest, @Headers(SIGNATURE_HEADER) signature?: string, @Query() query: Record<string, unknown> = {}) {
+  receive(@Param("kind") kindParam: string, @Req() req: AuthedRequest, @Headers(SIGNATURE_HEADER) newSignature?: string, @Headers(LEGACY_SIGNATURE_HEADER) legacySignature?: string, @Query() query: Record<string, unknown> = {}) {
     const kind = kindParam.toUpperCase() as ProviderKind;
     if (!WEBHOOK_KINDS.includes(kind)) throw new NotFoundException();
+    const signature = newSignature ?? legacySignature;
     return this.events.ingest(kind, req.rawBody?.toString("utf8") ?? "", signature, { headers: req.headers as Record<string, unknown>, query });
   }
 

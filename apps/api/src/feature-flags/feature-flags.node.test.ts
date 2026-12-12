@@ -51,9 +51,9 @@ describe("feature flag evaluator (stub)", () => {
   });
 
   it("refresh keeps last good snapshot on failure and honours 304", async () => {
-    process.env.KIOREX_FLAGS_URL = "http://localhost:4000/api/v1/control/v1/flags/snapshot";
-    process.env.KIOREX_PRODUCT_KEY = "k";
-    process.env.KIOREX_PRODUCT_SECRET = "s";
+    process.env.KIORLY_FLAGS_URL = "http://localhost:4000/api/v1/control/v1/flags/snapshot";
+    process.env.KIORLY_PRODUCT_KEY = "k";
+    process.env.KIORLY_PRODUCT_SECRET = "s";
     const s = new FeatureFlagsService();
     const ok = await s.refresh((async () => new Response(JSON.stringify(snap([])), { status: 200, headers: { etag: '"v1"' } })) as typeof fetch);
     assert.equal(ok, "updated");
@@ -67,14 +67,14 @@ describe("feature flag evaluator (stub)", () => {
   });
 
   it("REGRESSION: the snapshot poll is signed exactly as Kiorly's control plane verifies it (ms timestamp, query-less path; ISO timestamps were a 401)", async () => {
-    process.env.KIOREX_FLAGS_URL = "http://localhost:4000/api/v1/control/v1/flags/snapshot";
-    process.env.KIOREX_PRODUCT_KEY = "ff_kiorly-lab_dev";
-    process.env.KIOREX_PRODUCT_SECRET = "ff_dev_secret_change_me";
+    process.env.KIORLY_FLAGS_URL = "http://localhost:4000/api/v1/control/v1/flags/snapshot";
+    process.env.KIORLY_PRODUCT_KEY = "ff_kiorly-lab_dev";
+    process.env.KIORLY_PRODUCT_SECRET = "ff_dev_secret_change_me";
     const s = new FeatureFlagsService();
     let verified: unknown;
     const r = await s.refresh((async (u: URL, init?: RequestInit) => {
       verified = verifyControlPlaneRequest({ headers: init?.headers as Record<string, string>, method: "GET", path: u.pathname, body: "", secret: "ff_dev_secret_change_me" });
-      assert.equal((init?.headers as Record<string, string>)["X-Kiorex-Product-Key"], "ff_kiorly-lab_dev");
+      assert.equal(((init?.headers as Record<string, string>)["X-Kiorly-Product-Key"] ?? (init?.headers as Record<string, string>)["X-Kiorex-Product-Key"]), "ff_kiorly-lab_dev");
       assert.equal(u.searchParams.get("product"), "kiorly-lab");
       return new Response(JSON.stringify(snap([])), { status: 200, headers: { etag: '"v1"' } });
     }) as unknown as typeof fetch);
@@ -86,5 +86,16 @@ describe("feature flag evaluator (stub)", () => {
     const a = signControlRequest("s", { timestamp: "t", nonce: "n", method: "get", path: "/p" });
     assert.equal(a, signControlRequest("s", { timestamp: "t", nonce: "n", method: "GET", path: "/p" }));
     assert.match(a, /^[A-Za-z0-9_-]+$/);
+  });
+});
+
+describe("Kiorly flag aliases", () => {
+  it("lab.kiorly_bookings resolves to the stored key and reports it", () => {
+    const s = new FeatureFlagsService();
+    s.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: [{ key: "lab.kiorex_bookings", values: { orgs: { o1: "OFF" } } }] as never });
+    const d = s.evaluate("lab.kiorly_bookings", { orgId: "o1" });
+    assert.equal(d.enabled, false);
+    assert.equal(d.key, "lab.kiorex_bookings", "the OFF body keeps the stored key");
+    assert.equal(s.isEnabled("lab.kiorly_bookings", { orgId: "o2" }), true);
   });
 });

@@ -1,10 +1,11 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import type { ConnectStatus } from "./kiorex-connect.core";
+import type { ConnectStatus } from "./kiorly-connect.core";
+import { kiorlyEnv } from "../common/env-compat";
 
 /**
- * The state-aware Kiorex tab (ADR-040 front door). Pure helpers, unit tested without a database.
- * NOT_CONNECTED = standalone and nothing started; IN_PROGRESS = the wizard was started or terms accepted; WAITING = request sent, Kiorex reviewing;
- * LIVE = approved (or a legacy organisation that was always connected); ATTENTION = Kiorex paused it, asked for changes or did not approve.
+ * The state-aware Kiorly tab (ADR-040 front door). Pure helpers, unit tested without a database.
+ * NOT_CONNECTED = standalone and nothing started; IN_PROGRESS = the wizard was started or terms accepted; WAITING = request sent, Kiorly reviewing;
+ * LIVE = approved (or a legacy organisation that was always connected); ATTENTION = Kiorly paused it, asked for changes or did not approve.
  */
 export type FrontDoorState = "NOT_CONNECTED" | "IN_PROGRESS" | "WAITING" | "LIVE" | "ATTENTION";
 
@@ -48,7 +49,7 @@ export function cleanTalkToUs(i: TalkToUsInput): TalkToUsClean {
 
 /** Lead and funnel requests are signed like the intake: sha256=HMAC(sha256hex(secret), "<ts>.<rawBody>"). Dev default only outside production. */
 export function leadSigningSecret(env: Record<string, string | undefined> = process.env): string | null {
-  const s = env.KIOREX_LEAD_SIGNING_SECRET?.trim() || (env.NODE_ENV === "production" ? "" : "kiorex-dev-lead-signing-secret");
+  const s = kiorlyEnv(env, "LEAD_SIGNING_SECRET")?.trim() || (env.NODE_ENV === "production" ? "" : "kiorex-dev-lead-signing-secret");
   return s || null;
 }
 export function leadHeaders(secret: string, ts: number, body: string): Record<string, string> {

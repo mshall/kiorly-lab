@@ -2,7 +2,7 @@ import { createHash, createHmac, randomBytes } from "node:crypto";
 import { signatureCanonical } from "../../src/modules/analyzers/gateway.service";
 import { type TestApp, call } from "./app";
 
-/** lab.device_gateway is launch-locked: ON only with its gate satisfied in the Kiorex snapshot. */
+/** lab.device_gateway is launch-locked: ON only with its gate satisfied in the Kiorly snapshot. */
 export const DEVICE_GATEWAY_GATE = { key: "lab.device_gateway", launchLocked: true, gateSatisfied: true };
 export const deviceGatewayOn = (t: TestApp, extra: unknown[] = []) => t.flags.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: [DEVICE_GATEWAY_GATE, ...extra] } as never);
 

@@ -361,14 +361,14 @@ model Tenant {
   vatRatePercent            Decimal         @default(0) @db.Decimal(5, 2)
   /// NH-LB-003: referring-doctor statements only where counsel confirms they are lawful. Off by default.
   referringDoctorStatements Boolean         @default(false)
-  /// STANDALONE: no external service is contacted or accepted (no outbox events, integration endpoints refuse). INTEGRATED: optional Kiorly Clinic / Kiorex / Nurse links.
+  /// STANDALONE: no external service is contacted or accepted (no outbox events, integration endpoints refuse). INTEGRATED: optional Kiorly Clinic / Kiorly / Nurse links.
   /// Existing tenants default to INTEGRATED (unchanged behaviour); new self-serve tenants start STANDALONE.
   integrationMode           IntegrationMode @default(INTEGRATED)
   /// UI / report default language.
   defaultLocale             String          @default("ar")
-  /// Preselected sign-in method (both stay offered). null = automatic: PASSPORT when the org is linked to Kiorex, else PASSWORD.
+  /// Preselected sign-in method (both stay offered). null = automatic: PASSPORT when the org is linked to Kiorly, else PASSWORD.
   defaultSignInMethod       SignInMethod?
-  /// Kiorex Connect: the intake key Kiorex issued once (AES-GCM sealed with the integration KEK). Signs later connection requests. Never in the audit snapshot, never returned by the API.
+  /// Kiorly Connect: the intake key Kiorly issued once (AES-GCM sealed with the integration KEK). Signs later connection requests. Never in the audit snapshot, never returned by the API.
   kiorexIntakeKeyEnc        String?
   /// QC coverage window for a result (hours). NEEDS_HUMAN (NH-LB-005): pathologist to confirm.
   qcValidityHours           Int             @default(24)
@@ -436,7 +436,7 @@ model StaffUser {
   id                 String    @id @default(cuid())
   orgId              String
   subject            String?
-  /// Verified E.164 phone used to link the staff row to its Kiorex Passport on first Passport sign-in (identity only, never clinical).
+  /// Verified E.164 phone used to link the staff row to its Kiorly Passport on first Passport sign-in (identity only, never clinical).
   phone              String?
   email              String?
   displayName        String
@@ -480,7 +480,7 @@ model PasswordResetToken {
   @@index([staffId])
 }
 
-/// A staff web session started with Kiorex Passport. The product session JWT carries this row id (`jti`); a back-channel logout (or
+/// A staff web session started with Kiorly Passport. The product session JWT carries this row id (`jti`); a back-channel logout (or
 /// deactivating the staff member) sets `revokedAt`, which ends the session at the next request. Identity only: no tokens are stored.
 model PassportSession {
   id            String    @id @default(cuid())
@@ -573,7 +573,7 @@ model TestDefinition {
   prepInstructionsAr String?
   /// Turnaround time target in minutes (KLBIZ02 SLA alerts).
   tatMinutes         Int?
-  /// Codes of tests this lab processes together with this one (shared specimen or coordinated run); declared by the lab, sent on the Kiorex test listing (contracts 1.18.0). Empty = none declared.
+  /// Codes of tests this lab processes together with this one (shared specimen or coordinated run); declared by the lab, sent on the Kiorly test listing (contracts 1.18.0). Empty = none declared.
   coordinatedWith    String[]   @default([])
   price              Decimal    @default(0) @db.Decimal(14, 2)
   /// Sent to a referral lab (send-out) instead of run in-house.
@@ -698,7 +698,7 @@ model PatientRef {
   phone           String?
   nationalIdHash  String?
   nationalIdLast4 String?
-  /// Kiorex Digital Health Passport: the per-provider pseudonymous kiorexPatientRef (kxpr_...) of the person this patient was linked to by a patient-approved scan. Never a name, phone or id. Separate from `externalId` (Kiorly/Kiorex order identity).
+  /// Kiorly Digital Health Passport: the per-provider pseudonymous kiorexPatientRef (kxpr_...) of the person this patient was linked to by a patient-approved scan. Never a name, phone or id. Separate from `externalId` (Kiorly/Kiorly order identity).
   kiorexPassportRef String?
   preferredLocale String    @default("ar")
   createdAt       DateTime  @default(now())
@@ -736,7 +736,7 @@ model LabOrder {
   patientId            String
   source               OrderSource
   status               OrderStatus      @default(DRAFT)
-  /// Idempotency for external orders (Kiorly Clinic CL06 order id / Kiorex booking id).
+  /// Idempotency for external orders (Kiorly Clinic CL06 order id / Kiorly booking id).
   sourceRef            String?
   /// G-P0-01: the integration client that placed the order (the ordering clinic). Results go back only to that client; other clients of the lab get 404.
   sourceClientId       String?
@@ -764,7 +764,7 @@ model LabOrder {
   cancelReason         String?
   cancelledAt          DateTime?
   cancelledBy          String?
-  /// ADR-080: opaque consent reference issued by the Kiorex vault when the patient agreed to share structured results. Without it LabStructuredResultsShared is never sent.
+  /// ADR-080: opaque consent reference issued by the Kiorly vault when the patient agreed to share structured results. Without it LabStructuredResultsShared is never sent.
   vaultConsentToken    String?
   /// Electronic lab order this order was created from (ElectronicLabOrder.id).
   electronicOrderId    String?
@@ -773,7 +773,7 @@ model LabOrder {
   /// Incremented on every audited edit (OrderRevision).
   revision             Int              @default(0)
   appointmentId        String?
-  /// GRW-P4-B2: Kiorex product acquisition block (origin only; never patient data). Counters credit the cited link of THIS organisation once per order.
+  /// GRW-P4-B2: Kiorly product acquisition block (origin only; never patient data). Counters credit the cited link of THIS organisation once per order.
   acquisitionOrigin             String?
   acquisitionDecisionRef        String?
   acquisitionReason             String?
@@ -1261,7 +1261,7 @@ model OutboxEvent {
   sentAt        DateTime?
   /// G-P0-01: monotonic insert order; the dispatcher delivers in this order (two events of one transaction can share occurredAt).
   seq           BigInt       @default(autoincrement())
-  /// Logical event id (envelope eventId, the consumer's de-dup key). Equal to `id` for the Kiorex row; a fan-out row to the ordering Clinic has its own row id and the same eventId.
+  /// Logical event id (envelope eventId, the consumer's de-dup key). Equal to `id` for the Kiorly row; a fan-out row to the ordering Clinic has its own row id and the same eventId.
   eventId       String?
   /// Per-order ordering key (`order:<labOrderId>`): a row is not delivered while an earlier row with the same key and target is undelivered.
   orderingKey   String?
@@ -1277,7 +1277,7 @@ model OutboxEvent {
   @@index([orderingKey, target, seq])
 }
 
-/// COM-2: the lab's commission rate as Kiorex reports it (default for labs, this lab's own rate, history). Read-only here: Kiorex super admins set it (maker-checker). One row per tenant, newest `version` wins.
+/// COM-2: the lab's commission rate as Kiorly reports it (default for labs, this lab's own rate, history). Read-only here: Kiorly super admins set it (maker-checker). One row per tenant, newest `version` wins.
 model KiorexCommissionRateView {
   id         String   @id @default(cuid())
   orgId      String   @unique
@@ -1643,7 +1643,7 @@ model IdempotencyRecord {
   @@id([orgId, scope, key])
 }
 
-/// Inbound HMAC clients (Kiorex bookings, Kiorly Clinic handoff). secretEnc = AES-GCM(secret) with the platform KEK.
+/// Inbound HMAC clients (Kiorly bookings, Kiorly Clinic handoff). secretEnc = AES-GCM(secret) with the platform KEK.
 model IntegrationClient {
   id               String   @id @default(cuid())
   orgId            String
@@ -1653,9 +1653,9 @@ model IntegrationClient {
   source           String
   active           Boolean  @default(true)
   createdAt        DateTime @default(now())
-  /// KIOREX_BOOKING only: Kiorex API base (e.g. http://localhost:4000); outbox events go to `${base}/api/v1/webhooks/lab`.
+  /// KIOREX_BOOKING only: Kiorly API base (e.g. http://localhost:4000); outbox events go to `${base}/api/v1/webhooks/lab`.
   kiorexBaseUrl    String?
-  /// Per-partner webhook signing secret (AES-GCM sealed). Kiorex verifies it via X-Kiorly-Client-Key.
+  /// Per-partner webhook signing secret (AES-GCM sealed). Kiorly verifies it via X-Kiorly-Client-Key.
   webhookSecretEnc String?
   /// G-P0-01 (KIORLY_CLINIC / KIORLY_NURSE only, opt-in with LAB_CLINIC_EVENTS=on): where the ordering clinic receives lab events (its signed
   /// `/marketplace/v1/lab-order-documents/events`, no /api/v1 prefix; a wrong path is refused at PUT), and the client key and secret the CLINIC issued to this lab for it (secret AES-GCM sealed, never returned).
@@ -3029,7 +3029,7 @@ model RateLimitBucket {
 }
 
 // ------------------------------------------------- growth: provider links ---
-// GRW-P4-B1 (migration 20261203110000_growth_provider_links). Partner-side half of provider links: a lab creates a link or reception QR, Kiorex learns the
+// GRW-P4-B1 (migration 20261203110000_growth_provider_links). Partner-side half of provider links: a lab creates a link or reception QR, Kiorly learns the
 // code through ReferralLinkCreated (outbox, product LAB) and decides origin on its own booking intake (P4-B2). Counters only: no visitor, patient or device identifier.
 
 enum ReferralLinkOwnerScope {
@@ -3080,7 +3080,7 @@ model ProviderReferralLink {
   @@index([updatedAt, id])
 }
 
-/// Daily counters of one link (UTC day). `orders` (bookings) and `completed` (released) stay 0 until Kiorex sends the acquisition block (P4-B2).
+/// Daily counters of one link (UTC day). `orders` (bookings) and `completed` (released) stay 0 until Kiorly sends the acquisition block (P4-B2).
 model ProviderReferralLinkDaily {
   linkId    String
   orgId     String
@@ -3185,7 +3185,7 @@ model SubscriptionInvoice {
 }
 
 /// Platform plan prices per market: append-only, effective-dated, versioned per (edition, market, interval). EMPTY until someone publishes a price through the Kiorly admin
-/// (maker-checker in the Kiorex platform, signed route /api/v1/integration/v1/plans; LG-SUB-1). The UI then says "price to be confirmed" and renewals do not charge.
+/// (maker-checker in the Kiorly platform, signed route /api/v1/integration/v1/plans; LG-SUB-1). The UI then says "price to be confirmed" and renewals do not charge.
 /// A row never changes except `validTo` (set once when a newer version starts); the database trigger `PlanPrice_append_only` enforces it.
 model PlanPrice {
   id         String    @id @default(cuid())
@@ -3197,7 +3197,7 @@ model PlanPrice {
   validFrom  DateTime  @default(now())
   validTo    DateTime?
   priceVersion Int      @default(1)
-  /// Kiorex proposal that was approved to publish this version (idempotency key of the signed publish) and the two people behind it.
+  /// Kiorly proposal that was approved to publish this version (idempotency key of the signed publish) and the two people behind it.
   proposalId String?   @unique
   proposedBy String?
   publishedBy String?
@@ -3220,7 +3220,7 @@ model DemoMarker {
   @@index([dataClass, tableName])
 }
 
-// ───────────── Reference tests (ADR-063): read-only mirror of the Kiorex platform feed (LOINC). Tenant-agnostic: no orgId, no tenant data in or out. ─────────────
+// ───────────── Reference tests (ADR-063): read-only mirror of the Kiorly platform feed (LOINC). Tenant-agnostic: no orgId, no tenant data in or out. ─────────────
 
 model ReferenceCatalogueState {
   kind            String    @id
@@ -4739,7 +4739,7 @@ model ProviderChangeRequest {
 
 // ============================================================ ADR-101 communication hub (part D) ====
 
-/// ADR-101: durable product-side outbox for requests to the Kiorex communication hub (mirrors @kiorly/engines COMMS_OUTBOX_DDL). Written in the same transaction as
+/// ADR-101: durable product-side outbox for requests to the Kiorly communication hub (mirrors @kiorly/engines COMMS_OUTBOX_DDL). Written in the same transaction as
 /// the domain change; the CommsDispatcher sends it with backoff and a circuit breaker. Only used when lab.comms_via_hub is on for the organisation (OFF by default).
 model CommsOutbox {
   id              String   @id

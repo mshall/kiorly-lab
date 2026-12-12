@@ -29,7 +29,7 @@ export async function seedLab(request: APIRequestContext, tag: string, edition =
   return lab;
 }
 
-/** A signed Kiorex platform call (the only way a facility is verified); returns the raw response. */
+/** A signed Kiorly platform call (the only way a facility is verified); returns the raw response. */
 export async function platformRaw(request: APIRequestContext, lab: Lab, path: string, body: unknown) {
   const raw = JSON.stringify(body);
   const signed = signKiorlyRequest({ clientKey: lab.client!.key, clientSecret: lab.client!.secret, method: "POST", path: `/api/v1${path}`, body: raw });

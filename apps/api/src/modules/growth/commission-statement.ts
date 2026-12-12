@@ -1,19 +1,19 @@
 /**
- * COM-3 settlement statement of one period, provider side (pure; the same file ships in Clinic, Pharmacy and Lab). Same figures and shape as the Kiorex statement
- * (ops route `GET /api/v1/admin/commissions/settlement-statement/{orgRef}`; this product reads the same statement from the signed partner route `GET /api/v1/partner/commissions/settlement-statement`): online collections, cash-visit commission accrued and netted (Kiorex never holds or pays cash), deductions (commission, fees, refunds, chargebacks),
+ * COM-3 settlement statement of one period, provider side (pure; the same file ships in Clinic, Pharmacy and Lab). Same figures and shape as the Kiorly statement
+ * (ops route `GET /api/v1/admin/commissions/settlement-statement/{orgRef}`; this product reads the same statement from the signed partner route `GET /api/v1/partner/commissions/settlement-statement`): online collections, cash-visit commission accrued and netted (Kiorly never holds or pays cash), deductions (commission, fees, refunds, chargebacks),
  * net payable, payout bank reference and reconciliation (MATCHED / UNMATCHED / DISPUTED). Providers are paid by bank transfer only. Minor units. `normalizeStatement` is tolerant: unknown fields are dropped, a missing one reads as null / 0.
  */
 export type ReconciliationStatus = "MATCHED" | "UNMATCHED" | "DISPUTED";
 export type StatementReconciliation = ReconciliationStatus | "NO_PAYOUT";
 export type StatementPayout = { payoutRef: string; paidAt: string | null; cashMinor: number; commissionDeductedMinor: number; bankReference: string | null; reconciliation: ReconciliationStatus };
-/** LG-COM-20: the cash-type commission split into plain cash and cash transfer (bank / InstaPay transfer or card terminal at the provider). Absent (null) when an older Kiorex did not send it. */
+/** LG-COM-20: the cash-type commission split into plain cash and cash transfer (bank / InstaPay transfer or card terminal at the provider). Absent (null) when an older Kiorly did not send it. */
 export type TenderKindFigures = { accruedMinor: number; nettedMinor: number; openMinor: number; charges: number };
 export type CashBreakdown = { cash: TenderKindFigures; cashTransfer: TenderKindFigures & { byDetail: Record<string, number>; unspecifiedDetail: number } };
 export type StatementView = {
   source: "KIOREX";
   orgRef: string; period: { from: string; to: string }; currency: string; payoutMethod: "BANK_TRANSFER";
   onlineCollectionsMinor: number; cashVisitCommissionAccruedMinor: number; cashVisitCommissionNettedMinor: number; cashVisitCommissionOpenMinor: number; cashVisitCharges: number;
-  /** the kind of each cash-type visit, as Kiorex finance sees it; null when Kiorex sent no split */
+  /** the kind of each cash-type visit, as Kiorly finance sees it; null when Kiorly sent no split */
   cashBreakdown: CashBreakdown | null;
   /** visits whose tender was not reported: an exception, never counted as cash or online (null when not sent) */
   unknownTender: { charges: number; commissionMinor: number } | null;
@@ -68,7 +68,7 @@ export function normalizeStatement(raw: unknown, fallback: { orgRef: string; fro
   };
 }
 
-/** True for the 503 `STATEMENT_NOT_CONNECTED` the statement service throws when Kiorex is not connected for the organisation (mock mode, no rate link, no client). */
+/** True for the 503 `STATEMENT_NOT_CONNECTED` the statement service throws when Kiorly is not connected for the organisation (mock mode, no rate link, no client). */
 export function isStatementNotConnected(e: unknown): boolean {
   const res = (e as { getResponse?: () => unknown } | null)?.getResponse?.();
   return typeof res === "object" && res !== null && (res as { code?: unknown }).code === "STATEMENT_NOT_CONNECTED";

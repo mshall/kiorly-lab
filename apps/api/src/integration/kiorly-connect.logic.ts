@@ -1,4 +1,4 @@
-import type { ConnectStatus, ConnectStep, StepStatus } from "./kiorex-connect.core";
+import type { ConnectStatus, ConnectStep, StepStatus } from "./kiorly-connect.core";
 
 /** Kiorly Lab: step checklist computed from real state (pure). */
 export interface LabConnectFacts {
@@ -12,7 +12,7 @@ export interface LabConnectFacts {
   homeCollectionConfigured: boolean;
   payoutLabel: boolean;
   termsAccepted: boolean;
-  liveOnKiorex: boolean;
+  liveOnKiorly: boolean;
 }
 export function computeLabSteps(f: LabConnectFacts): ConnectStep[] {
   const s: ConnectStep[] = [];
@@ -27,6 +27,6 @@ export function computeLabSteps(f: LabConnectFacts): ConnectStep[] {
   const prereq = s.filter((x) => !x.optional).every((x) => x.status === "done");
   const requested: StepStatus = f.status === "APPROVED" ? "done" : ["REQUESTED", "PAUSED"].includes(f.status) ? "waiting_kiorex" : prereq ? "action_needed" : "blocked";
   s.push({ key: "request", status: f.status === "CHANGES_REQUESTED" || f.status === "REJECTED" ? (prereq ? "action_needed" : "blocked") : requested, detail: { connectStatus: f.status } });
-  s.push({ key: "live", status: f.status === "APPROVED" && f.liveOnKiorex ? "done" : "blocked", detail: {} });
+  s.push({ key: "live", status: f.status === "APPROVED" && f.liveOnKiorly ? "done" : "blocked", detail: {} });
   return s;
 }

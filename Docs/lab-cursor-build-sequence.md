@@ -49,7 +49,7 @@ Prices/fees/VAT/refund policy; legal, clinical or consent wording; marking a lau
 | Discovery | before build (M14 lab product lead hire; Q6–Q7 2028) | 15 labs, 2 chains; schema freeze (LB-D02) |
 | Build MVP | M15 → M18 | Requirement steps in order; stop-ship suite |
 | Pilot | **M19** | 8 labs; zero QC stop-ships |
-| GA | **M21** | Kiorex lab bookings + home collection follow (launch-locked flag kiorex.lab_bookings) |
+| GA | **M21** | Kiorly lab bookings + home collection follow (launch-locked flag kiorex.lab_bookings) |
 
 Dates are derived from KX-18 and must be confirmed by the founder; this plan never commits dates externally.
 
@@ -78,19 +78,19 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
 |---|---|---|---|
 | LB-F01 | Code | npm workspaces root, CI, CODEOWNERS, .gitignore, README | none |
 | LB-F02 | Code | API skeleton: NestJS 10 + Prisma 6, health live/ready | LB-F01 |
-| LB-F03 | Code | Feature-flag evaluator stub reading the Kiorex snapshot (never-flag guard) | LB-F02 |
+| LB-F03 | Code | Feature-flag evaluator stub reading the Kiorly snapshot (never-flag guard) | LB-F02 |
 | LB-F04 | Code | DRAFT Prisma schema + initial migration 0001_draft_init (DB-level safety invariants) | LB-F02 |
 | LB-F05 | Code | Web shell: AR/EN, RTL, Kiorly styling, coming-soon page | LB-F01 |
 | LB-F06 | Docs | Docs hub: build sequence, NEEDS_HUMAN, design notes, ADR reference | LB-F01 |
 | LB-D01 | Human task | Discovery interviews (15 labs, 2 chains) | LB-F06 |
 | LB-D02 | Code + human input | Schema freeze review: reconcile the DRAFT schema with discovery findings | LB-D01 |
-| LB-F07 (safety) | Code | Kiorex Account OIDC auth, tenant + staff + RBAC, tenant isolation guard | LB-D02 |
-| LB-F08 (safety) | Code | Audit log + transactional outbox + HMAC REST client/server (Kiorex) | LB-F07 |
+| LB-F07 (safety) | Code | Kiorly Account OIDC auth, tenant + staff + RBAC, tenant isolation guard | LB-D02 |
+| LB-F08 (safety) | Code | Audit log + transactional outbox + HMAC REST client/server (Kiorly) | LB-F07 |
 | LB-F09 | Code + human input | Consume @kiorly/commerce-kernel (plans, billing, ledger, settlement) | LB-F07 |
 | LB-F10 | Code | Flag snapshot cache + flag.changed webhook receiver + per-flag OFF contract-test harness | LB-F08 |
 | LB-F11 | Code | Pin @kiorly/contracts SDK; implement consumed/produced event schemas | LB-F08 |
 | KLORD01 | Code + human input | Test catalogue: code, name AR/EN, specimen type, container, volume, fasting/prep instructions, TAT, price. | LB-D02, LB-F07 |
-| KLORD02 | Code | Order sources: walk-in, Kiorly Clinic order (CL06), Kiorex booking, referring doctor. | LB-D02, LB-F07, KLORD01, LB-F11 |
+| KLORD02 | Code | Order sources: walk-in, Kiorly Clinic order (CL06), Kiorly booking, referring doctor. | LB-D02, LB-F07, KLORD01, LB-F11 |
 | KLORD03 (safety) | Code + human input | Patient identification with two identifiers; consent for result sharing. | LB-D02, LB-F07, KLORD02 |
 | KLORD04 | Code + human input | Home collection: slot booking, address, phlebotomist assignment, route, collection confirmation with photo... | LB-D02, LB-F07, KLORD02 |
 | KLSPC01 (safety) | Code | Accession number unique per lab; duplicates rejected. | LB-D02, LB-F07, KLORD02 |
@@ -103,7 +103,7 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
 | KLQC04 (safety) | Code | Technical validation by technologist; medical validation by authorized signatory. | LB-D02, LB-F07, KLQC02, KLQC03 |
 | KLQC05 | Code | Corrected reports create a new version with reason; recipients notified. | LB-D02, LB-F07, KLQC04 |
 | KLCRIT01 (safety) | Code + human input | Critical-value list per test; on result, alert ordering clinician and lab director; acknowledgement... | LB-D02, LB-F07, KLQC03 |
-| KLCRIT02 (safety) | Code | Release channels: printed report, patient link (OTP), Kiorly Clinic import, Kiorex vault — each by consent. | LB-D02, LB-F07, KLQC04, KLORD03 |
+| KLCRIT02 (safety) | Code | Release channels: printed report, patient link (OTP), Kiorly Clinic import, Kiorly vault — each by consent. | LB-D02, LB-F07, KLQC04, KLORD03 |
 | KLCRIT03 | Code | LabResultReleased event carries signed report version and secure link, never raw values in notifications. | LB-D02, LB-F07, KLCRIT02, LB-F08 |
 | KLBIZ01 | Code + human input | Price lists, packages (check-ups), payer contracts, invoices, cash close (reuse commerce kernel). | LB-D02, LB-F07, KLORD01, LB-F09 |
 | KLBIZ02 | Code | TAT dashboard and SLA alerts. | LB-D02, LB-F07, KLQC04 |
@@ -128,19 +128,19 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
 
 - [x] **LB-F01** — npm workspaces root, CI, CODEOWNERS, .gitignore, README (scaffold commit)
 - [x] **LB-F02** — API skeleton: NestJS 10 + Prisma 6, health live/ready (scaffold commit)
-- [x] **LB-F03** — Feature-flag evaluator stub reading the Kiorex snapshot (never-flag guard) (scaffold commit)
+- [x] **LB-F03** — Feature-flag evaluator stub reading the Kiorly snapshot (never-flag guard) (scaffold commit)
 - [x] **LB-F04** — DRAFT Prisma schema + initial migration 0001_draft_init (DB-level safety invariants) (scaffold commit)
 - [x] **LB-F05** — Web shell: AR/EN, RTL, Kiorly styling, coming-soon page (scaffold commit)
 - [x] **LB-F06** — Docs hub: build sequence, NEEDS_HUMAN, design notes, ADR reference (scaffold commit)
 - [ ] **LB-D01** — Discovery interviews (15 labs, 2 chains) — *human task: discovery interviews (NH-LB-001)*
 - [x] **LB-D02** — Schema freeze review: reconcile the DRAFT schema with discovery findings — *engineering freeze `0002_freeze_v1` done (db81c06); **human approval NH-LB-023 still open***
-- [x] **LB-F07** — Kiorex Account OIDC auth, tenant + staff + RBAC, tenant isolation guard — *OIDC/JWKS + dev auth, RBAC, tenant isolation, privileged MFA (db81c06; tests `tenancy-rbac`)*
-- [x] **LB-F08** — Audit log + transactional outbox + HMAC REST client/server (Kiorex) — *audit log + transactional outbox + HMAC (db81c06; tests `integration`, `golden-flow`)*
+- [x] **LB-F07** — Kiorly Account OIDC auth, tenant + staff + RBAC, tenant isolation guard — *OIDC/JWKS + dev auth, RBAC, tenant isolation, privileged MFA (db81c06; tests `tenancy-rbac`)*
+- [x] **LB-F08** — Audit log + transactional outbox + HMAC REST client/server (Kiorly) — *audit log + transactional outbox + HMAC (db81c06; tests `integration`, `golden-flow`)*
 - [ ] **LB-F09** — Consume @kiorly/commerce-kernel (plans, billing, ledger, settlement) — *BLOCKED on NH-LB-022 (@kiorly/commerce-kernel not published). Seam `src/kernel-adapter/*` + local implementation done; swap providers when published*
 - [x] **LB-F10** — Flag snapshot cache + flag.changed webhook receiver + per-flag OFF contract-test harness — *snapshot cache persisted, 30 s poll + ETag, flag.changed webhook, OFF harness (tests `flags-off`, `integration`)*
 - [x] **LB-F11** — Pin @kiorly/contracts SDK; implement consumed/produced event schemas — *@kiorly/contracts 1.0.0 pinned; LabResultReleased validated in-transaction + contract tests*
 - [x] **KLORD01** — Test catalogue: code, name AR/EN, specimen type, container, volume, fasting/prep instructions, TAT, price. — *catalogue + versioned price book (tests `billing`, `tenancy-rbac`)*
-- [x] **KLORD02** — Order sources: walk-in, Kiorly Clinic order (CL06), Kiorex booking, referring doctor, Kiorly Nurse visit (KLORD05). — *walk-in, Kiorly Clinic handoff, Kiorex booking, referring doctor; idempotent (tests `integration`); **Rev 2.3:** `KIORLY_NURSE` source (tests `nurse-samples`)*
+- [x] **KLORD02** — Order sources: walk-in, Kiorly Clinic order (CL06), Kiorly booking, referring doctor, Kiorly Nurse visit (KLORD05). — *walk-in, Kiorly Clinic handoff, Kiorly booking, referring doctor; idempotent (tests `integration`); **Rev 2.3:** `KIORLY_NURSE` source (tests `nurse-samples`)*
 - [x] **KLORD03** — Patient identification with two identifiers; consent for result sharing. — *two identifiers + per-channel consent (tests `safety-stop-ship`, `analysis`)*
 - [x] **KLORD04** — Home collection: slot booking inside coverage zones, address, phlebotomist assignment, travel buffers, route, on-my-way/arrived/finished geostamps, label photo — using @kiorly/field-visit; phlebotomists get the safety timer, SOS and unsafe-abort (never switchable). — *slots with capacity, assignment, route, label photo, offline PWA (tests `home-collection`); **Rev 2.3:** `@kiorly/field-visit` 0.1.0 (vendored tarball) lifecycle, coverage `OUT_OF_COVERAGE`, 30/30 buffers + daily cap (`canBook`), address masking (BR52), safety timer/SOS/unsafe-abort BR61 (tests `home-safety`, `Docs/PRODUCT_AREAS.md`)*
 - [x] **KLORD05** — Nurse-collected samples: a Kiorly Nurse visit records a lab order and sample collection; the lab accessions it with chain of custody starting at the nurse's collection time (consent required). Also KNLAB01. — *`POST /integration/v1/orders` with `nurseCollection` from a `KIORLY_NURSE` client, mapped from `LabOrderPlaced` (kiorex-contracts 1.6.0, ratified fields); custody from collection time, label-scan receipt, nurse custody view (tests `nurse-samples`, `Docs/PRODUCT_AREAS.md`)*
@@ -154,7 +154,7 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
 - [x] **KLQC04** — Technical validation by technologist; medical validation by authorized signatory. — *technical + medical validation; authorised signatory with licence*
 - [x] **KLQC05** — Corrected reports create a new version with reason; recipients notified. — *corrections create new signed version with reason; recipients notified*
 - [x] **KLCRIT01** — Critical-value list per test; on result, alert ordering clinician and lab director; acknowledgement... — *critical rules, alerts, ack window, escalation timer (LB-SS02)*
-- [x] **KLCRIT02** — Release channels: printed report, patient link (OTP), Kiorly Clinic import, Kiorly Nurse import (nurse-ordered samples), Kiorex vault — each by consent. — *printed / patient OTP link / clinic import / Kiorex vault, each by consent; **Rev 2.3:** `KIORLY_NURSE_IMPORT` (contract channel `KIORLY_CLINIC`; tests `nurse-samples`)*
+- [x] **KLCRIT02** — Release channels: printed report, patient link (OTP), Kiorly Clinic import, Kiorly Nurse import (nurse-ordered samples), Kiorly vault — each by consent. — *printed / patient OTP link / clinic import / Kiorly vault, each by consent; **Rev 2.3:** `KIORLY_NURSE_IMPORT` (contract channel `KIORLY_CLINIC`; tests `nurse-samples`)*
 - [x] **KLCRIT03** — LabResultReleased event carries signed report version and secure link, never raw values in notifications. — *LabResultReleased with signed version + secure link, never raw values*
 - [x] **KLBIZ01** — Price lists, packages (check-ups), payer contracts, invoices, cash close (reuse commerce kernel). — *price lists, packages, B2B payer contracts, invoices (VAT lines only), mock-PSP payments, cash close, ledger reconciliation; kernel package swap pending (NH-LB-022)*
 - [x] **KLBIZ02** — TAT dashboard and SLA alerts. — *TAT dashboard + deduplicated SLA alerts*
@@ -192,7 +192,7 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
 - **Acceptance criteria (each needs a test):**
   - GET /api/v1/health/live and /ready return 200 (health e2e test).
 
-### Step LB-F03 — Feature-flag evaluator stub reading the Kiorex snapshot (never-flag guard)
+### Step LB-F03 — Feature-flag evaluator stub reading the Kiorly snapshot (never-flag guard)
 
 - **Type:** Code
 - **Depends on:** LB-F02
@@ -236,7 +236,7 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
 - **Acceptance criteria (each needs a test):**
   - Schema reviewed entity by entity; follow-up migration 0002 lands; banner changed from DRAFT to FROZEN-v1; schema smoke test updated.
 
-### Step LB-F07 — Kiorex Account OIDC auth, tenant + staff + RBAC, tenant isolation guard
+### Step LB-F07 — Kiorly Account OIDC auth, tenant + staff + RBAC, tenant isolation guard
 
 - **Type:** Code · **SAFETY PATH (ADR-025, never a flag)**
 - **Depends on:** LB-D02
@@ -245,13 +245,13 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
   - Privileged roles require MFA claim in production.
   - Tenant isolation is not flag-controlled.
 
-### Step LB-F08 — Audit log + transactional outbox + HMAC REST client/server (Kiorex)
+### Step LB-F08 — Audit log + transactional outbox + HMAC REST client/server (Kiorly)
 
 - **Type:** Code · **SAFETY PATH (ADR-025, never a flag)**
 - **Depends on:** LB-F07
 - **Acceptance criteria (each needs a test):**
   - State changes write AuditLog; events written to OutboxEvent in the same transaction.
-  - Outbox sender signs webhooks with HMAC; Kiorex de-duplicates on eventId (contract test).
+  - Outbox sender signs webhooks with HMAC; Kiorly de-duplicates on eventId (contract test).
 
 ### Step LB-F09 — Consume @kiorly/commerce-kernel (plans, billing, ledger, settlement)
 
@@ -289,15 +289,15 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
   - Catalogue holds code, AR/EN names, specimen type, container, volume, fasting/prep, TAT and price.
   - Code is unique per tenant; price changes are versioned (kernel price book).
 
-### Step KLORD02 — Order sources: walk-in, Kiorly Clinic order (CL06), Kiorex booking, referring doctor.
+### Step KLORD02 — Order sources: walk-in, Kiorly Clinic order (CL06), Kiorly booking, referring doctor.
 
 - **Type:** Code
 - **Depends on:** LB-D02, LB-F07, KLORD01, LB-F11
-- **Source:** KX-07 KLORD02 (Orders & collection): Order sources: walk-in, Kiorly Clinic order (CL06), Kiorex booking, referring doctor.
+- **Source:** KX-07 KLORD02 (Orders & collection): Order sources: walk-in, Kiorly Clinic order (CL06), Kiorly booking, referring doctor.
 - **Module:** apps/api/src/modules/orders
 - **Schema (draft):** LabOrder, OrderItem
 - **Acceptance criteria (each needs a test):**
-  - Walk-in, Kiorly Clinic (CL06), Kiorex booking and referring-doctor sources create orders.
+  - Walk-in, Kiorly Clinic (CL06), Kiorly booking and referring-doctor sources create orders.
   - External orders are idempotent on (orgId, source, sourceRef).
 
 ### Step KLORD03 — Patient identification with two identifiers; consent for result sharing.
@@ -444,15 +444,15 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
   - Unacknowledged alerts escalate after the configured minutes (timer test LB-SS02).
   - Escalation cannot be disabled by any flag.
 
-### Step KLCRIT02 — Release channels: printed report, patient link (OTP), Kiorly Clinic import, Kiorex vault — each by consent.
+### Step KLCRIT02 — Release channels: printed report, patient link (OTP), Kiorly Clinic import, Kiorly vault — each by consent.
 
 - **Type:** Code · **SAFETY PATH (ADR-025, never a flag)**
 - **Depends on:** LB-D02, LB-F07, KLQC04, KLORD03
-- **Source:** KX-07 KLCRIT02 (Release & critical values): Release channels: printed report, patient link (OTP), Kiorly Clinic import, Kiorex vault — each by consent.
+- **Source:** KX-07 KLCRIT02 (Release & critical values): Release channels: printed report, patient link (OTP), Kiorly Clinic import, Kiorly vault — each by consent.
 - **Module:** apps/api/src/modules/release
 - **Schema (draft):** ReleaseRecord, ReportVersion
 - **Acceptance criteria (each needs a test):**
-  - Each release channel (print, patient link with OTP, Kiorly Clinic import, Kiorex vault) is consent-checked.
+  - Each release channel (print, patient link with OTP, Kiorly Clinic import, Kiorly vault) is consent-checked.
   - A release always references a signed ReportVersion (NOT NULL FK).
 
 ### Step KLCRIT03 — LabResultReleased event carries signed report version and secure link, never raw values in notifications.
@@ -525,7 +525,7 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
 - **Type:** Code
 - **Depends on:** LB-F10
 - **Acceptance criteria (each needs a test):**
-  - With lab.kiorex_bookings OFF: Not bookable from Kiorex. Responses are 403 FEATURE_DISABLED {key,scope}; no data is hidden; export still works.
+  - With lab.kiorex_bookings OFF: Not bookable from Kiorly. Responses are 403 FEATURE_DISABLED {key,scope}; no data is hidden; export still works.
 
 ### Step LB-SS01 — Stop-ship: result released without QC pass or signature (QC violation injection)
 
@@ -568,7 +568,7 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
 - **Depends on:** LB-D01
 - **Needs human:** NH-LB-014
 - **Acceptance criteria (each needs a test):**
-  - Memo on lab software, result release/sharing, home collection and online test bookings filed; Kiorex-side launch-locked flag kiorex.lab_bookings gate evidence recorded by a human.
+  - Memo on lab software, result release/sharing, home collection and online test bookings filed; Kiorly-side launch-locked flag kiorex.lab_bookings gate evidence recorded by a human.
 
 ### Step LB-H02 — Pathologist sign-off: hazard log (KX-16)
 

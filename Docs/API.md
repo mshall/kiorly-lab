@@ -3,9 +3,9 @@
 Machine-readable spec: [`openapi.json`](./openapi.json) (regenerate with `npm run openapi -w api`); live Swagger at `/docs`. Base path `/api/v1`.
 
 ## Auth
-- Staff: `Authorization: Bearer <JWT>`. Production (`AUTH_MODE=oidc`): Kiorex Account RS256 access token, `iss`/`aud` validated against JWKS; roles and tenant always come from the lab database (`StaffUser`), never from the token or headers. Privileged roles (owner, lab director, authorised signatory) need an MFA `amr` claim in production. Dual mode `AUTH_ACCEPT_PASSPORT=true` (never in production) accepts Passport and dev tokens. Web: `GET /auth/config`, `POST /auth/oidc/exchange` -> `{token, expiresIn, endSessionUrl}` (session = `OIDC_SESSION_MAX_AGE_SECONDS`, default 1 h), and the OIDC Back-Channel Logout receiver `POST /auth/oidc/backchannel-logout` (form `logout_token`; 200 processed, 400 invalid/replayed; ends the matching session, next request 401 `SESSION_REVOKED`). Staff: `POST /staff`, `PUT /staff/:id` take `phone` (E.164, unique per tenant: 400 `INVALID_PHONE`, 409 `PHONE_TAKEN`); `GET /staff` returns `phone` and `passportLinked`; `GET /staff/lookup` (pickers) carries no phone numbers.
+- Staff: `Authorization: Bearer <JWT>`. Production (`AUTH_MODE=oidc`): Kiorly Account RS256 access token, `iss`/`aud` validated against JWKS; roles and tenant always come from the lab database (`StaffUser`), never from the token or headers. Privileged roles (owner, lab director, authorised signatory) need an MFA `amr` claim in production. Dual mode `AUTH_ACCEPT_PASSPORT=true` (never in production) accepts Passport and dev tokens. Web: `GET /auth/config`, `POST /auth/oidc/exchange` -> `{token, expiresIn, endSessionUrl}` (session = `OIDC_SESSION_MAX_AGE_SECONDS`, default 1 h), and the OIDC Back-Channel Logout receiver `POST /auth/oidc/backchannel-logout` (form `logout_token`; 200 processed, 400 invalid/replayed; ends the matching session, next request 401 `SESSION_REVOKED`). Staff: `POST /staff`, `PUT /staff/:id` take `phone` (E.164, unique per tenant: 400 `INVALID_PHONE`, 409 `PHONE_TAKEN`); `GET /staff` returns `phone` and `passportLinked`; `GET /staff/lookup` (pickers) carries no phone numbers.
 - Dev (`AUTH_MODE=dev`, disabled when `NODE_ENV=production`): `POST /auth/dev/orgs`-driven login via `POST /auth/dev-login {orgSlug,email}`.
-- Kiorex / Kiorly Clinic -> Lab (`/integration/v1/*`): HMAC (`X-Kiorly-Client-Key`, `-Timestamp` ms, `-Nonce`, `-Signature` over `ts\nnonce\nMETHOD\npath\nsha256(body)`), verified with `@kiorly/contracts`. Clients are created by an owner (`POST /integration-clients`, secret shown once).
+- Kiorly / Kiorly Clinic -> Lab (`/integration/v1/*`): HMAC (`X-Kiorly-Client-Key`, `-Timestamp` ms, `-Nonce`, `-Signature` over `ts\nnonce\nMETHOD\npath\nsha256(body)`), verified with `@kiorly/contracts`. Clients are created by an owner (`POST /integration-clients`, secret shown once).
 - Analyzer bridge: `POST /analyzers/ingest` with `x-instrument-key` (key issued by `POST /instruments/:id/api-key`).
 - Patient secure link (public): `GET /public/reports/:token`, `POST .../otp`, `POST .../verify`, `GET .../download`.
 
@@ -15,15 +15,15 @@ JSON `{statusCode?, code, ...}`. Notable codes: `FEATURE_DISABLED {key,scope}` (
 ## Idempotency
 `Idempotency-Key` is required on payments (`POST /invoices/:id/payments`, unique per tenant) and home-collection confirmation (offline queue replay). External orders are idempotent on `(org, source, sourceRef)`.
 
-## Outbox events (HMAC webhook to Kiorex)
+## Outbox events (HMAC webhook to Kiorly)
 Body `{eventId,type,aggregateType,aggregateId,target:"KIOREX",occurredAt,data}`, headers `X-Kiorly-Event`, `-Event-Id`, `-Timestamp` (s), `-Signature: sha256=hex(HMAC(secret, "<ts>.<body>"))`. At-least-once with backoff; receivers de-duplicate on `eventId`.
 
 | Type | Contract | Notes |
 |---|---|---|
 | `LabResultReleased` | published (`@kiorly/contracts`) | validated against the schema before it is stored; signed report version + secure link, never raw values |
-| `LabOrderCreated`, `LabOrderStatusChanged` | local draft (NH-LB-025) | Kiorex bookings / Clinic handoff / nurse samples only; nurse orders go out as `source: KIORLY_CLINIC` + additive `originEdition: "NURSE"` (Nurse is an edition of Clinic) |
+| `LabOrderCreated`, `LabOrderStatusChanged` | local draft (NH-LB-025) | Kiorly bookings / Clinic handoff / nurse samples only; nurse orders go out as `source: KIORLY_CLINIC` + additive `originEdition: "NURSE"` (Nurse is an edition of Clinic) |
 | `LabCriticalEscalated`, `LabReportCorrected` | local draft | no values |
-| `LabInvoiceIssued`, `LabPaymentRecorded` | local draft | Kiorex-sourced orders only |
+| `LabInvoiceIssued`, `LabPaymentRecorded` | local draft | Kiorly-sourced orders only |
 
 ## Home collection and collector safety (KLORD04, `@kiorly/field-visit`)
 Lifecycle `SCHEDULED -> EN_ROUTE -> ARRIVED -> COLLECTED` (package states CONFIRMED / ON_MY_WAY / ARRIVED / FINISHED; `FAILED` = no-show or could-not-collect, `ABORTED_UNSAFE`, `CANCELLED`). Feature endpoints (`lab.home_collection` + `home_collection` entitlement): `GET /home-collection/slots`, `GET /home-collections`, `GET /home-collections/my-route`, `POST /home-collections/:id/assign` (409 `PHLEBOTOMIST_UNAVAILABLE {reason: OVERLAP|DAILY_CAP|TRAVEL_INFEASIBLE}`), `/start {geostamp?}` (409 `SAFETY_CONTACT_REQUIRED`), `/arrive {geostamp}` (check-in), `/label-photo`, `/confirm` (needs ARRIVED), `/fail`. Booking: `homeCollection.districtId` (and `collection.districtId` on the inbound order) is checked against the lab coverage zone: 422 `OUT_OF_COVERAGE {reason: NO_DISTRICT|DISTRICT_NOT_COVERED|TRAVEL_TOO_LONG|TRAVEL_UNKNOWN}`. Config: `PUT /labs/:id/coverage {districtIds, maxTravelMinutes?, startDistrictId?, travelMatrix?}`, `PUT /settings {safetyContactName, safetyContactPhone, homeBufferBeforeMin, homeBufferAfterMin, homeDailyCap}`.
@@ -59,13 +59,13 @@ Calculated tests use a safe expression language (no `eval`): `+ - * / ^`, compar
 
 ## Default sign-in method (ADR-038 amendment, 24 Nov 2026)
 - `GET /auth/config{?org=}` (public, no-store, 300 requests/min/client) now also returns `passportAvailable` and `defaultMethod` (`PASSWORD` | `PASSPORT`): the method the login page preselects. Both methods stay offered when Passport is available; when it is not, `defaultMethod` is `PASSWORD`. `?org=<slug or id>` identifies the organisation before login; a missing or unknown org gets the deployment default (`SIGNIN_DEFAULT_METHOD`, `PASSWORD` unless set) in the same shape (no org enumeration).
-- Organisation setting `defaultSignInMethod` (`PASSWORD` | `PASSPORT` | `null` = automatic), column on `Tenant`, read from `GET /settings` (with `effectiveSignInMethod` and `linkedToKiorex`) and changed with `PUT /settings` `{ "defaultSignInMethod": ... }`; permission `settings.manage` (owner, lab director); audit `settings.default_signin_method` (from, to). Automatic = `PASSPORT` when the org is linked to Kiorex (Kiorex org id, active integration client, or Passport-linked staff), else `PASSWORD`.
+- Organisation setting `defaultSignInMethod` (`PASSWORD` | `PASSPORT` | `null` = automatic), column on `Tenant`, read from `GET /settings` (with `effectiveSignInMethod` and `linkedToKiorly`) and changed with `PUT /settings` `{ "defaultSignInMethod": ... }`; permission `settings.manage` (owner, lab director); audit `settings.default_signin_method` (from, to). Automatic = `PASSPORT` when the org is linked to Kiorly (Kiorly org id, active integration client, or Passport-linked staff), else `PASSWORD`.
 
 ## Growth: provider links (GRW-P4-B1, see [GROWTH.md](./GROWTH.md))
 | Area | Endpoints | Notes |
 |---|---|---|
 | Web | `GET /growth/access|links|summary|performance|recommendations`, `POST /growth/links`, `PATCH /growth/links/:id`, `GET /growth/links/:id/qr.svg|qr.png|poster` | role matrix, 403 `KIOREX_NOT_CONNECTED`, flag `growth.provider_links` on create, QR and print; counts only |
 | Staff app | `GET /mobile/growth`, `GET|POST /mobile/growth/links`, `PATCH /mobile/growth/links/:id`, `GET /mobile/growth/qr?linkId=` | plan gate `mobile_staff_app` first; pause and resume only (revoke is web only) |
-| Public | `GET /public/links/q/:code` | 302 to the Kiorex lab page with the signed touch `lt`; no cookies, no visitor data; destination from configuration only |
-| Kiorex machine | `GET /integration/v1/referral-links[/:code]` | signed lookup and reconciliation feed of the link registry, one organisation per client key |
+| Public | `GET /public/links/q/:code` | 302 to the Kiorly lab page with the signed touch `lt`; no cookies, no visitor data; destination from configuration only |
+| Kiorly machine | `GET /integration/v1/referral-links[/:code]` | signed lookup and reconciliation feed of the link registry, one organisation per client key |
 | Events out | `ReferralLinkCreated`, `ReferralLinkRevoked` (`product` LAB) | outbox, validated against `@kiorly/contracts` 1.12.0 |

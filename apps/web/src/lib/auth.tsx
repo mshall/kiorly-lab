@@ -19,10 +19,10 @@ interface Ctx {
   token: string | null;
   me: Me | undefined;
   loading: boolean;
-  /** The API refused the session with 403 MFA_REQUIRED: the person has to set up a second factor in Kiorex Passport (friendly screen). */
+  /** The API refused the session with 403 MFA_REQUIRED: the person has to set up a second factor in Kiorly Passport (friendly screen). */
   mfaRequired: boolean;
   login: (t: string) => void;
-  /** Clears the app session; returns true when the browser is being sent to end the Kiorex Passport session too. */
+  /** Clears the app session; returns true when the browser is being sent to end the Kiorly Passport session too. */
   logout: () => boolean;
   can: (p: string) => boolean;
   flagOn: (k: string) => boolean;
@@ -58,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(null);
     setTok(null);
     qc.clear();
-    // Passport-started session: end the Passport session too (RP-initiated logout with id_token_hint), otherwise "Sign in with Kiorex Passport" would silently sign the user back in
+    // Passport-started session: end the Passport session too (RP-initiated logout with id_token_hint), otherwise "Sign in with Kiorly Passport" would silently sign the user back in
     const end = takeEndSessionUrl();
     if (end) window.location.assign(end);
     return Boolean(end);

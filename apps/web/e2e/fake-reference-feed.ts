@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http";
 import { signReferenceFeedPage, verifyControlPlaneRequest, verifyKiorlyRequest, type ReferenceCatalogueKind, type ReferenceFeedItem, type ReferenceFeedPage } from "@kiorly/contracts";
 
-/** Stand-in for the Kiorex platform feed (the real one is covered by the platform's own integration tests). It checks the product-key signature like the platform and serves signed pages. TEST data only. */
+/** Stand-in for the Kiorly platform feed (the real one is covered by the platform's own integration tests). It checks the product-key signature like the platform and serves signed pages. TEST data only. */
 export class FakeFeed {
   items: ReferenceFeedItem[] = []; seq = 0; down = false; tamper = false; wrongSecret = false; requests: string[] = [];
   readonly key = "ff_test_key"; readonly secret = "ff_test_secret_0123456789abcdef"; readonly clientKey = "rf-client-key-01"; readonly clientSecret = "reference-feed-secret-0123456789abcdef"; signWith: "product-key" | "client" = "product-key";
@@ -31,9 +31,9 @@ export class FakeFeed {
     this.url = `http://127.0.0.1:${(this.server.address() as { port: number }).port}/api/v1/reference/v1`;
     return this;
   }
-  env() { process.env.KIOREX_REFERENCE_FEED_URL = this.url; process.env.KIOREX_PRODUCT_KEY = this.key; process.env.KIOREX_PRODUCT_SECRET = this.secret; }
+  env() { process.env.KIORLY_REFERENCE_FEED_URL = this.url; process.env.KIORLY_PRODUCT_KEY = this.key; process.env.KIORLY_PRODUCT_SECRET = this.secret; }
   /** Switches the product to its DEDICATED reference feed credential (no product key). */
-  envClient() { process.env.KIOREX_REFERENCE_FEED_URL = this.url; delete process.env.KIOREX_PRODUCT_KEY; delete process.env.KIOREX_PRODUCT_SECRET; delete process.env.KIOREX_PLANS_ADMIN_CLIENT_KEY; delete process.env.KIOREX_PLANS_ADMIN_CLIENT_SECRET; process.env.KIOREX_REFERENCE_FEED_CLIENT_KEY = this.clientKey; process.env.KIOREX_REFERENCE_FEED_CLIENT_SECRET = this.clientSecret; }
+  envClient() { process.env.KIORLY_REFERENCE_FEED_URL = this.url; delete process.env.KIORLY_PRODUCT_KEY; delete process.env.KIORLY_PRODUCT_SECRET; delete process.env.KIORLY_PLANS_ADMIN_CLIENT_KEY; delete process.env.KIORLY_PLANS_ADMIN_CLIENT_SECRET; process.env.KIORLY_REFERENCE_FEED_CLIENT_KEY = this.clientKey; process.env.KIORLY_REFERENCE_FEED_CLIENT_SECRET = this.clientSecret; }
   async stop() { await new Promise((r) => this.server.close(r)); }
   /** Publishes a new snapshot: the given items are the ones that changed in it. */
   publish(items: Array<Partial<ReferenceFeedItem> & { itemKey: string }>) {

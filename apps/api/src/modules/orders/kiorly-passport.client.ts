@@ -1,17 +1,18 @@
 import { createHash } from "node:crypto";
 import { KIORLY_HEADERS, signKiorlyRequest } from "@kiorly/contracts";
+import { kiorlyEnv } from "../../common/env-compat";
 
 /**
- * Kiorex Digital Health Passport, provider side: the adapter to the Kiorex partner routes
+ * Kiorly Digital Health Passport, provider side: the adapter to the Kiorly partner routes
  *   POST {kiorex}/api/v1/partner/passport/redeem        { token, providerProduct, requestedFields?, providerName? }
  *   GET  {kiorex}/api/v1/partner/passport/approvals/:id
- * MODE mock | real (KIOREX_PASSPORT_MODE, default mock). The mock runs the same code path (same result shapes, same refusal codes) and needs no network.
- * Real signs the request exactly like every other Kiorly -> Kiorex call (X-Kiorly-Client-Key, -Timestamp, -Nonce, -Signature) with this tenant's integration client.
+ * MODE mock | real (KIORLY_PASSPORT_MODE, default mock). The mock runs the same code path (same result shapes, same refusal codes) and needs no network.
+ * Real signs the request exactly like every other Kiorly -> Kiorly call (X-Kiorly-Client-Key, -Timestamp, -Nonce, -Signature) with this tenant's integration client.
  * Nothing here ever logs or stores the token or a returned value.
  */
 
 export type PassportMode = "mock" | "real";
-export const passportMode = (env: Record<string, string | undefined> = process.env): PassportMode => (env.KIOREX_PASSPORT_MODE === "real" ? "real" : "mock");
+export const passportMode = (env: Record<string, string | undefined> = process.env): PassportMode => (kiorlyEnv(env, "PASSPORT_MODE") === "real" ? "real" : "mock");
 
 export const PASSPORT_PRODUCT = "LAB";
 export const PASSPORT_REQUEST_FIELDS = ["name", "dob", "sex", "phone", "nationalIdLast4"] as const;
@@ -23,7 +24,7 @@ export type PassportResult =
   | { kind: "GRANTED"; kiorexPatientRef: string; subjectKind: "SELF" | "DEPENDANT"; contactIsGuardian: boolean; grantedFields: string[]; notGrantedFields: string[]; fields: PassportFields }
   | { kind: "DENIED" | "EXPIRED" | "REVOKED" | "ALREADY_DELIVERED" };
 
-/** Refusal from Kiorex (or the mock): `code` is the stable Kiorex code, e.g. PASSPORT_TOKEN_EXPIRED. */
+/** Refusal from Kiorly (or the mock): `code` is the stable Kiorly code, e.g. PASSPORT_TOKEN_EXPIRED. */
 export class PassportClientError extends Error {
   constructor(public readonly status: number, public readonly code: string, message?: string) { super(message ?? code); }
 }
@@ -68,7 +69,7 @@ export class MockMarketplacePassportClient implements MarketplacePassportClient 
   private seq = 0;
   reset() { this.used.clear(); this.approvals.clear(); this.seq = 0; }
 
-  /** Per provider organisation pseudonym, exactly like Kiorex: the same person gets a different ref in every organisation. */
+  /** Per provider organisation pseudonym, exactly like Kiorly: the same person gets a different ref in every organisation. */
   static refOf(orgId: string, personKey: string) { return "kxpr_" + createHash("sha256").update(`mock-passport|${PASSPORT_PRODUCT}|${orgId}|${personKey}`).digest("base64url").slice(0, 32); }
 
   private granted(orgId: string, person: (typeof MOCK_PEOPLE)[number], requested: string[], allow: readonly string[]): PassportResult {

@@ -8,6 +8,7 @@ import type { Db } from "../common/db";
 import { AuditService } from "../audit/audit.service";
 import { FeatureFlagsService } from "../feature-flags/feature-flags.service";
 import { PrismaService } from "../prisma/prisma.service";
+import { kiorlyEnv } from "../common/env-compat";
 
 type Row = commsClient.CommsOutboxRow;
 type Req = commsClient.CommsRequest;
@@ -79,8 +80,8 @@ function stripLocal(r: Req & { attemptRef?: string }): Req { const { attemptRef:
  * ADR-101 part D: the Lab side of the single communication layer. OFF unless `lab.comms_via_hub` (launch-locked, depends on `kiorex.comms_ingress`) is on for the
  * organisation. Then `comms_hub.mode` (org config) picks `shadow` (default: the legacy sender still sends, the hub gets a dryRun copy) or `primary` (the hub sends,
  * the legacy provider call is skipped). Requests are written to the CommsOutbox in the caller's transaction; the dispatcher sends them later, so no request path
- * ever waits on the hub. Configuration: KIOREX_COMMS_URL, KIOREX_COMMS_PRODUCT_KEY (else KIOREX_PRODUCT_KEY), KIOREX_COMMS_REQUEST_SECRET; callbacks are verified
- * with KIOREX_COMMS_CALLBACK_SECRETS (comma list, current first). No defaults: unconfigured = rows stay PENDING and expire; nothing is sent.
+ * ever waits on the hub. Configuration: KIORLY_COMMS_URL, KIORLY_COMMS_PRODUCT_KEY (else KIORLY_PRODUCT_KEY), KIORLY_COMMS_REQUEST_SECRET; callbacks are verified
+ * with KIORLY_COMMS_CALLBACK_SECRETS (comma list, current first). No defaults: unconfigured = rows stay PENDING and expire; nothing is sent.
  */
 @Injectable()
 export class CommsHubService implements OnModuleInit, OnModuleDestroy {
@@ -131,18 +132,18 @@ export class CommsHubService implements OnModuleInit, OnModuleDestroy {
     return rows.length;
   }
 
-  static configured(env = process.env): boolean { return Boolean(env.KIOREX_COMMS_URL && (env.KIOREX_COMMS_PRODUCT_KEY || env.KIOREX_PRODUCT_KEY) && env.KIOREX_COMMS_REQUEST_SECRET); }
-  static callbackSecrets(env = process.env): string[] { return (env.KIOREX_COMMS_CALLBACK_SECRETS ?? "").split(",").map((s) => s.trim()).filter(Boolean); }
+  static configured(env = process.env): boolean { return Boolean(kiorlyEnv(env, "COMMS_URL") && (kiorlyEnv(env, "COMMS_PRODUCT_KEY") || kiorlyEnv(env, "PRODUCT_KEY")) && kiorlyEnv(env, "COMMS_REQUEST_SECRET")); }
+  static callbackSecrets(env = process.env): string[] { return (kiorlyEnv(env, "COMMS_CALLBACK_SECRETS") ?? "").split(",").map((s) => s.trim()).filter(Boolean); }
 
   /** Rebuilds the client from the environment (tests change it). */
   private ensureDispatcher(): commsClient.CommsDispatcher {
-    const key = `${process.env.KIOREX_COMMS_URL}|${process.env.KIOREX_COMMS_PRODUCT_KEY ?? process.env.KIOREX_PRODUCT_KEY}|${process.env.KIOREX_COMMS_REQUEST_SECRET}`;
+    const key = `${kiorlyEnv(process.env, "COMMS_URL")}|${kiorlyEnv(process.env, "COMMS_PRODUCT_KEY") ?? kiorlyEnv(process.env, "PRODUCT_KEY")}|${kiorlyEnv(process.env, "COMMS_REQUEST_SECRET")}`;
     if (!this.dispatcher || (this.dispatcher as unknown as { __key?: string }).__key !== key) {
       const http: commsClient.CommsHttp = CommsHubService.http ?? (async (r) => {
         const res = await fetch(r.url, { method: r.method, headers: r.headers, body: r.body, signal: AbortSignal.timeout(r.timeoutMs), redirect: "error" });
         return { status: res.status, headers: Object.fromEntries(res.headers.entries()), body: await res.text() };
       });
-      this.client = new commsClient.CommsClient({ baseUrl: process.env.KIOREX_COMMS_URL ?? "http://unconfigured.invalid", productKey: process.env.KIOREX_COMMS_PRODUCT_KEY ?? process.env.KIOREX_PRODUCT_KEY ?? "unconfigured", secret: process.env.KIOREX_COMMS_REQUEST_SECRET ?? "unconfigured", http, timeoutMs: 5000 });
+      this.client = new commsClient.CommsClient({ baseUrl: kiorlyEnv(process.env, "COMMS_URL") ?? "http://unconfigured.invalid", productKey: kiorlyEnv(process.env, "COMMS_PRODUCT_KEY") ?? kiorlyEnv(process.env, "PRODUCT_KEY") ?? "unconfigured", secret: kiorlyEnv(process.env, "COMMS_REQUEST_SECRET") ?? "unconfigured", http, timeoutMs: 5000 });
       this.dispatcher = new commsClient.CommsDispatcher(this.store, this.client, { onFinal: (row, out) => this.onFinal(row, out) });
       (this.dispatcher as unknown as { __key?: string }).__key = key;
     }

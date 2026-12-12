@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { providerOnboarding } from "@kiorly/engines";
-import { labConnectAdvice } from "./kiorex-connect.service";
+import { labConnectAdvice } from "./kiorly-connect.service";
 
 /**
  * OB-28 parity: Lab Connect advice moved from the Lab's own adapter (integration/provider-policy-advice.ts, deleted) to providerOnboarding.adviceFor.

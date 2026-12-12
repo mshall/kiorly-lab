@@ -42,7 +42,7 @@ export interface IdentityQuery {
   externalId?: string | null; passportRef?: string | null; nameAr?: string | null; nameEn?: string | null; nationalId?: string | null; phone?: string | null; name?: string | null; dateOfBirth?: string | null; sex?: string | null; mrn?: string | null; nationality?: string | null;
 }
 
-/** External id system of the per-provider Kiorex Passport pseudonym (stored in PatientRef.kiorexPassportRef). */
+/** External id system of the per-provider Kiorly Passport pseudonym (stored in PatientRef.kiorexPassportRef). */
 export const PASSPORT_SYSTEM = "kiorex-passport";
 const SENTINEL_NID = "99999999999999"; // century digit 9 can never equal a validated Egyptian National ID: forces "disagree" for a stored hash that differs
 const sexOf = (s?: string | null): PatientRecord["sex"] => (s === "M" ? "male" : s === "F" ? "female" : undefined);

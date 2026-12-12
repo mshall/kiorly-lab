@@ -1,4 +1,4 @@
-/** Kiorex Digital Health Passport scan (provider side): pure helpers so they can be unit tested. The QR text is the token; it is never stored or logged. */
+/** Kiorly Digital Health Passport scan (provider side): pure helpers so they can be unit tested. The QR text is the token; it is never stored or logged. */
 import type { IdentityCandidate } from "@/lib/identity-match";
 
 export interface PassportDraft { fullName: string; nameAr?: string; nameEn?: string; phone?: string; dateOfBirth?: string; sex?: "F" | "M"; nationalIdLast4?: string }

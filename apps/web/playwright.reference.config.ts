@@ -14,7 +14,7 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], channel: "chrome" } }],
   webServer: [
     { command: "npm run build && node dist/main.js", cwd: "../api", url: `http://127.0.0.1:${API_PORT}/api/v1/health/live`, reuseExistingServer: false, timeout: 180_000,
-      env: { PORT: API_PORT, LISTEN_HOST: "127.0.0.1", TIMERS_ENABLED: "false", JOBS_ENABLED: "false", NODE_ENV: "development", DATABASE_URL: DB, KIOREX_REFERENCE_FEED_URL: `http://127.0.0.1:${FEED_PORT}/api/v1/reference/v1`, KIOREX_PRODUCT_KEY: "ff_test_key", KIOREX_PRODUCT_SECRET: "ff_test_secret_0123456789abcdef" } },
+      env: { PORT: API_PORT, LISTEN_HOST: "127.0.0.1", TIMERS_ENABLED: "false", JOBS_ENABLED: "false", NODE_ENV: "development", DATABASE_URL: DB, KIORLY_REFERENCE_FEED_URL: `http://127.0.0.1:${FEED_PORT}/api/v1/reference/v1`, KIORLY_PRODUCT_KEY: "ff_test_key", KIORLY_PRODUCT_SECRET: "ff_test_secret_0123456789abcdef" } },
     { command: "npx vite", url: `http://127.0.0.1:${WEB_PORT}`, reuseExistingServer: false, timeout: 60_000 },
   ],
 });

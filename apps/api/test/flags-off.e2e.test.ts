@@ -84,7 +84,7 @@ describe("OFF contract tests (LB-OFF01..04): OFF => 403 FEATURE_DISABLED {key,sc
     t.flags.setSnapshot(null);
   });
 
-  it("LB-OFF04 lab.kiorex_bookings OFF: Kiorex-sourced orders refused (403) while clinic handoff and existing bookings are unaffected", async () => {
+  it("LB-OFF04 lab.kiorex_bookings OFF: Kiorly-sourced orders refused (403) while clinic handoff and existing bookings are unaffected", async () => {
     const owner = lab.tokens.OWNER;
     const kx = (await call(t, "POST", "/integration-clients", { token: owner, body: { source: "KIOREX_BOOKING" } })).body;
     const cl = (await call(t, "POST", "/integration-clients", { token: owner, body: { source: "KIORLY_CLINIC" } })).body;

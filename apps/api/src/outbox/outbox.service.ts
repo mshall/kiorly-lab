@@ -93,7 +93,7 @@ export class OutboxService {
   }
 
   /**
-   * ADR-080 amendment (G-XP-05): an event written ONLY for the ordering Kiorly Clinic (no Kiorex row). Used for LabStructuredResultsShared under the clinic's
+   * ADR-080 amendment (G-XP-05): an event written ONLY for the ordering Kiorly Clinic (no Kiorly row). Used for LabStructuredResultsShared under the clinic's
    * own import consent (`consentEvidence.scope` = that import channel). Same gates as the fan-out (LAB_CLINIC_EVENTS=on, an active clinic client with a callback,
    * not STANDALONE); consent is checked again at dispatch. Returns the row id, or null when nothing was written.
    */
@@ -133,7 +133,7 @@ export class OutboxService {
     }
     const rowId = `${eventId}~${client.id}`;
     if (await db.outboxEvent.findUnique({ where: { id: rowId }, select: { id: true } })) return rowId;
-    // The Clinic places an event by its OWN order id first (`labOrderId`, as the Kiorex relay sends it), else by the lab's id learned from a status event.
+    // The Clinic places an event by its OWN order id first (`labOrderId`, as the Kiorly relay sends it), else by the lab's id learned from a status event.
     // Direct delivery carries it too, so a correction or revocation is placed even when no status event reached the Clinic: the issuer's electronic-order id,
     // else the order's sourceRef (the Clinic's order id on an integration order).
     const eo = order.electronicOrderId ? await db.electronicLabOrder.findUnique({ where: { id: order.electronicOrderId }, select: { labOrderId: true } }) : null;

@@ -47,8 +47,8 @@ All three are public (no token) and live under the API prefix (`API_PREFIX`, sec
 | `KIORLY_HOME_ORIGINS` | local default outside production | Kiorly Home origins allowed for the sign-in handoff (added to CORS). Required in production if Home is used. |
 | `WEB_APP_URL` | local default outside production | Where the browser goes after a handoff login (this product's own web). |
 | `PUBLIC_BASE_URL` | none | Public base used in links the API emits (report download links). |
-| `KIOREX_BASE_URL`, `KIOREX_API_BASE_URL`, `KIOREX_WEBHOOK_URL`, `KIOREX_FLAGS_URL` | local defaults | Where the Kiorex platform lives (webhooks, flags, signed statement route). |
-| Kiorex machine API `/api/v1/integration/v1/*` | under the prefix | Unlike Pharmacy, the Lab machine API is inside `API_PREFIX`, so a CDN rule `/api/*` and the web image's `/api/` proxy reach it. |
+| `KIORLY_BASE_URL`, `KIORLY_API_BASE_URL`, `KIORLY_WEBHOOK_URL`, `KIORLY_FLAGS_URL` | local defaults | Where the Kiorly platform lives (webhooks, flags, signed statement route). |
+| Kiorly machine API `/api/v1/integration/v1/*` | under the prefix | Unlike Pharmacy, the Lab machine API is inside `API_PREFIX`, so a CDN rule `/api/*` and the web image's `/api/` proxy reach it. |
 
 ## 4. Storage volume (`STORAGE_DIR`)
 

@@ -19,7 +19,7 @@ export function sanitizeLinkTags(input: unknown): { ok: true; tags: LinkTags | n
   return { ok: true, tags: Object.keys(out).length ? out : null };
 }
 
-/** Default utm_source / utm_medium for a channel when the provider did not set them (so the Kiorex touch carries a channel). */
+/** Default utm_source / utm_medium for a channel when the provider did not set them (so the Kiorly touch carries a channel). */
 export function defaultTagsForChannel(channelKind: string): LinkTags {
   switch (channelKind) {
     case "QR_POSTER":

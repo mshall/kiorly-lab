@@ -25,8 +25,8 @@ const ICON = { done: CheckCircle2, action_needed: AlertCircle, waiting_kiorex: C
 const TONE = { done: "text-emerald-700 dark:text-emerald-400", action_needed: "text-amber-700 dark:text-amber-400", waiting_kiorex: "text-sky-700 dark:text-sky-400", blocked: "text-muted-foreground" } as const;
 const KEY = ["kiorex-connect"];
 
-/** Connect to Kiorex (ADR-040) for a standalone lab: checklist computed by the API from real state. Rotation secrets are shown once, from memory only. */
-export function KiorexConnectPage() {
+/** Connect to Kiorly (ADR-040) for a standalone lab: checklist computed by the API from real state. Rotation secrets are shown once, from memory only. */
+export function KiorlyConnectPage() {
   const { t } = useTranslation(); const qc = useQueryClient(); const toast = useToast();
   const q = useQuery({ queryKey: KEY, queryFn: () => api<Connect>("/kiorex-connect"), refetchInterval: (s) => (s.state.data?.status === "REQUESTED" ? 15000 : false) });
   const [code, setCode] = useState(""); const [label, setLabel] = useState(""); const [creds, setCreds] = useState<Connect["credentials"]>(); const file = useRef<HTMLInputElement>(null);

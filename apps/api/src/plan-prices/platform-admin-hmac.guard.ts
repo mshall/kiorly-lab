@@ -1,15 +1,16 @@
 import { CanActivate, ExecutionContext, HttpException, Injectable } from "@nestjs/common";
 import { verifyKiorlyRequest, KIORLY_HEADERS } from "@kiorly/contracts";
 import { timingSafeEqual } from "node:crypto";
+import { kiorlyEnv } from "../common/env-compat";
 
 /**
- * Kiorex PLATFORM -> product machine auth for the plan price routes (not tenant-bound, unlike the marketplace client). Same request scheme as the marketplace
+ * Kiorly PLATFORM -> product machine auth for the plan price routes (not tenant-bound, unlike the marketplace client). Same request scheme as the marketplace
  * clients (X-Kiorly-Client-Key / Timestamp / Nonce / Signature, `verifyKiorlyRequest`). The single credential pair comes from deployment configuration by
- * reference: KIOREX_PLANS_ADMIN_CLIENT_KEY and KIOREX_PLANS_ADMIN_CLIENT_SECRET (>= 24 chars). Unset or a placeholder: the routes answer 404 (they do not exist).
+ * reference: KIORLY_PLANS_ADMIN_CLIENT_KEY and KIORLY_PLANS_ADMIN_CLIENT_SECRET (>= 24 chars). Unset or a placeholder: the routes answer 404 (they do not exist).
  * Nonces are single use inside the skew window.
  */
 export function readPlansAdminCredential(env: NodeJS.ProcessEnv = process.env): { key: string; secret: string } | null {
-  const key = env.KIOREX_PLANS_ADMIN_CLIENT_KEY?.trim(), secret = env.KIOREX_PLANS_ADMIN_CLIENT_SECRET?.trim();
+  const key = kiorlyEnv(env, "PLANS_ADMIN_CLIENT_KEY")?.trim(), secret = kiorlyEnv(env, "PLANS_ADMIN_CLIENT_SECRET")?.trim();
   if (!key || !secret || key.length < 8 || secret.length < 24) return null;
   return { key, secret };
 }

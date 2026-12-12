@@ -1,4 +1,5 @@
 import { signControlPlaneRequest } from "@kiorly/contracts";
+import { kiorlyEnv } from "../common/env-compat";
 
 /**
  * Workspace stale check and observe-only authorization against Kiorly Passport and the marketplace registry. Standalone by default:
@@ -12,8 +13,8 @@ const AUTHORIZE_PATH = "/api/v1/identity/authorize/product";
 type Env = Record<string, string | undefined>;
 export interface GateInput { sub: string; localOrgId: string; localBranchId?: string; contextId?: string | string[] }
 
-const checking = (env: Env) => !!(env.KIOREX_WORKSPACE_CHECK_URL && env.KIOREX_WORKSPACE_CHECK_KEY);
-const observing = (env: Env) => env.KIOREX_AUTHZ_OBSERVE === "true" && !!(env.KIOREX_IDENTITY_URL && env.KIOREX_IDENTITY_PRODUCT_KEY && env.KIOREX_IDENTITY_PRODUCT_SECRET);
+const checking = (env: Env) => !!(kiorlyEnv(env, "WORKSPACE_CHECK_URL") && kiorlyEnv(env, "WORKSPACE_CHECK_KEY"));
+const observing = (env: Env) => kiorlyEnv(env, "AUTHZ_OBSERVE") === "true" && !!(kiorlyEnv(env, "IDENTITY_URL") && kiorlyEnv(env, "IDENTITY_PRODUCT_KEY") && kiorlyEnv(env, "IDENTITY_PRODUCT_SECRET"));
 /** Cheap test so a caller can skip looking up the Passport subject when the feature is off. */
 export const workspaceGateOn = (env: Env = process.env) => checking(env) || observing(env);
 
@@ -24,9 +25,9 @@ const remember = (key: string, ms: number) => { if (seen.size > 5000) seen.clear
 /** Records what the registry would decide. It never changes the outcome of a request, and logs no person identifiers. */
 async function observe(i: GateInput, env: Env, send: typeof fetch): Promise<void> {
   try {
-    const url = new URL(env.KIOREX_IDENTITY_URL!.replace(/\/+$/, "") + AUTHORIZE_PATH);
+    const url = new URL(kiorlyEnv(env, "IDENTITY_URL")!.replace(/\/+$/, "") + AUTHORIZE_PATH);
     const body = JSON.stringify({ sub: i.sub, permission: "VIEW_ORG", localOrgId: i.localOrgId, ...(i.localBranchId ? { localBranchId: i.localBranchId } : {}) });
-    const { headers } = signControlPlaneRequest({ productKey: env.KIOREX_IDENTITY_PRODUCT_KEY!, productSecret: env.KIOREX_IDENTITY_PRODUCT_SECRET!, method: "POST", path: url.pathname, body });
+    const { headers } = signControlPlaneRequest({ productKey: kiorlyEnv(env, "IDENTITY_PRODUCT_KEY")!, productSecret: kiorlyEnv(env, "IDENTITY_PRODUCT_SECRET")!, method: "POST", path: url.pathname, body });
     const res = await send(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body, signal: AbortSignal.timeout(2000) });
     if (!res.ok) return;
     const d = (await res.json()) as { allowed?: boolean; reasons?: string[] };
@@ -45,9 +46,9 @@ export async function workspaceStale(i: GateInput, env: Env = process.env, send:
   const key = `c ${i.sub} ${id}`;
   if (fresh(key)) return false;
   try {
-    const res = await send(`${env.KIOREX_WORKSPACE_CHECK_URL!.replace(/\/+$/, "")}/api/workspaces/context/check`, {
+    const res = await send(`${kiorlyEnv(env, "WORKSPACE_CHECK_URL")!.replace(/\/+$/, "")}/api/workspaces/context/check`, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-kiorly-product": PRODUCT, authorization: `Bearer ${env.KIOREX_WORKSPACE_CHECK_KEY}` },
+      headers: { "content-type": "application/json", "x-kiorly-product": PRODUCT, authorization: `Bearer ${kiorlyEnv(env, "WORKSPACE_CHECK_KEY")}` },
       body: JSON.stringify({ sub: i.sub, context_id: id }),
       signal: AbortSignal.timeout(1500),
     });

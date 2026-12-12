@@ -6,12 +6,12 @@ Binding decisions from KX-01 that shape this repo. ADR numbers are used in commi
 |---|---|---|---|
 | ADR-004 | Share a commerce kernel by package, not by service | Plans, billing, ledger and settlement come from `@kiorly/commerce-kernel` (LB-F09). Never copy kernel code. | Package dependency; no kernel code in this repo |
 | ADR-006 | Integration via HMAC REST + transactional outbox | Events leave only through OutboxEvent in the same transaction; flag snapshot calls use the HMAC scheme. | OutboxEvent table; signControlRequest |
-| ADR-012 / ADR-013 | Kiorex Account OIDC; clinical data never in identity | Staff authenticate via Kiorex Account; tokens carry no clinical data. | LB-F07 |
+| ADR-012 / ADR-013 | Kiorly Account OIDC; clinical data never in identity | Staff authenticate via Kiorly Account; tokens carry no clinical data. | LB-F07 |
 | ADR-014 | Per-market configuration through market packs | No hard-coded Egypt or currency in logic; `marketCode` on Tenant. | Tenant.marketCode |
 | ADR-015 | Hosting: AWS, Egypt tenants in the Frankfurt cell | Infra is written separately (OpenTofu). No deploys until the founder says so. | infra/ (not this scaffold) |
-| ADR-017 | Pharmacy and Lab start as Kiorly SaaS before any Kiorex commerce | Pilot M19 / GA M21; Kiorex test bookings come after. | Phase map in the build sequence |
+| ADR-017 | Pharmacy and Lab start as Kiorly SaaS before any Kiorly commerce | Pilot M19 / GA M21; Kiorly test bookings come after. | Phase map in the build sequence |
 | ADR-023 | Everything ships ON; super admin can switch any capability OFF | Product flags: `lab.module`, `lab.analyzer_interfaces`, `lab.home_collection`, `lab.kiorex_bookings`. OFF => 403 FEATURE_DISABLED {key,scope}; never hides data. | FeatureFlagsService, RequiresFlagGuard, OFF contract tests |
-| ADR-024 | Launch-locked flags need gate evidence | Kiorex-side `kiorex.lab_bookings` is launch-locked (counsel memo). Gate evidence is recorded by a human only. | Evaluator honours launchLocked/gateSatisfied from the snapshot |
+| ADR-024 | Launch-locked flags need gate evidence | Kiorly-side `kiorex.lab_bookings` is launch-locked (counsel memo). Gate evidence is recorded by a human only. | Evaluator honours launchLocked/gateSatisfied from the snapshot |
 | **ADR-025** | **Safety controls are never feature flags** | See table below. CI rejects flag keys on safety paths; evaluator throws for safety keys; DB triggers/CHECKs back the critical ones. | safety-controls.ts + safety-controls.node.test.ts + migration invariants |
 | ADR-026 | 2025 repositories are references, not foundations | Entities were re-modelled as design notes only; no code copied. | Docs/DESIGN_NOTES_FROM_2025.md |
 | ADR-027 | Shared code ships as versioned packages on GitHub Packages | `@kiorly/contracts` and `@kiorly/commerce-kernel` consumed as packages. | LB-F09, LB-F11 |
@@ -37,4 +37,4 @@ Also not flags per KX-08 §09: Rx safety checks, encounter sign-off/audit, recor
 
 ## Adding a flag (checklist)
 
-1. Not a safety control (check the table above). 2. Key `lab.<name>`, ships ON, with a dependency on `lab.module` where sensible. 3. Register in the Kiorex registry (needs human). 4. Add to `feature-flag-keys.ts` and `packages/shared`. 5. Write the OFF contract test (403 FEATURE_DISABLED {key,scope}). 6. Never place `@RequiresFlag` in a safety-path directory (`specimens, analysis-qc, release, critical, field-safety`).
+1. Not a safety control (check the table above). 2. Key `lab.<name>`, ships ON, with a dependency on `lab.module` where sensible. 3. Register in the Kiorly registry (needs human). 4. Add to `feature-flag-keys.ts` and `packages/shared`. 5. Write the OFF contract test (403 FEATURE_DISABLED {key,scope}). 6. Never place `@RequiresFlag` in a safety-path directory (`specimens, analysis-qc, release, critical, field-safety`).

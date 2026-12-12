@@ -38,15 +38,15 @@ before(async () => {
 });
 after(() => server.close());
 
-const dual = () => { process.env.NODE_ENV = "test"; process.env.AUTH_MODE = "dev"; process.env.AUTH_ACCEPT_PASSPORT = "true"; process.env.KIOREX_OIDC_ISSUER = issuer; };
+const dual = () => { process.env.NODE_ENV = "test"; process.env.AUTH_MODE = "dev"; process.env.AUTH_ACCEPT_PASSPORT = "true"; process.env.KIORLY_OIDC_ISSUER = issuer; };
 
 describe("Passport config", () => {
   it("is off by default, on for AUTH_MODE=oidc, and never dual in production", () => {
-    assert.equal(passportConfig({ KIOREX_OIDC_ISSUER: "http://i" } as never), null);
-    assert.ok(passportConfig({ AUTH_MODE: "oidc", KIOREX_OIDC_ISSUER: "http://i/" } as never));
-    assert.ok(passportConfig({ AUTH_ACCEPT_PASSPORT: "true", KIOREX_OIDC_ISSUER: "http://i" } as never));
-    assert.equal(passportConfig({ AUTH_ACCEPT_PASSPORT: "true", NODE_ENV: "production", KIOREX_OIDC_ISSUER: "http://i" } as never), null);
-    assert.equal(passportConfig({ AUTH_MODE: "oidc", NODE_ENV: "production", KIOREX_OIDC_ISSUER: "http://i" } as never)!.phoneLink, false);
+    assert.equal(passportConfig({ KIORLY_OIDC_ISSUER: "http://i" } as never), null);
+    assert.ok(passportConfig({ AUTH_MODE: "oidc", KIORLY_OIDC_ISSUER: "http://i/" } as never));
+    assert.ok(passportConfig({ AUTH_ACCEPT_PASSPORT: "true", KIORLY_OIDC_ISSUER: "http://i" } as never));
+    assert.equal(passportConfig({ AUTH_ACCEPT_PASSPORT: "true", NODE_ENV: "production", KIORLY_OIDC_ISSUER: "http://i" } as never), null);
+    assert.equal(passportConfig({ AUTH_MODE: "oidc", NODE_ENV: "production", KIORLY_OIDC_ISSUER: "http://i" } as never)!.phoneLink, false);
   });
   it("normalizes phones strictly", () => {
     assert.equal(normalizePhone("+20 100 000-2005"), "+201000002005");
@@ -66,13 +66,13 @@ describe("TokenService with Passport", () => {
     await assert.rejects(v.verify(await sign(claimsFor(), "kiorex-api", { iss: "http://evil" })));
   });
   it("without Passport configured only product tokens verify", async () => {
-    process.env.NODE_ENV = "test"; process.env.AUTH_MODE = "dev"; delete process.env.KIOREX_OIDC_ISSUER;
+    process.env.NODE_ENV = "test"; process.env.AUTH_MODE = "dev"; delete process.env.KIORLY_OIDC_ISSUER;
     const v = new TokenService();
     assert.equal((await v.verify(await v.signDev({ staffId: "staff-1" }))).staffId, "staff-1");
     await assert.rejects(v.verify(await sign(claimsFor(), "kiorex-api")));
   });
   it("AUTH_MODE=oidc: dev-login tokens are refused, the Passport web session is accepted", async () => {
-    process.env.NODE_ENV = "test"; process.env.AUTH_MODE = "oidc"; process.env.KIOREX_OIDC_ISSUER = issuer;
+    process.env.NODE_ENV = "test"; process.env.AUTH_MODE = "oidc"; process.env.KIORLY_OIDC_ISSUER = issuer;
     const v = new TokenService();
     await assert.rejects(v.verify(await v.signDev({ staffId: "staff-1" })));
     const s = await v.verify(await v.issueSession("staff-1", true));

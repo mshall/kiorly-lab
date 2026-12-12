@@ -7,7 +7,7 @@ import { type Received, consumer } from "./helpers/event-sinks";
 
 /**
  * G-P0-01 (producer side): LabResultReleased, LabReportCorrected, LabReportRevoked, LabStructuredResultsShared and LabCriticalEscalated leave the Lab through the
- * transactional outbox, signed, to Kiorex and (opt-in, LAB_CLINIC_EVENTS=on) to the ordering Kiorly Clinic. Opaque ids only; the content is fetched through the
+ * transactional outbox, signed, to Kiorly and (opt-in, LAB_CLINIC_EVENTS=on) to the ordering Kiorly Clinic. Opaque ids only; the content is fetched through the
  * scoped integration API. Delivery is idempotent (one logical event id per event, consumer dedupe), ordered per laboratory order, dead-lettered after the attempt
  * budget and replayed only by an authorised person of the same organisation, audited. Real database, real HTTP consumer fixtures, synthetic data only.
  */
@@ -26,8 +26,8 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorly and the o
   const T = () => lab.tokens;
 
   before(async () => {
-    for (const k of ["KIOREX_MODE", "LAB_CLINIC_EVENTS"]) saved[k] = process.env[k];
-    process.env.KIOREX_MODE = "real"; // real HTTP to the local fixtures below only
+    for (const k of ["KIORLY_MODE", "LAB_CLINIC_EVENTS"]) saved[k] = process.env[k];
+    process.env.KIORLY_MODE = "real"; // real HTTP to the local fixtures below only
     process.env.LAB_CLINIC_EVENTS = "on";
     t = await bootApp();
     lab = await makeLab(t);

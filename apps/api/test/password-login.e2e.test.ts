@@ -90,7 +90,7 @@ describe("Lab password sign-in", () => {
     } finally { process.env.NODE_ENV = "test"; delete process.env.AUTH_MODE; }
   });
   it("MFA follows the Passport policy: OFF = the owner may sign in with a password and works; ON = Passport required and old password sessions refused; unreadable = fail closed", async () => {
-    process.env.NODE_ENV = "production"; process.env.AUTH_MODE = "both"; process.env.JWT_SECRET ||= "test-secret-test-secret-test-secret"; process.env.KIOREX_OIDC_ISSUER = "http://passport.invalid";
+    process.env.NODE_ENV = "production"; process.env.AUTH_MODE = "both"; process.env.JWT_SECRET ||= "test-secret-test-secret-test-secret"; process.env.KIORLY_OIDC_ISSUER = "http://passport.invalid";
     const cov = (mandatory: string[], partial: string[] = []): Coverage => ({ enabled: mandatory.length + partial.length > 0, types: { lab: { mandatory, partial } } });
     try {
       setCoverageFetcher(async () => cov([]));
@@ -107,7 +107,7 @@ describe("Lab password sign-in", () => {
       assert.equal((await login("OWNER", PW)).status, 403);
       setCoverageFetcher(async () => { throw new Error("down"); });
       assert.equal((await login("OWNER", PW)).status, 403);
-    } finally { process.env.NODE_ENV = "test"; delete process.env.AUTH_MODE; delete process.env.KIOREX_OIDC_ISSUER; setCoverageFetcher(undefined); }
+    } finally { process.env.NODE_ENV = "test"; delete process.env.AUTH_MODE; delete process.env.KIORLY_OIDC_ISSUER; setCoverageFetcher(undefined); }
   });
   it("oidc mode: password sign-in is switched off", async () => {
     process.env.AUTH_MODE = "oidc";

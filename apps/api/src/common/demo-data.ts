@@ -1,5 +1,5 @@
 /**
- * Durable DEMO data marker and removal (side table "DemoMarker", dataClass DEMO). Mirrors the Kiorex platform (`kiorex-platform/apps/api/src/common/demo-data.ts`):
+ * Durable DEMO data marker and removal (side table "DemoMarker", dataClass DEMO). Mirrors the Kiorly platform (`kiorex-platform/apps/api/src/common/demo-data.ts`):
  * dry-run default, `--confirm` to delete, `--mark` to backfill an old database. The Pharmacy and the Lab keep a copy of this file each (same rules, own roots).
  *
  * WHY a marker and not an id pattern: the founder will later ask "remove the dummy records, keep the real ones". Selecting by name, id pattern or date would stay correct only

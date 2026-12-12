@@ -8,7 +8,7 @@ import { LabKiorlyPay } from "../src/subscription/billing";
 import { SubscriptionService } from "../src/subscription/subscription.service";
 
 /**
- * Kiorly Pay WS5: the Lab as a thin client of the Kiorex product payment API, end to end on a private synthetic database, against an in-process fake of
+ * Kiorly Pay WS5: the Lab as a thin client of the Kiorly product payment API, end to end on a private synthetic database, against an in-process fake of
  * the API (the real one is kiorex-platform WS2; no provider, no network). Status comes only from signed product callbacks.
  */
 const RUN = Date.now().toString(36);

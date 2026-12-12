@@ -32,7 +32,7 @@ const whole = (v: Prisma.Decimal | number | string) => new Prisma.Decimal(v).isI
  *   SUPPLIER_LINK_FRACTIONAL_QUANTITY (no rounding, never a silent change of an order);
  * - the supplier answers once (unique answer per link; the same idempotencyKey replays the first answer; another answer is LINK_USED, audited outside the
  *   rolled-back transaction); a change proposal waits for a person with po.approve;
- * - the message goes through the Lab messaging seam (purpose SUPPLIER_ORDER, recipient kind SUPPLIER; the Kiorex hub when lab.comms_via_hub is on);
+ * - the message goes through the Lab messaging seam (purpose SUPPLIER_ORDER, recipient kind SUPPLIER; the Kiorly hub when lab.comms_via_hub is on);
  * - the token is never stored or logged: only its link id is a row key; the stored message copy is redacted.
  */
 @Injectable()

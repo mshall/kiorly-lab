@@ -13,7 +13,7 @@ const run = promisify(execFile);
 
 /**
  * Real analyzer integration, end to end on a private synthetic stack: order -> analyzer (simulated device) -> REAL Lab Device Gateway agent -> Lab API -> preliminary
- * result -> technologist and medical validation -> signed report -> release -> the ordering Clinic and Kiorex receive it, signed, with the structured value.
+ * result -> technologist and medical validation -> signed report -> release -> the ordering Clinic and Kiorly receive it, signed, with the structured value.
  * Failure paths in the same run: a garbled frame (NAK, resent), a duplicate result, an unknown test code, the gateway offline then catching up, a host query
  * answered from the cached worklist while offline. No device, no credential, no deploy.
  */
@@ -28,8 +28,8 @@ describe("Lab Device Gateway: order -> analyzer -> result -> validation -> relea
   const T = () => lab.tokens;
 
   before(async () => {
-    for (const k of ["KIOREX_MODE", "LAB_CLINIC_EVENTS"]) saved[k] = process.env[k];
-    process.env.KIOREX_MODE = "real"; process.env.LAB_CLINIC_EVENTS = "on";
+    for (const k of ["KIORLY_MODE", "LAB_CLINIC_EVENTS"]) saved[k] = process.env[k];
+    process.env.KIORLY_MODE = "real"; process.env.LAB_CLINIC_EVENTS = "on";
     t = await bootApp(); lab = await makeLab(t);
     deviceGatewayOn(t);
     kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIOREX_BOOKING", kiorexBaseUrl: await kiorexSink.listen() } })).body;
@@ -100,7 +100,7 @@ describe("Lab Device Gateway: order -> analyzer -> result -> validation -> relea
     assert.equal((await res(E))[0]?.status, "ENTERED", "the result sent while offline arrived after catch-up");
     assert.equal(await t.prisma.analyzerMessage.count({ where: { orgId: lab.orgId, gatewayId: g.id } }), 5, "A, B, C, D, E and nothing twice (the resent ASTM message was stored once; the duplicate was deduplicated at the gateway)");
 
-    // a person validates, signs and releases; the release reaches the ordering Clinic and Kiorex, signed; the Clinic also receives the value
+    // a person validates, signs and releases; the release reaches the ordering Clinic and Kiorly, signed; the Clinic also receives the value
     assert.equal((await call(t, "POST", `/results/${rA!.id}/tech-validate`, { token: T().TECHNOLOGIST, body: {} })).status, 201);
     assert.equal((await call(t, "POST", `/orders/${A.orderId}/medical-validate`, { token: T().AUTHORIZED_SIGNATORY })).status, 201);
     const rep = await call(t, "POST", `/orders/${A.orderId}/reports`, { token: T().AUTHORIZED_SIGNATORY });

@@ -10,7 +10,7 @@ import { IntegrationAuthService } from "./integration-auth.service";
 const Decision = z.object({ labId: z.string().nullable().optional(), action: z.enum(["APPROVE", "REJECT", "SUSPEND", "REINSTATE", "REVOKE"]), reviewerRef: z.string().min(2).max(120), approverRef: z.string().min(2).max(120).optional(), note: z.string().max(500).optional(), validUntil: z.string().datetime().optional() }).strict();
 const AccDecision = z.object({ accreditationId: z.string(), action: z.enum(["VERIFY", "REJECT"]), reviewerRef: z.string().min(2).max(120), evidenceRef: z.string().max(300).optional() }).strict();
 
-/** ADR-087: the platform (Kiorex operations, marketplace client) reads a lab's verification status and decides it. Two different reviewer references are needed to approve. */
+/** ADR-087: the platform (Kiorly operations, marketplace client) reads a lab's verification status and decides it. Two different reviewer references are needed to approve. */
 @ApiTags("integration")
 @Controller("integration/v1/facility")
 export class CompliancePlatformController {

@@ -27,7 +27,7 @@ export function passwordPolicyError(pw: string, email?: string | null): string |
 
 /**
  * AUTH_MODE=both in production: privileged roles (owner, lab director, authorised signatory...) may sign in with e-mail + password ONLY while the Passport MFA policy is OFF for the
- * lab type; with the policy ON, partly ON for some laboratories, or unreadable (fail closed) they use Kiorex Passport, where the factor is enforced. A password session never
+ * lab type; with the policy ON, partly ON for some laboratories, or unreadable (fail closed) they use Kiorly Passport, where the factor is enforced. A password session never
  * carries the MFA claim, so the answer says so (only after the password was verified). Other roles are never refused.
  */
 export const passwordRoleRefused = async (role: StaffRole): Promise<boolean> => appConfig.mfaEnforced() && PRIVILEGED_ROLES.includes(role) && (process.env.FORCE_PRIVILEGED_MFA === "true" || await mfaMandatoryForRole(role, true));

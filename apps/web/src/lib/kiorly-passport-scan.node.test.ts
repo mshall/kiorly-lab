@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PASSPORT_ERROR_CODES, draftToForm, extractToken, pollDelayMs } from "./kiorex-passport-scan";
+import { PASSPORT_ERROR_CODES, draftToForm, extractToken, pollDelayMs } from "./kiorly-passport-scan";
 
 describe("kiorex passport scan helpers", () => {
   it("accepts only token-shaped text", () => {

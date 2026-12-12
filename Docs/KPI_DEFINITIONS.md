@@ -20,7 +20,7 @@ Generated from `apps/api/src/modules/observability/kpi-definitions.ts`; served l
 | home_collection_performance | Home collection performance | Home collections COLLECTED divided by those that reached a terminal state (collected, failed, cancelled, aborted unsafe) in the window; counts of each state. | DATABASE | set by the laboratory (proposal 90%) |
 | reference_lab_performance | Reference laboratory performance | Hours from DISPATCHED to RECEIVED for send-out and referral manifests in the window, median and 90th percentile. | DATABASE | agreed per partner (proposal) |
 | payment_failures | Payment failures | Payments with status FAILED divided by all payments in the window. | DATABASE | below 2% (proposal) |
-| settlement_discrepancies | Settlement discrepancies | Differences between the Lab's records and the Kiorex settlement statement. The statement lives in Kiorex; the Lab only displays it. | NOT_MEASURABLE_HERE | 0 unexplained per period (proposal) |
+| settlement_discrepancies | Settlement discrepancies | Differences between the Lab's records and the Kiorly settlement statement. The statement lives in Kiorly; the Lab only displays it. | NOT_MEASURABLE_HERE | 0 unexplained per period (proposal) |
 | inventory_discrepancies | Inventory discrepancies | Stock count lines with a non-zero variance in the window. | DATABASE | 0 unexplained (proposal) |
 | event_backlog | Event processing backlog | Outbox events not yet SENT, and the age in minutes of the oldest. | DATABASE | oldest pending under 5 minutes (proposal) |
 | synchronization_failures | Synchronization failures | Outbox events in FAILED state or retried at least once in the window. | DATABASE | 0 FAILED (proposal) |

@@ -1,4 +1,4 @@
-import { MarketplaceHomeCard } from "@/features/kiorex/KiorexFrontDoor";
+import { MarketplaceHomeCard } from "@/features/kiorly/KiorlyFrontDoor";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";

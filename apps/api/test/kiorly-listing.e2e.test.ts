@@ -31,7 +31,7 @@ describe("Kiorly tab: pause/resume of the whole listing, per-user card dismissal
     const r = await call(t, "POST", "/kiorex-connect/front-door/listing/resume", { token: owner() });
     assert.equal(r.body.listing.paused, false);
     assert.equal((await post(t, kx, "/integration/v1/orders", booking())).status, 200);
-    const actions = (await t.prisma.auditLog.findMany({ where: { orgId: lab.orgId, entityType: "KiorexListing" }, orderBy: { at: "asc" } })).map((a) => a.action);
+    const actions = (await t.prisma.auditLog.findMany({ where: { orgId: lab.orgId, entityType: "KiorlyListing" }, orderBy: { at: "asc" } })).map((a) => a.action);
     assert.deepEqual(actions, ["kiorex_listing.paused", "kiorex_listing.resumed"]);
   });
 

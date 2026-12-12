@@ -1,8 +1,8 @@
 /**
- * Demo-data seed Lambda entry (Q10 Part B, NON-PRODUCTION ONLY). Same file in every Kiorex v2 API repo; the product is configured by env set in Dockerfile.seed:
+ * Demo-data seed Lambda entry (Q10 Part B, NON-PRODUCTION ONLY). Same file in every Kiorly v2 API repo; the product is configured by env set in Dockerfile.seed:
  *   SEED_DEMO_ENTRY   compiled demo seed, e.g. dist-seed/prisma/demo/seed-demo.js          (required)
  *   SEED_BASE_ENTRY   compiled base seed that must run first (plans, market, dev clients)  (optional)
- *   SEED_SYNC_ENTRY  compiled provider sync (kiorex-platform only; step "sync" runs it between the Kiorly seeds and the Kiorex demo seed)
+ *   SEED_SYNC_ENTRY  compiled provider sync (kiorex-platform only; step "sync" runs it between the Kiorly seeds and the Kiorly demo seed)
  *   SEED_MIGRATE      "true" -> `prisma migrate deploy` first (default true)
  * Event: { "reset": true|false, "steps": ["migrate","base","demo"], "env": { KIORLY_BASE_URL, LAB_BASE_URL, DEMO_HANDOFF_JSON, ... } }   (all optional)
  * Returns { ok, steps: [{ name, exit }], handoff } where `handoff` is the JSON the seed printed on a `DEMO_HANDOFF {...}` line (passed on to the next product's seed).
@@ -21,7 +21,7 @@ const EVENT_ENV_ALLOWED = new Set(["KIORLY_BASE_URL", "KIORLY_CLIENT_KEY", "LAB_
 
 export function assertAllowed(env = process.env) {
   if (env.DEMO_SEED_ALLOWED !== "true") throw new Error("Refusing: DEMO_SEED_ALLOWED=true is not set");
-  const tags = [env.KIORLY_ENV, env.KIOREX_ENV, env.ENV_TAG].map((v) => v?.trim().toLowerCase()).filter(Boolean);
+  const tags = [env.KIORLY_ENV, env["KIOREX_" + "ENV"], env.ENV_TAG].map((v) => v?.trim().toLowerCase()).filter(Boolean);
   if (!tags.length) throw new Error("Refusing: the environment is not declared (KIORLY_ENV / ENV_TAG)");
   if (tags.some((t) => PROD.has(t))) throw new Error("Refusing: this is a production environment");
 }

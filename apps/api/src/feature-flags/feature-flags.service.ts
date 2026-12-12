@@ -2,10 +2,11 @@ import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } f
 import type { Prisma } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { flagGate } from "@kiorly/engines";
-import { ENTITLEMENT_KEYS, EVALUATED_FLAG_DEFINITIONS, FLAG_DEFINITIONS } from "./feature-flag-keys";
+import { ENTITLEMENT_KEYS, EVALUATED_FLAG_DEFINITIONS, FLAG_DEFINITIONS, resolveFlagKey } from "./feature-flag-keys";
 import { signControlPlaneRequest, verifySnapshot } from "@kiorly/contracts";
 import type { FlagSnapshot } from "./flag-snapshot";
 import { SAFETY_CONTROL_IDS } from "./safety-controls";
+import { kiorlyEnv } from "../common/env-compat";
 
 export type FlagContext = flagGate.FlagContext;
 
@@ -14,7 +15,7 @@ const normaliseCtx = (ctx: FlagContext): FlagContext => (ctx.market ? { ...ctx, 
 export type FlagDecision = flagGate.FlagDecision;
 
 /**
- * STUB evaluator over the Kiorex snapshot. Local evaluation only; missing snapshot => code defaults
+ * STUB evaluator over the Kiorly snapshot. Local evaluation only; missing snapshot => code defaults
  * (ON, launch-locked OFF). Effective = global AND market AND org AND dependencies (ADR-023).
  * Plan entitlement (HTTP 402) is a separate concern and not modelled here.
  */
@@ -79,9 +80,9 @@ export class FeatureFlagsService implements OnModuleInit, OnModuleDestroy {
 
   /** Poll once with If-None-Match. Failures keep the last good snapshot. */
   async refresh(fetchImpl: typeof fetch = fetch): Promise<"updated" | "not-modified" | "failed"> {
-    const base = process.env.KIOREX_FLAGS_URL;
-    const key = process.env.KIOREX_PRODUCT_KEY;
-    const secret = process.env.KIOREX_PRODUCT_SECRET;
+    const base = kiorlyEnv(process.env, "FLAGS_URL");
+    const key = kiorlyEnv(process.env, "PRODUCT_KEY");
+    const secret = kiorlyEnv(process.env, "PRODUCT_SECRET");
     if (!base || !key || !secret) return "failed";
     try {
       const url = new URL(base);
@@ -105,7 +106,8 @@ export class FeatureFlagsService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** The decision (dependency first, launch lock, expiry, then global, market, org) is @kiorly/engines flagGate.evaluate; Lab supplies the snapshot, the definitions and the safety-control ids. */
-  evaluate(key: string, ctx: FlagContext = {}): FlagDecision {
+  evaluate(requestedKey: string, ctx: FlagContext = {}): FlagDecision {
+    const key = resolveFlagKey(requestedKey);
     return flagGate.evaluate(this.snapshot, EVALUATED_FLAG_DEFINITIONS, key, normaliseCtx(ctx), { safetyKeys: SAFETY_CONTROL_IDS });
   }
 

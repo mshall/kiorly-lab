@@ -1,5 +1,5 @@
 /**
- * The staff web logins offer exactly two sign-in methods: "Sign in with Kiorex Passport" (the default) and "Password".
+ * The staff web logins offer exactly two sign-in methods: "Sign in with Kiorly Passport" (the default) and "Password".
  * The last method that actually signed the user in is remembered per origin (localStorage) and preselected next time.
  * Without a valid memory, or when the API does not offer Passport (`/auth/config`), it falls back to Passport (when offered) or Password.
  * Kept free of React and of globals so it is unit-testable with `node --test`.

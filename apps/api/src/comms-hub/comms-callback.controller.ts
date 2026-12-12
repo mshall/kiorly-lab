@@ -9,8 +9,8 @@ import { PrismaService } from "../prisma/prisma.service";
 import { CommsHubService } from "./comms-hub.service";
 
 /**
- * ADR-101 status callbacks from the Kiorex hub (`CommunicationDelivered`, `CommunicationRead`, `CommunicationFailed`, `CommunicationOptOutRecorded`).
- * Verified on the raw body with KIOREX_COMMS_CALLBACK_SECRETS (current, previous); without a configured secret every callback is refused (401).
+ * ADR-101 status callbacks from the Kiorly hub (`CommunicationDelivered`, `CommunicationRead`, `CommunicationFailed`, `CommunicationOptOutRecorded`).
+ * Verified on the raw body with KIORLY_COMMS_CALLBACK_SECRETS (current, previous); without a configured secret every callback is refused (401).
  * Each event id is applied once (CommsCallbackReceipt). A failure on a critical notification is "not delivered" for that level: the attempt becomes FAILED and
  * the existing CriticalDeliveryIssue scan runs at once. It is never treated as an acknowledgement.
  */

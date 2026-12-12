@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui";
 
-/** Enrolment code field of the "Request to go live" step (kiorex-contracts 1.9.0): a one-time code from Kiorex ops, held in component state only, never stored. */
+/** Enrolment code field of the "Request to go live" step (kiorex-contracts 1.9.0): a one-time code from Kiorly ops, held in component state only, never stored. */
 export function EnrolmentCodeField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const { t } = useTranslation();
   return (

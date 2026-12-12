@@ -7,7 +7,7 @@ import type { ChargeRequest, ChargeResult, PayLinkRequest, PayLinkResult, Refund
 import type { PaymentProvider } from "./payment-provider";
 
 /**
- * Kiorly Pay WS5 (mandate sections 7, 18, 21, 32): the Lab is a thin client of the Kiorex product payment API (`@kiorly/pay-contract/client`,
+ * Kiorly Pay WS5 (mandate sections 7, 18, 21, 32): the Lab is a thin client of the Kiorly product payment API (`@kiorly/pay-contract/client`,
  * base /api/v1/kiorly-pay/v1, product-key HMAC). The Lab holds NO provider code, provider credential or card data: it sends a merchant reference,
  * an opaque subject id, an integer amount and a method family; Kiorly Pay routes. Payment and refund status come ONLY from the signed product
  * callbacks (PaymentIntentStatusChanged / PaymentRefundStatusChanged, see kiorly-pay-events.service.ts): a create or refund answer is never

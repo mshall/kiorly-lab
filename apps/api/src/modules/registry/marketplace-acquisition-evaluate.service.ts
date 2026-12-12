@@ -71,7 +71,7 @@ export class MarketplaceAcquisitionEvaluateService {
         messagingConsentForInviteChannel: false,
         priorInvitationCount: 0,
         patientOptedOut: false,
-        alreadyLinkedToKiorex: false,
+        alreadyLinkedToKiorly: false,
       });
     } catch (e) {
       this.log.warn(`marketplace acquisition evaluate failed open: ${(e as Error)?.message ?? e}`);

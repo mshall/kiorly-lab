@@ -15,7 +15,7 @@ export const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
   { key: "lab.analyzer_interfaces", cls: "Integration", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Manual entry with dual control" },
   { key: "lab.home_collection", cls: "Module", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Walk-in collection only" },
   { key: "lab.kiorex_bookings", cls: "Module", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Not bookable from Kiorly" },
-  // ADR-101 (contracts 1.28.0): launch-locked, so effectively OFF until Kiorex marks the gate satisfied. The Kiorex-owned ingress flag is listed because the Lab flag depends on it.
+  // ADR-101 (contracts 1.28.0): launch-locked, so effectively OFF until Kiorly marks the gate satisfied. The Kiorly-owned ingress flag is listed because the Lab flag depends on it.
   { key: "kiorex.comms_ingress", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "The hub refuses product requests; the Lab keeps its existing senders" },
   { key: "lab.comms_via_hub", cls: "Launch-locked", dependsOn: ["kiorex.comms_ingress"], launchLocked: true, offBehaviour: "Lab sends through its existing messaging adapter (unchanged); critical-value escalation is local either way" },
   // G-P1-07 (contracts 1.37.0): launch-locked until PDPL counsel and a consumer that acts on Lab merges.
@@ -28,11 +28,13 @@ export const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
   { key: "lab.credential_register", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Staff credentials are not recorded or checked; report release, sign-off and result validation work exactly as before" },
   { key: "lab.credential_events", cls: "Launch-locked", dependsOn: ["lab.credential_register"], launchLocked: true, offBehaviour: "No credential events leave the Lab" },
   { key: "lab.identity_events", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "The Lab registry merges patients as today and publishes nothing about it" },
+  /** Contracts 1.88.0 catalogue entry; the Lab does not emit ResultReviewed yet, so nothing is gated by it. */
+  { key: "lab.continuity_events", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "No ResultReviewed event is sent by the Lab" },
 ];
 
 /**
  * Lab flags proposed to the shared catalogue but not yet in it (a test pins FLAG_DEFINITIONS to @kiorly/contracts flags/catalogue.json). Each is
- * launch-locked, so it stays OFF until the Kiorex snapshot marks its gate satisfied; it moves into FLAG_DEFINITIONS when the catalogue lists it.
+ * launch-locked, so it stays OFF until the Kiorly snapshot marks its gate satisfied; it moves into FLAG_DEFINITIONS when the catalogue lists it.
  * TODO(contracts): add `lab.insurance_claims` (Launch-locked, depends lab.module) and LAB to InsuranceClaimStateChanged.product (proposal in
  * Docs/NEEDS_HUMAN.md, E34).
  */
@@ -55,7 +57,7 @@ export const FEATURE_FLAG_KEYS_FOR_UI: readonly string[] = FLAG_KEYS;
 
 /**
  * Control-plane entitlement keys that are NOT (yet) in the shared flag catalogue of @kiorly/contracts (flags/catalogue.json), so they are kept out of
- * FLAG_DEFINITIONS (a test pins that list to the contract). They are evaluated from the same Kiorex snapshot (global/market/org OFF) by
+ * FLAG_DEFINITIONS (a test pins that list to the contract). They are evaluated from the same Kiorly snapshot (global/market/org OFF) by
  * FeatureFlagsService.evaluateEntitlement. TODO(contracts): add `mobile_staff_app` (class Module, no deps, not launch-locked) for each product.
  */
 export const ENTITLEMENT_KEYS = ["mobile_staff_app", "growth.provider_links"] as const;
@@ -64,3 +66,10 @@ export const ENTITLEMENT_KEYS = ["mobile_staff_app", "growth.provider_links"] as
  * a test pins this file's FLAG_DEFINITIONS to the catalogue, so it is evaluated like `mobile_staff_app`: same snapshot layers, default ON.
  * TODO(contracts): add a kiorly-lab row (class Module, depends lab.module, not launch-locked); then it moves into FLAG_DEFINITIONS.
  */
+
+/**
+ * Kiorly-named aliases of stored flag keys (additive; pattern of kiorly-marketplace PR #109). Per-organisation decisions, gates and the control-plane
+ * snapshot stay keyed on the stored key; the alias resolves to it before evaluation, so the FEATURE_DISABLED body still reports the stored key.
+ */
+export const FLAG_ALIASES: Readonly<Record<string, string>> = { "lab.kiorly_bookings": "lab.kiorex_bookings" };
+export const resolveFlagKey = (key: string): string => FLAG_ALIASES[key] ?? key;

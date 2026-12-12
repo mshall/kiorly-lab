@@ -69,7 +69,7 @@ export class OrdersController {
   @Post("patients") @Perm("patients.write") @RequiresFlag("lab.module") @ZBody(PatientBody) createPatient(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof PatientBody>) { return this.patients.create(u, b); }
   /** Possible existing patients for a registration form: org scoped, indexed, ranked by @kiorly/patient-identity, identifiers masked. */
   @Post("patients/identity/match") @Perm("patients.read") @RequiresFlag("lab.module") @ZBody(IdentityMatchBody) matchPatients(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof IdentityMatchBody>) { return this.identity.match(u, b); }
-  // Kiorex Digital Health Passport scan (provider side): redeem a scanned code, poll the patient's approval, then (staff decision) link or create. Mode mock|real (KIOREX_PASSPORT_MODE).
+  // Kiorly Digital Health Passport scan (provider side): redeem a scanned code, poll the patient's approval, then (staff decision) link or create. Mode mock|real (KIORLY_PASSPORT_MODE).
   @Post("patients/identity/passport/redeem") @Perm("patients.write") @RequiresFlag("lab.module") @ZBody(PassportRedeemBody) passportRedeem(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof PassportRedeemBody>) { return this.passport.redeem(u, b.token, b.requestedFields); }
   @Get("patients/identity/passport/approvals/:id") @Perm("patients.write") @RequiresFlag("lab.module") passportApproval(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.passport.approval(u, id); }
   @Post("patients/identity/passport/confirm") @Perm("patients.write") @RequiresFlag("lab.module") @ZBody(PassportConfirmBody) passportConfirm(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof PassportConfirmBody>) { return this.passport.confirm(u, b); }

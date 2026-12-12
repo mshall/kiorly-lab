@@ -5,7 +5,7 @@ import type { AuthedRequest } from "../../auth/auth.types";
 import { IntegrationAuthService } from "../../integration/integration-auth.service";
 import { CommissionRateService } from "./commission-rate.service";
 
-/** COM-2 (additive, contracts 1.13.0): Kiorex -> Lab. HMAC like every integration call; the client key binds the organisation, a view addressed to another organisation is refused. */
+/** COM-2 (additive, contracts 1.13.0): Kiorly -> Lab. HMAC like every integration call; the client key binds the organisation, a view addressed to another organisation is refused. */
 @ApiTags("integration")
 @Controller("integration/v1")
 export class CommissionRateInboundController {

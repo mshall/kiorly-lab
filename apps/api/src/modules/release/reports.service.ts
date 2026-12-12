@@ -30,9 +30,9 @@ export const CONTRACT_CHANNEL: Record<ReleaseChannel, "PATIENT_LINK" | "KIOREX_V
   PRINTED: "PRINTED", PATIENT_LINK_OTP: "PATIENT_LINK", KIORLY_CLINIC_IMPORT: "KIORLY_CLINIC",
   /** Kiorly Nurse is an edition of Kiorly Clinic (ADR-031): the contract channel stays KIORLY_CLINIC. */
   KIORLY_NURSE_IMPORT: "KIORLY_CLINIC", KIOREX_VAULT: "KIOREX_VAULT",
-  /** Local-only channel (doctor portal): not part of the Kiorex contract, never in the outbox event. */
+  /** Local-only channel (doctor portal): not part of the Kiorly contract, never in the outbox event. */
   REFERRER_PORTAL: null,
-  /** Lab Network: results go to the sending laboratory through the referral, not through a Kiorex contract channel. */
+  /** Lab Network: results go to the sending laboratory through the referral, not through a Kiorly contract channel. */
   LAB_NETWORK: null,
 };
 
@@ -207,8 +207,8 @@ export class ReportsService {
         if (rv.order.vaultConsentToken) await this.enqueueStructured(tx, u.orgId, rv, now);
         else await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "report.structured_not_shared", entityType: "ReportVersion", entityId: rv.id, meta: { reason: "NO_VAULT_CONSENT_TOKEN" } }, tx);
       }
-      // 3c) ADR-080 amendment (G-XP-05, 3 Dec 2026): the ordering clinic gets the same values on the direct path as on the Kiorex relay, under its own import
-      // consent. Its own copy (no Kiorex row), one per version, so a correction's values replace the old ones; consent is re-checked at dispatch.
+      // 3c) ADR-080 amendment (G-XP-05, 3 Dec 2026): the ordering clinic gets the same values on the direct path as on the Kiorly relay, under its own import
+      // consent. Its own copy (no Kiorly row), one per version, so a correction's values replace the old ones; consent is re-checked at dispatch.
       if (appConfig.clinicEvents()) {
         const imp = (await tx.releaseRecord.findMany({ where: { reportVersionId: rv.id, channel: { in: ["KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT"] } }, select: { id: true, channel: true }, orderBy: { releasedAt: "asc" } }))
           .find((r) => rv.order.consentShareChannels.includes(r.channel));
@@ -549,7 +549,7 @@ export class ReportsService {
     return this.storage.get(l.reportVersion.storageKey);
   }
 
-  /** HMAC-authenticated Kiorex vault / Clinic import fetch (consent: a release record for that channel must exist). */
+  /** HMAC-authenticated Kiorly vault / Clinic import fetch (consent: a release record for that channel must exist). */
   /**
    * Scoped retrieval for an integration client (G-P0-01: events carry ids only; content is fetched here). Refused unless: for a clinic or nurse import, the order
    * was placed by THIS client when the order names one (another partner of the same lab gets 404, the same answer as an unknown id); the version was released on the client's channel;

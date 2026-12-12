@@ -6,7 +6,7 @@ import type { AuthedRequest } from "../auth/auth.types";
 import { appConfig } from "../config/app-config";
 import { FeatureFlagsService } from "../feature-flags/feature-flags.service";
 
-/** flag.changed push from the Kiorex control plane (HMAC webhook scheme, INTEGRATION.md): verified, then the snapshot is refreshed immediately. */
+/** flag.changed push from the Kiorly control plane (HMAC webhook scheme, INTEGRATION.md): verified, then the snapshot is refreshed immediately. */
 @ApiTags("feature-flags")
 @Controller("feature-flags/kiorex")
 export class FlagWebhookController {

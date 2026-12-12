@@ -2,17 +2,17 @@ import { ConflictException, BadRequestException, Inject, Injectable, Logger } fr
 import { AuditService } from "../audit/audit.service";
 import type { AuthUser } from "../auth/auth.types";
 import { PrismaService } from "../prisma/prisma.service";
-import { marketplaceHost } from "./kiorex-connect.core";
-import { MarketplaceConnectService } from "./kiorex-connect.service";
-import { cleanPauseReason, listingPause, LISTING_ENTITY, LISTING_PAUSED_ACTION, LISTING_RESUMED_ACTION } from "./kiorex-listing-pause";
-import { cleanTalkToUs, frontDoorState, leadHeaders, leadSigningSecret, LeadInputError, newLeadNonce, type TalkToUsInput } from "./kiorex-front-door.core";
+import { marketplaceHost } from "./kiorly-connect.core";
+import { MarketplaceConnectService } from "./kiorly-connect.service";
+import { cleanPauseReason, listingPause, LISTING_ENTITY, LISTING_PAUSED_ACTION, LISTING_RESUMED_ACTION } from "./kiorly-listing-pause";
+import { cleanTalkToUs, frontDoorState, leadHeaders, leadSigningSecret, LeadInputError, newLeadNonce, type TalkToUsInput } from "./kiorly-front-door.core";
 
-const ENTITY = "KiorexFrontDoor"; const MARK = "kiorex_front_door.mark";
+const ENTITY = "KiorlyFrontDoor"; const MARK = "kiorex_front_door.mark";
 type Mark = "started" | "interest" | "lead";
 const err = (E: new (b: object) => Error, code: string, message: string, extra: object = {}) => new E({ code, message, ...extra });
 const monthStart = () => { const d = new Date(); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)); };
 
-/** Front door of "Connect to Kiorex" for labs (ADR-040). Flags are append-only AuditLog marks (ids only, no PHI): no schema change. Dashboard numbers come from real Kiorex-sourced lab orders. */
+/** Front door of "Connect to Kiorly" for labs (ADR-040). Flags are append-only AuditLog marks (ids only, no PHI): no schema change. Dashboard numbers come from real Kiorly-sourced lab orders. */
 @Injectable()
 export class MarketplaceFrontDoorService {
   private readonly log = new Logger("kiorex-front-door");
@@ -42,7 +42,7 @@ export class MarketplaceFrontDoorService {
     return { state, listing: await listingPause(this.prisma, orgId), status: c.status, legacy: c.legacy, started: !!m.started || !!c.terms, interestedAt: m.interest ?? null, leadAt: m.lead ?? null, month, recent, labs, connect: c };
   }
 
-  /** Owner pauses the WHOLE Kiorex listing (every lab): the catalogue is empty and new Kiorex bookings are refused (409 LISTING_PAUSED). Only a live listing can be paused. */
+  /** Owner pauses the WHOLE Kiorly listing (every lab): the catalogue is empty and new Kiorly bookings are refused (409 LISTING_PAUSED). Only a live listing can be paused. */
   async pauseListing(u: AuthUser, reason?: unknown) {
     const st = await this.get(u.orgId);
     if (st.state !== "LIVE") throw err(ConflictException, "NOT_LIVE", "Only a live Kiorly listing can be paused");

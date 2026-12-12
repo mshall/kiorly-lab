@@ -18,7 +18,7 @@ import { toMinor } from "../../providers/kiorly-pay";
  *
  * Boundaries: payers are MANUAL or MOCK only (REAL refused until a payer sandbox exists). Claims track what a payer owes; money moves only through the
  * existing payer settlement (POST /invoices/:id/payments payer PAYER), which posts the E31 ledger, so a remittance never books money twice. Nothing goes
- * to Kiorex: InsuranceClaimStateChanged (contracts 1.56.0) has no LAB product yet (proposal in Docs/NEEDS_HUMAN.md). Flag lab.insurance_claims,
+ * to Kiorly: InsuranceClaimStateChanged (contracts 1.56.0) has no LAB product yet (proposal in Docs/NEEDS_HUMAN.md). Flag lab.insurance_claims,
  * launch-locked, OFF by default.
  */
 export const INSURANCE_FLAG = "lab.insurance_claims";

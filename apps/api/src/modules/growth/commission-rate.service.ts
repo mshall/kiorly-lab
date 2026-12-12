@@ -15,7 +15,7 @@ export interface CommissionRateCard {
 export const RATE_ROLES = new Set(["OWNER", "LAB_DIRECTOR", "BRANCH_MANAGER", "FINANCE"]);
 
 /**
- * COM-2: Kiorex reports the lab's commission rate (default for labs, the lab's own rate, history) over the HMAC integration API; staff read it here, read only.
+ * COM-2: Kiorly reports the lab's commission rate (default for labs, the lab's own rate, history) over the HMAC integration API; staff read it here, read only.
  * No rate is shipped: with nothing reported the answer is "rate not set" (no commission is charged). The effective rate is computed at read time from the history, so a future-dated change takes effect by itself.
  */
 @Injectable()
@@ -26,10 +26,10 @@ export class CommissionRateService {
     const problems = rateViewProblems(body);
     if (problems.length) throw new BadRequestException({ code: "INVALID_RATE_VIEW", problems });
     const v = body as { orgRef: string; product: string; version: string; history: CommissionRateHistoryRow[]; mode?: string | null };
-    // `orgRef` is Kiorex's own reference to this organisation (its partner registration id); the signed client key, not this field, addresses the organisation, so a view is only ever stored for the organisation that signed.
+    // `orgRef` is Kiorly's own reference to this organisation (its partner registration id); the signed client key, not this field, addresses the organisation, so a view is only ever stored for the organisation that signed.
     const have = await this.prisma.kiorexCommissionRateView.findUnique({ where: { orgId } });
     if (have && have.version >= BigInt(v.version)) return { applied: false };
-    // COM-3 (additive, optional): the disclosure texts, the counsel STATUS only (never reviewer, document or conditions) and Kiorex's own reference (needed to read the settlement statement); anything else Kiorex adds is ignored
+    // COM-3 (additive, optional): the disclosure texts, the counsel STATUS only (never reviewer, document or conditions) and Kiorly's own reference (needed to read the settlement statement); anything else Kiorly adds is ignored
     const disclosure = parseDisclosure((body as Record<string, unknown>).disclosure); const counsel = parseCounselStatus((body as Record<string, unknown>).counsel);
     const data = { product: v.product, version: BigInt(v.version), view: { history: v.history, mode: v.mode ?? null, orgRef: v.orgRef.slice(0, 64), disclosure, counsel: counsel ? { status: counsel.status } : null } as never };
     if (have) await this.prisma.kiorexCommissionRateView.update({ where: { orgId }, data });
@@ -38,7 +38,7 @@ export class CommissionRateService {
     return { applied: true };
   }
 
-  /** Kiorex's own reference to this organisation, as reported with the rate view (the statement is addressed with it). */
+  /** Kiorly's own reference to this organisation, as reported with the rate view (the statement is addressed with it). */
   async kiorexOrgRef(orgId: string): Promise<string | null> {
     const row = await this.prisma.kiorexCommissionRateView.findUnique({ where: { orgId }, select: { view: true } });
     const ref = (row?.view as { orgRef?: unknown } | null)?.orgRef;
@@ -60,7 +60,7 @@ export class CommissionRateService {
     const upcoming = history.filter((r) => new Date(r.effectiveFrom) > now).sort((a, b) => new Date(a.effectiveFrom).getTime() - new Date(b.effectiveFrom).getTime())[0] ?? null;
     return {
       known: !!row, product: row?.product ?? null, state: effective.state, effective, default: defaultOnly, override: effective.source === "OVERRIDE" ? effective : null, inheriting: effective.source !== "OVERRIDE", upcoming, history, receivedAt: row?.updatedAt ?? null ,
-      // COM-3: wording blocks only when Kiorex set wording (EN and/or AR); the counsel status chip only; the collection parameters of the rate in force
+      // COM-3: wording blocks only when Kiorly set wording (EN and/or AR); the counsel status chip only; the collection parameters of the rate in force
       disclosure: disclosure && disclosure.wordingSet ? { rateDisclosure: disclosure.rateDisclosure, termsSummary: disclosure.termsSummary } : null,
       counsel: counsel ? { status: counsel.status } : null, params: rateParamsOf(effective.spec),
     };

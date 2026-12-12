@@ -39,8 +39,8 @@ test("a request signed like the service signs it verifies like the platform (con
 
 test("per-organisation secret from config wins, shared registered secret is the fallback", () => {
   assert.equal(statementSigningSecret("registered-secret", {}), "registered-secret");
-  assert.equal(statementSigningSecret("registered-secret", { KIOREX_STATEMENT_ORG_SECRET: "short" }), "registered-secret");
-  assert.equal(statementSigningSecret("registered-secret", { KIOREX_STATEMENT_ORG_SECRET: "  per-org-secret-0123456  " }), "per-org-secret-0123456");
+  assert.equal(statementSigningSecret("registered-secret", { KIORLY_STATEMENT_ORG_SECRET: "short" }), "registered-secret");
+  assert.equal(statementSigningSecret("registered-secret", { KIORLY_STATEMENT_ORG_SECRET: "  per-org-secret-0123456  " }), "per-org-secret-0123456");
 });
 
 test("the statement wire headers never carry the raw client secret but keep the signature set", () => {

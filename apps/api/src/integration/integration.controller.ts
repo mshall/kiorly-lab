@@ -1,4 +1,4 @@
-import { listingPause } from "./kiorex-listing-pause";
+import { listingPause } from "./kiorly-listing-pause";
 import { BadRequestException, ConflictException, Controller, UnprocessableEntityException, Get, Header, HttpCode, Inject, NotFoundException, Param, Post, Query, Req, StreamableFile } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { OrderSource } from "../generated/prisma/client";
@@ -14,7 +14,7 @@ import { ElectronicOrdersService } from "../modules/electronic-orders/electronic
 import { IntegrationAuthService } from "./integration-auth.service";
 import { IntegrationCatalogueService } from "./integration-catalogue.service";
 
-/** Inbound order shape for Kiorex bookings, Kiorly Clinic lab-order handoff and Kiorly Nurse samples: `InboundLabOrder` of kiorly-lab.v1.openapi.json (kiorex-contracts 1.6.0, strict; the Nurse fields are the ratified optional additions). */
+/** Inbound order shape for Kiorly bookings, Kiorly Clinic lab-order handoff and Kiorly Nurse samples: `InboundLabOrder` of kiorly-lab.v1.openapi.json (kiorex-contracts 1.6.0, strict; the Nurse fields are the ratified optional additions). */
 export const InboundOrder = z.object({
   sourceRef: z.string().min(1).max(120),
   labId: z.string().optional(),
@@ -42,7 +42,7 @@ export const InboundOrder = z.object({
   vaultConsentToken: z.string().min(8).max(512).optional(),
   /** Contracts 1.18.0 (additive): the electronic lab order this request came from. The Lab verifies it before creating anything and fails closed. */
   electronicOrder: z.object({ labOrderId: z.string().min(1).max(120), version: z.number().int().min(1), digestSha256: z.string().regex(/^[a-f0-9]{64}$/) }).strict().optional(),
-  /** GRW-P4-B2 optional Kiorex acquisition block (contracts 1.12.0 `ProductAcquisitionBlock`); validated leniently by `parseAcquisitionBlock`: a malformed or foreign block is ignored, never a 400. */
+  /** GRW-P4-B2 optional Kiorly acquisition block (contracts 1.12.0 `ProductAcquisitionBlock`); validated leniently by `parseAcquisitionBlock`: a malformed or foreign block is ignored, never a 400. */
   acquisition: z.record(z.string(), z.unknown()).optional(),
 }).strict();
 
@@ -61,7 +61,7 @@ export class IntegrationController {
     @Inject(ElectronicOrdersService) private readonly electronic: ElectronicOrdersService,
   ) {}
 
-  // ---- Kiorex marketplace read side (kiorex-contracts 1.4.0). The client key binds the tenant; KIOREX_BOOKING clients only.
+  // ---- Kiorly marketplace read side (kiorex-contracts 1.4.0). The client key binds the tenant; KIOREX_BOOKING clients only.
   private async kiorexClient(req: AuthedRequest) {
     const client = await this.auth.authenticate(req);
     if (client.source !== "KIOREX_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
@@ -136,7 +136,7 @@ export class IntegrationController {
       homeCollection: home ? { address: b.collection?.address ?? "", districtId: b.collection?.districtId, contactPhone: b.collection?.contactPhone, geo: b.collection?.geo, ...(slot ? { slotId: slot.id } : { slotStart: b.collection?.windowStart, slotEnd: b.collection?.windowEnd }) } : undefined,
     });
     if (eo && created) await this.prisma.$transaction((tx) => this.electronic.linkAccepted(tx, client.orgId, eo.id, order.id, client.source));
-    // GRW-P4-B2: only a Kiorex booking can carry the block; stored and counted once, in one transaction, and only when this call created the order
+    // GRW-P4-B2: only a Kiorly booking can carry the block; stored and counted once, in one transaction, and only when this call created the order
     const block = created && client.source === "KIOREX_BOOKING" ? parseAcquisitionBlock(b.acquisition, "LAB") : null;
     if (block) {
       await this.prisma.$transaction(async (tx) => {

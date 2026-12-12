@@ -9,7 +9,7 @@ import { Confirm, Note, Pill, QState, call, csv, put, toIso, useAct, useFields, 
 
 const DAY = 86_400_000;
 
-/** L-P0-2 / L-P0-3 / D-L05 (ADR-087): facility verification and accreditation, country policy rules, participation switches. The lab states and submits; two different Kiorex platform reviewers decide, so nothing here approves the lab itself. */
+/** L-P0-2 / L-P0-3 / D-L05 (ADR-087): facility verification and accreditation, country policy rules, participation switches. The lab states and submits; two different Kiorly platform reviewers decide, so nothing here approves the lab itself. */
 export function CompliancePage() {
   const { t } = useTranslation();
   const { can } = useAuth();

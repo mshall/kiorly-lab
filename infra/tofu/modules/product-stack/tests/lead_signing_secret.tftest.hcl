@@ -80,8 +80,8 @@ run "container_only_is_empty_and_not_wired" {
     error_message = "the empty explicit-name container must be planned (30-day recovery is fixed in modules/aws/secrets)"
   }
   assert {
-    condition     = length([for k, v in local.runtime_secrets : k if k == "KIOREX_LEAD_SIGNING_SECRET"]) == 0
-    error_message = "KIOREX_LEAD_SIGNING_SECRET must not be wired until lead_signing_secret_inject = true (an empty secret would stop App Runner)"
+    condition     = length([for k, v in local.runtime_secrets : k if k == "KIORLY_LEAD_SIGNING_SECRET"]) == 0
+    error_message = "KIORLY_LEAD_SIGNING_SECRET must not be wired until lead_signing_secret_inject = true (an empty secret would stop App Runner)"
   }
 }
 
@@ -92,8 +92,8 @@ run "inject_wires_the_exact_variable_name" {
     lead_signing_secret_inject = true
   }
   assert {
-    condition     = contains(keys(local.runtime_secrets), "KIOREX_LEAD_SIGNING_SECRET")
-    error_message = "KIOREX_LEAD_SIGNING_SECRET must be a runtime secret reference once injected"
+    condition     = contains(keys(local.runtime_secrets), "KIORLY_LEAD_SIGNING_SECRET")
+    error_message = "KIORLY_LEAD_SIGNING_SECRET must be a runtime secret reference once injected"
   }
 }
 
@@ -103,7 +103,7 @@ run "inject_without_container_wires_nothing" {
     lead_signing_secret_inject = true
   }
   assert {
-    condition     = !contains(keys(local.runtime_secrets), "KIOREX_LEAD_SIGNING_SECRET")
+    condition     = !contains(keys(local.runtime_secrets), "KIORLY_LEAD_SIGNING_SECRET")
     error_message = "inject alone must not reference a container that does not exist"
   }
 }

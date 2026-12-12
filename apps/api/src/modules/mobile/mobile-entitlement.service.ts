@@ -18,7 +18,7 @@ export interface MobileEntitlement {
 
 /**
  * Commercial entitlement (ADR-023 flag `mobile_staff_app` + plan default), NOT a safety control: the safety-alert inbox never calls this.
- * Effective = plan is PRO/ENTERPRISE AND the Kiorex control plane has not switched the flag OFF (global/market/org).
+ * Effective = plan is PRO/ENTERPRISE AND the Kiorly control plane has not switched the flag OFF (global/market/org).
  */
 @Injectable()
 export class MobileEntitlementService {

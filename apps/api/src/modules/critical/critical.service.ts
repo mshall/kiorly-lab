@@ -95,7 +95,7 @@ export class CriticalService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * LabCriticalAcknowledged (contracts 1.18.0): the ordering doctor acknowledged the critical result in the Clinic; Kiorex relays it. Fail safe: the alert must be this
+   * LabCriticalAcknowledged (contracts 1.18.0): the ordering doctor acknowledged the critical result in the Clinic; Kiorly relays it. Fail safe: the alert must be this
    * organisation's AND the event must name the same order (the lab order id, or the electronic order it was created from). Anything that does not match is NOT acknowledged
    * (404) and escalation continues. The event carries no values; the acknowledging doctor's id, channel and time are recorded as the acknowledger. Replays change nothing.
    */

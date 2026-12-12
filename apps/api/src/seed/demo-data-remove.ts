@@ -1,5 +1,5 @@
 /**
- * Demo data removal for the Lab (founder request: "remove the dummy records, keep the real ones"). Same contract as the Kiorex platform tool.
+ * Demo data removal for the Lab (founder request: "remove the dummy records, keep the real ones"). Same contract as the Kiorly platform tool.
  *
  *   npm run demo-data:remove -- --dry-run     DEFAULT. A rehearsal: runs the whole removal inside a transaction that is rolled back and prints the exact result. Writes nothing.
  *   npm run demo-data:remove -- --confirm     deletes what the rehearsal showed, in ONE transaction.

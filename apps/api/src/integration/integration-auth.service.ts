@@ -6,13 +6,13 @@ import { open } from "../common/secret-box";
 import { PrismaService } from "../prisma/prisma.service";
 
 /**
- * Verifies Kiorex -> Kiorly Lab HMAC requests (KX-09 scheme: X-Kiorly-Client-Key / Timestamp(ms) / Nonce / Signature over
+ * Verifies Kiorly -> Kiorly Lab HMAC requests (KX-09 scheme: X-Kiorly-Client-Key / Timestamp(ms) / Nonce / Signature over
  * ts\nnonce\nMETHOD\npath\nsha256(body)). Uses the contract package's verifier. Nonces are remembered for the skew window
  * (in-process; a shared store is needed for multi-instance production: NEEDS_HUMAN go-live item).
  */
 /**
  * One rejection shape for every failed machine-auth check, identical to the Pharmacy's MarketplaceHmacGuard (so both partner APIs answer a rejected
- * Kiorex request the same way): 401 `{ statusCode, code: "HMAC_REJECTED", message: <reason> }`. The reason is the contract verifier's own word
+ * Kiorly request the same way): 401 `{ statusCode, code: "HMAC_REJECTED", message: <reason> }`. The reason is the contract verifier's own word
  * (missing_headers, stale_timestamp, bad_signature) or "unknown client key" / "nonce replay"; never a secret or the canonical string.
  */
 export const hmacRejected = (reason: string): UnauthorizedException => new UnauthorizedException({ statusCode: 401, code: "HMAC_REJECTED", message: reason });

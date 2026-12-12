@@ -9,7 +9,7 @@ import { MessagingAdapter } from "../src/adapters/messaging.adapter";
 const RUN = Date.now().toString(36); // event ids are deduped in the (persistent) test DB: unique per run
 const evt = (id: string, type: string, ref: string, extra: Record<string, unknown> = {}) => JSON.stringify({ id: `${id}_${RUN}`, type, createdAt: new Date().toISOString(), data: { id: ref, ...extra } });
 const hook = (t: TestApp, kind: string, body: string, secret: string | null = MOCK_WEBHOOK_SECRET, sig?: string) =>
-  call(t, "POST", `/webhooks/providers/${kind}`, { rawBody: body, headers: { "content-type": "application/json", ...(secret || sig ? { "x-kiorex-signature": sig ?? signWebhook(secret!, body) } : {}) } });
+  call(t, "POST", `/webhooks/providers/${kind}`, { rawBody: body, headers: { "content-type": "application/json", ...(secret || sig ? { "x-kiorly-provider-signature": sig ?? signWebhook(secret!, body) } : {}) } });
 async function withEnv<T>(env: Record<string, string>, fn: () => Promise<T>): Promise<T> {
   const old: Record<string, string | undefined> = {};
   for (const k of Object.keys(env)) { old[k] = process.env[k]; process.env[k] = env[k]; }

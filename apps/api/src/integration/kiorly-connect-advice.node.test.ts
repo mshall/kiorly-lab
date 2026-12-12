@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { labConnectAdvice } from "./kiorex-connect.service";
+import { labConnectAdvice } from "./kiorly-connect.service";
 
 describe("Lab Connect provider policy advice (engines providerOnboarding.adviceFor)", () => {
   it("fixture verification never grants marketplace activation, even with every document in and agreements signed", () => {

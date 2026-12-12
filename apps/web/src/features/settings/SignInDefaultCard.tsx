@@ -7,7 +7,7 @@ import { Button, useToast } from "@/components/ui";
 import { ErrorNote } from "@/components/common";
 
 type Choice = "AUTO" | "PASSPORT" | "PASSWORD";
-interface SignInSettings { defaultSignInMethod: "PASSWORD" | "PASSPORT" | null; effectiveSignInMethod: "PASSWORD" | "PASSPORT"; linkedToKiorex: boolean }
+interface SignInSettings { defaultSignInMethod: "PASSWORD" | "PASSPORT" | null; effectiveSignInMethod: "PASSWORD" | "PASSPORT"; linkedToKiorly: boolean }
 
 /** Org default sign-in method (ADR-038 amendment): which method the login page preselects. Both methods stay available. Owner / director only (settings.manage). */
 export function SignInDefaultCard() {
@@ -34,7 +34,7 @@ export function SignInDefaultCard() {
           </label>
         ))}
       </div>
-      <p className="mt-3 text-xs text-muted-foreground" data-testid="signin-default-effective">{data ? `${t("set.signinEffective", { method: method(data.effectiveSignInMethod) })} · ${data.linkedToKiorex ? t("set.signinLinked") : t("set.signinNotLinked")}` : ""}</p>
+      <p className="mt-3 text-xs text-muted-foreground" data-testid="signin-default-effective">{data ? `${t("set.signinEffective", { method: method(data.effectiveSignInMethod) })} · ${data.linkedToKiorly ? t("set.signinLinked") : t("set.signinNotLinked")}` : ""}</p>
       {!canEdit ? <p className="mt-1 text-xs text-muted-foreground">{t("set.signinOwnerOnly")}</p> : null}
       <div className="mt-3"><Button disabled={!canEdit || !dirty || save.isPending} data-testid="signin-default-save" onClick={() => save.mutate(value === "AUTO" ? null : value)}>{t("common.save")}</Button></div>
       <div className="mt-2"><ErrorNote error={save.error} /></div>

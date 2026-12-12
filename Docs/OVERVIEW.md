@@ -2,12 +2,12 @@
 
 <div align="center">
 
-<img src="assets/lab-lockup.svg" alt="Kiorly Lab by Kiorex" height="84">
+<img src="assets/lab-lockup.svg" alt="Kiorly Lab by Kiorly" height="84">
 
 # Kiorly Lab
 
 **A complete laboratory information system (LIS) for independent labs and small chains.**
-Orders, accessioning, chain of custody, analyzers, Westgard QC, authorised release, critical values, billing and 22 reports. It runs fully on its own; connecting it to Kiorex, Kiorly Clinic and Kiorly Nurse is one optional setting.
+Orders, accessioning, chain of custody, analyzers, Westgard QC, authorised release, critical values, billing and 22 reports. It runs fully on its own; connecting it to Kiorly, Kiorly Clinic and Kiorly Nurse is one optional setting.
 
 ![NestJS](https://img.shields.io/badge/NestJS-12-7C3AED?logo=nestjs&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-7-3730A3?logo=prisma&logoColor=white)
@@ -36,7 +36,7 @@ Orders, accessioning, chain of custody, analyzers, Westgard QC, authorised relea
 
 ## What and why
 
-Kiorly Lab runs the whole path of a sample: an order is entered, the specimen is accessioned with a label and custody trail, results come from an analyzer (ASTM E1394 or HL7 v2) or manual entry, **QC is checked before anything is released**, a technologist and then a pathologist validate, and an authorised signatory releases a signed, versioned, bilingual report with a QR. Critical values escalate until someone acknowledges them. Around that sit reception queues, referrers and a doctor portal, microbiology and histopathology reporting, quality management (CAPA, EQA, SOPs), reagent inventory with automatic consumption, and billing with payer contracts. It is a **complete standalone LIS** (all ten areas of the [feature matrix](FEATURE_MATRIX.md)); with the integration switch on, Kiorex test bookings, Kiorly Clinic hand-offs and Kiorly Nurse home-collected samples flow in and results flow back, over HMAC REST and outbox webhooks.
+Kiorly Lab runs the whole path of a sample: an order is entered, the specimen is accessioned with a label and custody trail, results come from an analyzer (ASTM E1394 or HL7 v2) or manual entry, **QC is checked before anything is released**, a technologist and then a pathologist validate, and an authorised signatory releases a signed, versioned, bilingual report with a QR. Critical values escalate until someone acknowledges them. Around that sit reception queues, referrers and a doctor portal, microbiology and histopathology reporting, quality management (CAPA, EQA, SOPs), reagent inventory with automatic consumption, and billing with payer contracts. It is a **complete standalone LIS** (all ten areas of the [feature matrix](FEATURE_MATRIX.md)); with the integration switch on, Kiorly test bookings, Kiorly Clinic hand-offs and Kiorly Nurse home-collected samples flow in and results flow back, over HMAC REST and outbox webhooks.
 
 <img src="assets/sample-flow.svg" alt="A sample in Kiorly Lab: order, accession, analyse, QC, validate, release" width="100%">
 
@@ -44,26 +44,26 @@ Kiorly Lab runs the whole path of a sample: an order is entered, the specimen is
 
 | | |
 |---|---|
-| **Product** | Kiorly Lab by Kiorex (accent Lab Violet `#7C3AED`); part of the Kiorly provider suite next to Kiorly Clinic and Kiorly Pharmacy |
+| **Product** | Kiorly Lab by Kiorly (accent Lab Violet `#7C3AED`); part of the Kiorly provider suite next to Kiorly Clinic and Kiorly Pharmacy |
 | **API** | NestJS 12 + Prisma 7 + PostgreSQL 16, `:3200`, prefix `/api/v1`, Swagger at `/docs`, 98 Prisma models, 69 enums, 16 migrations |
 | **Web** | React 19 + Vite 8 + Tailwind 4 + TanStack Query + i18next (Arabic and English, RTL), Vite `:5193`; lab console, collector PWA `/phleb`, patient secure link `/r/:token`, doctor portal `/portal/:token`, queue board `/queue-board`, report verify `/verify/:id` |
 | **Roles** | `OWNER`, `LAB_DIRECTOR`, `AUTHORIZED_SIGNATORY`, `TECHNOLOGIST`, `PHLEBOTOMIST`, `RECEPTION`, `BRANCH_MANAGER`, `SUPERVISOR`, `FINANCE` |
 | **Editions** | Lite, Pro, Chain (see [Plans](#plans-and-entitlements)) |
 | **Mode** | `STANDALONE` (new self-serve labs) or `INTEGRATED` (existing tenants) |
-| **Identity** | Dev token (`AUTH_MODE=dev`) or Kiorex Passport OIDC (audience `kiorly-lab`, MFA for privileged roles in production) |
+| **Identity** | Dev token (`AUTH_MODE=dev`) or Kiorly Passport OIDC (audience `kiorly-lab`, MFA for privileged roles in production) |
 | **Mobile** | A Kiorly mobile app (design in progress, see [Docs/MOBILE.md](MOBILE.md)) |
-| **Providers** | All mocked (`MODE=mock`): messaging, PSP, object storage, analyzers, Kiorex |
+| **Providers** | All mocked (`MODE=mock`): messaging, PSP, object storage, analyzers, Kiorly |
 | **Standing rule** | No tax-authority reporting, ever (ADR-011). VAT is a line on invoices and exports only; a CI test enforces it |
 
 ## Standalone vs Integrated
 
-<img src="assets/standalone-vs-integrated.svg" alt="Kiorly Lab standalone versus integrated with Kiorex, Clinic and Nurse" width="100%">
+<img src="assets/standalone-vs-integrated.svg" alt="Kiorly Lab standalone versus integrated with Kiorly, Clinic and Nurse" width="100%">
 
 | | **STANDALONE** | **INTEGRATED** |
 |---|---|---|
 | Setting | **Settings > General > Operating mode** (`PUT /settings {integrationMode}`); new self-serve tenants start here | existing tenants keep this (migration default); switch any time |
-| Orders in | reception, referring doctors, home collection, appointments | the same, plus Kiorex bookings, Kiorly Clinic hand-off and Kiorly Nurse samples (KNLAB01) over HMAC `/integration/v1/*` |
-| Results out | printed, secure patient link, doctor portal, email, WhatsApp, SMS | the same, plus `LabResultReleased` and the other outbox events to Kiorex and the import channels |
+| Orders in | reception, referring doctors, home collection, appointments | the same, plus Kiorly bookings, Kiorly Clinic hand-off and Kiorly Nurse samples (KNLAB01) over HMAC `/integration/v1/*` |
+| Results out | printed, secure patient link, doctor portal, email, WhatsApp, SMS | the same, plus `LabResultReleased` and the other outbox events to Kiorly and the import channels |
 | External traffic | none: integration requests get `403 INTEGRATION_DISABLED`, no outbox rows written | HMAC partners and outbox webhooks |
 | Safety controls | Identical (QC block, medical validation, critical escalation, label match, consent, audit) | Identical |
 
@@ -84,7 +84,7 @@ Status from [Docs/FEATURE_MATRIX.md](FEATURE_MATRIX.md) (files and tests per row
 | 7 | **Reporting and release** | Pathologist sign-off, consent-checked release, critical acknowledgement and escalation, bilingual templates with QR and PDF, cumulative reports, QR verification page | :white_check_mark: delivery :test_tube: |
 | 8 | **Billing and finance** | Price lists, invoices, partial payments, cash close, B2B and insurance contracts, discounts with approval, payer settlements, refunds, receivables aging, expenses, 11 CSV and PDF exports, VAT as lines only | :white_check_mark: |
 | 9 | **Admin and analytics** | Staff and role matrix (9 roles), branches and sections, settings, catalogue CSV import, TAT dashboards, **22 report types** | :white_check_mark: |
-| 10 | **Integration optional** | Standalone is first-class; Kiorex orders in, results out, nurse samples | :white_check_mark: |
+| 10 | **Integration optional** | Standalone is first-class; Kiorly orders in, results out, nurse samples | :white_check_mark: |
 | - | **Home collection** | Collector route and safety timer, SOS, unsafe-abort on `@kiorly/field-visit` | :white_check_mark: `lab.home_collection` |
 | - | Antimicrobial breakpoints (CLSI or EUCAST), full ICD-10 and SNOMED | Licensed material; the bench enters S/I/R from its own tables | :no_entry: |
 | - | Live analyzer hardware, real label printers, real messaging and PSP | Parsers and simulator are real; hardware and providers wait for the go-live pass | :hourglass_flowing_sand: [NEEDS_HUMAN](NEEDS_HUMAN.md) |
@@ -119,10 +119,10 @@ flowchart LR
   KA[kernel-adapter<br/>entitlements, price book, ledger]
   AD[adapters<br/>messaging, storage, PSP]
   OB[Outbox + HMAC dispatcher]
-  KX[Kiorex :4000]
+  KX[Kiorly :4000]
   KC[Kiorly Clinic :3010]
   KN[Kiorly Nurse]
-  PP[Kiorex Passport :4400]
+  PP[Kiorly Passport :4400]
   CON --> API
   PH --> API
   PT --> API
@@ -225,7 +225,7 @@ From `apps/api/src/kernel-adapter/local-kernel.ts` (KX-07 §02). Pricing is not 
 
 | Capability | Lite | Pro | Chain |
 |---|:-:|:-:|:-:|
-| Kiorex bookings (`kiorex_bookings`) | :white_check_mark: | :white_check_mark: | :white_check_mark: |
+| Kiorly bookings (`kiorex_bookings`) | :white_check_mark: | :white_check_mark: | :white_check_mark: |
 | Analyzer interfaces (`analyzer_interfaces`) | | :white_check_mark: | :white_check_mark: |
 | Home collection (`home_collection`) | | :white_check_mark: | :white_check_mark: |
 | Referral labs (`referral_labs`) | | :white_check_mark: | :white_check_mark: |
@@ -234,7 +234,7 @@ From `apps/api/src/kernel-adapter/local-kernel.ts` (KX-07 §02). Pricing is not 
 <details>
 <summary><b>Feature flags and safety controls</b></summary>
 
-Flags `lab.module`, `lab.analyzer_interfaces`, `lab.home_collection`, `lab.kiorex_bookings` are evaluated locally from the Kiorex snapshot (cached in `FlagSnapshotCache`, polled every 30 s with `If-None-Match`, refreshed by the signed `flag.changed` webhook). OFF answers `403 FEATURE_DISABLED {key, scope}` and never hides data. The Kiorex-side `kiorex.lab_bookings` is launch-locked behind counsel and pathologist gate evidence (NH-LB-014, NH-LB-015) that only a human records.
+Flags `lab.module`, `lab.analyzer_interfaces`, `lab.home_collection`, `lab.kiorex_bookings` are evaluated locally from the Kiorly snapshot (cached in `FlagSnapshotCache`, polled every 30 s with `If-None-Match`, refreshed by the signed `flag.changed` webhook). OFF answers `403 FEATURE_DISABLED {key, scope}` and never hides data. The Kiorly-side `kiorex.lab_bookings` is launch-locked behind counsel and pathologist gate evidence (NH-LB-014, NH-LB-015) that only a human records.
 
 **Safety controls are never flags** (ADR-025): QC blocks, authorised release, critical-value escalation, accession uniqueness, chain of custody, label match, consent, audit, tenant isolation, privileged MFA. See [Docs/ADR_REFERENCE.md](ADR_REFERENCE.md); `flags-off.e2e.test.ts` proves all four flags and the never-flag rule.
 </details>
@@ -301,11 +301,11 @@ Authoritative list in [`.env.example`](../.env.example) (dev defaults, never reu
 | `DATABASE_URL`, `PORT` | Postgres and API port | workspace cluster `kiorly_lab`, `3200` |
 | `AUTH_MODE` | `dev` (HS256 dev tokens, never production) or `oidc` (Passport JWKS) | `dev` |
 | `JWT_DEV_SECRET` | Dev token signing | dev only |
-| `KIOREX_OIDC_ISSUER`, `KIOREX_OIDC_AUDIENCE` | Passport issuer and audience | local Passport, `kiorly-lab` |
-| `MESSAGING_MODE`, `PSP_MODE`, `STORAGE_MODE`, `ANALYZER_MODE`, `KIOREX_MODE` | Provider adapters (`mock` or `real`) | `mock` |
+| `KIORLY_OIDC_ISSUER`, `KIORLY_OIDC_AUDIENCE` | Passport issuer and audience | local Passport, `kiorly-lab` |
+| `MESSAGING_MODE`, `PSP_MODE`, `STORAGE_MODE`, `ANALYZER_MODE`, `KIORLY_MODE` | Provider adapters (`mock` or `real`) | `mock` |
 | `STORAGE_DIR`, `PUBLIC_BASE_URL` | Local object storage, public link base | `./.data/storage`, web URL |
-| `KIOREX_WEBHOOK_URL`, `KIOREX_WEBHOOK_SECRET` | Outbox target and HMAC secret | dev values from the workspace `INTEGRATION.md` |
-| `KIOREX_FLAGS_WEBHOOK_SECRET` | `flag.changed` webhook secret | dev only |
+| `KIORLY_WEBHOOK_URL`, `KIORLY_WEBHOOK_SECRET` | Outbox target and HMAC secret | dev values from the workspace `INTEGRATION.md` |
+| `KIORLY_FLAGS_WEBHOOK_SECRET` | `flag.changed` webhook secret | dev only |
 | `INTEGRATION_KEK` | Key-encryption key for partner secrets | dev only |
 | `DEMO_SEED_ALLOWED` | Allows the synthetic seeds | dev only |
 
@@ -332,7 +332,7 @@ kiorly-lab/
 - **Reports are immutable once signed**; secure links store only token hashes and expire (default 30 days, OTP-protected); doctor-portal links are revocable and need the patient's consent.
 - **No PHI in logs, labels or notifications beyond what policy allows**; delivery messages carry links, never values.
 - **No secrets in git**: `.env` ignored; dev HMAC clients and demo logins live only in seeds and [Docs/TEST_DATA.md](TEST_DATA.md).
-- **Mocks by default**: messaging, PSP, storage, analyzers and Kiorex stay mock until the go-live pass ([Docs/NEEDS_HUMAN.md](NEEDS_HUMAN.md), "Provider go-live").
+- **Mocks by default**: messaging, PSP, storage, analyzers and Kiorly stay mock until the go-live pass ([Docs/NEEDS_HUMAN.md](NEEDS_HUMAN.md), "Provider go-live").
 - **No tax-authority integration** of any kind (ADR-011).
 
 ## Glossary
@@ -371,11 +371,11 @@ kiorly-lab/
 
 Conventional Commits with KL requirement IDs (for example `feat(qc): KLQC02 Westgard block`). Run `npm run typecheck && npm test && npm run docs:check` first. See `.cursor/rules/lab.mdc` and the workspace `CLAUDE.md`. Stop and ask a human for prices, VAT, clinical or consent wording, marking a launch gate satisfied, production credentials, and breaking a published contract. No push to `main` without review; **no AWS deploys until the founder says so**.
 
-## Brand ("Kiorly Lab by Kiorex")
+## Brand ("Kiorly Lab by Kiorly")
 
-Palette, typography and logo come from the shared Kiorex brand kit (`_brand/` in the workspace), vendored into `apps/web/src/brand` (tokens, Tailwind preset, `KiorexLogo`, shared primitives in `ui-kit.tsx`: PageHeader, StatCard, StatusChip, EmptyState, FormField, Stepper, Skeleton, ThemeToggle). The product line is `KIORLY_PRODUCT = "lab"`: Lab Violet `#7C3AED` recolours the right chevron, the Y of KIORLY and the whole word Lab; Indigo stays the primary action colour. `brand-bridge.css` maps the shadcn-style HSL variables onto the brand tokens (light and designed dark; theme = light/dark/system via `kx-theme`). Jost and IBM Plex Sans Arabic are bundled with `@fontsource`. Never redraw the logo. Console primitives on top of the kit live in `apps/web/src/components/kit.tsx` (SearchBox, Segmented queue filters, PriorityChip with STAT affordances, BulkBar, LabelPreview, PdfPreview); `node apps/web/scripts/axe-check.mjs` covers every page, dialog and the signed-out pages at desktop and 390 px, AR and EN, light and dark. Before and after screenshots: `_docs/ui-review/` (`node apps/web/scripts/ui-shots.mjs before|after`).
+Palette, typography and logo come from the shared Kiorly brand kit (`_brand/` in the workspace), vendored into `apps/web/src/brand` (tokens, Tailwind preset, `KiorlyLogo`, shared primitives in `ui-kit.tsx`: PageHeader, StatCard, StatusChip, EmptyState, FormField, Stepper, Skeleton, ThemeToggle). The product line is `KIORLY_PRODUCT = "lab"`: Lab Violet `#7C3AED` recolours the right chevron, the Y of KIORLY and the whole word Lab; Indigo stays the primary action colour. `brand-bridge.css` maps the shadcn-style HSL variables onto the brand tokens (light and designed dark; theme = light/dark/system via `kx-theme`). Jost and IBM Plex Sans Arabic are bundled with `@fontsource`. Never redraw the logo. Console primitives on top of the kit live in `apps/web/src/components/kit.tsx` (SearchBox, Segmented queue filters, PriorityChip with STAT affordances, BulkBar, LabelPreview, PdfPreview); `node apps/web/scripts/axe-check.mjs` covers every page, dialog and the signed-out pages at desktop and 390 px, AR and EN, light and dark. Before and after screenshots: `_docs/ui-review/` (`node apps/web/scripts/ui-shots.mjs before|after`).
 
-<div align="center"><sub>Private repository. Part of Kiorex v2: <img src="assets/kiorex-lockup.svg" alt="Kiorex" height="14"></sub></div>
+<div align="center"><sub>Private repository. Part of Kiorly v2: <img src="assets/kiorly-lockup.svg" alt="Kiorly" height="14"></sub></div>
 
 
 ---

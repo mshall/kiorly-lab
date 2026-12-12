@@ -1,12 +1,13 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { INTAKE_PATH, deriveIntakeSigningKey, enrolmentIdOf, newIntakeNonce, signIntakeRequest } from "@kiorly/contracts";
+import { kiorlyEnv } from "../common/env-compat";
 
-/** Intake signing lives in kiorex-contracts (1.9.0): one implementation for Kiorex, Clinic, Pharmacy and Lab. Re-exported here so callers keep one import. */
+/** Intake signing lives in kiorex-contracts (1.9.0): one implementation for Kiorly, Clinic, Pharmacy and Lab. Re-exported here so callers keep one import. */
 export { deriveIntakeSigningKey, enrolmentIdOf, newIntakeNonce };
 
 /**
- * Shared by Kiorly Pharmacy and Kiorly Lab (identical copy in both repos, only the default port differs) "Connect to Kiorex" (ADR-040). Pure helpers, no I/O.
- * The request to Kiorex is signed `sha256=HMAC(key, `${ts}.${rawBody}`)` where key = sha256 hex of the enrolment code (first request) or the issued intake key (later requests); see `intakeHeaders`.
+ * Shared by Kiorly Pharmacy and Kiorly Lab (identical copy in both repos, only the default port differs) "Connect to Kiorly" (ADR-040). Pure helpers, no I/O.
+ * The request to Kiorly is signed `sha256=HMAC(key, `${ts}.${rawBody}`)` where key = sha256 hex of the enrolment code (first request) or the issued intake key (later requests); see `intakeHeaders`.
  */
 export type StepStatus = "done" | "action_needed" | "waiting_kiorex" | "blocked";
 export type ConnectStatus = "STANDALONE" | "CONSENTED" | "REQUESTED" | "CHANGES_REQUESTED" | "REJECTED" | "APPROVED" | "PAUSED";
@@ -14,18 +15,18 @@ export interface ConnectStep { key: string; status: StepStatus; optional?: boole
 export const MARKETPLACE_TERMS_VERSION = "2026-11";
 
 /**
- * Intake authentication (kiorex-contracts 1.9.0 `intake.ts`, imported, not copied): the FIRST request is signed with the one-time enrolment code that Kiorex ops hand over
- * (`kxe_<id>.<secret>`), later requests with the intake key Kiorex returned once (`kxi_...`). HMAC key = hex(sha256(secret)); body carries a single-use nonce.
+ * Intake authentication (kiorex-contracts 1.9.0 `intake.ts`, imported, not copied): the FIRST request is signed with the one-time enrolment code that Kiorly ops hand over
+ * (`kxe_<id>.<secret>`), later requests with the intake key Kiorly returned once (`kxi_...`). HMAC key = hex(sha256(secret)); body carries a single-use nonce.
  */
 export const isEnrolmentCode = (code: unknown): code is string => typeof code === "string" && !!enrolmentIdOf(code);
 export const intakeHeaders = (secret: string, ts: number, body: string, enrolmentCode?: string): Record<string, string> => signIntakeRequest({ secret, body, timestamp: ts, enrolmentCode });
 
-/** Kiorex answers status polls to whoever knows this token. Derived (not stored): HMAC of the org id under the integration KEK. */
+/** Kiorly answers status polls to whoever knows this token. Derived (not stored): HMAC of the org id under the integration KEK. */
 export const deriveStatusToken = (kek: string, orgId: string) => createHmac("sha256", createHash("sha256").update(kek).digest()).update(`kiorex-connect-status:${orgId}`).digest("base64url");
 export const newClientKey = (prefix: string) => `${prefix}_${randomBytes(9).toString("hex")}`;
 export const newSecret = () => randomBytes(32).toString("base64url");
-/** Kiorex API base for the intake; the pharmacy / lab only ever stores a host. */
-export const marketplaceHost = (env: Record<string, string | undefined> = process.env) => (env.KIOREX_BASE_URL ?? env.KIOREX_API_URL ?? "http://localhost:4000").replace(/\/+$/, "").replace(/\/api\/v1$/, "");
+/** Kiorly API base for the intake; the pharmacy / lab only ever stores a host. */
+export const marketplaceHost = (env: Record<string, string | undefined> = process.env) => (kiorlyEnv(env, "BASE_URL") ?? kiorlyEnv(env, "API_URL") ?? "http://localhost:4000").replace(/\/+$/, "").replace(/\/api\/v1$/, "");
 export const intakeUrl = (host: string) => `${host}/api/v1${INTAKE_PATH}`;
 export const publicApiBase = (env: Record<string, string | undefined> = process.env) => (env.PUBLIC_API_BASE_URL ?? `http://localhost:${env.PORT ?? "3200"}`).replace(/\/+$/, "");
 
@@ -39,5 +40,5 @@ export function validatePayoutLabel(label: unknown): { ok: true; value: string }
 }
 
 export const progressPct = (steps: ConnectStep[]) => { const req = steps.filter((s) => !s.optional); return Math.round((req.filter((s) => s.status === "done").length / req.length) * 100); };
-/** Request to go live is available when every prerequisite step is done and nothing has been sent yet (or Kiorex asked for changes). */
+/** Request to go live is available when every prerequisite step is done and nothing has been sent yet (or Kiorly asked for changes). */
 export const canRequest = (steps: ConnectStep[], status: ConnectStatus) => (status === "CONSENTED" || status === "CHANGES_REQUESTED" || status === "REJECTED") && steps.filter((s) => !s.optional && !["request", "live"].includes(s.key)).every((s) => s.status === "done");

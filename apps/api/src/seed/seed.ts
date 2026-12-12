@@ -20,6 +20,7 @@ import { seal } from "../common/secret-box";
 import { PARTNER_DEV_DEFAULTS } from "@kiorly/contracts";
 import { seedLis } from "./seed-lis";
 import { tagDemoRows } from "../common/demo-data-tag";
+import { kiorlyEnv } from "../common/env-compat";
 
 /**
  * SYNTHETIC demo data (no real patients, labs or analyzers). Idempotent: skips when the demo tenant exists.
@@ -39,14 +40,14 @@ function rng(seed: number) {
 }
 const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
 
-/** DEV registration of Kiorex as a booking client of the demo tenant (kiorex-contracts PARTNER_DEV_DEFAULTS; local only, idempotent). */
+/** DEV registration of Kiorly as a booking client of the demo tenant (kiorex-contracts PARTNER_DEV_DEFAULTS; local only, idempotent). */
 async function ensureDevMarketplaceClient(prisma: PrismaService, orgId: string) {
   const d = PARTNER_DEV_DEFAULTS.lab;
-  const data = { orgId, secretEnc: seal(d.clientSecret), webhookSecretEnc: seal(d.webhookSecret), kiorexBaseUrl: process.env.KIOREX_BASE_URL ?? "http://localhost:4000", source: "KIOREX_BOOKING", active: true };
+  const data = { orgId, secretEnc: seal(d.clientSecret), webhookSecretEnc: seal(d.webhookSecret), kiorexBaseUrl: kiorlyEnv(process.env, "BASE_URL") ?? "http://localhost:4000", source: "KIOREX_BOOKING", active: true };
   await prisma.integrationClient.upsert({ where: { key: d.clientKey }, create: { key: d.clientKey, ...data }, update: data });
 }
 
-/** DEV registration of the KIORLY_NURSE source Kiorex relays with (kiorex-contracts PARTNER_DEV_DEFAULTS.labNurse; local only, idempotent). KNLAB01. */
+/** DEV registration of the KIORLY_NURSE source Kiorly relays with (kiorex-contracts PARTNER_DEV_DEFAULTS.labNurse; local only, idempotent). KNLAB01. */
 async function ensureDevNurseClient(prisma: PrismaService, orgId: string) {
   const d = PARTNER_DEV_DEFAULTS.labNurse;
   const data = { orgId, secretEnc: seal(d.clientSecret), source: "KIORLY_NURSE", active: true };
@@ -56,7 +57,7 @@ async function ensureDevNurseClient(prisma: PrismaService, orgId: string) {
 /** Passport demo persona (phone +20100000<n>, sub 01HZKXD...<n>) -> demo-lab staff local part. Keep in sync with kiorex-account/config/seed-users.json and TEST_DATA.md. */
 const PASSPORT_DEMO_STAFF: Record<string, number> = { tech: 2005, signatory: 2009, owner: 2010, manager: 2031 /* Demo Multi-Workspace Owner (Kiorly Home picker: Clinic + Pharmacy + Lab) */ };
 
-/** DEV only: link the Passport demo personas to their staff rows so "Sign in with Kiorex Passport" (OTP 000000) works locally. Idempotent. */
+/** DEV only: link the Passport demo personas to their staff rows so "Sign in with Kiorly Passport" (OTP 000000) works locally. Idempotent. */
 async function linkPassportDemoStaff(prisma: PrismaService, orgId: string) {
   if (process.env.NODE_ENV === "production") return;
   const subMap: Record<string, string> = (() => { try { return JSON.parse(process.env.DEMO_SUB_MAP_JSON || "{}"); } catch { return {}; } })();
@@ -184,7 +185,7 @@ async function main() {
   }
   await home.optimiseRoute(users.RECEPTION, today, users.PHLEBOTOMIST.staffId, { lat: 30.0444, lng: 31.2357 });
 
-  // Kiorex booking (simulated inbound)
+  // Kiorly booking (simulated inbound)
   await orders.create({ orgId: tenant.id, staffId: "system:kiorex_booking", labIds: [], marketCode: "EG", system: true }, { source: "KIOREX_BOOKING", sourceRef: "kx_demo_booking_1", patient: { fullName: "Hana Kiorly", phone: "+201000000700", dateOfBirth: "1993-09-09", externalId: "sub_demo_hana" }, testCodes: ["CBC"], consentChannels: ["KIOREX_VAULT"] });
 
   // B2B payer + dev integration clients (secrets printed once)

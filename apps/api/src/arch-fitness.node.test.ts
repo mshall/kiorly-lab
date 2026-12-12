@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { archFitness } from "@kiorly/engines/testkit";
 
 /**
- * ADR-100 architecture fitness for this modular monolith, from the SAME rules every Kiorex repo runs (@kiorly/engines/testkit archFitness):
+ * ADR-100 architecture fitness for this modular monolith, from the SAME rules every Kiorly repo runs (@kiorly/engines/testkit archFitness):
  *  P1 engines are imported only through "@kiorly/engines"; M1 a module reaches another module only through its public surface (index, *.module, *.service, *.port, *.types, *.contract);
  *  D1 no function body repeats a known engine function (token hash and structure hash against the fingerprints shipped in the package).
  * Known violations live in arch-baseline.json (a ratchet): a NEW one fails, a fixed one must be removed from the file, so the list only shrinks.

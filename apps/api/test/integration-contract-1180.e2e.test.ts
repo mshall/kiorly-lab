@@ -8,7 +8,7 @@ import { post } from "./helpers/hmac";
 const FUTURE = new Date(Date.now() + 400 * 86_400_000).toISOString();
 const events = (t: TestApp, orgId: string, type: string) => t.prisma.outboxEvent.findMany({ where: { orgId, type }, orderBy: { occurredAt: "asc" } });
 
-/** Contracts 1.18.0 on the Lab side: electronicOrder verification at intake, status events for the issuer, facility state to Kiorex, consent evidence and UCUM on structured results, critical acknowledgement from the issuer, test listing fields. Real database, signed calls, synthetic data. */
+/** Contracts 1.18.0 on the Lab side: electronicOrder verification at intake, status events for the issuer, facility state to Kiorly, consent evidence and UCUM on structured results, critical acknowledgement from the issuer, test listing fields. Real database, signed calls, synthetic data. */
 describe("integration contract 1.18.0 (Lab side)", () => {
   let t: TestApp, lab: Lab, clinic: { key: string; secret: string }, kx: { key: string; secret: string };
   const T = () => lab.tokens;
@@ -159,9 +159,9 @@ describe("integration contract 1.18.0 (Lab side)", () => {
     await post(t, kx, "/integration/v1/facility/accreditation-decision", { accreditationId: a.body.id, action: "VERIFY", reviewerRef: "ops-1", evidenceRef: "cert-scan-sha256:" + "b".repeat(64) });
     rec = (await events(t, lab.orgId, "LabFacilityRecordUpdated")).map((e) => (e.payload as any).data).filter((d) => d.labId === lab.labId);
     assert.deepEqual([rec.at(-1).verification, rec.at(-1).accreditationBody], ["VERIFIED", "Synthetic Accreditation Body"]);
-    // delivery: signed with the product key, verified like Kiorex does
-    process.env.KIOREX_PRODUCT_KEY = "ff_kiorly-lab_test"; process.env.KIOREX_PRODUCT_SECRET = "ff_secret_test_1800";
-    process.env.KIOREX_FLAGS_URL ??= "http://localhost:4000/api/v1/control/v1/flags/snapshot"; // the delivery target; CI has no .env (mock transport, nothing is sent)
+    // delivery: signed with the product key, verified like Kiorly does
+    process.env.KIORLY_PRODUCT_KEY = "ff_kiorly-lab_test"; process.env.KIORLY_PRODUCT_SECRET = "ff_secret_test_1800";
+    process.env.KIORLY_FLAGS_URL ??= "http://localhost:4000/api/v1/control/v1/flags/snapshot"; // the delivery target; CI has no .env (mock transport, nothing is sent)
     t.outbox.transport.received.clear();
     const res = await t.outbox.dispatchDue();
     assert.ok(res.sent >= 1);
@@ -173,7 +173,7 @@ describe("integration contract 1.18.0 (Lab side)", () => {
     rec = (await events(t, lab.orgId, "LabFacilityRecordUpdated")).map((e) => (e.payload as any).data).filter((d) => d.labId === lab.labId);
     assert.equal(rec.at(-1).verification, "REVOKED"); assert.equal(rec.at(-1).accreditationBody, undefined);
     // without a product key a delivery fails and is retried, never dropped
-    delete process.env.KIOREX_PRODUCT_KEY;
+    delete process.env.KIORLY_PRODUCT_KEY;
     const r2 = await t.outbox.dispatchDue();
     assert.ok(r2.failed >= 1);
     assert.ok((await t.prisma.outboxEvent.findMany({ where: { orgId: lab.orgId, type: "LabFacilityRecordUpdated", status: "PENDING" } })).length >= 1);

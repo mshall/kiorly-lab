@@ -21,7 +21,7 @@ interface Rec { id: string; severity: string; params: Record<string, number>; ac
 const STATUS_TONE: Record<string, Tone> = { ACTIVE: "ok", PAUSED: "warn", REVOKED: "muted" };
 const CHANNELS = ["WEB_LINK", "QR_POSTER", "QR_DESK", "SOCIAL", "SMS", "WHATSAPP_SHARE", "EMAIL_SIG", "GOOGLE_PROFILE"] as const;
 
-/** A next step opens where it is done: links opens the create form (or scrolls to the links), connect the Kiorex connection page, orders the orders list. It stays listed until the work is done. */
+/** A next step opens where it is done: links opens the create form (or scrolls to the links), connect the Kiorly connection page, orders the orders list. It stays listed until the work is done. */
 function RecAction({ action, onLinks }: { action: string; onLinks: () => void }) {
   const { t } = useTranslation();
   const cls = "inline-flex min-h-11 items-center gap-1 rounded-lg border border-input bg-card px-3 text-sm font-medium hover:bg-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2";
