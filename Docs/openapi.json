@@ -27011,6 +27011,174 @@
         ]
       }
     },
+    "/api/v1/automation/status": {
+      "get": {
+        "operationId": "WorkflowAutomationController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "workflow-automation"
+        ]
+      }
+    },
+    "/api/v1/automation/executions": {
+      "get": {
+        "operationId": "WorkflowAutomationController_executions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "workflow-automation"
+        ]
+      },
+      "post": {
+        "operationId": "WorkflowAutomationController_start",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "eventId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9:_-]{3,80}$"
+                  },
+                  "labId": {
+                    "type": "string"
+                  },
+                  "itemId": {
+                    "type": "string"
+                  },
+                  "qty": {
+                    "type": "number",
+                    "exclusiveMinimum": true,
+                    "maximum": 100000,
+                    "minimum": 0
+                  },
+                  "dryRun": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "eventId",
+                  "labId",
+                  "itemId",
+                  "qty"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "workflow-automation"
+        ]
+      }
+    },
+    "/api/v1/automation/center": {
+      "get": {
+        "operationId": "WorkflowAutomationController_center",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "workflow-automation"
+        ]
+      }
+    },
+    "/api/v1/automation/executions/{id}/approve": {
+      "post": {
+        "operationId": "WorkflowAutomationController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "workflow-automation"
+        ]
+      }
+    },
+    "/api/v1/automation/executions/{id}/cancel": {
+      "post": {
+        "operationId": "WorkflowAutomationController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "workflow-automation"
+        ]
+      }
+    },
     "/api/v1/storefront": {
       "get": {
         "operationId": "StorefrontController_get",

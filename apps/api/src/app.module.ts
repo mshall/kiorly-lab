@@ -48,6 +48,7 @@ import { StorefrontModule } from "./modules/storefront/storefront.module";
 import { ConsolidatedModule } from "./modules/consolidated/consolidated.module";
 import { FhirModule } from "./modules/fhir/fhir.module";
 import { CentralProcurementModule } from "./modules/central-procurement/central-procurement.module";
+import { WorkflowAutomationModule } from "./modules/workflow-automation/workflow-automation.module";
 import { AiAssistModule } from "./modules/ai-assist/ai-assist.module";
 import { LabNetworkModule } from "./modules/lab-network/lab-network.module";
 import { ElectronicOrdersModule } from "./modules/electronic-orders/electronic-orders.module";
@@ -64,7 +65,7 @@ import { PrismaModule } from "./prisma/prisma.module";
 @Module({
   imports: [
     PrismaModule, AuthModule, AuditModule, OutboxModule, CommsHubModule, AdaptersModule, KernelModule, SubscriptionModule, PlanPricesModule, CoreModule, FeatureFlagsModule, HealthModule,
-    AdminModule, CatalogueModule, OrdersModule, SpecimensModule, AnalysisQcModule, AnalyzersModule, CriticalModule, FieldSafetyModule, ReleaseModule, BusinessModule, InsuranceModule, CredentialsModule, ProvidersModule, RegistryModule, ReceptionModule, PreanalyticsModule, MicrobiologyModule, HistopathologyModule, QualityModule, InventoryModule, AnalyticsModule, MobileAlertsModule, MobileModule, IntegrationModule, SetupModule, GrowthModule, ObservabilityModule, ControlTowerModule, ComplianceModule, ElectronicOrdersModule, LabNetworkModule, AiAssistModule, ConsolidatedModule, FhirModule, CentralProcurementModule, StorefrontModule, InboxModule, InboundModule, ProviderPortsModule, LayeredConfigModule, SafetyRulesModule, ConsentModule,
+    AdminModule, CatalogueModule, OrdersModule, SpecimensModule, AnalysisQcModule, AnalyzersModule, CriticalModule, FieldSafetyModule, ReleaseModule, BusinessModule, InsuranceModule, CredentialsModule, ProvidersModule, RegistryModule, ReceptionModule, PreanalyticsModule, MicrobiologyModule, HistopathologyModule, QualityModule, InventoryModule, AnalyticsModule, MobileAlertsModule, MobileModule, IntegrationModule, SetupModule, GrowthModule, ObservabilityModule, ControlTowerModule, ComplianceModule, ElectronicOrdersModule, LabNetworkModule, AiAssistModule, ConsolidatedModule, FhirModule, CentralProcurementModule, WorkflowAutomationModule, StorefrontModule, InboxModule, InboundModule, ProviderPortsModule, LayeredConfigModule, SafetyRulesModule, ConsentModule,
   ],
   providers: [
     // order matters: authenticate first, then flag, then plan entitlement
