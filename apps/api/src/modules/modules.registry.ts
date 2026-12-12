@@ -28,6 +28,7 @@ export const BOUNDED_CONTEXTS = [
   { dir: "ai-assist", name: "AiAssistModule", prefix: "L-P1-8/ADR-090", title: "Deterministic AI-assist helpers (test-term mapping suggestions, delta/QC hints): disabled by default, read-only, human review", safetyPath: false },
   { dir: "consolidated", name: "ConsolidatedModule", prefix: "L-P1-11/ADR-090", title: "Multi-branch consolidated reporting and scheduled CSV export", safetyPath: false },
   { dir: "fhir", name: "FhirModule", prefix: "L-P1-13", title: "Read-only FHIR R4 export (Patient, ServiceRequest, Specimen, Observation, DiagnosticReport): mapping only, never certified, off by default", safetyPath: false },
+  { dir: "workflow-automation", name: "WorkflowAutomationModule", prefix: "V5.1", title: "V5.1 durable workflow runtime: DB-backed executions, reagent reorder request action with approval, behind lab.reagent_reorder_drafts (OFF)", safetyPath: false },
   { dir: "central-procurement", name: "CentralProcurementModule", prefix: "L-P1-11", title: "Central procurement across branches (request, approval, consolidated purchase orders) and consolidated accounting summary, off by default", safetyPath: false },
   { dir: "storefront", name: "StorefrontModule", prefix: "L-P1-9/ADR-090", title: "White-label storefront data model and public booking API (requests, never marketplace)", safetyPath: false },
   { dir: "inbox", name: "InboxModule", prefix: "L-P1-9/ADR-090", title: "Conversation inbox model on the messaging adapter (mock only)", safetyPath: false },

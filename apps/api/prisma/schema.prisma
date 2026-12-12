@@ -4969,3 +4969,38 @@ model ClaimAppeal {
 
   @@index([orgId, claimId])
 }
+
+// ───────────────────────── V5.1 workflow automation runtime (additive; flag automation.workflow_runtime OFF) ─────────────────────────
+
+/// One durable workflow execution: the engine's Execution as JSON plus the columns queries need. `version` is the optimistic-concurrency counter: a writer that read an older version is refused.
+model WorkflowExecution {
+  id         String    @id
+  orgId   String
+  product    String
+  workflowId String
+  status     String
+  wakeAt     DateTime?
+  triggerKey String
+  body       Json
+  version    Int       @default(1)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([orgId, workflowId, triggerKey])
+  @@index([orgId, status])
+  @@index([status, wakeAt])
+}
+
+/// Append-only audit of every runtime step (workflow version, actor, tenant). Never updated.
+model WorkflowAuditEvent {
+  id        String   @id @default(cuid())
+  execId    String
+  orgId  String
+  type      String
+  at        DateTime
+  body      Json
+  createdAt DateTime @default(now())
+
+  @@index([execId, at])
+  @@index([orgId, at])
+}
