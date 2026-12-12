@@ -1,4 +1,4 @@
-import type { configStore } from "@kiorex/engines";
+import type { configStore } from "@kiorly/engines";
 
 /** Registered layered settings. A key must be listed here before it can be set; `locked` keys are fixed at the global level and no organisation or lab can override them. */
 export const CONFIG_KEYS: readonly configStore.KeyDef[] = [

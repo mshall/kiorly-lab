@@ -1,6 +1,6 @@
 import { Controller, HttpCode, Inject, Post, Req, UnauthorizedException, BadRequestException } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { commsClient } from "@kiorex/engines";
+import { commsClient } from "@kiorly/engines";
 import type { Request } from "express";
 import { Public } from "../auth/decorators";
 import { AuditService } from "../audit/audit.service";

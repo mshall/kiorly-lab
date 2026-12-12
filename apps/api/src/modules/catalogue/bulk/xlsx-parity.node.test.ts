@@ -5,7 +5,7 @@ import { EXAMPLE_ROWS, NOTES, TEMPLATE_HEADER } from "./catalogue-bulk.service";
 import { readXlsx, writeXlsx, type WriteSheet } from "./xlsx";
 
 /**
- * Shared-first (engines xlsxWriter): the catalogue workbook writer moved from the Lab's own XML/ZIP code to @kiorex/engines xlsxWorkbook. The bytes differ
+ * Shared-first (engines xlsxWriter): the catalogue workbook writer moved from the Lab's own XML/ZIP code to @kiorly/engines xlsxWorkbook. The bytes differ
  * by design (the engine's style sheet, stored ZIP entries, document properties), so parity is on what a spreadsheet and the Lab's own importer see: per
  * sheet, the cells read back are identical, and so are sheet names and order, right-to-left, the frozen bold header row and the column widths.
  * `legacyWriteXlsx` below is the Lab writer as it was before the move (frozen copy, test only).

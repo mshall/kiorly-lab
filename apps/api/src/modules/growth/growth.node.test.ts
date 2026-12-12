@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import QRCode from "qrcode";
-import { validateEvent } from "@kiorex/contracts";
+import { validateEvent } from "@kiorly/contracts";
 import type { StaffRole } from "../../generated/prisma/client";
 import { canGrowth, growthLevel } from "./growth-access";
 import { buildPerformance } from "./growth-metrics";
@@ -161,7 +161,7 @@ describe("GRW-P4-B1 roles, plans, recommendations, performance", () => {
   });
 });
 
-describe("GRW-P4-B1 registry events validate against @kiorex/contracts 1.12.0 and carry the product", () => {
+describe("GRW-P4-B1 registry events validate against @kiorly/contracts 1.12.0 and carry the product", () => {
   const link = { code: "7K3M9QXA", orgId: "org_1", branchRef: "br_1", ownerScope: "DESK", channelKind: "QR_DESK", createdAt: new Date("2026-11-24T10:00:00Z"), revokedAt: new Date("2026-11-25T10:00:00Z"), status: "REVOKED", updatedAt: new Date() } as never;
   const env = (type: string, data: unknown) => ({ eventId: "e1", type, aggregateType: "ProviderReferralLink", aggregateId: "l1", target: "KIOREX", occurredAt: new Date().toISOString(), data });
   it("created and revoked pass the contract schemas and carry product LAB", () => {

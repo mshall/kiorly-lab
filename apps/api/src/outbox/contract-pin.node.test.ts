@@ -2,19 +2,19 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { CONTRACTS_VERSION } from "@kiorex/contracts";
+import { CONTRACTS_VERSION } from "@kiorly/contracts";
 import { CONTRACT_EVENT_TYPES, LOCAL_EVENT_TYPES } from "./outbox.service";
 
 /**
  * G-P1-01 / G-P1-02 / G-P1-03 for the Lab:
- *  - the installed @kiorex/contracts is the vendored pin (no stale node_modules, no lag hidden behind a lock file);
+ *  - the installed @kiorly/contracts is the vendored pin (no stale node_modules, no lag hidden behind a lock file);
  *  - every event the Lab registers as producer in the contracts index has an emit site here (no contract-only Lab event), and every contract event the Lab emits
  *    names the Lab as producer (or among `producers` for shared ones);
  *  - the one local type (LabFacilityRecordUpdated) is not on the wire: it is the signed control-plane REST call, documented as such.
  */
 const root = join(__dirname, "..", "..");
 const contracts = join(root, "node_modules", "@kiorex", "contracts");
-const req = (p: string) => JSON.parse(readFileSync(require.resolve(`@kiorex/contracts/${p}`), "utf8"));
+const req = (p: string) => JSON.parse(readFileSync(require.resolve(`@kiorly/contracts/${p}`), "utf8"));
 const index = req("events/index.json") as { events: { type: string; producer: string; producers?: string[] }[] };
 const srcFiles = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (f === "generated" ? [] : srcFiles(p)) : p.endsWith(".ts") && !p.endsWith(".test.ts") ? [p] : []; });
 const source = srcFiles(join(root, "src")).map((f) => readFileSync(f, "utf8")).join("\n");

@@ -8,7 +8,7 @@ Host-agnostic: the same two images run on AWS App Runner, ECS, Kubernetes or a s
 docker build -f apps/api/Dockerfile -t kiorly-lab-api .          # from the repo root
 ```
 
-- Copies `vendor/` (the `file:` tarballs the lockfile resolves: `@kiorex/contracts` and `@kiorly/field-visit`) before `npm ci`, builds with `prisma generate` + `nest build`, and ships production dependencies only. The Prisma CLI (7.10.1) lives in `/opt/prisma`, outside the app's `node_modules`.
+- Copies `vendor/` (the `file:` tarballs the lockfile resolves: `@kiorly/contracts` and `@kiorly/field-visit`) before `npm ci`, builds with `prisma generate` + `nest build`, and ships production dependencies only. The Prisma CLI (7.10.1) lives in `/opt/prisma`, outside the app's `node_modules`.
 - Runs as the non-root `node` user, port `3200` (`PORT`), `LISTEN_HOST=0.0.0.0`.
 - Entrypoint `apps/api/docker-entrypoint.mjs`:
   1. `DATABASE_URL` as given, else built from `DB_SECRET_JSON` (the JSON of a secret injected as one variable: `host`, `port`, `username`, `password`, `dbname`) or `DB_HOST` + `DB_PORT` `DB_USER` `DB_PASSWORD` `DB_NAME` [`DB_SSLMODE`, `DB_SCHEMA`]. Credentials are URL-encoded and never logged.

@@ -3,7 +3,7 @@ import {
   DEFAULT_ONBOARDING_POLICIES, assessCompleteness, decodeEgyptianNationalId, getCountryAdapter, hasArabicLetters, hasSufficientInfo, maskName, maskPhone,
   matchRecords, normalizeArabicName, normalizePhone, rankCandidates, tokenizeName, transliterationKeys,
   type MatchOutcome, type MatchReason, type PatientRecord, type RequirementField,
-} from "@kiorex/patient-identity";
+} from "@kiorly/patient-identity";
 import type { PatientRef, Prisma } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
@@ -12,7 +12,7 @@ import { hashNationalId } from "../../common/identity";
 import { PrismaService } from "../../prisma/prisma.service";
 
 /**
- * Patient identity (@kiorex/patient-identity 0.1.0). PatientRef is the per-organisation registry; this file is the only place that decides whether an
+ * Patient identity (@kiorly/patient-identity 0.1.0). PatientRef is the per-organisation registry; this file is the only place that decides whether an
  * inbound person (walk-in, eRx / referral order, booking) may be attached to an EXISTING PatientRef.
  *
  * Reuse rule (never weaker):

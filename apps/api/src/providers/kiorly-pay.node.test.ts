@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import type { ClientFetch } from "@kiorex/pay-contract/client";
+import type { ClientFetch } from "@kiorly/pay-contract/client";
 import { KiorlyPayPaymentProvider, apiKey, fromMinor, kiorlyPayClient, kiorlyPayConfig, kiorlyPayProblems, toMinor } from "./kiorly-pay";
 import { paymentProvider } from "./payment-provider";
 import { KiorlyPayBillingCharge } from "@kiorly/commerce-kernel";

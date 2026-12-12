@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import type { Prisma } from "../generated/prisma/client";
-import { validateEvent } from "@kiorex/contracts";
+import { validateEvent } from "@kiorly/contracts";
 import { randomUUID } from "node:crypto";
 import { appConfig } from "../config/app-config";
 import { PrismaService } from "../prisma/prisma.service";
@@ -46,7 +46,7 @@ export interface EnqueueInput {
 
 /**
  * Transactional outbox (ADR-006/KX-09): rows are written in the SAME transaction as the state change.
- * Contract events are validated against @kiorex/contracts schemas BEFORE being stored, so an invalid event aborts the transaction.
+ * Contract events are validated against @kiorly/contracts schemas BEFORE being stored, so an invalid event aborts the transaction.
  * Payloads never contain raw result values (KLCRIT03), except LabStructuredResultsShared to a consenting vault, which its schema governs.
  * One logical event can have several rows: one per target (KIOREX, and `CLINIC:<integrationClientId>` for the ordering clinic). They share `eventId`
  * (the consumer's de-dup key) and an ordering key per laboratory order, so a correction never overtakes the release it corrects.

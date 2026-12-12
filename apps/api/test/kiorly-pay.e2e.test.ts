@@ -1,7 +1,7 @@
 import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { signWebhook } from "@kiorex/contracts";
-import type { ClientFetch } from "@kiorex/pay-contract/client";
+import { signWebhook } from "@kiorly/contracts";
+import type { ClientFetch } from "@kiorly/pay-contract/client";
 import { type Lab, type TestApp, PATIENT, bootApp, call, makeLab, makeOrder } from "./helpers/app";
 import { PspAdapter } from "../src/adapters/psp.adapter";
 import { LabKiorlyPay } from "../src/subscription/billing";

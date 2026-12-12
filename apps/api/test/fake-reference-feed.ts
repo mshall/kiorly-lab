@@ -1,5 +1,5 @@
 import { createServer, type Server } from "node:http";
-import { signReferenceFeedPage, verifyControlPlaneRequest, verifyKiorlyRequest, type ReferenceCatalogueKind, type ReferenceFeedItem, type ReferenceFeedPage } from "@kiorex/contracts";
+import { signReferenceFeedPage, verifyControlPlaneRequest, verifyKiorlyRequest, type ReferenceCatalogueKind, type ReferenceFeedItem, type ReferenceFeedPage } from "@kiorly/contracts";
 
 /** Stand-in for the Kiorex platform feed (the real one is covered by the platform's own integration tests). It checks the product-key signature like the platform and serves signed pages. TEST data only. */
 export class FakeFeed {

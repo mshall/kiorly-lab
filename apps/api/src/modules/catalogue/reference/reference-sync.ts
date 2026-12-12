@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { KIORLY_HEADERS, REFERENCE_FEED_DEFAULT_PAGE, REFERENCE_FEED_PATH, normaliseSearchText, signControlPlaneRequest, signKiorlyRequest, validateReferenceFeedPage, verifyReferenceFeedPage, type ReferenceFeedItem, type ReferenceFeedPage } from "@kiorex/contracts";
+import { KIORLY_HEADERS, REFERENCE_FEED_DEFAULT_PAGE, REFERENCE_FEED_PATH, normaliseSearchText, signControlPlaneRequest, signKiorlyRequest, validateReferenceFeedPage, verifyReferenceFeedPage, type ReferenceFeedItem, type ReferenceFeedPage } from "@kiorly/contracts";
 import { PrismaService } from "../../../prisma/prisma.service";
 
 export const KIND = "LAB_LOINC" as const;

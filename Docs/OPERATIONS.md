@@ -78,7 +78,7 @@ Tests after the upgrade: 109 unit + 153 e2e, 24 web unit, 2 Playwright; `npm aud
 | TypeScript | 6.0.3 (latest is 7.0.2, the native compiler) | `typescript-eslint` 8.73 peers `typescript <6.1`, `@nestjs/swagger` 12 peers `^5.5 \|\| ^6`, `@nestjs/cli` 12 ships `~6.0`; the Prisma generator and Nest decorator metadata path are not validated on 7 | typescript-eslint, Nest CLI/swagger declare TS 7 support; then bump and re-run typecheck + build |
 | Prisma | 7.10.1 (8.0.0 is only a release candidate) | no stable 8 yet | Prisma 8 GA: bump `prisma`, `@prisma/client`, `@prisma/adapter-pg` together and re-read the migration guide |
 | PostgreSQL in CI | `postgres:16-alpine` | binding stack rule (production RDS parity); the suites also pass on the local PostgreSQL 18 cluster | founder/infra decision to move RDS to 18 |
-| `@kiorex/contracts` | 1.6.0 tarball in `vendor/` | vendored on purpose; owned by `kiorex-contracts` | republish from `kiorex-contracts`, replace the tarball, `npm install` |
+| `@kiorly/contracts` | 1.6.0 tarball in `vendor/` | vendored on purpose; owned by `kiorex-contracts` | republish from `kiorex-contracts`, replace the tarball, `npm install` |
 
 ### What changed in the code (and why)
 

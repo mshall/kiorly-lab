@@ -1,9 +1,9 @@
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from "@nestjs/common";
 import type { Prisma } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
-import { flagGate } from "@kiorex/engines";
+import { flagGate } from "@kiorly/engines";
 import { ENTITLEMENT_KEYS, EVALUATED_FLAG_DEFINITIONS, FLAG_DEFINITIONS } from "./feature-flag-keys";
-import { signControlPlaneRequest, verifySnapshot } from "@kiorex/contracts";
+import { signControlPlaneRequest, verifySnapshot } from "@kiorly/contracts";
 import type { FlagSnapshot } from "./flag-snapshot";
 import { SAFETY_CONTROL_IDS } from "./safety-controls";
 
@@ -104,7 +104,7 @@ export class FeatureFlagsService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  /** The decision (dependency first, launch lock, expiry, then global, market, org) is @kiorex/engines flagGate.evaluate; Lab supplies the snapshot, the definitions and the safety-control ids. */
+  /** The decision (dependency first, launch lock, expiry, then global, market, org) is @kiorly/engines flagGate.evaluate; Lab supplies the snapshot, the definitions and the safety-control ids. */
   evaluate(key: string, ctx: FlagContext = {}): FlagDecision {
     return flagGate.evaluate(this.snapshot, EVALUATED_FLAG_DEFINITIONS, key, normaliseCtx(ctx), { safetyKeys: SAFETY_CONTROL_IDS });
   }

@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import { INTAKE_PATH, deriveIntakeSigningKey, enrolmentIdOf, newIntakeNonce, signIntakeRequest } from "@kiorex/contracts";
+import { INTAKE_PATH, deriveIntakeSigningKey, enrolmentIdOf, newIntakeNonce, signIntakeRequest } from "@kiorly/contracts";
 
 /** Intake signing lives in kiorex-contracts (1.9.0): one implementation for Kiorex, Clinic, Pharmacy and Lab. Re-exported here so callers keep one import. */
 export { deriveIntakeSigningKey, enrolmentIdOf, newIntakeNonce };

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { ClientFetch } from "@kiorex/pay-contract/client";
+import type { ClientFetch } from "@kiorly/pay-contract/client";
 import { providerMode } from "./provider-env";
 import type { CanonicalEvent, ChargeRequest, ChargeResult, PayLinkRequest, PayLinkResult, RefundRequest, RefundResult } from "./provider-types";
 import { paymentMapping as M } from "./mapping/payment.mapping";

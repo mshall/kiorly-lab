@@ -1,4 +1,4 @@
-import { signKiorlyRequest } from "@kiorex/contracts";
+import { signKiorlyRequest } from "@kiorly/contracts";
 import { type Res, type TestApp, call } from "./app";
 
 export interface Client {

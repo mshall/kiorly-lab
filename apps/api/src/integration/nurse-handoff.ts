@@ -1,4 +1,4 @@
-import type { LabOrderPlacedData } from "@kiorex/contracts";
+import type { LabOrderPlacedData } from "@kiorly/contracts";
 
 /**
  * KNLAB01 / KLORD05 mapping from the published `LabOrderPlaced` event (kiorex-contracts 1.6.0, emitted by Kiorly Clinic's NURSE edition,

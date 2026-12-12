@@ -17,7 +17,7 @@ import { SpecimensService } from "../modules/specimens/specimens.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { STARTER_ANALYTES } from "../modules/admin/starter-catalogue";
 import { seal } from "../common/secret-box";
-import { PARTNER_DEV_DEFAULTS } from "@kiorex/contracts";
+import { PARTNER_DEV_DEFAULTS } from "@kiorly/contracts";
 import { seedLis } from "./seed-lis";
 import { tagDemoRows } from "../common/demo-data-tag";
 

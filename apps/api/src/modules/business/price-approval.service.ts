@@ -1,5 +1,5 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { makerChecker } from "@kiorex/engines";
+import { makerChecker } from "@kiorly/engines";
 import { PrismaService } from "../../prisma/prisma.service";
 import { AuditService } from "../../audit/audit.service";
 import { KERNEL_PRICE_BOOK, type PriceBookPort } from "../../kernel-adapter/ports";
@@ -10,7 +10,7 @@ export interface PriceChange { testId?: string; packageId?: string; amount: numb
 
 /**
  * E24 price-list approval (Lab adapter). Per-organisation policy, OFF by default: while off, `PUT price-lists/:id/prices` writes the price as before.
- * While on, the same route only parks a request; a DIFFERENT person holding price.approve applies it (decision: @kiorex/engines makerChecker). Storage and routing only.
+ * While on, the same route only parks a request; a DIFFERENT person holding price.approve applies it (decision: @kiorly/engines makerChecker). Storage and routing only.
  */
 @Injectable()
 export class PriceApprovalService {

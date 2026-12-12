@@ -1,7 +1,7 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { validateEvent } from "@kiorex/contracts";
+import { validateEvent } from "@kiorly/contracts";
 import { type Lab, type TestApp, PATIENT, bootApp, call, makeLab, qcPass, toProcessing } from "./helpers/app";
 import { post } from "./helpers/hmac";
 import { consumer } from "./helpers/event-sinks";

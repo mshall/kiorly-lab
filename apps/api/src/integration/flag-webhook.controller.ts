@@ -1,6 +1,6 @@
 import { Controller, Headers, HttpCode, Inject, Post, Req, UnauthorizedException } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { verifyWebhook } from "@kiorex/contracts";
+import { verifyWebhook } from "@kiorly/contracts";
 import { Public } from "../auth/decorators";
 import type { AuthedRequest } from "../auth/auth.types";
 import { appConfig } from "../config/app-config";

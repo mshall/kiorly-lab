@@ -1,6 +1,6 @@
-import type { CommissionRateSpec } from "@kiorex/contracts";
+import type { CommissionRateSpec } from "@kiorly/contracts";
 /**
- * COM-2 provider-side rate view (pure). The rate vocabulary and the resolution at an instant (`effectiveCommissionRate`) come from @kiorex/contracts 1.13.0; this file keeps only the push validation and the tolerant readers. Kiorex sets the commission rate (default per organisation type, override per organisation, maker-checker); this product only displays it.
+ * COM-2 provider-side rate view (pure). The rate vocabulary and the resolution at an instant (`effectiveCommissionRate`) come from @kiorly/contracts 1.13.0; this file keeps only the push validation and the tolerant readers. Kiorex sets the commission rate (default per organisation type, override per organisation, maker-checker); this product only displays it.
  * The history rows arrive with their start time, so the effective rate is computed here at read time: a change that was future-dated takes effect by itself, and an old instant keeps the old rate.
  * Nothing here is a rate of its own: with no active row the answer is NOT_SET (no commission is charged, "rate not set").
  */

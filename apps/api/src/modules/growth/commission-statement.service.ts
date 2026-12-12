@@ -1,5 +1,5 @@
 import { ForbiddenException, Inject, Injectable, Logger, BadRequestException, ServiceUnavailableException } from "@nestjs/common";
-import { signKiorlyRequest } from "@kiorex/contracts";
+import { signKiorlyRequest } from "@kiorly/contracts";
 import { QUERY_SIGNATURE_HEADER, assertStatementUrl, signStatementQuery, statementSigningSecret, statementWireHeaders } from "./commission-statement-signing";
 import type { AuthUser } from "../../auth/auth.types";
 import { open } from "../../common/secret-box";

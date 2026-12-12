@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { verifyControlPlaneRequest } from "@kiorex/contracts";
+import { verifyControlPlaneRequest } from "@kiorly/contracts";
 import { workspaceGateOn, workspaceStale } from "./workspace-gate";
 
 const env = { KIOREX_WORKSPACE_CHECK_URL: "http://passport.test/", KIOREX_WORKSPACE_CHECK_KEY: "synthetic-check-key" };

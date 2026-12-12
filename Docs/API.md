@@ -5,7 +5,7 @@ Machine-readable spec: [`openapi.json`](./openapi.json) (regenerate with `npm ru
 ## Auth
 - Staff: `Authorization: Bearer <JWT>`. Production (`AUTH_MODE=oidc`): Kiorex Account RS256 access token, `iss`/`aud` validated against JWKS; roles and tenant always come from the lab database (`StaffUser`), never from the token or headers. Privileged roles (owner, lab director, authorised signatory) need an MFA `amr` claim in production. Dual mode `AUTH_ACCEPT_PASSPORT=true` (never in production) accepts Passport and dev tokens. Web: `GET /auth/config`, `POST /auth/oidc/exchange` -> `{token, expiresIn, endSessionUrl}` (session = `OIDC_SESSION_MAX_AGE_SECONDS`, default 1 h), and the OIDC Back-Channel Logout receiver `POST /auth/oidc/backchannel-logout` (form `logout_token`; 200 processed, 400 invalid/replayed; ends the matching session, next request 401 `SESSION_REVOKED`). Staff: `POST /staff`, `PUT /staff/:id` take `phone` (E.164, unique per tenant: 400 `INVALID_PHONE`, 409 `PHONE_TAKEN`); `GET /staff` returns `phone` and `passportLinked`; `GET /staff/lookup` (pickers) carries no phone numbers.
 - Dev (`AUTH_MODE=dev`, disabled when `NODE_ENV=production`): `POST /auth/dev/orgs`-driven login via `POST /auth/dev-login {orgSlug,email}`.
-- Kiorex / Kiorly Clinic -> Lab (`/integration/v1/*`): HMAC (`X-Kiorly-Client-Key`, `-Timestamp` ms, `-Nonce`, `-Signature` over `ts\nnonce\nMETHOD\npath\nsha256(body)`), verified with `@kiorex/contracts`. Clients are created by an owner (`POST /integration-clients`, secret shown once).
+- Kiorex / Kiorly Clinic -> Lab (`/integration/v1/*`): HMAC (`X-Kiorly-Client-Key`, `-Timestamp` ms, `-Nonce`, `-Signature` over `ts\nnonce\nMETHOD\npath\nsha256(body)`), verified with `@kiorly/contracts`. Clients are created by an owner (`POST /integration-clients`, secret shown once).
 - Analyzer bridge: `POST /analyzers/ingest` with `x-instrument-key` (key issued by `POST /instruments/:id/api-key`).
 - Patient secure link (public): `GET /public/reports/:token`, `POST .../otp`, `POST .../verify`, `GET .../download`.
 
@@ -20,7 +20,7 @@ Body `{eventId,type,aggregateType,aggregateId,target:"KIOREX",occurredAt,data}`,
 
 | Type | Contract | Notes |
 |---|---|---|
-| `LabResultReleased` | published (`@kiorex/contracts`) | validated against the schema before it is stored; signed report version + secure link, never raw values |
+| `LabResultReleased` | published (`@kiorly/contracts`) | validated against the schema before it is stored; signed report version + secure link, never raw values |
 | `LabOrderCreated`, `LabOrderStatusChanged` | local draft (NH-LB-025) | Kiorex bookings / Clinic handoff / nurse samples only; nurse orders go out as `source: KIORLY_CLINIC` + additive `originEdition: "NURSE"` (Nurse is an edition of Clinic) |
 | `LabCriticalEscalated`, `LabReportCorrected` | local draft | no values |
 | `LabInvoiceIssued`, `LabPaymentRecorded` | local draft | Kiorex-sourced orders only |
@@ -68,4 +68,4 @@ Calculated tests use a safe expression language (no `eval`): `+ - * / ^`, compar
 | Staff app | `GET /mobile/growth`, `GET|POST /mobile/growth/links`, `PATCH /mobile/growth/links/:id`, `GET /mobile/growth/qr?linkId=` | plan gate `mobile_staff_app` first; pause and resume only (revoke is web only) |
 | Public | `GET /public/links/q/:code` | 302 to the Kiorex lab page with the signed touch `lt`; no cookies, no visitor data; destination from configuration only |
 | Kiorex machine | `GET /integration/v1/referral-links[/:code]` | signed lookup and reconciliation feed of the link registry, one organisation per client key |
-| Events out | `ReferralLinkCreated`, `ReferralLinkRevoked` (`product` LAB) | outbox, validated against `@kiorex/contracts` 1.12.0 |
+| Events out | `ReferralLinkCreated`, `ReferralLinkRevoked` (`product` LAB) | outbox, validated against `@kiorly/contracts` 1.12.0 |

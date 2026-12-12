@@ -2,11 +2,11 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { signWebhook, signKiorlyRequest, validateEnvelope, validateEvent } from "@kiorex/contracts";
+import { signWebhook, signKiorlyRequest, validateEnvelope, validateEvent } from "@kiorly/contracts";
 import { type Lab, type TestApp, NORMAL, bootApp, call, enterAndTechValidate, makeLab, makeOrder, qcPass, toProcessing } from "./helpers/app";
 import { post } from "./helpers/hmac";
 import { createServer } from "node:http";
-import { verifyWebhook } from "@kiorex/contracts";
+import { verifyWebhook } from "@kiorly/contracts";
 
 describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC), outbox, flag webhook, contracts", () => {
   let t: TestApp;
@@ -259,7 +259,7 @@ describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC
 
 describe("contract conformance (kiorex-contracts)", () => {
   it("LabResultReleased validates against every shipped example and rejects mutations", () => {
-    const pkg = dirname(require.resolve("@kiorex/contracts/package.json"));
+    const pkg = dirname(require.resolve("@kiorly/contracts/package.json"));
     const dir = join(pkg, "events", "examples");
     const files = readdirSync(dir).filter((f) => f.startsWith("LabResultReleased"));
     assert.ok(files.length >= 1);

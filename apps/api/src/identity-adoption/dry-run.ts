@@ -2,7 +2,7 @@
  * Read-only identity adoption report. Usage: node --require @swc-node/register src/identity-adoption/dry-run.ts [--org <id>]
  * Prints mapping keys and counts only (no names, no registration numbers). Writes nothing.
  */
-import { dryRunMapping } from "@kiorex/contracts";
+import { dryRunMapping } from "@kiorly/contracts";
 import { PrismaClient } from "../generated/prisma/client";
 import { createPgAdapter } from "../prisma/pg-adapter";
 import { labIdentityRecords } from "./adapter";

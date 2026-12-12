@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dryRunMapping, verifyControlPlaneRequest, type LocalIdentityRecord } from "@kiorex/contracts";
+import { dryRunMapping, verifyControlPlaneRequest, type LocalIdentityRecord } from "@kiorly/contracts";
 import { registryResolver } from "./resolver";
 
 const env = { KIOREX_IDENTITY_URL: "http://registry.test/", KIOREX_IDENTITY_PRODUCT_KEY: "synthetic-key", KIOREX_IDENTITY_PRODUCT_SECRET: "synthetic-secret" };

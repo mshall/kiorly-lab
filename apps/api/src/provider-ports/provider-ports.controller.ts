@@ -1,6 +1,6 @@
 import { BadRequestException, Body, ConflictException, Controller, Get, Inject, Post } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
-import { providers } from "@kiorex/engines";
+import { providers } from "@kiorly/engines";
 import { CurrentUser, Perm } from "../auth/decorators";
 import type { AuthUser } from "../auth/auth.types";
 import { ZBody, z } from "../common/zod";

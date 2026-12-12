@@ -1,6 +1,6 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { validateEvent, verifyWebhook } from "@kiorex/contracts";
+import { validateEvent, verifyWebhook } from "@kiorly/contracts";
 import { type Lab, type TestApp, NORMAL, bootApp, call, enterAndTechValidate, makeLab, makeOrder, qcPass, toProcessing } from "./helpers/app";
 
 describe("golden flow: order -> accession -> custody -> QC -> results -> validation -> signed report -> release -> secure link", () => {

@@ -1,6 +1,6 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { verifyKiorlyRequest, verifyWebhook } from "@kiorex/contracts";
+import { verifyKiorlyRequest, verifyWebhook } from "@kiorly/contracts";
 
 /**
  * G-P0-01 consumer fixtures (synthetic, local HTTP only). `clinic` verifies the Kiorly request signature the Clinic's marketplace guard checks; `kiorex`

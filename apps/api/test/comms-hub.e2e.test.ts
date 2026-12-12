@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { checkTemplateVariables, templateKeyFor, validateCommunicationRequest, verifyKiorlyRequest } from "@kiorex/contracts";
+import { checkTemplateVariables, templateKeyFor, validateCommunicationRequest, verifyKiorlyRequest } from "@kiorly/contracts";
 import { MessagingAdapter } from "../src/adapters/messaging.adapter";
 import { MobilePushService } from "../src/adapters/mobile-push.adapter";
 import { CommsHubService } from "../src/comms-hub/comms-hub.service";

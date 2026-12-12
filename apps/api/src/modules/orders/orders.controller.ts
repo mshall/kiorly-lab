@@ -67,7 +67,7 @@ export class OrdersController {
 
   @Get("patients") @Perm("patients.read") listPatients(@CurrentUser() u: AuthUser, @Query() q: { search?: string; limit?: string; offset?: string }) { return this.patients.list(u, q); }
   @Post("patients") @Perm("patients.write") @RequiresFlag("lab.module") @ZBody(PatientBody) createPatient(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof PatientBody>) { return this.patients.create(u, b); }
-  /** Possible existing patients for a registration form: org scoped, indexed, ranked by @kiorex/patient-identity, identifiers masked. */
+  /** Possible existing patients for a registration form: org scoped, indexed, ranked by @kiorly/patient-identity, identifiers masked. */
   @Post("patients/identity/match") @Perm("patients.read") @RequiresFlag("lab.module") @ZBody(IdentityMatchBody) matchPatients(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof IdentityMatchBody>) { return this.identity.match(u, b); }
   // Kiorex Digital Health Passport scan (provider side): redeem a scanned code, poll the patient's approval, then (staff decision) link or create. Mode mock|real (KIOREX_PASSPORT_MODE).
   @Post("patients/identity/passport/redeem") @Perm("patients.write") @RequiresFlag("lab.module") @ZBody(PassportRedeemBody) passportRedeem(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof PassportRedeemBody>) { return this.passport.redeem(u, b.token, b.requestedFields); }

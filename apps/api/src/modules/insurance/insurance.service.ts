@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { APPEALABLE, workQueues } from "./insurance-queues";
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
-import { insuranceCore } from "@kiorex/engines";
+import { insuranceCore } from "@kiorly/engines";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
 import { D, type Db } from "../../common/db";
@@ -10,7 +10,7 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { toMinor } from "../../providers/kiorly-pay";
 
 /**
- * E34 Insurance and Claims for the Lab on @kiorex/engines `insuranceCore`, as Pharmacy, Radiology and Dental use it: payer and plan registry, contracted
+ * E34 Insurance and Claims for the Lab on @kiorly/engines `insuranceCore`, as Pharmacy, Radiology and Dental use it: payer and plan registry, contracted
  * price lists (a plan list beats the payer list; no contracted price is never read as zero), patient/payer split, eligibility (MANUAL answer from the
  * payer or deterministic MOCK; a check never claims ELIGIBLE without an answer), and the claim lifecycle (draft from an invoice, pre-submission check,
  * submit once, review, payer decision per item, remittance, cancel, corrected resubmission) with denial tracking. The engine's ClaimBook, loaded with

@@ -1,4 +1,4 @@
-import { signControlPlaneRequest, type RegistryResolver } from "@kiorex/contracts";
+import { signControlPlaneRequest, type RegistryResolver } from "@kiorly/contracts";
 
 const PATH = "/api/v1/identity-resolver/matches";
 

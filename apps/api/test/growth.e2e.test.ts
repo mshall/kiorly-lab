@@ -1,7 +1,7 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { validateEvent } from "@kiorex/contracts";
+import { validateEvent } from "@kiorly/contracts";
 import type { PrismaClient, StaffRole } from "../src/generated/prisma/client";
 import { verifyLinkTouch } from "../src/modules/growth/link-touch";
 import { type Lab, type TestApp, bootApp, call, makeLab } from "./helpers/app";

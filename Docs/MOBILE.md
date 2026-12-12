@@ -11,7 +11,7 @@ Everything below is real, tested code (`apps/api/test/mobile.e2e.test.ts`, `src/
 
 ## Plans and entitlement
 Lab "plan" is the existing tenant `edition`: `LITE` = **BASIC**, `PRO` = **PRO**, `CHAIN` = **ENTERPRISE**. Entitlement `mobile_staff_app` is ON for PRO/ENTERPRISE, OFF for BASIC. A Kiorex control-plane snapshot row `mobile_staff_app` with `values.global|markets|orgs.<id> = "OFF"` switches it off for PRO orgs too (`reason: FLAG_OFF`). It is a commercial entitlement, **not** a safety control. See `FeatureFlagsService.evaluateEntitlement`.
-Not (yet) in `@kiorex/contracts` `flags/catalogue.json` (a test pins the lab flag list to that catalogue); needs a contracts change `mobile_staff_app` (Module, no deps, not launch-locked) before the Kiorex console can list it.
+Not (yet) in `@kiorly/contracts` `flags/catalogue.json` (a test pins the lab flag list to that catalogue); needs a contracts change `mobile_staff_app` (Module, no deps, not launch-locked) before the Kiorex console can list it.
 
 Enforcement (`MobileGuard`, global, after AuthGuard):
 - Every `/mobile/*` route and every request with `X-Kiorly-Client: kiorly/*` (or legacy `kiorly-team/*`, `kiorly-work/*`) without the entitlement -> `403 {code:"FEATURE_DISABLED", key:"mobile_staff_app", scope:"org", reason}`. **Precedence:** the plan gate answers BEFORE RBAC: `AuthGuard` defers the `@Perm` check on plan-gated routes (`req.deferredPerms`) and `MobileGuard` runs it after the entitlement check, so a BASIC user lacking the permission still gets `FEATURE_DISABLED` (the app routes to the upgrade screen) and `FORBIDDEN` only appears for entitled orgs.

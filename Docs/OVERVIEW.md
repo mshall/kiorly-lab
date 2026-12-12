@@ -290,7 +290,7 @@ npm run e2e -w web         # Playwright golden flow in system Chrome (own API/we
 | API e2e (`apps/api/test/*.e2e.test.ts`) | 22 files, 143 tests at the last full run (see [FEATURE_MATRIX](FEATURE_MATRIX.md)) | real DB; includes `safety-stop-ship`, `flags-off`, `tenancy-rbac`, `nurse-samples`, `integration` |
 | Web | 6 unit plus 2 Playwright specs | locale parity, golden flow, LIS smoke |
 
-Highlights: the KX-07 stop-ship suite (QC violation injection, critical timer, label mismatch, duplicate accession replay), OFF-contract tests for all four flags, Westgard property tests, ASTM and HL7 fixture parsers, contract tests against `@kiorex/contracts`, and money-path idempotency with reconciliation.
+Highlights: the KX-07 stop-ship suite (QC violation injection, critical timer, label mismatch, duplicate accession replay), OFF-contract tests for all four flags, Westgard property tests, ASTM and HL7 fixture parsers, contract tests against `@kiorly/contracts`, and money-path idempotency with reconciliation.
 
 ## Environment variables
 
@@ -393,7 +393,7 @@ Kiorly Lab: the Unified Laboratory Engine (device registry, policy layer, Lab Ne
 | Dr Ahmed gate rollout | **NOT APPLIED** (`_docs/lab/LAB_STATUS.md`) |
 | Bank reconciliation (E32) | **BUILT**: CSV statement import (idempotent), auto and manual match to non-cash payments, ignore with a reason, close prepared by one person and approved by another; permissions `finance.reconcile` and `finance.reconcile.approve`; moves no money, no bank feed |
 | SLO and burn-rate alert (E50) | **BUILT**: `GET /ops/slo` from the process-local request stats (this process, one hour; not fleet availability) |
-| Shared engines package | **BUILT**: matching and SLO maths come from `@kiorex/engines` (vendored tarball, ADR-099) |
+| Shared engines package | **BUILT**: matching and SLO maths come from `@kiorly/engines` (vendored tarball, ADR-099) |
 | Containers | API image and web image run as a non-root user (web: nginx-unprivileged, port 8080) |
 | Deployment state | kx-test runs API image `dafeba0` (1 Dec 2026, additive migration `bank_reconciliation`); not deployed anywhere else |
 | Tests (last reported) | API 441 unit and 387 e2e (1 Dec 2026, local), gateway 174/174, web unit 162 (`_docs/lab/LAB_STATUS.md`) |

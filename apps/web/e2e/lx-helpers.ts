@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { signKiorlyRequest } from "@kiorex/contracts";
+import { signKiorlyRequest } from "@kiorly/contracts";
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 
 /** Shared pieces of the Lab programme browser specs. SYNTHETIC data only; every lab is created fresh in the private database. */

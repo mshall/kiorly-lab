@@ -1,7 +1,7 @@
 import { HttpException, Inject, Injectable } from "@nestjs/common";
 import {
   SUPPLIER_LINK_TTL_DAYS, newSupplierLinkId, parseSupplierLink, signSupplierLink, supplierLinkExpiry, validateSupplierOrderResponse, validateSupplierOrderView, verifySupplierLink,
-} from "@kiorex/contracts";
+} from "@kiorly/contracts";
 import { Prisma, type SupplierOrderLink, type SupplierOrderResponse } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";

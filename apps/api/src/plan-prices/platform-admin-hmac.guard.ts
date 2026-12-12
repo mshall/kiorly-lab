@@ -1,5 +1,5 @@
 import { CanActivate, ExecutionContext, HttpException, Injectable } from "@nestjs/common";
-import { verifyKiorlyRequest, KIORLY_HEADERS } from "@kiorex/contracts";
+import { verifyKiorlyRequest, KIORLY_HEADERS } from "@kiorly/contracts";
 import { timingSafeEqual } from "node:crypto";
 
 /**

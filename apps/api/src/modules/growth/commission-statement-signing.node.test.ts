@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { signKiorlyRequest, verifyKiorlyRequest } from "@kiorex/contracts";
+import { signKiorlyRequest, verifyKiorlyRequest } from "@kiorly/contracts";
 import { assertStatementUrl, canonicalQuery, signStatementQuery, statementSigningSecret, statementWireHeaders } from "./commission-statement-signing";
 
 // Vector produced by the platform verifier (kiorex-platform apps/api/src/commissions/commission-partner-signing.ts, signStatementQuery) for these inputs.

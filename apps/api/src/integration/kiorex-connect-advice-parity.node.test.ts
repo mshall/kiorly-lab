@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { providerOnboarding } from "@kiorex/engines";
+import { providerOnboarding } from "@kiorly/engines";
 import { labConnectAdvice } from "./kiorex-connect.service";
 
 /**

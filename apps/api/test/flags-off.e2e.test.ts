@@ -169,7 +169,7 @@ describe("LB-SS05 never-flag CI: QC blocks, authorized release and critical esca
   });
 
   it("the shared contract catalogue agrees: lab.* flags exist and none of the never-flag safety ids is a flag", () => {
-    const cat = JSON.parse(readFileSync(require.resolve("@kiorex/contracts/flags/catalogue.json"), "utf8")) as { flags?: { key: string; product: string; dependsOn: string[]; launchLocked: boolean }[] } | { key: string; product: string; dependsOn: string[]; launchLocked: boolean }[];
+    const cat = JSON.parse(readFileSync(require.resolve("@kiorly/contracts/flags/catalogue.json"), "utf8")) as { flags?: { key: string; product: string; dependsOn: string[]; launchLocked: boolean }[] } | { key: string; product: string; dependsOn: string[]; launchLocked: boolean }[];
     const flags = Array.isArray(cat) ? cat : (cat.flags ?? []);
     const lab = flags.filter((f) => f.product === "kiorly-lab");
     assert.deepEqual(lab.map((f) => f.key).sort(), FLAG_KEYS.filter((k) => k.startsWith("lab.")).sort());
@@ -180,7 +180,7 @@ describe("LB-SS05 never-flag CI: QC blocks, authorized release and critical esca
       assert.deepEqual([...c.dependsOn].sort(), [...def.dependsOn].sort(), def.key);
       assert.equal(c.launchLocked, def.launchLocked);
     }
-    const never = JSON.parse(readFileSync(require.resolve("@kiorex/contracts/flags/safety-never-flags.json"), "utf8"));
+    const never = JSON.parse(readFileSync(require.resolve("@kiorly/contracts/flags/safety-never-flags.json"), "utf8"));
     const text = JSON.stringify(never);
     for (const k of FLAG_KEYS) assert.ok(!text.includes(`"${k}"`), `${k} must not be listed as a safety control`);
     assert.ok(resolve(__dirname).length > 0);

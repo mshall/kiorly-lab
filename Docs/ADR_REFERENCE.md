@@ -14,7 +14,7 @@ Binding decisions from KX-01 that shape this repo. ADR numbers are used in commi
 | ADR-024 | Launch-locked flags need gate evidence | Kiorex-side `kiorex.lab_bookings` is launch-locked (counsel memo). Gate evidence is recorded by a human only. | Evaluator honours launchLocked/gateSatisfied from the snapshot |
 | **ADR-025** | **Safety controls are never feature flags** | See table below. CI rejects flag keys on safety paths; evaluator throws for safety keys; DB triggers/CHECKs back the critical ones. | safety-controls.ts + safety-controls.node.test.ts + migration invariants |
 | ADR-026 | 2025 repositories are references, not foundations | Entities were re-modelled as design notes only; no code copied. | Docs/DESIGN_NOTES_FROM_2025.md |
-| ADR-027 | Shared code ships as versioned packages on GitHub Packages | `@kiorex/contracts` and `@kiorly/commerce-kernel` consumed as packages. | LB-F09, LB-F11 |
+| ADR-027 | Shared code ships as versioned packages on GitHub Packages | `@kiorly/contracts` and `@kiorly/commerce-kernel` consumed as packages. | LB-F09, LB-F11 |
 | ADR-028 | Infrastructure as code with OpenTofu | Not part of this scaffold; no CDK/CloudFormation; no `@aws-sdk/*` outside `src/platform/adapters/*` when added. | infra/ owned separately |
 
 ## ADR-025 safety controls (never flags, in every edition including Lite)

@@ -4,7 +4,7 @@ import { FeatureFlagsService } from "./feature-flags.service";
 import { FLAG_DEFINITIONS } from "./feature-flag-keys";
 import { SafetyControlNotAFlagError, SAFETY_CONTROL_IDS } from "./safety-controls";
 import { signControlRequest } from "./flag-snapshot";
-import { verifyControlPlaneRequest } from "@kiorex/contracts";
+import { verifyControlPlaneRequest } from "@kiorly/contracts";
 
 const snap = (flags: object[]) => ({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: flags as never });
 

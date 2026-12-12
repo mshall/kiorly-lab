@@ -1,4 +1,4 @@
-import { signControlPlaneRequest } from "@kiorex/contracts";
+import { signControlPlaneRequest } from "@kiorly/contracts";
 
 /**
  * Workspace stale check and observe-only authorization against Kiorly Passport and the marketplace registry. Standalone by default:

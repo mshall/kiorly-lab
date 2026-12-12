@@ -1,5 +1,5 @@
 import { BadRequestException, Inject, Injectable, NotFoundException, OnModuleInit, ServiceUnavailableException } from "@nestjs/common";
-import { validateEvent } from "@kiorex/contracts";
+import { validateEvent } from "@kiorly/contracts";
 import type { Prisma } from "../generated/prisma/client";
 import { AuditService } from "../audit/audit.service";
 import { InboundInboxService } from "../inbound/inbound-inbox.service";

@@ -1,6 +1,6 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { signKiorlyRequest } from "@kiorex/contracts";
+import { signKiorlyRequest } from "@kiorly/contracts";
 import { bootApp, makeLab, type TestApp } from "./helpers/app";
 
 /** LG-SUB-1: plan prices through the signed platform route. Every number here is a TEST placeholder; the table is emptied before and after. */

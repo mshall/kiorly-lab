@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { KIORLY_HEADERS, signKiorlyRequest } from "@kiorex/contracts";
+import { KIORLY_HEADERS, signKiorlyRequest } from "@kiorly/contracts";
 
 /**
  * Kiorex Digital Health Passport, provider side: the adapter to the Kiorex partner routes

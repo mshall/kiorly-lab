@@ -6,7 +6,7 @@ import { MessagingAdapter } from "../../adapters/messaging.adapter";
 import { appConfig } from "../../config/app-config";
 import type { Db } from "../../common/db";
 import { OutboxService } from "../../outbox/outbox.service";
-import { validateEvent } from "@kiorex/contracts";
+import { validateEvent } from "@kiorly/contracts";
 import { PrismaService } from "../../prisma/prisma.service";
 import { criticalWindowCap } from "../compliance";
 import { OnCallService } from "./on-call.service";

@@ -1,7 +1,7 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { validateEnvelope, validateEvent } from "@kiorex/contracts";
-import type { LabOrderPlacedData } from "@kiorex/contracts";
+import { validateEnvelope, validateEvent } from "@kiorly/contracts";
+import type { LabOrderPlacedData } from "@kiorly/contracts";
 import { type Lab, type TestApp, NORMAL, bootApp, call, enterAndTechValidate, makeLab, qcPass } from "./helpers/app";
 import { type Client, post } from "./helpers/hmac";
 import { readFileSync } from "node:fs";
@@ -63,8 +63,8 @@ describe("KNLAB01 nurse-collected samples (KLORD05, KLORD02, KLCRIT02)", () => {
   });
 
   it("the relay body and the lab's zod validator both conform to the ratified strict contract InboundLabOrder (kiorly-lab.v1.openapi.json 0.3.0)", () => {
-    const req = createRequire(createRequire(__filename).resolve("@kiorex/contracts/package.json")); // the Ajv the contracts package itself uses
-    const spec = JSON.parse(readFileSync(req.resolve("@kiorex/contracts/openapi/kiorly-lab.v1.openapi.json"), "utf8"));
+    const req = createRequire(createRequire(__filename).resolve("@kiorly/contracts/package.json")); // the Ajv the contracts package itself uses
+    const spec = JSON.parse(readFileSync(req.resolve("@kiorly/contracts/openapi/kiorly-lab.v1.openapi.json"), "utf8"));
     const AjvCls = req("ajv"); const fmt = req("ajv-formats");
     const ajv = new (AjvCls.default ?? AjvCls)({ strict: false, allErrors: true });
     (fmt.default ?? fmt)(ajv);

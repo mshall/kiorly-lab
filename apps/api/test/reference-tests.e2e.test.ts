@@ -1,6 +1,6 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { LOINC_REQUIRED_NOTICE } from "@kiorex/contracts";
+import { LOINC_REQUIRED_NOTICE } from "@kiorly/contracts";
 import { type Lab, type TestApp, bootApp, call, makeLab } from "./helpers/app";
 import { FakeFeed } from "./fake-reference-feed";
 import { ReferenceSyncService } from "../src/modules/catalogue/reference/reference-sync";

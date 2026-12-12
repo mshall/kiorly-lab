@@ -1,7 +1,7 @@
 import { BadRequestException, ForbiddenException, Inject, Injectable } from "@nestjs/common";
 import type { AuthUser } from "../../auth/auth.types";
 import { PrismaService } from "../../prisma/prisma.service";
-import { effectiveCommissionRate, type CommissionRateHistoryRow, type EffectiveCommissionRate } from "@kiorex/contracts";
+import { effectiveCommissionRate, type CommissionRateHistoryRow, type EffectiveCommissionRate } from "@kiorly/contracts";
 import { parseCounselStatus, parseDisclosure, rateParamsOf, rateViewProblems, type RateParams } from "./commission-rate-view";
 
 /** The read-only rate card of one organisation (explicit so the contracts types stay nameable in declaration emit). */

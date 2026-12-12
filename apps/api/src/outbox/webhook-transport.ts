@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { PARTNER_WEBHOOK_PATH, signControlPlaneRequest, signKiorlyRequest, signWebhook, verifyControlPlaneRequest, verifyKiorlyRequest, verifyWebhook } from "@kiorex/contracts";
+import { PARTNER_WEBHOOK_PATH, signControlPlaneRequest, signKiorlyRequest, signWebhook, verifyControlPlaneRequest, verifyKiorlyRequest, verifyWebhook } from "@kiorly/contracts";
 import { Inject } from "@nestjs/common";
 import { appConfig } from "../config/app-config";
 import { open } from "../common/secret-box";

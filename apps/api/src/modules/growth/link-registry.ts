@@ -37,7 +37,7 @@ export function toReferralLinkRecord(l: Pick<ProviderReferralLink, "code" | "org
   };
 }
 
-/** `data` of the registry event (validated against @kiorex/contracts by the outbox before it is stored). */
+/** `data` of the registry event (validated against @kiorly/contracts by the outbox before it is stored). */
 export function linkEventData(type: typeof REFERRAL_LINK_CREATED | typeof REFERRAL_LINK_REVOKED, link: Pick<ProviderReferralLink, "code" | "orgId" | "branchRef" | "ownerScope" | "channelKind" | "createdAt" | "revokedAt">, reason?: string): Record<string, unknown> {
   return type === REFERRAL_LINK_CREATED
     ? { linkCode: link.code, ownerScope: link.ownerScope, channelKind: link.channelKind, orgRef: link.orgId, clinicRef: link.branchRef ?? null, product: LINK_PRODUCT, createdAt: link.createdAt.toISOString() }

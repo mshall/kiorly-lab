@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { credentialExpiry } from "@kiorex/engines";
+import { credentialExpiry } from "@kiorly/engines";
 import { LAB_REMINDER_DAYS, eventKind, labRestrictions, toEngine, type CredentialRow } from "./credential-rules";
 
 const ON = "2027-03-01";

@@ -19,7 +19,7 @@ type View = {
   };
 };
 
-/** The shared Financial Intelligence view (@kiorex/engines), the same blocks in every product. Hidden while its flag is off. Read only here. */
+/** The shared Financial Intelligence view (@kiorly/engines), the same blocks in every product. Hidden while its flag is off. Read only here. */
 export function SharedFinance({ from }: { from: string }) {
   const { t, i18n } = useTranslation();
   const ar = i18n.language.startsWith("ar");

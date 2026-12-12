@@ -88,7 +88,7 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
 | LB-F08 (safety) | Code | Audit log + transactional outbox + HMAC REST client/server (Kiorex) | LB-F07 |
 | LB-F09 | Code + human input | Consume @kiorly/commerce-kernel (plans, billing, ledger, settlement) | LB-F07 |
 | LB-F10 | Code | Flag snapshot cache + flag.changed webhook receiver + per-flag OFF contract-test harness | LB-F08 |
-| LB-F11 | Code | Pin @kiorex/contracts SDK; implement consumed/produced event schemas | LB-F08 |
+| LB-F11 | Code | Pin @kiorly/contracts SDK; implement consumed/produced event schemas | LB-F08 |
 | KLORD01 | Code + human input | Test catalogue: code, name AR/EN, specimen type, container, volume, fasting/prep instructions, TAT, price. | LB-D02, LB-F07 |
 | KLORD02 | Code | Order sources: walk-in, Kiorly Clinic order (CL06), Kiorex booking, referring doctor. | LB-D02, LB-F07, KLORD01, LB-F11 |
 | KLORD03 (safety) | Code + human input | Patient identification with two identifiers; consent for result sharing. | LB-D02, LB-F07, KLORD02 |
@@ -138,7 +138,7 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
 - [x] **LB-F08** — Audit log + transactional outbox + HMAC REST client/server (Kiorex) — *audit log + transactional outbox + HMAC (db81c06; tests `integration`, `golden-flow`)*
 - [ ] **LB-F09** — Consume @kiorly/commerce-kernel (plans, billing, ledger, settlement) — *BLOCKED on NH-LB-022 (@kiorly/commerce-kernel not published). Seam `src/kernel-adapter/*` + local implementation done; swap providers when published*
 - [x] **LB-F10** — Flag snapshot cache + flag.changed webhook receiver + per-flag OFF contract-test harness — *snapshot cache persisted, 30 s poll + ETag, flag.changed webhook, OFF harness (tests `flags-off`, `integration`)*
-- [x] **LB-F11** — Pin @kiorex/contracts SDK; implement consumed/produced event schemas — *@kiorex/contracts 1.0.0 pinned; LabResultReleased validated in-transaction + contract tests*
+- [x] **LB-F11** — Pin @kiorly/contracts SDK; implement consumed/produced event schemas — *@kiorly/contracts 1.0.0 pinned; LabResultReleased validated in-transaction + contract tests*
 - [x] **KLORD01** — Test catalogue: code, name AR/EN, specimen type, container, volume, fasting/prep instructions, TAT, price. — *catalogue + versioned price book (tests `billing`, `tenancy-rbac`)*
 - [x] **KLORD02** — Order sources: walk-in, Kiorly Clinic order (CL06), Kiorex booking, referring doctor, Kiorly Nurse visit (KLORD05). — *walk-in, Kiorly Clinic handoff, Kiorex booking, referring doctor; idempotent (tests `integration`); **Rev 2.3:** `KIORLY_NURSE` source (tests `nurse-samples`)*
 - [x] **KLORD03** — Patient identification with two identifiers; consent for result sharing. — *two identifiers + per-channel consent (tests `safety-stop-ship`, `analysis`)*
@@ -270,7 +270,7 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
   - Snapshot persisted in FlagSnapshotCache and survives restart; 30 s poll with If-None-Match; webhook HMAC verified and refreshes immediately.
   - OFF => 403 FEATURE_DISABLED {key,scope}; never hides data.
 
-### Step LB-F11 — Pin @kiorex/contracts SDK; implement consumed/produced event schemas
+### Step LB-F11 — Pin @kiorly/contracts SDK; implement consumed/produced event schemas
 
 - **Type:** Code
 - **Depends on:** LB-F08

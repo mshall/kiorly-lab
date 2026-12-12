@@ -8,10 +8,10 @@ import { PrismaService } from "../prisma/prisma.service";
 import { StorageAdapter } from "../adapters/storage.adapter";
 import { MARKETPLACE_TERMS_VERSION, canRequest, deriveStatusToken, intakeHeaders, intakeUrl, isEnrolmentCode, marketplaceHost, newClientKey, newIntakeNonce, newSecret, progressPct, publicApiBase, validatePayoutLabel, type ConnectStatus } from "./kiorex-connect.core";
 import { computeLabSteps } from "./kiorex-connect.logic";
-import { providerOnboarding } from "@kiorex/engines";
+import { providerOnboarding } from "@kiorly/engines";
 
 /**
- * E09 provider policy advice for Lab Connect (ADR-109, OB-28): the shared @kiorex/engines providerOnboarding.adviceFor, given only the Lab's facts. Advice
+ * E09 provider policy advice for Lab Connect (ADR-109, OB-28): the shared @kiorly/engines providerOnboarding.adviceFor, given only the Lab's facts. Advice
  * is display only: it never approves a credential or turns a listing LIVE, and FIXTURE verification is never straight-through.
  */
 export function labConnectAdvice(i: { marketCode?: string | null; connectStatus: string; agreementsSigned?: boolean; licenceDocument?: boolean }) {

@@ -31,7 +31,7 @@ export const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
 ];
 
 /**
- * Lab flags proposed to the shared catalogue but not yet in it (a test pins FLAG_DEFINITIONS to @kiorex/contracts flags/catalogue.json). Each is
+ * Lab flags proposed to the shared catalogue but not yet in it (a test pins FLAG_DEFINITIONS to @kiorly/contracts flags/catalogue.json). Each is
  * launch-locked, so it stays OFF until the Kiorex snapshot marks its gate satisfied; it moves into FLAG_DEFINITIONS when the catalogue lists it.
  * TODO(contracts): add `lab.insurance_claims` (Launch-locked, depends lab.module) and LAB to InsuranceClaimStateChanged.product (proposal in
  * Docs/NEEDS_HUMAN.md, E34).
@@ -54,7 +54,7 @@ export const isKnownFlagKey = (key: string): boolean => FLAG_KEYS.includes(key);
 export const FEATURE_FLAG_KEYS_FOR_UI: readonly string[] = FLAG_KEYS;
 
 /**
- * Control-plane entitlement keys that are NOT (yet) in the shared flag catalogue of @kiorex/contracts (flags/catalogue.json), so they are kept out of
+ * Control-plane entitlement keys that are NOT (yet) in the shared flag catalogue of @kiorly/contracts (flags/catalogue.json), so they are kept out of
  * FLAG_DEFINITIONS (a test pins that list to the contract). They are evaluated from the same Kiorex snapshot (global/market/org OFF) by
  * FeatureFlagsService.evaluateEntitlement. TODO(contracts): add `mobile_staff_app` (class Module, no deps, not launch-locked) for each product.
  */

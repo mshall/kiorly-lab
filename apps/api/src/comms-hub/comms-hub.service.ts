@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
-import { commsClient } from "@kiorex/engines";
-import { checkTemplateVariables, templateKeyFor, templateOfKey, validateCommunicationRequest } from "@kiorex/contracts";
+import { commsClient } from "@kiorly/engines";
+import { checkTemplateVariables, templateKeyFor, templateOfKey, validateCommunicationRequest } from "@kiorly/contracts";
 import type { NotificationChannel, NotificationPurpose, Prisma } from "../generated/prisma/client";
 import { appConfig } from "../config/app-config";
 import type { Db } from "../common/db";

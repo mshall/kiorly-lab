@@ -10,6 +10,6 @@ import { UploadScanService } from "./upload-scan.service";
 @Module({ providers: [ProviderPortsService, UploadScanService], exports: [ProviderPortsService, UploadScanService] })
 export class ProviderPortsCoreModule {}
 
-/** Host wiring for the shared @kiorex/engines provider ports (E32 bank feed, E45 analyser, E47 malware scan, E38 push). Every switch OFF by default; fixture adapters only. */
+/** Host wiring for the shared @kiorly/engines provider ports (E32 bank feed, E45 analyser, E47 malware scan, E38 push). Every switch OFF by default; fixture adapters only. */
 @Module({ imports: [ProviderPortsCoreModule, BusinessModule], controllers: [ProviderPortsController, ProviderSettingsController], providers: [ProviderSettingsService] })
 export class ProviderPortsModule {}

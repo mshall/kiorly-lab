@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { requestStats } from "@kiorex/engines";
+import { requestStats } from "@kiorly/engines";
 const { ApiStats, pct } = requestStats;
 import { SLI_DEFINITIONS } from "./kpi-definitions";
 
