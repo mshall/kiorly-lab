@@ -2,7 +2,7 @@ import type { workflowRuntime } from '@kiorex/engines';
 type AuditEvent = workflowRuntime.AuditEvent; type Execution = workflowRuntime.Execution; type ExecutionStore = workflowRuntime.ExecutionStore;
 
 /** The slice of Prisma this store needs; a fake implements it in unit tests, PrismaService in production. */
-export interface ExecutionRow { id: string; tenantId: string; triggerKey: string; version: number; body: unknown }
+export interface ExecutionRow { id: string; orgId: string; triggerKey: string; version: number; body: unknown }
 export interface ExecutionDb {
   workflowExecution: {
     findMany(a: { where?: Record<string, unknown>; take?: number; orderBy?: Record<string, string> }): Promise<ExecutionRow[]>;
@@ -45,7 +45,7 @@ export class DbExecutionStore implements ExecutionStore {
     const failures: string[] = [];
     for (const id of [...this.dirty]) {
       const e = this.cache.get(id)!; const v = this.versions.get(id);
-      const cols = { tenantId: e.tenant, product: e.product, workflowId: e.workflowId, status: e.status, wakeAt: e.wakeAt ? new Date(e.wakeAt) : null, body: e };
+      const cols = { orgId: e.tenant, product: e.product, workflowId: e.workflowId, status: e.status, wakeAt: e.wakeAt ? new Date(e.wakeAt) : null, body: e };
       if (v === undefined) {
         await this.db.workflowExecution.create({ data: { id, ...cols, triggerKey: this.keys.get(id) ?? id, version: 1 } });
         this.versions.set(id, 1);
@@ -56,7 +56,7 @@ export class DbExecutionStore implements ExecutionStore {
       this.dirty.delete(id);
     }
     if (this.auditBuf.length) {
-      const rows = this.auditBuf.splice(0).map((a) => ({ execId: a.execId, tenantId: a.tenant, type: a.type, at: new Date(a.at), body: a }));
+      const rows = this.auditBuf.splice(0).map((a) => ({ execId: a.execId, orgId: a.tenant, type: a.type, at: new Date(a.at), body: a }));
       await this.db.workflowAuditEvent.createMany({ data: rows });
     }
     if (failures.length) throw new StaleExecutionError(failures.join(','));

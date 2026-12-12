@@ -22,7 +22,7 @@ describe("V5.1 workflow automation in the lab (flag lab.reagent_reorder_drafts)"
     assert.deepEqual({ e: st.body.enabled, tax: st.body.taxBoundary, v: st.body.valueResults }, { e: false, tax: "PROHIBITED_BY_FOUNDER_POLICY", v: "NOT_MEASURED" });
     const w = await call(t, "POST", "/automation/executions", { token: lab.tokens.SUPERVISOR, body: body("off-1") });
     assert.deepEqual({ s: w.status, c: w.body.code, k: w.body.key }, { s: 403, c: "FEATURE_DISABLED", k: FLAG });
-    assert.equal(await t.prisma.workflowExecution.count({ where: { tenantId: lab.orgId } }), 0);
+    assert.equal(await t.prisma.workflowExecution.count({ where: { orgId: lab.orgId } }), 0);
   });
 
   it("ON: waits for a different approver, then creates exactly one reorder request, durably and per organisation", async () => {
