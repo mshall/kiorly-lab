@@ -177,6 +177,12 @@ export class ReportsService {
         await tx.reportShareLink.update({ where: { id: link.id }, data: { tokenHash: sha256(token) } });
         secureLink = `${appConfig.publicBaseUrl()}/r/${token}`;
       }
+      // K2 (12.1, T10): a corrected version is the latest authorised revision. The patient links of the versions it supersedes stop working at the moment it is released
+      // (before this, the old link kept serving the old, wrong PDF after the correction). The version rows and signed PDFs are kept for the audit trail.
+      if (rv.version > 1) {
+        const stale = await tx.reportShareLink.updateMany({ where: { orgId: u.orgId, revokedAt: null, reportVersion: { orderId: rv.orderId, version: { lt: rv.version } } }, data: { revokedAt: now } });
+        if (stale.count) await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "report.links_superseded", entityType: "ReportVersion", entityId: rv.id, meta: { version: rv.version, links: stale.count } }, tx);
+      }
       const recs = [];
       for (const ch of [...new Set(channels)]) {
         const existing = await tx.releaseRecord.findFirst({ where: { reportVersionId: rv.id, channel: ch } });

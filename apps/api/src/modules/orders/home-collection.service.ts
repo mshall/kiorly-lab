@@ -49,11 +49,19 @@ export class HomeCollectionService {
     return rows.map((r) => presentHomeCollection(u, r, now));
   }
 
-  async list(u: AuthUser, q: { date?: string; status?: string; phlebotomistId?: string }) {
-    return this.present(u, await this.rawList(u, q));
+  /**
+   * `late=true` is the delayed-handoff worklist: visits whose slot has ended and which are still SCHEDULED or EN_ROUTE (nobody has arrived), oldest first, each with the
+   * minutes it is late and the phlebotomist who is accountable for it, so a supervisor can reassign it (`assign`). Nothing is changed by looking.
+   */
+  async list(u: AuthUser, q: { date?: string; status?: string; phlebotomistId?: string; late?: string }) {
+    const rows = await this.rawList(u, q.late === "true" ? { ...q, status: undefined } : q);
+    if (q.late !== "true") return this.present(u, rows);
+    const now = Date.now();
+    const late = rows.filter((r) => ["SCHEDULED", "EN_ROUTE"].includes(r.status) && r.slotEnd.getTime() < now).sort((a, b) => a.slotEnd.getTime() - b.slotEnd.getTime());
+    return this.present(u, late).map((r, i) => ({ ...r, minutesLate: Math.floor((now - late[i]!.slotEnd.getTime()) / 60_000), accountableId: late[i]!.phlebotomistId }));
   }
 
-  private rawList(u: AuthUser, q: { date?: string; status?: string; phlebotomistId?: string }) {
+  private rawList(u: AuthUser, q: { date?: string; status?: string; phlebotomistId?: string; late?: string }) {
     return this.prisma.homeCollection.findMany({
       where: { orgId: u.orgId, ...(q.status ? { status: q.status as never } : {}), ...(q.phlebotomistId ? { phlebotomistId: q.phlebotomistId } : {}), ...(q.date ? { routeDate: day(q.date) } : {}) },
       include: { order: { include: { patient: { select: { fullName: true, phone: true } }, specimens: { select: { id: true, accessionNumber: true, barcode: true, status: true } }, items: { include: { test: { select: { code: true, fastingRequired: true } } } } } } },
