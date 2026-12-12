@@ -25058,6 +25058,42 @@
         ]
       }
     },
+    "/api/v1/control-tower": {
+      "get": {
+        "operationId": "ControlTowerController_snapshot",
+        "parameters": [
+          {
+            "name": "labId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "windowHours",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "control-tower"
+        ]
+      }
+    },
     "/api/v1/network/partners": {
       "get": {
         "operationId": "NetworkController_partners",
