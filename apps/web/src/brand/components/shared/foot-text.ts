@@ -1,4 +1,4 @@
-// Pure splitter for the TEXT lockup used in login footers ("Kiorly Pharmacy by Kiorex" / «كيورلي للصيدليات من كيوريكس»).
+// Pure splitter for the TEXT lockup used in login footers ("Kiorly Pharmacy by Kiorly" / «كيورلي للصيدليات من كيوريكس»).
 // Arabic caveat: the font's required ligature ل+ي (rlig) would paint ل and the final ي in ONE colour, so the renderer must switch rlig off for the brand word (kinds brand+last) — see KiorlyFootText.
 // Rule (Latin and Arabic alike): the LAST letter of the brand word (Y of Kiorly; ي of كيورلي) and the ENTIRE product word get the product accent; everything else inherits.
 const BRAND = /^(Kiorly|كيورلي)/;

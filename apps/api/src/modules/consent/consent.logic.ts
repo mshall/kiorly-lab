@@ -1,6 +1,6 @@
-import { consent } from "@kiorex/engines";
+import { consent } from "@kiorly/engines";
 
-/** E19: the decision is the contract's own ConsentLedger (platform/engines/consent.ts, shared package @kiorex/engines), rebuilt from the persisted entries. */
+/** E19: the decision is the contract's own ConsentLedger (platform/engines/consent.ts, shared package @kiorly/engines), rebuilt from the persisted entries. */
 export const PURPOSE_LAB_REFERRAL = "LAB_REFERRAL";
 export const SCOPES = ["demographics", "specimen", "results"] as const;
 export type Scope = (typeof SCOPES)[number];

@@ -1,4 +1,4 @@
-import { signKiorlyRequest } from "@kiorex/contracts";
+import { signKiorlyRequest } from "@kiorly/contracts";
 import { type Res, type TestApp, call } from "./app";
 
 export interface Client {
@@ -6,7 +6,7 @@ export interface Client {
   secret: string;
 }
 
-/** Signs and sends a Kiorex -> Kiorly Lab request with the contract package's signer (KX-09 scheme). */
+/** Signs and sends a Kiorly -> Kiorly Lab request with the contract package's signer (KX-09 scheme). */
 export async function post(t: TestApp, c: Client, path: string, body: unknown, opts: { method?: string; tamper?: boolean; timestamp?: number; nonce?: string; secret?: string } = {}): Promise<Res> {
   const method = opts.method ?? "POST";
   const raw = body === undefined ? "" : JSON.stringify(body);

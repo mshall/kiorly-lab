@@ -1,4 +1,4 @@
-import { listingPause } from "./kiorex-listing-pause";
+import { listingPause } from "./kiorly-listing-pause";
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
 import { assertFlagOn } from "../feature-flags/flag-gate";
 import { FeatureFlagsService } from "../feature-flags/feature-flags.service";
@@ -16,8 +16,8 @@ export const specimenAr = (v: string | null | undefined): string | undefined => 
 const MAX_SLOT_RANGE_DAYS = 14;
 
 /**
- * Kiorex marketplace read side (kiorex-contracts 1.4.0 `labListLabs`, `labListTests`, `labQuote`, `labSlots`). The lab is the price
- * and capacity authority: Kiorex never trusts client prices and re-checks the slot right before booking. Gated by `lab.kiorex_bookings`.
+ * Kiorly marketplace read side (kiorex-contracts 1.4.0 `labListLabs`, `labListTests`, `labQuote`, `labSlots`). The lab is the price
+ * and capacity authority: Kiorly never trusts client prices and re-checks the slot right before booking. Gated by `lab.kiorex_bookings`.
  */
 @Injectable()
 export class IntegrationCatalogueService {
@@ -30,7 +30,7 @@ export class IntegrationCatalogueService {
 
   private async gate(orgId: string) {
     const t = await this.prisma.tenant.findUniqueOrThrow({ where: { id: orgId } });
-    assertFlagOn(this.flags, "lab.kiorex_bookings", { orgId, market: t.marketCode });
+    assertFlagOn(this.flags, "lab.kiorly_bookings", { orgId, market: t.marketCode });
     if ((await listingPause(this.prisma, orgId)).paused) throw new ConflictException({ code: "LISTING_PAUSED", message: "This lab paused its Kiorly listing" });
     return t;
   }

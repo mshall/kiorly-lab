@@ -1,6 +1,6 @@
 import { Inject, Injectable, UnprocessableEntityException } from "@nestjs/common";
 import { createHash } from "node:crypto";
-import { providers } from "@kiorex/engines";
+import { providers } from "@kiorly/engines";
 import type { AuthUser } from "../auth/auth.types";
 import { ProviderPortsService } from "./provider-ports.service";
 

@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { appConfig } from "../config/app-config";
-import { auditChain } from "@kiorex/engines";
+import { auditChain } from "@kiorly/engines";
 
 const BATCH = 2000;
 /** Rows younger than this are not sealed yet, so a slow transaction that commits late cannot land behind a seal (clock and commit skew). */
@@ -27,7 +27,7 @@ const toCheckpoint = (r: { seq: number; lastAt: Date; lastAuditId: string; rowCo
   ({ seq: r.seq, upToAt: r.lastAt, upToId: r.lastAuditId, rowCount: r.rowCount, chainHash: r.headHash, prevChainHash: r.prevSealHash ?? auditChain.GENESIS });
 
 /**
- * Prisma adapter for the E48 `AuditStore` port (@kiorex/engines auditChain). Storage only: chain, seal and verify live in the engine.
+ * Prisma adapter for the E48 `AuditStore` port (@kiorly/engines auditChain). Storage only: chain, seal and verify live in the engine.
  * AuditChainSeal columns map: lastAt = upToAt, lastAuditId = upToId, headHash = chainHash, prevSealHash = prevChainHash; sealHash repeats chainHash (column is NOT NULL, kept for the table shape).
  */
 export class PrismaAuditStore implements auditChain.AuditStore {

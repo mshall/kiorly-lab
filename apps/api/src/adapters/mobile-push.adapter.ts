@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, Optional } from "@nestjs/common";
 import { RAW_VALUE } from "./raw-value";
 import { createHash } from "node:crypto";
-import { providers } from "@kiorex/engines";
+import { providers } from "@kiorly/engines";
 import { ProviderPortsService } from "../provider-ports/provider-ports.service";
 import type { StaffRole } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";

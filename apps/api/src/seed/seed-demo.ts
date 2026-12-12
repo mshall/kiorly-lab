@@ -22,7 +22,7 @@ import { PrismaService } from "../prisma/prisma.service";
  * Kiorly Lab DEMO / QA dataset (synthetic, DEV ONLY — see /TEST_DATA.md). Extends the base demo tenant "demo-lab" (npm run db:seed)
  * with NEW records only: ~34 orders for demo patients in every workflow status (awaiting collection, collected, in lab, awaiting
  * validation, validated, signed+released with invoices/payments, cancelled, critical-value alert), home-collection stops, QC history
- * on the analyzers, and Kiorex bookings that mirror kx_lb_demo_* in the Kiorex demo seed. Order dates are spread over ~30 days.
+ * on the analyzers, and Kiorly bookings that mirror kx_lb_demo_* in the Kiorly demo seed. Order dates are spread over ~30 days.
  *
  *   npm run db:seed:demo -w api            idempotent (skips when "(DEMO)" patients already exist)
  *   npm run db:seed:demo -w api -- --reset NOT possible for released reports / QC runs / audit (append-only by design, DB triggers);
@@ -83,7 +83,7 @@ async function main() {
     const safe = async (label: string, f: () => Promise<void>) => { try { await f(); bump(label); } catch (e: any) { console.warn(`${label}:`, String(e.message ?? e).slice(0, 140), e.response ? JSON.stringify(e.response).slice(0, 200) : ""); } };
 
     // ── KNLAB01: samples collected by a Kiorly Nurse at a home visit and handed to this lab (source KIORLY_NURSE, sourceRef = the clinic order id) ──
-    // The clinic seed created the matching ClinicalOrder + LabSampleCollection (same ids); the Kiorex seed relays and pushes this lab's status back.
+    // The clinic seed created the matching ClinicalOrder + LabSampleCollection (same ids); the Kiorly seed relays and pushes this lab's status back.
     const nurseOrders = async () => {
       const nsys = { orgId: org, staffId: "system:kiorly_nurse", labIds: [], marketCode: "EG", system: true } as any;
       const day0 = new Date(); day0.setUTCHours(0, 0, 0, 0);
@@ -115,12 +115,12 @@ async function main() {
           handoff[o.id] = { sourceRef: o.id, state: o.labTarget, labOrderId: full.id, orderNumber: full.orderNumber, status: full.status, ...report };
         });
       }
-      // hand-off for the Kiorex seed (local: a file; AWS: the Lambda response is passed to the Kiorex seed as DEMO_HANDOFF_JSON)
+      // hand-off for the Kiorly seed (local: a file; AWS: the Lambda response is passed to the Kiorly seed as DEMO_HANDOFF_JSON)
       const file = process.env.DEMO_HANDOFF_FILE;
       if (file) { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify({ generatedAt: new Date().toISOString(), nurseLab: handoff }, null, 2)); }
       console.log(`DEMO_HANDOFF ${JSON.stringify({ nurseLab: handoff })}`);
     };
-    // outbox events produced by the seed describe demo state Kiorex already holds (or the Kiorex seed relays itself): never push them
+    // outbox events produced by the seed describe demo state Kiorly already holds (or the Kiorly seed relays itself): never push them
     const markSent = () => prisma.$executeRawUnsafe(`UPDATE "OutboxEvent" SET status='SENT', "sentAt"=now() WHERE "orgId"='${org}' AND status<>'SENT' AND "occurredAt" >= now() - interval '30 minutes'`).catch(() => {});
     // One critical alert is deliberately left OPEN (not yet escalated) so the "open" state exists beside the escalated ones. The scheduler only escalates
     // alerts whose ackDeadlineAt has passed, so the deadline is set a year ahead. Clearly named order: referring doctor "DEMO-OPEN-ALERT-001". Idempotent.
@@ -162,7 +162,7 @@ async function main() {
       let n = 3; // base seed used the first slots
       for (const [pi, address, geo] of stops) { if (!slots[n]) break; const r = await mkOrder(pi, ["GLU"], { collectionType: "HOME", homeCollection: { slotId: slots[n++].id, address, geo } }); const hc = await prisma.homeCollection.findFirstOrThrow({ where: { orderId: r.id } }); await home.assign(users.RECEPTION, hc.id, users.PHLEBOTOMIST.staffId); }
     });
-    // Kiorex bookings mirroring the Kiorex demo seed (sourceRef = Kiorex booking id)
+    // Kiorly bookings mirroring the Kiorly demo seed (sourceRef = Kiorly booking id)
     const sys = { orgId: org, staffId: "system:kiorex_booking", labIds: [], marketCode: "EG", system: true } as any;
     for (const [i, st] of [[3, "SUBMITTED"], [4, "COLLECTED"], [5, "RESULT_RELEASED"], [6, "RESULT_RELEASED"], [7, "REJECTED"]] as [number, string][]) await safe(`kiorex-${st.toLowerCase()}`, async () => {
       const [name, dob, sex, ph] = PEOPLE[(i + 3) % PEOPLE.length];
@@ -173,7 +173,7 @@ async function main() {
     });
     await nurseOrders();
     await ensureOpenCriticalAlert();
-    // outbox events produced above describe demo state Kiorex already holds: never push them
+    // outbox events produced above describe demo state Kiorly already holds: never push them
     await markSent();
     console.log(`Lab demo seed OK — ${JSON.stringify(done)}; orders total ${await prisma.labOrder.count({ where: { orgId: org } })}`);
   } finally { await app.close(); }

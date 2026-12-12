@@ -12,7 +12,7 @@ import { EmptyState, Surface, TableSkeleton } from "@/brand/ui-kit";
 import { ErrorNote, PageHeader } from "@/components/common";
 import { PossibleExistingPatients } from "@/components/PossibleExistingPatients";
 import { PassportScanPanel } from "@/components/PassportScanPanel";
-import { draftToForm } from "@/lib/kiorex-passport-scan";
+import { draftToForm } from "@/lib/kiorly-passport-scan";
 
 const BLOOD = ["", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 

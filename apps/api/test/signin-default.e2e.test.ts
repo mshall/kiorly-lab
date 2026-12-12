@@ -16,7 +16,7 @@ describe("default sign-in method per organisation", () => {
     });
     await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
     issuer = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-    process.env.AUTH_ACCEPT_PASSPORT = "true"; process.env.KIOREX_OIDC_ISSUER = issuer;
+    process.env.AUTH_ACCEPT_PASSPORT = "true"; process.env.KIORLY_OIDC_ISSUER = issuer;
     delete process.env.SIGNIN_DEFAULT_METHOD;
     t = await bootApp(); lab = await makeLab(t);
   });
@@ -42,7 +42,7 @@ describe("default sign-in method per organisation", () => {
     const s = await slug();
     const me = await call(t, "GET", "/settings", { token: lab.tokens.OWNER });
     assert.equal(me.body.defaultSignInMethod, null);
-    assert.equal(me.body.linkedToKiorex, false);
+    assert.equal(me.body.linkedToKiorly, false);
     await t.prisma.staffUser.update({ where: { id: lab.staff.TECHNOLOGIST.id }, data: { subject: `SUB-${s}` } });
     assert.equal((await call(t, "GET", `/auth/config?org=${s}`)).body.defaultMethod, "PASSPORT");
     assert.equal((await call(t, "GET", "/settings", { token: lab.tokens.OWNER })).body.effectiveSignInMethod, "PASSPORT");

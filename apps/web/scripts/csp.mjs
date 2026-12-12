@@ -1,4 +1,4 @@
-// Content Security Policy for the Kiorly staff web app (Pharmacy or Lab) (Kiorly Pay threat 5, checkout script integrity; same pattern as Kiorex patient web 4c779a90, 4 Dec 2026).
+// Content Security Policy for the Kiorly staff web app (Pharmacy or Lab) (Kiorly Pay threat 5, checkout script integrity; same pattern as Kiorly patient web 4c779a90, 4 Dec 2026).
 //
 // The app is one document for every path; staff reach billing, point of sale and pay links by navigating inside it. So the
 // policy belongs to the document: written at build time as a <meta http-equiv> into index.html. Scripts: this origin plus the sha256 of each inline script (the

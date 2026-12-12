@@ -3,7 +3,7 @@
  * Read only: Laboratory ids stay authoritative and nothing is linked or written.
  */
 import type { PrismaClient } from "../generated/prisma/client";
-import { assumedAuthority, licences, type LocalIdentityRecord } from "@kiorex/contracts";
+import { assumedAuthority, licences, type LocalIdentityRecord } from "@kiorly/contracts";
 
 const rec = (r: Omit<LocalIdentityRecord, "contractVersion" | "product">): LocalIdentityRecord => ({ contractVersion: "1", product: "LAB", ...r });
 const PROFESSIONAL = ["PROFESSIONAL_LICENCE", "SYNDICATE_REGISTRATION"];

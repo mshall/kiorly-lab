@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { signKiorlyRequest } from "@kiorex/contracts";
+import { signKiorlyRequest } from "@kiorly/contracts";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { API, axe, get, layoutMatrix, open, post, seedLab, type Lab } from "./lx-helpers";
 

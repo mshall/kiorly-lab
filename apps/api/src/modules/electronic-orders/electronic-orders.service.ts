@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, OnModuleInit, ServiceUnavailableException, UnprocessableEntityException } from "@nestjs/common";
 import { createHash } from "node:crypto";
-import { validateEvent } from "@kiorex/contracts";
+import { validateEvent } from "@kiorly/contracts";
 import type { Prisma } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { SIGNATORY_ROLES, signatoryLicenceExpired } from "../../auth/rbac";

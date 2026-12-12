@@ -1,7 +1,7 @@
 import type { ProviderReferralLink } from "../../generated/prisma/client";
 
 /**
- * Partner side of the link registry (contracts 1.11.0 and 1.12.0 `product`, GRW-P4-B1): the partner owns link codes, Kiorex learns the code -> organisation
+ * Partner side of the link registry (contracts 1.11.0 and 1.12.0 `product`, GRW-P4-B1): the partner owns link codes, Kiorly learns the code -> organisation
  * mapping from `ReferralLinkCreated` and `ReferralLinkRevoked` (outbox, target KIOREX, `product` LAB, `orgRef` = Tenant.id) and can read any code back
  * through the signed lookup. Payloads carry the code, scope, channel and ids only: never a person, never an order.
  */
@@ -37,7 +37,7 @@ export function toReferralLinkRecord(l: Pick<ProviderReferralLink, "code" | "org
   };
 }
 
-/** `data` of the registry event (validated against @kiorex/contracts by the outbox before it is stored). */
+/** `data` of the registry event (validated against @kiorly/contracts by the outbox before it is stored). */
 export function linkEventData(type: typeof REFERRAL_LINK_CREATED | typeof REFERRAL_LINK_REVOKED, link: Pick<ProviderReferralLink, "code" | "orgId" | "branchRef" | "ownerScope" | "channelKind" | "createdAt" | "revokedAt">, reason?: string): Record<string, unknown> {
   return type === REFERRAL_LINK_CREATED
     ? { linkCode: link.code, ownerScope: link.ownerScope, channelKind: link.channelKind, orgRef: link.orgId, clinicRef: link.branchRef ?? null, product: LINK_PRODUCT, createdAt: link.createdAt.toISOString() }

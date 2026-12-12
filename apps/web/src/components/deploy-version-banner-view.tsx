@@ -13,7 +13,7 @@ export interface DeployBannerLabels {
 
 /**
  * Presentational part of the "new version" banner: a non-blocking floating card (top, centred, never covers the whole page), announced politely,
- * touch-sized buttons, logical (RTL safe) spacing, hidden when printing. No app imports on purpose, so every Kiorly/Kiorex web app renders the same card.
+ * touch-sized buttons, logical (RTL safe) spacing, hidden when printing. No app imports on purpose, so every Kiorly/Kiorly web app renders the same card.
  */
 export function DeployVersionBannerView({ labels, confirming, onReload, onLater }: { labels: DeployBannerLabels; confirming: boolean; onReload: () => void; onLater: () => void }): ReactNode {
   return (

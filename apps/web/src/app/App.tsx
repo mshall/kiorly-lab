@@ -23,8 +23,8 @@ const CriticalPage = lazy(() => import("@/features/release/CriticalPage").then((
 const BillingPage = lazy(() => import("@/features/billing/BillingPage").then((m) => ({ default: m.BillingPage })));
 const ReportsPage = lazy(() => import("@/features/reports/ReportsPage").then((m) => ({ default: m.ReportsPage })));
 const CataloguePage = lazy(() => import("@/features/catalogue/CataloguePage").then((m) => ({ default: m.CataloguePage })));
-const MarketplaceFrontDoor = lazy(() => import("@/features/kiorex/KiorexFrontDoor").then((m) => ({ default: m.KiorexFrontDoor })));
-const MarketplaceConnectPage = lazy(() => import("@/features/kiorex/KiorexConnectPage").then((m) => ({ default: m.KiorexConnectPage })));
+const MarketplaceFrontDoor = lazy(() => import("@/features/kiorly/KiorlyFrontDoor").then((m) => ({ default: m.KiorlyFrontDoor })));
+const MarketplaceConnectPage = lazy(() => import("@/features/kiorly/KiorlyConnectPage").then((m) => ({ default: m.KiorlyConnectPage })));
 const GrowthPage = lazy(() => import("@/features/growth/GrowthPage").then((m) => ({ default: m.GrowthPage })));
 const PlanPage = lazy(() => import("@/features/subscription/PlanPage").then((m) => ({ default: m.Plan })));
 const SettingsPage = lazy(() => import("@/features/settings/SettingsPage").then((m) => ({ default: m.SettingsPage })));

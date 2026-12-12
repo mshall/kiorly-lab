@@ -1,7 +1,7 @@
-import { slo as engine } from "@kiorex/engines";
+import { slo as engine } from "@kiorly/engines";
 
 /**
- * E50 burn-rate alerting. The maths is @kiorex/engines slo (burnRate, evaluateRetained). Availability SLI = share of requests that were not a 5xx, from the
+ * E50 burn-rate alerting. The maths is @kiorly/engines slo (burnRate, evaluateRetained). Availability SLI = share of requests that were not a 5xx, from the
  * process-local ApiStats (ADR-085): it sees this process only, and ApiStats keeps one hour, so the slow-burn window is the retained hour and says so.
  */
 export interface Slo { name: string; target: number }

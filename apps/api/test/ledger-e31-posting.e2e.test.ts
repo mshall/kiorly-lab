@@ -1,6 +1,6 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { ledger as L } from "@kiorex/engines/testkit";
+import { ledger as L } from "@kiorly/engines/testkit";
 import { type Lab, type TestApp, bootApp, call, makeLab, makeOrder } from "./helpers/app";
 import { KERNEL_LEDGER, type LedgerPort } from "../src/kernel-adapter/ports";
 import { PayLinksService } from "../src/modules/business/paylinks.service";

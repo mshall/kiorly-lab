@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { signKiorlyRequest } from "@kiorex/contracts";
+import { signKiorlyRequest } from "@kiorly/contracts";
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 
 /** Shared pieces of the Lab programme browser specs. SYNTHETIC data only; every lab is created fresh in the private database. */
@@ -29,7 +29,7 @@ export async function seedLab(request: APIRequestContext, tag: string, edition =
   return lab;
 }
 
-/** A signed Kiorex platform call (the only way a facility is verified); returns the raw response. */
+/** A signed Kiorly platform call (the only way a facility is verified); returns the raw response. */
 export async function platformRaw(request: APIRequestContext, lab: Lab, path: string, body: unknown) {
   const raw = JSON.stringify(body);
   const signed = signKiorlyRequest({ clientKey: lab.client!.key, clientSecret: lab.client!.secret, method: "POST", path: `/api/v1${path}`, body: raw });

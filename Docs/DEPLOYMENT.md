@@ -8,7 +8,7 @@ Host-agnostic: the same two images run on AWS App Runner, ECS, Kubernetes or a s
 docker build -f apps/api/Dockerfile -t kiorly-lab-api .          # from the repo root
 ```
 
-- Copies `vendor/` (the `file:` tarballs the lockfile resolves: `@kiorex/contracts` and `@kiorly/field-visit`) before `npm ci`, builds with `prisma generate` + `nest build`, and ships production dependencies only. The Prisma CLI (7.10.1) lives in `/opt/prisma`, outside the app's `node_modules`.
+- Copies `vendor/` (the `file:` tarballs the lockfile resolves: `@kiorly/contracts` and `@kiorly/field-visit`) before `npm ci`, builds with `prisma generate` + `nest build`, and ships production dependencies only. The Prisma CLI (7.10.1) lives in `/opt/prisma`, outside the app's `node_modules`.
 - Runs as the non-root `node` user, port `3200` (`PORT`), `LISTEN_HOST=0.0.0.0`.
 - Entrypoint `apps/api/docker-entrypoint.mjs`:
   1. `DATABASE_URL` as given, else built from `DB_SECRET_JSON` (the JSON of a secret injected as one variable: `host`, `port`, `username`, `password`, `dbname`) or `DB_HOST` + `DB_PORT` `DB_USER` `DB_PASSWORD` `DB_NAME` [`DB_SSLMODE`, `DB_SCHEMA`]. Credentials are URL-encoded and never logged.
@@ -47,8 +47,8 @@ All three are public (no token) and live under the API prefix (`API_PREFIX`, sec
 | `KIORLY_HOME_ORIGINS` | local default outside production | Kiorly Home origins allowed for the sign-in handoff (added to CORS). Required in production if Home is used. |
 | `WEB_APP_URL` | local default outside production | Where the browser goes after a handoff login (this product's own web). |
 | `PUBLIC_BASE_URL` | none | Public base used in links the API emits (report download links). |
-| `KIOREX_BASE_URL`, `KIOREX_API_BASE_URL`, `KIOREX_WEBHOOK_URL`, `KIOREX_FLAGS_URL` | local defaults | Where the Kiorex platform lives (webhooks, flags, signed statement route). |
-| Kiorex machine API `/api/v1/integration/v1/*` | under the prefix | Unlike Pharmacy, the Lab machine API is inside `API_PREFIX`, so a CDN rule `/api/*` and the web image's `/api/` proxy reach it. |
+| `KIORLY_BASE_URL`, `KIORLY_API_BASE_URL`, `KIORLY_WEBHOOK_URL`, `KIORLY_FLAGS_URL` | local defaults | Where the Kiorly platform lives (webhooks, flags, signed statement route). |
+| Kiorly machine API `/api/v1/integration/v1/*` | under the prefix | Unlike Pharmacy, the Lab machine API is inside `API_PREFIX`, so a CDN rule `/api/*` and the web image's `/api/` proxy reach it. |
 
 ## 4. Storage volume (`STORAGE_DIR`)
 

@@ -101,7 +101,7 @@ export class OnCallService {
    * never be the end of the chain). Idempotent per attempt. Returns the issues created.
    */
   async scanFailedDeliveries(orgId?: string, now = new Date()): Promise<number> {
-    // ADR-101: a critical notification handed to the Kiorex hub with no CommunicationDelivered within the safety timeout counts as not delivered (never as acknowledged)
+    // ADR-101: a critical notification handed to the Kiorly hub with no CommunicationDelivered within the safety timeout counts as not delivered (never as acknowledged)
     await this.prisma.notificationAttempt.updateMany({ where: { ...(orgId ? { orgId } : {}), status: "SENT", purpose: { in: [...CRIT_PURPOSES] }, relatedType: "CriticalAlert", providerMessageId: { startsWith: "hub:" }, createdAt: { lt: new Date(now.getTime() - SAFETY_DELIVERY_TIMEOUT_MS) } }, data: { status: "FAILED", error: "HUB_NOT_DELIVERED_IN_TIME" } });
     const failed = await this.prisma.notificationAttempt.findMany({ where: { ...(orgId ? { orgId } : {}), status: "FAILED", purpose: { in: [...CRIT_PURPOSES] }, relatedType: "CriticalAlert", relatedId: { not: null } }, take: 200, orderBy: { createdAt: "desc" } });
     let created = 0;

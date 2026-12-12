@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { AuthUser } from "../../auth/auth.types";
-import { listingPause } from "../../integration/kiorex-listing-pause";
+import { listingPause } from "../../integration/kiorly-listing-pause";
 import { PrismaService } from "../../prisma/prisma.service";
 import { growthLimitsFor } from "./growth-plan-limits";
 import { CommissionRateService } from "./commission-rate.service";

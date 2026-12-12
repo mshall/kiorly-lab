@@ -18,11 +18,11 @@ export class FacilityService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Inject(AuditService) private readonly audit: AuditService, @Inject(OutboxService) private readonly outbox: OutboxService) {}
 
   /**
-   * Tells Kiorex the current verification state of every branch of the organisation (contracts 1.18.0, POST /lab/facility-records), through the outbox in the same
+   * Tells Kiorly the current verification state of every branch of the organisation (contracts 1.18.0, POST /lab/facility-records), through the outbox in the same
    * transaction as the decision so it is retried until delivered. A revocation that never arrived would leave a stale accreditation badge, which is why it is not best effort.
-   * The decision itself stays in this product (maker-checker, ADR-087); Kiorex only mirrors the outcome.
+   * The decision itself stays in this product (maker-checker, ADR-087); Kiorly only mirrors the outcome.
    */
-  async publishToKiorex(db: Db, orgId: string, now = new Date()): Promise<number> {
+  async publishToKiorly(db: Db, orgId: string, now = new Date()): Promise<number> {
     const [labs, vers, accs] = await Promise.all([
       db.lab.findMany({ where: { orgId }, orderBy: { createdAt: "asc" } }),
       db.facilityVerification.findMany({ where: { orgId } }),
@@ -117,7 +117,7 @@ export class FacilityService {
       await tx.facilityVerification.update({ where: { id: v.id }, data: { state: to, decidedAt: new Date(), decisionNote: b.note?.slice(0, 500), ...(b.action === "APPROVE" ? { reviewerRef: b.reviewerRef, approverRef: b.approverRef, validUntil } : {}) } });
       await this.event(tx, orgId, v.id, v.state, to, "PLATFORM", b.reviewerRef, b.note);
       await this.audit.record({ orgId, actorId: null, action: `facility.${b.action.toLowerCase()}`, entityType: "FacilityVerification", entityId: v.id, meta: { from: v.state, to, reviewerRef: b.reviewerRef } }, tx);
-      await this.publishToKiorex(tx, orgId);
+      await this.publishToKiorly(tx, orgId);
     });
     return this.view(await this.prisma.facilityVerification.findUniqueOrThrow({ where: { id: v.id } }));
   }
@@ -129,7 +129,7 @@ export class FacilityService {
     if (b.action === "VERIFY" && a.expiresAt < new Date()) throw new BadRequestException({ code: "CERTIFICATE_EXPIRED" });
     const out = await this.prisma.facilityAccreditation.update({ where: { id: a.id }, data: b.action === "VERIFY" ? { status: "EVIDENCE_VERIFIED", evidenceRef: b.evidenceRef ?? a.evidenceRef, verifiedByRef: b.reviewerRef, verifiedAt: new Date() } : { status: "REJECTED", verifiedByRef: b.reviewerRef, verifiedAt: new Date() } });
     await this.audit.record({ orgId, actorId: null, action: `facility.accreditation_${b.action.toLowerCase()}`, entityType: "FacilityAccreditation", entityId: a.id, meta: { reviewerRef: b.reviewerRef } });
-    await this.publishToKiorex(this.prisma, orgId);
+    await this.publishToKiorly(this.prisma, orgId);
     return { ...out, display: accreditationDisplay(out) };
   }
 
@@ -143,7 +143,7 @@ export class FacilityService {
         await tx.facilityVerification.update({ where: { id: v.id }, data: { state: "EXPIRED", decidedAt: now, decisionNote: "licence or approval period ended" } });
         await this.event(tx, v.orgId, v.id, "VERIFIED", "EXPIRED", "SYSTEM", "expiry-sweep");
         await this.audit.record({ orgId: v.orgId, actorId: null, action: "facility.expired", entityType: "FacilityVerification", entityId: v.id }, tx);
-        await this.publishToKiorex(tx, v.orgId, now);
+        await this.publishToKiorly(tx, v.orgId, now);
       });
       n++;
     }

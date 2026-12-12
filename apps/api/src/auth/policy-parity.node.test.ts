@@ -1,17 +1,17 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { policy } from "@kiorex/engines";
+import { policy } from "@kiorly/engines";
 import { PERMISSIONS, PRIVILEGED_ROLES, ROLE_PERMISSIONS, SIGNATORY_ROLES, hasPermission } from "./rbac";
 import type { StaffRole } from "../generated/prisma/client";
 
 /**
- * E02 parity: the live RBAC (rbac.ts) is NOT replaced. The comparison itself is the shared @kiorex/engines policy.parityMismatches (every role x
+ * E02 parity: the live RBAC (rbac.ts) is NOT replaced. The comparison itself is the shared @kiorly/engines policy.parityMismatches (every role x
  * permission, default deny, cross-tenant denial); this file only adapts Lab's role table and pins Lab's own separation-of-duty rules.
  */
 const ROLES = Object.keys(ROLE_PERMISSIONS) as StaffRole[];
 const table = Object.fromEntries(ROLES.map((r) => [r, new Set<string>(ROLE_PERMISSIONS[r])])) as Record<string, ReadonlySet<string>>;
 
-describe("E02 live Lab RBAC == @kiorex/engines policy decisions", () => {
+describe("E02 live Lab RBAC == @kiorly/engines policy decisions", () => {
   it("shared parity check finds no mismatch between the live table and the engine", () => {
     assert.deepEqual(policy.parityMismatches(table, PERMISSIONS), []);
     assert.ok(ROLES.length * PERMISSIONS.length > 400);

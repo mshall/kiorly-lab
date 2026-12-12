@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { type Lab, type TestApp, bootApp, call, makeLab } from "./helpers/app";
 
-/** Provider-side Kiorex Passport scan (mock mode) and the scored duplicates screen. Synthetic people only. */
+/** Provider-side Kiorly Passport scan (mock mode) and the scored duplicates screen. Synthetic people only. */
 describe("Passport scan (mock) + scored duplicates", () => {
   let t: TestApp; let lab: Lab; let other: Lab;
   before(async () => { t = await bootApp(); lab = await makeLab(t); other = await makeLab(t); });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { COMMISSION_RATE_NOT_SET as NOT_SET_VIEW, effectiveCommissionRate as effectiveRateAt, type CommissionRateHistoryRow as RateHistoryRow, type CommissionRateSpec as RateSpecView } from "@kiorex/contracts";
+import { COMMISSION_RATE_NOT_SET as NOT_SET_VIEW, effectiveCommissionRate as effectiveRateAt, type CommissionRateHistoryRow as RateHistoryRow, type CommissionRateSpec as RateSpecView } from "@kiorly/contracts";
 import { rateViewProblems } from "./commission-rate-view";
 
 /** COM-2 provider-side rate view (pure). Every number is a TEST placeholder. */

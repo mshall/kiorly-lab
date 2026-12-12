@@ -1,10 +1,10 @@
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { makerChecker, procurement } from "@kiorex/engines";
+import { makerChecker, procurement } from "@kiorly/engines";
 import { PrismaService } from "../../prisma/prisma.service";
 import { AuditService } from "../../audit/audit.service";
 import type { AuthUser } from "../../auth/auth.types";
 
-/** Same shape as @kiorex/engines procurement.Tier: the decision itself (how many approvers a total needs) is the engine's `requiredApprovals`. */
+/** Same shape as @kiorly/engines procurement.Tier: the decision itself (how many approvers a total needs) is the engine's `requiredApprovals`. */
 export type Tier = procurement.Tier;
 const OPEN = Number.MAX_SAFE_INTEGER;
 export const DEFAULT_TIERS: Tier[] = procurement.DEFAULT_TIERS;

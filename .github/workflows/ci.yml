@@ -87,9 +87,9 @@ jobs:
       - name: Production bundle check
         run: npm run check:dev-test-users -w web
 
-  # Browser suites on a seeded API: sign-in screens (default method, edge widths 360-2560, Arabic, dark, axe) and the state-aware Kiorex tab.
+  # Browser suites on a seeded API: sign-in screens (default method, edge widths 360-2560, Arabic, dark, axe) and the state-aware Kiorly tab.
   web-e2e:
-    name: web Playwright (sign-in, edge, Kiorex tab)
+    name: web Playwright (sign-in, edge, Kiorly tab)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
@@ -120,7 +120,7 @@ jobs:
       - run: npm ci
       - run: npm run prisma:generate -w api
       - run: npm run db:deploy -w api
-      - name: Seed the demo labs (demo-lab, and the standalone basic-lab and chain-lab the Kiorex tab suite signs in to)
+      - name: Seed the demo labs (demo-lab, and the standalone basic-lab and chain-lab the Kiorly tab suite signs in to)
         run: npm run db:seed -w api && npm run db:seed:demo -w api && npm run db:seed:mobile -w api
       - name: Build and start the API (:3200, dev auth) and the web (:5193)
         run: |
@@ -133,8 +133,8 @@ jobs:
       - name: Sign-in screens and edge cases (Google Chrome, preinstalled on the runner)
         run: SIGNIN_BASE_URL=http://localhost:5193 npx playwright test -c playwright.signin.config.ts
         working-directory: apps/web
-      - name: Kiorex tab (front door, connect state)
-        run: KIOREX_TAB_BASE_URL=http://localhost:5193 npx playwright test -c playwright.kiorex-tab.config.ts
+      - name: Kiorly tab (front door, connect state)
+        run: KIORLY_TAB_BASE_URL=http://localhost:5193 npx playwright test -c playwright.kiorly-tab.config.ts
         working-directory: apps/web
       - name: Checkout script integrity (Kiorly Pay threat 5) - production build in a real browser, strict CSP, injected scripts blocked
         run: npx vite build && node scripts/check-csp.mjs && npx playwright test -c playwright.csp.config.ts

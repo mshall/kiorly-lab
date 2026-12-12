@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { validateCommunicationRequest } from "@kiorex/contracts";
+import { validateCommunicationRequest } from "@kiorly/contracts";
 import { CommsHubService } from "./comms-hub.service";
 
 /** The supplier order message, when lab.comms_via_hub is on: catalogue template lab.supplier_order, recipient kind SUPPLIER, business variables only. */

@@ -1,6 +1,6 @@
 /**
  * Printable sheets for partner provider links (A4/A5 poster and counter card, no doctor sheet), Arabic and English with RTL. A COPY of the Clinic
- * `poster-html.ts` with product wording (GRW-P4-B1), in the Kiorex lockup (indigo ">" and teal "<" mark, coral pulse). Plain HTML + print CSS: the browser
+ * `poster-html.ts` with product wording (GRW-P4-B1), in the Kiorly lockup (indigo ">" and teal "<" mark, coral pulse). Plain HTML + print CSS: the browser
  * prints it or saves it as PDF; there is no server-side PDF engine. Pure function, escaped output, no scripts except `window.print()` on request.
  */
 export type PosterLang = "ar" | "en";

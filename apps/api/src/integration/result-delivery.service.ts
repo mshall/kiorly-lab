@@ -1,5 +1,5 @@
 import { BadRequestException, Inject, Injectable, NotFoundException, OnModuleInit, ServiceUnavailableException } from "@nestjs/common";
-import { validateEvent } from "@kiorex/contracts";
+import { validateEvent } from "@kiorly/contracts";
 import type { Prisma } from "../generated/prisma/client";
 import { AuditService } from "../audit/audit.service";
 import { InboundInboxService } from "../inbound/inbound-inbox.service";
@@ -10,10 +10,10 @@ const TYPES = ["LabResultDeliveryHeld", "LabResultDeliveryResolved"] as const;
 type Env = { eventId: string; type: (typeof TYPES)[number]; data: Record<string, unknown> };
 
 /**
- * Contracts 1.42.0 (G-P1-07, Lab merges): Kiorex tells the laboratory that it HELD a released lab result instead of placing it in a Kiorex account (reason
+ * Contracts 1.42.0 (G-P1-07, Lab merges): Kiorly tells the laboratory that it HELD a released lab result instead of placing it in a Kiorly account (reason
  * ACCOUNT_MISMATCH, usually after a patient merge), and later how ops resolved it. Ids and closed codes only; never a patient reference or a value.
  * The Lab records it (deduplicated through the shared inbox, audited) so the merge review and the report's delivery history can show it. It changes no result,
- * report or release: a hold on the Kiorex side is not a clinical decision of the Lab.
+ * report or release: a hold on the Kiorly side is not a clinical decision of the Lab.
  */
 @Injectable()
 export class ResultDeliveryService implements OnModuleInit {

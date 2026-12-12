@@ -1,6 +1,6 @@
 import type { OrderSource } from "../generated/prisma/client";
 
-/** External sources emit LabOrderCreated / LabOrderStatusChanged to Kiorex (walk-in and referring-doctor orders do not). */
+/** External sources emit LabOrderCreated / LabOrderStatusChanged to Kiorly (walk-in and referring-doctor orders do not). */
 export const EXTERNAL_SOURCES: readonly OrderSource[] = ["KIOREX_BOOKING", "KIORLY_CLINIC", "KIORLY_NURSE"];
 export const isExternalSource = (s: OrderSource): boolean => EXTERNAL_SOURCES.includes(s);
 

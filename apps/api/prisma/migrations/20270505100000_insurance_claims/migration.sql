@@ -1,4 +1,4 @@
--- E34 Insurance and Claims (@kiorex/engines insuranceCore, flag lab.insurance_claims OFF). Additive: four new tables.
+-- E34 Insurance and Claims (@kiorly/engines insuranceCore, flag lab.insurance_claims OFF). Additive: four new tables.
 CREATE TABLE "InsurancePayer" (
     "id" TEXT NOT NULL, "orgId" TEXT NOT NULL, "payerRef" TEXT NOT NULL, "name" TEXT NOT NULL, "mode" TEXT NOT NULL, "currency" TEXT NOT NULL,
     "plans" JSONB NOT NULL, "active" BOOLEAN NOT NULL DEFAULT true, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL,

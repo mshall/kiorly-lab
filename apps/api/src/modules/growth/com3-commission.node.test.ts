@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { CommissionRateSpec as RateSpecView } from "@kiorex/contracts";
+import type { CommissionRateSpec as RateSpecView } from "@kiorly/contracts";
 import { NO_RATE_PARAMS, parseCounselStatus, parseDisclosure, rateParamsOf, rateViewProblems } from "./commission-rate-view";
 import { normalizeStatement, periodRange } from "./commission-statement";
 

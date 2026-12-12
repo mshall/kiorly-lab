@@ -3,7 +3,7 @@ import {
   DEFAULT_ONBOARDING_POLICIES, assessCompleteness, decodeEgyptianNationalId, getCountryAdapter, hasArabicLetters, hasSufficientInfo, maskName, maskPhone,
   matchRecords, normalizeArabicName, normalizePhone, rankCandidates, tokenizeName, transliterationKeys,
   type MatchOutcome, type MatchReason, type PatientRecord, type RequirementField,
-} from "@kiorex/patient-identity";
+} from "@kiorly/patient-identity";
 import type { PatientRef, Prisma } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
@@ -12,7 +12,7 @@ import { hashNationalId } from "../../common/identity";
 import { PrismaService } from "../../prisma/prisma.service";
 
 /**
- * Patient identity (@kiorex/patient-identity 0.1.0). PatientRef is the per-organisation registry; this file is the only place that decides whether an
+ * Patient identity (@kiorly/patient-identity 0.1.0). PatientRef is the per-organisation registry; this file is the only place that decides whether an
  * inbound person (walk-in, eRx / referral order, booking) may be attached to an EXISTING PatientRef.
  *
  * Reuse rule (never weaker):
@@ -42,7 +42,7 @@ export interface IdentityQuery {
   externalId?: string | null; passportRef?: string | null; nameAr?: string | null; nameEn?: string | null; nationalId?: string | null; phone?: string | null; name?: string | null; dateOfBirth?: string | null; sex?: string | null; mrn?: string | null; nationality?: string | null;
 }
 
-/** External id system of the per-provider Kiorex Passport pseudonym (stored in PatientRef.kiorexPassportRef). */
+/** External id system of the per-provider Kiorly Passport pseudonym (stored in PatientRef.kiorexPassportRef). */
 export const PASSPORT_SYSTEM = "kiorex-passport";
 const SENTINEL_NID = "99999999999999"; // century digit 9 can never equal a validated Egyptian National ID: forces "disagree" for a stored hash that differs
 const sexOf = (s?: string | null): PatientRecord["sex"] => (s === "M" ? "male" : s === "F" ? "female" : undefined);

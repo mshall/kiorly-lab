@@ -115,7 +115,7 @@ test("golden flow: order -> collect -> QC -> results (dual control) -> validatio
   await expect(page.getByRole("button", { name: "Release", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Release", exact: true }).click();
   await expect(page.getByText("Kiorly vault")).toBeVisible();
-  await expect(page.getByRole("checkbox", { name: /Kiorex vault/ })).toBeDisabled(); // no consent recorded for this channel
+  await expect(page.getByRole("checkbox", { name: /Kiorly vault/ })).toBeDisabled(); // no consent recorded for this channel
   await page.getByRole("checkbox", { name: /Patient link/ }).check();
   await page.getByRole("dialog").getByRole("button", { name: "Release", exact: true }).click();
   await page.goto(orderUrl);

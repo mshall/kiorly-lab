@@ -5,7 +5,7 @@ import { join, relative } from "node:path";
 
 /**
  * ADR-101 (single communication layer), Lab side: every SMS, WhatsApp, e-mail and push leaves the Lab through ONE of two seams, MessagingAdapter and
- * MobilePushAdapter. Each seam routes to the Kiorex hub when lab.comms_via_hub is on, and to the existing provider otherwise (until ADR-101 stage 6).
+ * MobilePushAdapter. Each seam routes to the Kiorly hub when lab.comms_via_hub is on, and to the existing provider otherwise (until ADR-101 stage 6).
  * This scan fails when any other file imports a sending provider, so no direct sender can appear outside the seams.
  * Allowed: the seams themselves, and src/providers/* (the provider implementations and inbound status webhooks, which only parse).
  */

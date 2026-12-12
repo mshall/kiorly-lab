@@ -16,7 +16,7 @@ import { UnifiedSignIn } from "@/components/unified-sign-in";
 import { KiorlyLogo } from "@/brand/kiorly-logo";
 import { KxBrandBackdrop } from "@/brand/components/web/KxBrandBackdrop";
 
-/** Dev sign-in (AUTH_MODE=dev). Production uses Kiorex Account OIDC (NH-LB-016); the app never stores passwords. */
+/** Dev sign-in (AUTH_MODE=dev). Production uses Kiorly Account OIDC (NH-LB-016); the app never stores passwords. */
 export function LoginPage() {
   const { t, i18n } = useTranslation();
   const { token, login } = useAuth();
@@ -26,7 +26,7 @@ export function LoginPage() {
   const cfg = useQuery({ queryKey: ["auth-config", orgHint], queryFn: () => fetchAuthConfig(orgHint), staleTime: 60_000 });
   const passport = cfg.data?.passport ?? null;
   const { search } = useLocation();
-  // Kiorly Home sends `?sso=passport`: start "Sign in with Kiorex Passport" by itself (once per page load; the Passport SSO session makes it silent).
+  // Kiorly Home sends `?sso=passport`: start "Sign in with Kiorly Passport" by itself (once per page load; the Passport SSO session makes it silent).
   const autostarted = useRef(false);
   // Kiorly Home password handoff: redeem the single-use code once, strip it from the address bar first, then adopt the normal session.
   const [handoff] = useState(() => readHandoff(window.location.search));

@@ -1,7 +1,7 @@
 /**
- * Operator tool: create a Lab organisation with its first owner (production sign-up through Kiorex Account is not built, NH-LB-016; the self-serve HTTP onboarding is dev only).
+ * Operator tool: create a Lab organisation with its first owner (production sign-up through Kiorly Account is not built, NH-LB-016; the self-serve HTTP onboarding is dev only).
  * Every value comes from the environment (never from a file in git, never printed):
- *   ORG_SLUG, ORG_NAME, LAB_NAME, LAB_CODE, OWNER_NAME, OWNER_EMAIL, OWNER_PHONE (E.164: the operator confirmed it, so the first Kiorex Passport sign-in by that verified phone binds the owner
+ *   ORG_SLUG, ORG_NAME, LAB_NAME, LAB_CODE, OWNER_NAME, OWNER_EMAIL, OWNER_PHONE (E.164: the operator confirmed it, so the first Kiorly Passport sign-in by that verified phone binds the owner
  *   automatically when OIDC_PHONE_LINK=true), optional OWNER_PASSWORD (min 10 characters), optional MARKET_CODE (default EG; fixed for life), TAG_BATCH (registers the row in "DemoMarker" so
  *   `npm run demo-data:remove` can delete a throwaway organisation).
  * Optional first staff member (a non-privileged role signs in with the password in production-style `both` mode): EXTRA_EMAIL, EXTRA_NAME, EXTRA_ROLE (default TECHNOLOGIST), EXTRA_PASSWORD.

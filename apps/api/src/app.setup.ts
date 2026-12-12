@@ -18,7 +18,7 @@ export function configureApp(app: INestApplication): void {
     res.on("finish", () => apiStats.record(req.method, req.originalUrl ?? req.url, res.statusCode, Number(process.hrtime.bigint() - t0) / 1e6));
     next();
   });
-  // `req.rawBody` (HMAC verification: Kiorex/Clinic requests, flag.changed webhook) is filled by Nest because the app is created with `{ rawBody: true }`.
+  // `req.rawBody` (HMAC verification: Kiorly/Clinic requests, flag.changed webhook) is filled by Nest because the app is created with `{ rawBody: true }`.
   // Kiorly Pay product callbacks (WS5) are verified over the exact bytes received, whatever the content-type header says: the platform's delivery sends
   // both `Content-Type` and `content-type`, which arrive as "application/json, application/json" and are not matched by the JSON parser (joint run, 4 Dec 2026)
   app.use(`/${apiPrefix().replace(/^\/+|\/+$/g, "")}/integration/v1/kiorly-pay/events`, rawParser({ type: () => true, limit: "256kb" }), (req: { body: unknown; rawBody?: Buffer }, _res: unknown, next: () => void) => { if (Buffer.isBuffer(req.body)) req.rawBody = req.body; next(); });

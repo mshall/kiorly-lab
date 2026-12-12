@@ -47,7 +47,7 @@ describe("plan price request (pure)", () => {
   });
   it("the platform credential is read from configuration only and a placeholder is not a credential", () => {
     assert.equal(readPlansAdminCredential({}), null);
-    assert.equal(readPlansAdminCredential({ KIOREX_PLANS_ADMIN_CLIENT_KEY: "short", KIOREX_PLANS_ADMIN_CLIENT_SECRET: "x".repeat(30) }), null);
-    assert.equal(readPlansAdminCredential({ KIOREX_PLANS_ADMIN_CLIENT_KEY: "plans-admin-key", KIOREX_PLANS_ADMIN_CLIENT_SECRET: "y".repeat(24) })?.key, "plans-admin-key");
+    assert.equal(readPlansAdminCredential({ KIORLY_PLANS_ADMIN_CLIENT_KEY: "short", KIORLY_PLANS_ADMIN_CLIENT_SECRET: "x".repeat(30) }), null);
+    assert.equal(readPlansAdminCredential({ KIORLY_PLANS_ADMIN_CLIENT_KEY: "plans-admin-key", KIORLY_PLANS_ADMIN_CLIENT_SECRET: "y".repeat(24) })?.key, "plans-admin-key");
   });
 });

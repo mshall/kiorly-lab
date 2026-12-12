@@ -1,11 +1,11 @@
-import type { LabOrderPlacedData } from "@kiorex/contracts";
+import type { LabOrderPlacedData } from "@kiorly/contracts";
 
 /**
  * KNLAB01 / KLORD05 mapping from the published `LabOrderPlaced` event (kiorex-contracts 1.6.0, emitted by Kiorly Clinic's NURSE edition,
- * ADR-031, and relayed by Kiorex) to the Kiorly Lab inbound order (`POST /integration/v1/orders`, client source KIORLY_NURSE).
+ * ADR-031, and relayed by Kiorly) to the Kiorly Lab inbound order (`POST /integration/v1/orders`, client source KIORLY_NURSE).
  *
  * Since 1.6.0 the event itself carries everything the order needs (ratified optional fields `patient`, `identifiersChecked`, `nurseCollection`,
- * `prescriberName`), so the relay maps it without side data. Reference implementation of what Kiorex does (`nurse-lab-relay.service.ts` there).
+ * `prescriberName`), so the relay maps it without side data. Reference implementation of what Kiorly does (`nurse-lab-relay.service.ts` there).
  */
 export class NurseHandoffError extends Error {
   constructor(public readonly code: "ITEM_CODE_REQUIRED" | "CONSENT_TOKEN_REQUIRED" | "NURSE_COLLECTION_REQUIRED" | "PATIENT_REQUIRED", message: string) {
@@ -15,7 +15,7 @@ export class NurseHandoffError extends Error {
 
 export interface NurseHandoffOptions {
   priority?: "ROUTINE" | "URGENT" | "STAT";
-  /** Add the Kiorex vault channel when the patient has a linked Kiorex vault and has not revoked LAB_RESULTS sharing. */
+  /** Add the Kiorly vault channel when the patient has a linked Kiorly vault and has not revoked LAB_RESULTS sharing. */
   vault?: boolean;
 }
 

@@ -1,5 +1,5 @@
 /**
- * Kiorex Passport sign-in for the staff web: OIDC authorization code + PKCE (S256), public client `kiorly-lab-web`.
+ * Kiorly Passport sign-in for the staff web: OIDC authorization code + PKCE (S256), public client `kiorly-lab-web`.
  * The browser only does the redirect + PKCE; the API redeems the code server-side (the IdP token endpoint is not CORS-enabled and
  * the browser never holds Passport tokens) and returns the product session plus the RP-initiated logout URL (id_token_hint).
  */

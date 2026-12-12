@@ -1,9 +1,9 @@
 /**
  * Per-organisation DEFAULT SIGN-IN METHOD (ADR-038 amendment, founder decision 24 Nov 2026).
  *
- * Both methods (Kiorex Passport and Password) are ALWAYS offered when Passport is available; this setting only chooses which one is
+ * Both methods (Kiorly Passport and Password) are ALWAYS offered when Passport is available; this setting only chooses which one is
  * PRESELECTED on the login page. Stored per organisation (`defaultSignInMethod`, nullable): null means "automatic" = PASSPORT for an
- * organisation that is linked to Kiorex (marketplace link or Passport-linked staff), PASSWORD for a standalone one. An owner/admin may
+ * organisation that is linked to Kiorly (marketplace link or Passport-linked staff), PASSWORD for a standalone one. An owner/admin may
  * override it explicitly. The login page is pre-auth, so the public config endpoint answers per `?org=` and falls back to the deployment
  * default (`SIGNIN_DEFAULT_METHOD`) for a missing or unknown org, with the SAME shape (non-enumerating).
  * Pure module (no Nest, no Prisma): unit-tested with `node --test`. Vendored copy: the products never import each other.
@@ -17,7 +17,7 @@ export function parseSignInMethod(v: unknown): SignInDefaultMethod | null {
   return u === "PASSWORD" || u === "PASSPORT" ? u : null;
 }
 
-/** Deployment default: `SIGNIN_DEFAULT_METHOD` (PASSWORD for standalone deployments, PASSPORT for Kiorex-hosted ones), PASSWORD when unset or invalid. */
+/** Deployment default: `SIGNIN_DEFAULT_METHOD` (PASSWORD for standalone deployments, PASSPORT for Kiorly-hosted ones), PASSWORD when unset or invalid. */
 export function deploymentDefaultMethod(env: Record<string, string | undefined> = process.env): SignInDefaultMethod {
   return parseSignInMethod(env.SIGNIN_DEFAULT_METHOD) ?? "PASSWORD";
 }
@@ -25,13 +25,13 @@ export function deploymentDefaultMethod(env: Record<string, string | undefined> 
 export interface OrgSignInFacts {
   /** The owner's explicit choice, or null = automatic. */
   stored: SignInDefaultMethod | null;
-  /** Linked to Kiorex: marketplace link or at least one Passport-linked staff member. */
-  linkedToKiorex: boolean;
+  /** Linked to Kiorly: marketplace link or at least one Passport-linked staff member. */
+  linkedToKiorly: boolean;
 }
 
-/** The default an organisation effectively has: explicit choice, else PASSPORT when linked to Kiorex, else PASSWORD. */
+/** The default an organisation effectively has: explicit choice, else PASSPORT when linked to Kiorly, else PASSWORD. */
 export function effectiveOrgDefault(o: OrgSignInFacts): SignInDefaultMethod {
-  return o.stored ?? (o.linkedToKiorex ? "PASSPORT" : "PASSWORD");
+  return o.stored ?? (o.linkedToKiorly ? "PASSPORT" : "PASSWORD");
 }
 
 /**

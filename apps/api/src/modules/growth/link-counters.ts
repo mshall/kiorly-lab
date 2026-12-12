@@ -2,7 +2,7 @@ import type { Prisma } from "../../generated/prisma/client";
 
 /**
  * Daily aggregates for provider links: counters only, never a patient, customer or visitor identifier (no cookies, no fingerprint, no IP kept).
- * Day = UTC date. `orders` and `completed` are incremented from the Kiorex acquisition block once P4-B2 lands (zero until then).
+ * Day = UTC date. `orders` and `completed` are incremented from the Kiorly acquisition block once P4-B2 lands (zero until then).
  */
 export function utcDay(d: Date): Date {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));

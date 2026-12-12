@@ -115,7 +115,7 @@ test.describe("Growth & links (lab)", () => {
     await noOverflow(page); await axe(page);
   });
 
-  // COM-2: the commission rate card is read only; Kiorex sets the rate. The API answer is stubbed so the test needs no seeded rate (and never invents one).
+  // COM-2: the commission rate card is read only; Kiorly sets the rate. The API answer is stubbed so the test needs no seeded rate (and never invents one).
   for (const [lang, w, h] of [["ar", 320, 900], ["ar", 640, 450], ["ar", 1440, 900], ["ar", 2560, 1300], ["en", 320, 900], ["en", 640, 450], ["en", 1440, 900], ["en", 2560, 1300]] as const) test(`COM-2 ${lang} ${w}x${h}: the commission rate card shows effective, default and own rate with history, no overflow, axe-clean`, async ({ page }) => {
     await page.route(/\/api\/v1\/growth\/commission-rate$/, (r) => r.fulfill({ json: RATE_VIEW }));
     await page.setViewportSize({ width: w, height: h }); await open(page, OWNER, lang);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { signKiorlyRequest } from "@kiorex/contracts";
+import { signKiorlyRequest } from "@kiorly/contracts";
 import { IntegrationAuthService, hmacRejected } from "./integration-auth.service";
 import { seal } from "../common/secret-box";
 

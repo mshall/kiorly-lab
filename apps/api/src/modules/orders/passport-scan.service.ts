@@ -5,14 +5,15 @@ import { open } from "../../common/secret-box";
 import { PrismaService } from "../../prisma/prisma.service";
 import { PASSPORT_SYSTEM, PatientIdentityService, type IdentityMatchResponse } from "./patient-identity";
 import { PatientsService, type PatientInput } from "./patients.service";
+import { kiorlyEnv } from "../../common/env-compat";
 import {
   MockMarketplacePassportClient, PASSPORT_REQUEST_FIELDS, PassportClientError, RealMarketplacePassportClient, passportMode,
   type MarketplacePassportClient, type PassportConn, type PassportFields, type PassportResult,
-} from "./kiorex-passport.client";
+} from "./kiorly-passport.client";
 
 export const PASSPORT_REF_RE = /^kxpr_[A-Za-z0-9_-]{8,64}$/;
 
-/** The staff-facing meaning of a Kiorex refusal. Closed codes only: nothing from the token or the person is ever echoed. */
+/** The staff-facing meaning of a Kiorly refusal. Closed codes only: nothing from the token or the person is ever echoed. */
 const REFUSAL: Record<string, [number, string]> = {
   PASSPORT_TOKEN_INVALID: [400, "PASSPORT_TOKEN_INVALID"], PASSPORT_TOKEN_EXPIRED: [410, "PASSPORT_TOKEN_EXPIRED"], PASSPORT_TOKEN_REPLAYED: [409, "PASSPORT_TOKEN_REPLAYED"],
   PASSPORT_TOKEN_REVOKED: [403, "PASSPORT_TOKEN_REVOKED"], PASSPORT_WRONG_SCOPE: [403, "PASSPORT_WRONG_SCOPE"], PASSPORT_WRONG_PURPOSE: [403, "PASSPORT_WRONG_PURPOSE"],
@@ -48,12 +49,12 @@ export class PassportScanService {
 
   private rec(u: AuthUser, action: string, entityId: string, meta: Record<string, unknown>) { return this.audit.record({ orgId: u.orgId, actorId: u.staffId, action, entityType: "PatientRef", entityId, meta: meta as never }); }
 
-  /** This tenant's Kiorex integration client (the same credentials that sign the outbox). Mock mode needs none. */
+  /** This tenant's Kiorly integration client (the same credentials that sign the outbox). Mock mode needs none. */
   private async conn(orgId: string): Promise<PassportConn | null> {
     if (passportMode() === "mock") return null;
     const c = await this.prisma.integrationClient.findFirst({ where: { orgId, source: "KIOREX_BOOKING", active: true }, orderBy: { createdAt: "asc" } });
     if (!c?.webhookSecretEnc) return null;
-    return { baseUrl: c.kiorexBaseUrl ?? process.env.KIOREX_BASE_URL ?? "http://localhost:4000", clientKey: c.key, clientSecret: open(c.webhookSecretEnc) };
+    return { baseUrl: c.kiorexBaseUrl ?? kiorlyEnv(process.env, "BASE_URL") ?? "http://localhost:4000", clientKey: c.key, clientSecret: open(c.webhookSecretEnc) };
   }
 
   private async providerName(orgId: string): Promise<string | undefined> {

@@ -27,7 +27,7 @@ resource "aws_db_subnet_group" "this" {
 resource "aws_db_parameter_group" "this" {
   name_prefix = "${var.identifier}-pg16-"
   family      = "postgres${split(".", var.engine_version)[0]}"
-  description = "Kiorex PostgreSQL parameters (timezone, TLS only)"
+  description = "Kiorly PostgreSQL parameters (timezone, TLS only)"
 
   parameter {
     name  = "timezone"
