@@ -1,7 +1,7 @@
 import type { FacilityState } from "../../generated/prisma/client";
 import { effectiveFacilityState } from "./facility-state";
 
-/** Body of `POST /lab/facility-records` on Kiorex (contracts 1.18.0, schema LabFacilityRecordPost). Verification facts only: never licence documents, director names or evidence references. */
+/** Body of `POST /lab/facility-records` on Kiorly (contracts 1.18.0, schema LabFacilityRecordPost). Verification facts only: never licence documents, director names or evidence references. */
 export interface FacilityRecordBody {
   labId: string; name?: string; verification: "NOT_VERIFIED" | "VERIFIED" | "EXPIRED" | "REVOKED";
   licenceNo?: string; accreditationBody?: string; accreditationScope?: string[]; accreditationValidUntil?: string; verifiedAt?: string;

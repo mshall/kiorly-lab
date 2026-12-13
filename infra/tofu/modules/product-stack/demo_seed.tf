@@ -11,7 +11,7 @@ variable "enable_demo_seed" {
 }
 
 variable "demo_seed_env" {
-  description = "Extra environment variables for the demo seed Lambda (non-secret), e.g. the sibling products' base URLs for the Kiorex relay steps."
+  description = "Extra environment variables for the demo seed Lambda (non-secret), e.g. the sibling products' base URLs for the Kiorly relay steps."
   type        = map(string)
   default     = {}
 }

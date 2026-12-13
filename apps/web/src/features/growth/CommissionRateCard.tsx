@@ -24,7 +24,7 @@ function RateText({ spec }: { spec: Spec | null }) {
   return <span>{base}{bounds ? ` (${bounds})` : ""}</span>;
 }
 
-/** COM-3: the counsel STATUS chip (never reviewer, document or conditions), the disclosure texts exactly as Kiorex wrote them (only when set) and the collection parameters Kiorex set on the rate. */
+/** COM-3: the counsel STATUS chip (never reviewer, document or conditions), the disclosure texts exactly as Kiorly wrote them (only when set) and the collection parameters Kiorly set on the rate. */
 function Extras({ v }: { v: RateView }) {
   const { t, i18n } = useTranslation();
   const pref = i18n.language.startsWith("ar") ? "ar" : "en";
@@ -45,7 +45,7 @@ const money = (lang: string, cur: string, minor: number | null) => { if (minor =
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 const reconTone = (s: string) => (s === "MATCHED" ? "ok" : s === "DISPUTED" ? "warn" : "muted") as "ok" | "warn" | "muted";
 
-/** COM-3: settlement statement of one month, the same figures Kiorex finance sees. Providers are paid by bank transfer only; Kiorex never holds or pays cash. */
+/** COM-3: settlement statement of one month, the same figures Kiorly finance sees. Providers are paid by bank transfer only; Kiorly never holds or pays cash. */
 function SettlementStatement() {
   const { t, i18n } = useTranslation();
   const [period, setPeriod] = useState(thisMonth());
@@ -84,7 +84,7 @@ function SettlementStatement() {
   );
 }
 
-/** COM-2 / COM-3: the lab's Kiorex commission rate and settlement statement, read only (Kiorex sets them). Shown to the roles that may see them; others get one line saying so. */
+/** COM-2 / COM-3: the lab's Kiorly commission rate and settlement statement, read only (Kiorly sets them). Shown to the roles that may see them; others get one line saying so. */
 export function CommissionRateCard() {
   const { t } = useTranslation();
   const [tab, setTab] = useState<"rate" | "statement">("rate");

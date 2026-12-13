@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { type Lab, type TestApp, PATIENT, bootApp, call, makeLab, makeOrder } from "./helpers/app";
 
 /**
- * E34 Insurance and Claims on @kiorex/engines insuranceCore (engine adoption gap E34:L). Flag lab.insurance_claims is launch-locked and OFF by default.
+ * E34 Insurance and Claims on @kiorly/engines insuranceCore (engine adoption gap E34:L). Flag lab.insurance_claims is launch-locked and OFF by default.
  * Payers are MANUAL or MOCK only; claims are idempotent and serialised per claim; a remittance never moves money (the ledger is untouched); another
  * organisation sees nothing; member numbers never appear in staff views. Synthetic data, private database.
  */

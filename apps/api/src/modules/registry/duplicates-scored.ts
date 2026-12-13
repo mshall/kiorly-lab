@@ -1,9 +1,9 @@
-import { hasArabicLetters, matchRecords, normalizePhone, type PatientRecord } from "@kiorex/patient-identity";
+import { hasArabicLetters, matchRecords, normalizePhone, type PatientRecord } from "@kiorly/patient-identity";
 
 export type DupOutcome = "VERIFIED_EXISTING" | "POSSIBLE_MATCH" | "CONFLICT" | "NO_MATCH" | "INSUFFICIENT_INFO";
 
 /**
- * Duplicate-patient detection scored by the shared matcher (@kiorex/patient-identity), replacing the old phone / DOB / name grouping.
+ * Duplicate-patient detection scored by the shared matcher (@kiorly/patient-identity), replacing the old phone / DOB / name grouping.
  * Every proposed pair carries the engine's score, outcome and reasons (attribute and result only, never a value), so a supervisor sees WHY two records are proposed.
  * Nothing is merged here: the merge stays a supervisor's explicit action, and the merge endpoint itself refuses two different national ids.
  *   - equal national-id hash         -> VERIFIED_EXISTING (score 1)

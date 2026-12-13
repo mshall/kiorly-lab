@@ -1,6 +1,6 @@
 import { after, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { validateEvent } from "@kiorex/contracts";
+import { validateEvent } from "@kiorly/contracts";
 import { type Lab, type TestApp, bootApp, call, makeLab, makeOrder } from "./helpers/app";
 
 /**

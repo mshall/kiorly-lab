@@ -16,7 +16,7 @@ const BOOKING_TTL_MS = 72 * 3_600_000;
 
 /**
  * White-label storefront (ADR-090): the laboratory's own public page and booking API under its own path (no new domain, no DNS). A booking is a REQUEST: it never becomes
- * an order until staff confirm it, it never touches the marketplace, and its order source STOREFRONT is not a Kiorex source: no commission path, no Kiorex event.
+ * an order until staff confirm it, it never touches the marketplace, and its order source STOREFRONT is not a Kiorly source: no commission path, no Kiorly event.
  */
 @Injectable()
 export class StorefrontService {

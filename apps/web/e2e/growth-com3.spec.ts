@@ -4,7 +4,7 @@ import { createServer, type Server } from "node:http";
 import pg from "pg";
 
 /**
- * COM-3 (lab) on a private stack: counsel status chip, disclosure blocks only when set, collection parameters, settlement statement (cards, reconciliation, payouts, CSV) from the signed Kiorex statement API
+ * COM-3 (lab) on a private stack: counsel status chip, disclosure blocks only when set, collection parameters, settlement statement (cards, reconciliation, payouts, CSV) from the signed Kiorly statement API
  * (an in-spec fake), roles. English and Arabic (RTL) at 320, 640x450, 1440 and 2560. All texts and figures are TEST placeholders.
  */
 const API = process.env.LAB_E2E_API ?? "http://127.0.0.1:5761";

@@ -11,7 +11,7 @@ import { KiorlyBrandLockup, KxControlPair, LanguageToggle, ThemeToggle, Surface,
 
 const EDITIONS = ["LITE", "PRO", "CHAIN"] as const;
 
-/** Self-serve onboarding (dev/pilot). Disabled with 403 FEATURE_DISABLED when `lab.module` is OFF in Kiorex. */
+/** Self-serve onboarding (dev/pilot). Disabled with 403 FEATURE_DISABLED when `lab.module` is OFF in Kiorly. */
 export function OnboardingPage() {
   const { t } = useTranslation();
   const { login } = useAuth();

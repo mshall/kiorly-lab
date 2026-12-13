@@ -9,7 +9,7 @@ import { canGrowth, growthLevel, type GrowthAction } from "./growth-access";
 import { growthLimitsFor } from "./growth-plan-limits";
 import { generateLinkCode, normalizeLinkCode } from "./link-code";
 import { bumpLinkCounter, utcDay } from "./link-counters";
-import { isMarketplaceConnected } from "./kiorex-connection";
+import { isMarketplaceConnected } from "./kiorly-connection";
 import { effectiveTags, sanitizeLinkTags } from "./link-tags";
 import { REFERRAL_LINK_CREATED, REFERRAL_LINK_REVOKED, linkEventData, toReferralLinkRecord, type ReferralLinkRecord } from "./link-registry";
 import { signLinkTouch } from "./link-touch";
@@ -63,7 +63,7 @@ export class ProviderLinksService {
     return user.orgId;
   }
 
-  /** Every Growth route needs a Kiorex-connected lab (links hand off to Kiorex): 403 KIOREX_NOT_CONNECTED otherwise. */
+  /** Every Growth route needs a Kiorly-connected lab (links hand off to Kiorly): 403 KIOREX_NOT_CONNECTED otherwise. */
   async assertConnected(orgId: string): Promise<void> {
     if (!(await isMarketplaceConnected(this.prisma, orgId))) throw forbidden(GROWTH_ERROR.NOT_CONNECTED, "Connect this lab to Kiorly to use Growth links");
   }
@@ -213,7 +213,7 @@ export class ProviderLinksService {
     }
     const row = await this.prisma.$transaction(async (tx) => {
       const r = await tx.providerReferralLink.update({ where: { id }, data });
-      // a revoked code must stop deciding provider-led at Kiorex: always sent when connected (removal can only help the customer), never flag-gated
+      // a revoked code must stop deciding provider-led at Kiorly: always sent when connected (removal can only help the customer), never flag-gated
       if (revoked) await this.outbox.enqueue({ orgId: r.orgId, type: REFERRAL_LINK_REVOKED, aggregateType: "ProviderReferralLink", aggregateId: r.id, data: linkEventData(REFERRAL_LINK_REVOKED, r, "PROVIDER_REQUEST"), eventId: `evt_link_revoked_${r.id}` }, tx);
       await this.audit.record({ orgId: r.orgId, actorId: user.staffId, action, entityType: "ProviderReferralLink", entityId: id, meta: { code: existing.code, ...meta } }, tx);
       return r;
@@ -299,7 +299,7 @@ export class ProviderLinksService {
 
   /**
    * Public short link visit: counts one non-bot visit and returns the signed `lt`, only for an ACTIVE link of a connected organisation. Anything else
-   * returns null (the caller still sends the visitor to the plain Kiorex page, no attribution, no error and no signal).
+   * returns null (the caller still sends the visitor to the plain Kiorly page, no attribution, no error and no signal).
    */
   async touch(rawCode: unknown, opts: { bot: boolean; now?: Date }): Promise<{ link: ProviderReferralLink; lt: string | null } | null> {
     const link = await this.findByCode(rawCode);
@@ -308,7 +308,7 @@ export class ProviderLinksService {
     return { link, lt: signLinkTouch({ orgId: link.orgId, code: link.code, now: opts.now }) };
   }
 
-  // ---------------------------------------------------------------- signed lookup for Kiorex (client key binds ONE organisation)
+  // ---------------------------------------------------------------- signed lookup for Kiorly (client key binds ONE organisation)
 
   async lookupRecord(orgId: string, rawCode: unknown): Promise<ReferralLinkRecord | null> {
     const code = normalizeLinkCode(rawCode);

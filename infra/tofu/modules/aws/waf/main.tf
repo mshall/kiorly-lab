@@ -8,7 +8,7 @@ locals {
 resource "aws_wafv2_web_acl" "this" {
   provider    = aws.us_east_1
   name        = "${var.name}-cloudfront"
-  description = "Kiorex edge protection - generated from platform/waf-rules.json"
+  description = "Kiorly edge protection - generated from platform/waf-rules.json"
   scope       = "CLOUDFRONT"
 
   default_action {

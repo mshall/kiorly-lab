@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { reconcile } from "@kiorex/engines";
+import { reconcile } from "@kiorly/engines";
 
 /**
  * E32 bank reconciliation, pure part. Money is integer minor units (piastres).
@@ -8,7 +8,7 @@ import { reconcile } from "@kiorex/engines";
 export interface Line { id: string; amountMinor: number; reference: string; date: string }
 export interface Match { paymentId: string; lineId: string; kind: "EXACT" | "REFERENCE" | "AMOUNT_DATE" }
 export interface MatchResult { matches: Match[]; unmatchedPayments: string[]; unmatchedLines: string[] }
-/** Matching is @kiorex/engines reconcile.reconcile (exact, reference, amount and date; ambiguity on either side is left to a person). */
+/** Matching is @kiorly/engines reconcile.reconcile (exact, reference, amount and date; ambiguity on either side is left to a person). */
 export function matchPayments(payments: Line[], lines: Line[], toleranceDays = 2): MatchResult {
   const r = reconcile.reconcile(payments.map((p) => ({ id: p.id, amountMinor: p.amountMinor, reference: p.reference, date: p.date })), lines.map((l) => ({ id: l.id, amountMinor: l.amountMinor, reference: l.reference, date: l.date })), toleranceDays);
   return { matches: r.matches.map((m) => ({ paymentId: m.ledgerId, lineId: m.lineId, kind: m.kind })), unmatchedPayments: r.unmatchedLedger, unmatchedLines: r.unmatchedLines };

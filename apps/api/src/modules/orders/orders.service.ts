@@ -71,7 +71,7 @@ export interface CreateOrderInput {
   b2bAccountId?: string;
   identifiersChecked?: string[];
   consentChannels?: ReleaseChannel[];
-  /** ADR-080: opaque consent reference from the Kiorex vault; required before structured results are shared there. */
+  /** ADR-080: opaque consent reference from the Kiorly vault; required before structured results are shared there. */
   vaultConsentToken?: string;
   homeCollection?: HomeCollectionInput;
   nurseCollection?: NurseCollectionInput;
@@ -117,7 +117,7 @@ export class OrdersService {
       assertFlagOn(this.flags, "lab.home_collection", { orgId: actor.orgId, market: actor.marketCode });
       if (!(await this.ent.has(actor.orgId, "home_collection"))) throw new HttpException({ code: "PLAN_REQUIRED", capability: "home_collection" }, 402);
     }
-    if (source === "KIOREX_BOOKING") assertFlagOn(this.flags, "lab.kiorex_bookings", { orgId: actor.orgId, market: actor.marketCode });
+    if (source === "KIOREX_BOOKING") assertFlagOn(this.flags, "lab.kiorly_bookings", { orgId: actor.orgId, market: actor.marketCode });
 
     try {
       // read before the transaction opens: a second connection taken inside it starves the pool under concurrent orders

@@ -1,5 +1,5 @@
 import { BadRequestException, Inject, Injectable, NotFoundException, OnModuleDestroy, OnModuleInit, Logger } from "@nestjs/common";
-import { automationPolicy, workflowRuntime } from "@kiorex/engines";
+import { automationPolicy, workflowRuntime } from "@kiorly/engines";
 import { PrismaService } from "../../prisma/prisma.service";
 import { FeatureFlagsService } from "../../feature-flags/feature-flags.service";
 import { ProcurementService } from "../central-procurement/procurement.service";
@@ -53,7 +53,7 @@ export class WorkflowAutomationService implements OnModuleInit, OnModuleDestroy 
 
   status(u: AuthUser) { return { enabled: this.on(u.orgId), flag: WORKFLOW_FLAG, actions: ACTIONS.map((a) => ({ id: a.id, risk: a.risk, maxAuthority: a.maxAuthority, requiresApproval: a.requiresApproval })), taxBoundary: "PROHIBITED_BY_FOUNDER_POLICY", valueResults: "NOT_MEASURED" }; }
   executions(u: AuthUser) { return this.exclusive(() => this.rt.all(u.orgId).map((e) => ({ id: e.id, workflowId: e.workflowId, status: e.status, dryRun: e.dryRun, startedBy: e.startedBy, startedAt: e.startedAt, failure: e.failure, approval: e.approval, effects: e.effects, wouldHave: e.wouldHave }))); }
-  center(u: AuthUser) { return this.exclusive(async () => { const { automationStudio } = await import("@kiorex/engines"); return automationStudio.orgCenter(u.orgId, this.rt.all(u.orgId)); }); }
+  center(u: AuthUser) { return this.exclusive(async () => { const { automationStudio } = await import("@kiorly/engines"); return automationStudio.orgCenter(u.orgId, this.rt.all(u.orgId)); }); }
 
   start(u: AuthUser, b: { eventId: string; labId: string; itemId: string; qty: number; dryRun?: boolean }) {
     return this.exclusive(async () => {

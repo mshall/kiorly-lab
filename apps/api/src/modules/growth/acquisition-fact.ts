@@ -2,8 +2,8 @@ import type { Prisma } from "../../generated/prisma/client";
 import { bumpLinkCounter } from "./link-counters";
 
 /**
- * Partner side of the Kiorex product acquisition block (GRW-P4-B2 lab copy, contracts 1.12.0 schema `ProductAcquisitionBlock`, copied from the Clinic convention, never imported across products).
- * The block is OPTIONAL and informational: a partner that gets none, or a malformed one, behaves exactly as before. It can only describe how Kiorex attributed the order; it never
+ * Partner side of the Kiorly product acquisition block (GRW-P4-B2 lab copy, contracts 1.12.0 schema `ProductAcquisitionBlock`, copied from the Clinic convention, never imported across products).
+ * The block is OPTIONAL and informational: a partner that gets none, or a malformed one, behaves exactly as before. It can only describe how Kiorly attributed the order; it never
  * changes the order, its price or its handling, and it carries no patient data. Counters: `orders` when the order is stored, `completed` when the report is released, once each per order,
  * and only for a PROVIDER_LED decision that cites a code of THIS organisation (another organisation's code is never credited).
  */

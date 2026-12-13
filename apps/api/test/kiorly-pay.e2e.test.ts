@@ -1,14 +1,14 @@
 import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { signWebhook } from "@kiorex/contracts";
-import type { ClientFetch } from "@kiorex/pay-contract/client";
+import { signWebhook } from "@kiorly/contracts";
+import type { ClientFetch } from "@kiorly/pay-contract/client";
 import { type Lab, type TestApp, PATIENT, bootApp, call, makeLab, makeOrder } from "./helpers/app";
 import { PspAdapter } from "../src/adapters/psp.adapter";
 import { LabKiorlyPay } from "../src/subscription/billing";
 import { SubscriptionService } from "../src/subscription/subscription.service";
 
 /**
- * Kiorly Pay WS5: the Lab as a thin client of the Kiorex product payment API, end to end on a private synthetic database, against an in-process fake of
+ * Kiorly Pay WS5: the Lab as a thin client of the Kiorly product payment API, end to end on a private synthetic database, against an in-process fake of
  * the API (the real one is kiorex-platform WS2; no provider, no network). Status comes only from signed product callbacks.
  */
 const RUN = Date.now().toString(36);

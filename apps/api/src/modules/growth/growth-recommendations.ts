@@ -9,11 +9,11 @@ export type RecommendationId = (typeof RECOMMENDATION_IDS)[number];
 export interface RecommendationInput {
   activeLinks: number;
   hasDeskLink: boolean;
-  /** Branches (pharmacy) or sites (lab) that are not offered on Kiorex yet. */
+  /** Branches (pharmacy) or sites (lab) that are not offered on Kiorly yet. */
   branchesNotListed: number;
   /** ACTIVE links older than 14 days with no visit in the last 30 days. */
   unusedLinks: number;
-  /** Orders (pharmacy) or bookings (lab) Kiorex sent in the last 30 days and how many the partner rejected or cancelled. */
+  /** Orders (pharmacy) or bookings (lab) Kiorly sent in the last 30 days and how many the partner rejected or cancelled. */
   kiorexOrders30d: number;
   rejectedOrCancelled30d: number;
 }

@@ -1,6 +1,6 @@
 // V5.1: Lab wiring of the shared engines. Pure mappers from Lab records to engine inputs; the engines own the rules.
 // Reorder output is a DRAFT for a person: nothing here creates a purchase order. A missing record is a finding, never compliance.
-import { procurementAuto, qualityMonitor } from "@kiorex/engines";
+import { procurementAuto, qualityMonitor } from "@kiorly/engines";
 
 export type ItemFacts = {
   itemId: string; code: string; name: string; unit: string;

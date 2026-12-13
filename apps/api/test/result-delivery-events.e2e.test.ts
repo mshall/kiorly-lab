@@ -4,8 +4,8 @@ import { type Lab, type TestApp, bootApp, call, makeLab, makeOrder, releaseOrder
 import { post } from "./helpers/hmac";
 
 /**
- * Contracts 1.42.0 (G-P1-07, Lab merges): Kiorex reports a released lab result it HELD instead of placing in a Kiorex account (ACCOUNT_MISMATCH, after a patient
- * merge) and the resolution. The Lab accepts them only from its Kiorex client, contract-checked, for its own report, deduplicated by event id, audited; nothing
+ * Contracts 1.42.0 (G-P1-07, Lab merges): Kiorly reports a released lab result it HELD instead of placing in a Kiorly account (ACCOUNT_MISMATCH, after a patient
+ * merge) and the resolution. The Lab accepts them only from its Kiorly client, contract-checked, for its own report, deduplicated by event id, audited; nothing
  * clinical changes. Synthetic data, private database.
  */
 describe("Kiorly result-delivery hold events (LabResultDeliveryHeld / Resolved)", () => {

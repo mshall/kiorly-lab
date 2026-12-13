@@ -1,6 +1,6 @@
 import { PossibleExistingPatients } from "@/components/PossibleExistingPatients";
 import { PassportScanPanel } from "@/components/PassportScanPanel";
-import { draftToForm } from "@/lib/kiorex-passport-scan";
+import { draftToForm } from "@/lib/kiorly-passport-scan";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";

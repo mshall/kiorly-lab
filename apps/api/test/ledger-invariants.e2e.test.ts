@@ -1,6 +1,6 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { ledger as L } from "@kiorex/engines/testkit";
+import { ledger as L } from "@kiorly/engines/testkit";
 import { type Lab, type TestApp, PATIENT, bootApp, call, makeLab, makeOrder } from "./helpers/app";
 
 /**
@@ -18,7 +18,7 @@ import { type Lab, type TestApp, PATIENT, bootApp, call, makeLab, makeOrder } fr
  */
 
 const minor = (n: unknown) => Math.round(Number(n) * 100);
-/** Exact decimal helpers from the shared kit (@kiorex/engines/testkit ledger): sums and comparisons on decimal strings, no float. */
+/** Exact decimal helpers from the shared kit (@kiorly/engines/testkit ledger): sums and comparisons on decimal strings, no float. */
 const neg = (x: unknown) => `-${x}`;
 const S = (xs: unknown[]) => L.sum(xs.map(String));
 const EQ = (a: unknown, b: unknown) => L.eq(String(a), String(b));

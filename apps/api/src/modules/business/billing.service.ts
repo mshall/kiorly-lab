@@ -207,7 +207,7 @@ export class BillingService {
 
   // ----------------------------------------------------------------- payments
   /**
-   * Money path: Idempotency-Key (unique per tenant) -> payment row -> ledger entry -> audit (+ outbox for Kiorex-sourced orders).
+   * Money path: Idempotency-Key (unique per tenant) -> payment row -> ledger entry -> audit (+ outbox for Kiorly-sourced orders).
    * Replays with the same key return the original payment; reusing a key for a different invoice/amount is a 409.
    */
   async pay(u: AuthUser, invoiceId: string, b: { method: PaymentMethod; amount: number; cardToken?: string; payer?: "PATIENT" | "PAYER"; reference?: string }, idemKey: string | undefined) {

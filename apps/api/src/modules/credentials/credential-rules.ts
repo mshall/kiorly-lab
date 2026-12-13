@@ -1,7 +1,7 @@
-import { credentialExpiry } from "@kiorex/engines";
+import { credentialExpiry } from "@kiorly/engines";
 
 /**
- * OB-27: which Lab act is backed by which staff credential (@kiorex/engines credentialExpiry). Each capability is decided on its own credentials, so a lapsed
+ * OB-27: which Lab act is backed by which staff credential (@kiorly/engines credentialExpiry). Each capability is decided on its own credentials, so a lapsed
  * lab-scientist registration stops technical validation and nothing else, and a lapsed licence stops the signatory acts and nothing else. Report REVOKE is
  * a safety action and is never gated. NEEDS_COUNSEL_REVIEW: the mapping below is the product default until counsel confirms it per market.
  */

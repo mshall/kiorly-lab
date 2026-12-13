@@ -2,7 +2,7 @@ import { jwtVerify, type JWTVerifyGetKey } from "jose";
 import type { PassportConfig } from "./passport";
 
 /**
- * OpenID Connect Back-Channel Logout 1.0 (§2.4, §2.6) receiver helpers. Kiorex Passport POSTs a signed `logout_token` to this product when
+ * OpenID Connect Back-Channel Logout 1.0 (§2.4, §2.6) receiver helpers. Kiorly Passport POSTs a signed `logout_token` to this product when
  * a session is revoked (account page, admin, RP-initiated logout elsewhere) or the account is deleted. Verification is delegated to `jose`:
  * signature (RS256 via the issuer JWKS), `typ=logout+jwt`, issuer, audience (this product's web client), `iat`/`exp`/`jti`, the
  * back-channel-logout event, no `nonce`, and at least one of `sub` / `sid`.

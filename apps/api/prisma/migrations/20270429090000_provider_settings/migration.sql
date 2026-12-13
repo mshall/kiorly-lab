@@ -1,4 +1,4 @@
--- Per-organisation provider settings (additive). provider_settings uses the column names of @kiorex/engines PROVIDER_STORE_DDL so the engine's store reads and writes it directly.
+-- Per-organisation provider settings (additive). provider_settings uses the column names of @kiorly/engines PROVIDER_STORE_DDL so the engine's store reads and writes it directly.
 CREATE TABLE "provider_settings" (
     "org_id" TEXT NOT NULL,
     "family" TEXT NOT NULL,

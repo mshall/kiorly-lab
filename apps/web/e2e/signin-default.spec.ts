@@ -9,7 +9,7 @@ async function pickLanguage(page: import("@playwright/test").Page, code: "ar" | 
 }
 
 /**
- * Founder, 24 Nov 2026 (ADR-038 amendment): Kiorly Lab by Kiorex sign-in = Kiorly Home design language for ONE product, and the preselected method is decided
+ * Founder, 24 Nov 2026 (ADR-038 amendment): Kiorly Lab by Kiorly sign-in = Kiorly Home design language for ONE product, and the preselected method is decided
  * per organisation. Runs against the dev stack (web http://localhost:5193, API http://localhost:3200) through `playwright.signin.config.ts`; nothing is deployed.
  * Order of the preselected method: remembered last method > org default (`?org=`, remembered org) > deployment default.
  */
@@ -145,7 +145,7 @@ test.describe("live stack: the org setting drives the real login", () => {
   };
   test.afterAll(async ({ request }) => { await setDefault(request, null); });
   test("org set to PASSWORD vs PASSPORT preselects accordingly (real API)", async ({ page, request }) => {
-    // The org default only exists while Kiorex Passport is reachable: without a configured issuer the real API answers passportAvailable=false and
+    // The org default only exists while Kiorly Passport is reachable: without a configured issuer the real API answers passportAvailable=false and
     // always PASSWORD (sign-in-default.ts), and the Passport panel is correctly absent. CI starts no Passport, so this live-stack case runs only where one
     // is configured (local stack, :4400); the mocked cases above cover the panel and the preselection either way.
     const cfg = (await (await request.get("/api/v1/auth/config")).json()) as { passportAvailable?: boolean };

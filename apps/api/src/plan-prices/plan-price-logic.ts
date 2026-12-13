@@ -2,8 +2,8 @@ import { DomainError } from "../subscription/errors";
 
 /**
  * LG-SUB-1/6/7: effective-dated, versioned plan prices per market and currency for the paid editions of this product (monthly and annual).
- * PURE helpers: no I/O. The product owns the PlanPrice rows (single source of truth); Kiorex only proposes and approves a version through the signed
- * `/marketplace/v1/plans` route (maker-checker lives in the Kiorex platform; this product enforces that the maker and the approver differ, too).
+ * PURE helpers: no I/O. The product owns the PlanPrice rows (single source of truth); Kiorly only proposes and approves a version through the signed
+ * `/marketplace/v1/plans` route (maker-checker lives in the Kiorly platform; this product enforces that the maker and the approver differ, too).
  * Nothing here ships a number: the table starts empty and stays empty until someone publishes a price.
  */
 export const PRICE_EDITIONS = ["LITE", "PRO", "CHAIN"] as const;

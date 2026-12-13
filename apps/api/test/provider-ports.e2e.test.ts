@@ -2,13 +2,13 @@ import { after, afterEach, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { providers } from "@kiorex/engines";
+import { providers } from "@kiorly/engines";
 import { type Lab, type TestApp, bootApp, call, makeLab } from "./helpers/app";
 import { ProviderPortsService } from "../src/provider-ports/provider-ports.service";
 import { parseAstm as labParseAstm, parseHl7Oru as labParseHl7 } from "../src/modules/analyzers/parsers";
 
 /**
- * Provider ports (@kiorex/engines 0.5.0) wired into Lab behind OFF-by-default switches, FIXTURE_TESTED only. Nothing here reaches a real provider.
+ * Provider ports (@kiorly/engines 0.5.0) wired into Lab behind OFF-by-default switches, FIXTURE_TESTED only. Nothing here reaches a real provider.
  * Every test that turns a switch on turns it off again; the OFF tests prove the old paths are unchanged.
  */
 const fx = (n: string) => readFileSync(resolve(__dirname, "fixtures/analyzer", n), "latin1");

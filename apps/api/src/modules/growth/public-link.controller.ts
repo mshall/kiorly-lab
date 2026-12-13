@@ -11,8 +11,8 @@ import { ProviderLinksService } from "./provider-links.service";
 
 /**
  * Public short-link resolver (no auth, no cookies, nothing stored about the visitor): `GET /api/v1/public/links/q/:code`. It never redirects to a caller-supplied
- * URL: the destination is the Kiorex lab page built from configuration, with the signed touch (`lt`) and the link's UTM tags, and it is re-checked against
- * the configured host allow-list before the 302. A paused, revoked, unknown-organisation or not-connected link still opens the plain Kiorex page (a printed QR must not
+ * URL: the destination is the Kiorly lab page built from configuration, with the signed touch (`lt`) and the link's UTM tags, and it is re-checked against
+ * the configured host allow-list before the 302. A paused, revoked, unknown-organisation or not-connected link still opens the plain Kiorly page (a printed QR must not
  * break), without attribution and without counting. Malformed codes are a plain 404.
  */
 @ApiTags("public")

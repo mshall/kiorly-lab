@@ -73,7 +73,7 @@ export class AdminService {
   }
 
   // ------------------------------------------------------------ onboarding
-  /** Self-serve tenant creation (dev/pilot). Gated by flag lab.module ("No new sign-ups" when OFF). Production sign-up goes through Kiorex Account (NH-LB-016). */
+  /** Self-serve tenant creation (dev/pilot). Gated by flag lab.module ("No new sign-ups" when OFF). Production sign-up goes through Kiorly Account (NH-LB-016). */
   async onboard(b: { name: string; slug: string; labName: string; labCode: string; ownerName: string; ownerEmail: string; ownerPassword?: string; ownerPhone?: string; edition?: Edition; marketCode?: string; loadStarterCatalogue?: boolean; signatoryLicenceNo?: string }) {
     this.devOnly();
     const market = (b.marketCode ?? "EG").toUpperCase(); // fixed for life once created (founder decision A, 27 Nov 2026): no API changes it afterwards
@@ -158,7 +158,7 @@ export class AdminService {
       throw e;
     }
     await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "staff.update", entityType: "StaffUser", entityId: id, meta: { fields: Object.keys(b).filter((k) => k !== "phone" && k !== "password"), passwordChanged: !!b.password, linkKeyChanged: b.phone !== undefined } });
-    // deactivating a staff member ends their Kiorex Passport web sessions straight away
+    // deactivating a staff member ends their Kiorly Passport web sessions straight away
     if (b.active === false && s.active) await this.sessions.revokeForStaff(id, "staff_deactivated");
     const { subject, passwordHash, ...out } = row;
     return { ...out, passportLinked: !!subject, hasPassword: !!passwordHash };
@@ -199,10 +199,10 @@ export class AdminService {
     const t = await this.prisma.tenant.findUniqueOrThrow({ where: { id: orgId } });
     return { integrationMode: t.integrationMode, defaultLocale: t.defaultLocale, name: t.name, edition: t.edition, marketCode: t.marketCode, currency: t.currency, vatRatePercent: Number(t.vatRatePercent), referringDoctorStatements: t.referringDoctorStatements, qcValidityHours: t.qcValidityHours, safetyContactName: t.safetyContactName, safetyContactPhone: t.safetyContactPhone, homeBufferBeforeMin: t.homeBufferBeforeMin, homeBufferAfterMin: t.homeBufferAfterMin, homeDailyCap: t.homeDailyCap, reportRevokeApproval: t.reportRevokeApproval, ...(await this.signInSettings(t)) };
   }
-  /** Org default sign-in method: the stored choice (null = automatic), what is effective now, and whether the org is linked to Kiorex. */
+  /** Org default sign-in method: the stored choice (null = automatic), what is effective now, and whether the org is linked to Kiorly. */
   private async signInSettings(t: { id: string; externalOrgId: string | null; defaultSignInMethod: SignInDefaultMethod | null }) {
     const linkedToMarketplace = await tenantLinkedToMarketplace(this.prisma, t);
-    return { defaultSignInMethod: t.defaultSignInMethod, effectiveSignInMethod: effectiveOrgDefault({ stored: t.defaultSignInMethod, linkedToKiorex: linkedToMarketplace }), linkedToKiorex: linkedToMarketplace };
+    return { defaultSignInMethod: t.defaultSignInMethod, effectiveSignInMethod: effectiveOrgDefault({ stored: t.defaultSignInMethod, linkedToKiorly: linkedToMarketplace }), linkedToKiorly: linkedToMarketplace };
   }
   async updateSettings(u: AuthUser, b: { integrationMode?: "STANDALONE" | "INTEGRATED"; defaultLocale?: "ar" | "en"; name?: string; vatRatePercent?: number; referringDoctorStatements?: boolean; qcValidityHours?: number; safetyContactName?: string | null; safetyContactPhone?: string | null; homeBufferBeforeMin?: number; homeBufferAfterMin?: number; homeDailyCap?: number | null; defaultSignInMethod?: SignInDefaultMethod | null; reportRevokeApproval?: "REQUIRE_SECOND_SIGNATORY" | "SINGLE_SIGNATORY" | null }) {
     const before = b.defaultSignInMethod !== undefined ? await this.prisma.tenant.findUniqueOrThrow({ where: { id: u.orgId }, select: { defaultSignInMethod: true } }) : null;

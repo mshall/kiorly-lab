@@ -15,7 +15,7 @@ import { isE164, normalizeStaffPhone } from "@/lib/staff-phone";
 
 const ROLES = ["OWNER", "LAB_DIRECTOR", "AUTHORIZED_SIGNATORY", "TECHNOLOGIST", "SUPERVISOR", "PHLEBOTOMIST", "RECEPTION", "FINANCE", "BRANCH_MANAGER"];
 
-/** Staff mobile number (E.164): links the person's Kiorex Passport on first Passport sign-in. Saved through PUT /staff/:id; the API validates and enforces uniqueness. */
+/** Staff mobile number (E.164): links the person's Kiorly Passport on first Passport sign-in. Saved through PUT /staff/:id; the API validates and enforces uniqueness. */
 function StaffPhoneCell({ staff, onSaved }: { staff: any; onSaved: () => void }) {
   const { t } = useTranslation();
   const [v, setV] = useState<string>(staff.phone ?? "");
@@ -197,7 +197,7 @@ export function SettingsPage() {
           </Card>
           <Card>
             <CardTitle>{t("set.clients")}</CardTitle>
-            <div className="mb-3 flex gap-2"><Button size="sm" onClick={() => newClient.mutate("KIOREX_BOOKING")}>{t("set.newKiorexClient")}</Button><Button size="sm" variant="outline" onClick={() => newClient.mutate("KIORLY_CLINIC")}>{t("set.newClinicClient")}</Button></div>
+            <div className="mb-3 flex gap-2"><Button size="sm" onClick={() => newClient.mutate("KIOREX_BOOKING")}>{t("set.newKiorlyClient")}</Button><Button size="sm" variant="outline" onClick={() => newClient.mutate("KIORLY_CLINIC")}>{t("set.newClinicClient")}</Button></div>
             {secret ? <div role="alert" className="mb-3 rounded-md bg-[hsl(var(--warning)/0.12)] p-3 text-xs text-[hsl(var(--warning))]"><div className="font-semibold">{t("set.secretOnce")}</div><div className="font-mono break-all">{secret.key}</div><div className="font-mono break-all">{secret.secret}</div></div> : null}
             <Table head={[t("set.key"), t("set.source"), t("common.status")]}>{clients.data?.map((c) => <tr key={c.id}><Td className="font-mono text-xs">{c.key}</Td><Td>{c.source}</Td><Td>{c.active ? <Badge tone="ok">{t("set.active")}</Badge> : <Badge>{t("common.inactive")}</Badge>}</Td></tr>)}</Table>
           </Card>

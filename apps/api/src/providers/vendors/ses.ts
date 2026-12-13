@@ -1,4 +1,4 @@
-import { providers } from '@kiorex/engines';
+import { providers } from '@kiorly/engines';
 
 const { signV4, awsRegionFromHost } = providers.sigv4;
 

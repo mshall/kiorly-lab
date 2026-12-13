@@ -154,7 +154,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@kiorex.com",
     "Date": "2026-11-28T22:44:19Z",
-    "Message": "feat(ref): Lab pulls the reference tests with its own KIOREX_REFERENCE_FEED_CLIENT_KEY/SECRET; plan-price pair no longer used\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(ref): Lab pulls the reference tests with its own KIORLY_REFERENCE_FEED_CLIENT_KEY/SECRET; plan-price pair no longer used\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "f91af7d6e66f7325d91e7d514b0759db43acfb77:apps/api/test/fake-reference-feed.ts:generic-api-key:7"
@@ -174,7 +174,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@kiorex.com",
     "Date": "2026-11-28T22:44:19Z",
-    "Message": "feat(ref): Lab pulls the reference tests with its own KIOREX_REFERENCE_FEED_CLIENT_KEY/SECRET; plan-price pair no longer used\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(ref): Lab pulls the reference tests with its own KIORLY_REFERENCE_FEED_CLIENT_KEY/SECRET; plan-price pair no longer used\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "f91af7d6e66f7325d91e7d514b0759db43acfb77:apps/web/e2e/fake-reference-feed.ts:generic-api-key:7"

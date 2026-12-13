@@ -1,6 +1,6 @@
 import { beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { MockMarketplacePassportClient, PassportClientError, parseMockToken, passportMode, RealMarketplacePassportClient } from "./kiorex-passport.client";
+import { MockMarketplacePassportClient, PassportClientError, parseMockToken, passportMode, RealMarketplacePassportClient } from "./kiorly-passport.client";
 import { draftFromFields, mapPassportError } from "./passport-scan.service";
 
 const conn = { baseUrl: "http://kiorex.test", clientKey: "k1", clientSecret: "s".repeat(24) };
@@ -9,7 +9,7 @@ const code = async (p: Promise<unknown>) => { try { await p; return "OK"; } catc
 describe("Kiorly passport client (mock mode)", () => {
   let c: MockMarketplacePassportClient;
   beforeEach(() => { c = new MockMarketplacePassportClient(); });
-  it("mode defaults to mock", () => { assert.equal(passportMode({}), "mock"); assert.equal(passportMode({ KIOREX_PASSPORT_MODE: "real" }), "real"); assert.equal(passportMode({ KIOREX_PASSPORT_MODE: "x" }), "mock"); });
+  it("mode defaults to mock", () => { assert.equal(passportMode({}), "mock"); assert.equal(passportMode({ KIORLY_PASSPORT_MODE: "real" }), "real"); assert.equal(passportMode({ KIORLY_PASSPORT_MODE: "x" }), "mock"); });
   it("parses only the documented token shape", () => { assert.deepEqual(parseMockToken("kxhp1.mock.approve.p2"), { scenario: "approve", nonce: "p2" }); assert.equal(parseMockToken("kxhp1.real.abc"), null); });
   it("pending -> approved after polling, with every requested field", async () => {
     const r = await c.redeem("org1", null, { token: "kxhp1.mock.approve.p1", requestedFields: ["name", "dob", "phone"] });

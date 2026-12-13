@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import type { ClientFetch } from "@kiorex/pay-contract/client";
+import type { ClientFetch } from "@kiorly/pay-contract/client";
 import { KiorlyPayPaymentProvider, apiKey, fromMinor, kiorlyPayClient, kiorlyPayConfig, kiorlyPayProblems, toMinor } from "./kiorly-pay";
 import { paymentProvider } from "./payment-provider";
 import { KiorlyPayBillingCharge } from "@kiorly/commerce-kernel";
@@ -33,7 +33,7 @@ describe("Kiorly Pay product client (model A pay links and refunds)", () => {
     const c = t.calls[0]!;
     assert.equal(c.url, "https://api.kiorex.example/api/v1/kiorly-pay/v1/payment-intents");
     assert.equal(c.headers["Idempotency-Key"], "paylink:inv_1:3f0e");
-    assert.equal(c.headers["X-Kiorex-Product-Key"] ?? c.headers["x-kiorex-product-key"], "kiorly-lab");
+    assert.equal(c.headers["X-Kiorly-Product-Key"] ?? c.headers["X-Kiorex-Product-Key"] ?? c.headers["x-kiorex-product-key"], "kiorly-lab");
     assert.ok(Object.keys(c.headers).some((h) => /signature/i.test(h)), "product-key HMAC signature");
     assert.deepEqual(c.body, { merchantRef: { orgId: "org_lab_1" }, subject: { type: "lab_paylink", id: "pl_1" }, amount: { amountMinor: 15000, currency: "EGP" }, captureMode: "AUTO", method: "card", channel: "web", returnUrl: "https://lab.example" });
     const wire = JSON.stringify(c);
@@ -108,7 +108,7 @@ describe("no payment provider code or credential is left in the Lab (mandate sec
     const files: string[] = [];
     const walk = (d: string) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) { if (n !== "generated") walk(p); } else if (/\.ts$/.test(n) && !/\.test\.ts$/.test(n)) files.push(p); } };
     walk(join(__dirname, ".."));
-    const bad = files.filter((f) => /@kiorex\/pay-contract\/psp-vendors|accept\.paymob\.com|atfawry\.com|api\.stripe\.com|paymobIntentionBody|fawryCheckoutUrl/.test(readFileSync(f, "utf8")));
+    const bad = files.filter((f) => /@kiorly\/pay-contract\/psp-vendors|accept\.paymob\.com|atfawry\.com|api\.stripe\.com|paymobIntentionBody|fawryCheckoutUrl/.test(readFileSync(f, "utf8")));
     assert.deepEqual(bad, []);
   });
 });

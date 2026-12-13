@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, Optional, NotFoundException } from "@nestjs/common";
-import { isValidLoincNum } from "@kiorex/contracts";
+import { isValidLoincNum } from "@kiorly/contracts";
 import type { AnalyteValueType, LabSection, Sex } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
 import { SafetyRulesService } from "../safety-rules/safety-rules.service";

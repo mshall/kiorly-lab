@@ -6,7 +6,7 @@ import { type Lab, type TestApp, bootApp, call, makeLab } from "./helpers/app";
 import { post } from "./helpers/hmac";
 import { seal } from "../src/common/secret-box";
 
-/** COM-3 (lab): disclosure and counsel status with the rate view, and the settlement statement through the signed Kiorex statement API (an in-process fake). Every text and figure is a TEST placeholder. */
+/** COM-3 (lab): disclosure and counsel status with the rate view, and the settlement statement through the signed Kiorly statement API (an in-process fake). Every text and figure is a TEST placeholder. */
 describe("COM-3 lab: disclosure, counsel status, settlement statement", () => {
   let t: TestApp, f: Lab, other: Lab, kx: { key: string; secret: string }, fake: Server; const seen: { url: string; headers: Record<string, string | string[] | undefined> }[] = []; const WH = "whsec_com3_lab_test";
   let fees: number | null = 100;
@@ -18,7 +18,7 @@ describe("COM-3 lab: disclosure, counsel status, settlement statement", () => {
     await new Promise<void>((r) => fake.listen(0, "127.0.0.1", r));
     await t.prisma.integrationClient.updateMany({ where: { orgId: f.orgId, key: kx.key }, data: { kiorexBaseUrl: `http://127.0.0.1:${(fake.address() as { port: number }).port}`, webhookSecretEnc: seal(WH) } });
   });
-  after(async () => { delete process.env.KIOREX_MODE; await new Promise((r) => fake.close(r)); await t.close(); });
+  after(async () => { delete process.env.KIORLY_MODE; await new Promise((r) => fake.close(r)); await t.close(); });
   const view = (ref: string, version: string, extra: object = {}) => ({ orgRef: ref, product: "LAB", version, history: [{ version: 1, scope: "DEFAULT", kind: "RATE", effectiveFrom: "2020-01-01T00:00:00Z", reason: null, spec: { feeType: "PERCENT", percentBps: 800, flatMinor: null, minMinor: null, maxMinor: null, mode: null, graceDays: 4, invoiceDueDays: 9 } }], ...extra });
   const push = (body: object) => post(t, kx, "/integration/v1/commission-rates", body);
   const rate = (token: string) => call(t, "GET", "/growth/commission-rate", { token });
@@ -41,7 +41,7 @@ describe("COM-3 lab: disclosure, counsel status, settlement statement", () => {
   });
 
   it("mock mode invents nothing: 503 STATEMENT_NOT_CONNECTED", async () => {
-    delete process.env.KIOREX_MODE;
+    delete process.env.KIORLY_MODE;
     const r = await get(f.tokens.OWNER, "/growth/commission-statement?period=2026-12");
     assert.equal(r.status, 503); assert.equal(r.body.code ?? r.body.message?.code, "STATEMENT_NOT_CONNECTED");
     // the staff app route answers 200 with a clean "not connected" state (a normal screen, not a server error); the role gate still applies first
@@ -51,7 +51,7 @@ describe("COM-3 lab: disclosure, counsel status, settlement statement", () => {
   });
 
   it("feesMinor: Lab keeps no fee ledger, so it shows Kiorly's figure or none (never estimated); printable statement", async () => {
-    process.env.KIOREX_MODE = "real";
+    process.env.KIORLY_MODE = "real";
     const st = () => get(f.tokens.OWNER, "/growth/commission-statement?period=2026-12");
     let r = await st(); assert.deepEqual([r.body.deductions.feesMinor, r.body.feesSource], [100, "KIOREX"]);
     fees = null; r = await st(); assert.deepEqual([r.body.deductions.feesMinor, r.body.feesSource], [null, null]);
@@ -72,7 +72,7 @@ describe("COM-3 lab: disclosure, counsel status, settlement statement", () => {
   });
 
   it("real mode: the statement comes from the Kiorly statement API with the partner HMAC; roles, isolation, CSV, bad period", async () => {
-    process.env.KIOREX_MODE = "real";
+    process.env.KIORLY_MODE = "real";
     const ok = await get(f.tokens.OWNER, "/growth/commission-statement?period=2026-12");
     assert.equal(ok.status, 200);
     assert.deepEqual([ok.body.source, ok.body.orgRef, ok.body.netPayableMinor, ok.body.deductions.feesMinor, ok.body.reconciliation, ok.body.payouts[0].bankReference, ok.body.period.key], ["KIOREX", "lab_ref_1", 8000, 100, "MATCHED", "po1", "2026-12"]);

@@ -25,7 +25,7 @@ Every external provider sits behind a port with `<KIND>_MODE=mock|real` (default
 * Real sends inside a caller's DB transaction are deferred until after commit (QUEUED row + dispatcher), so a slow provider never holds a transaction open.
 
 ## Webhooks (delivery receipts, payment status)
-`POST /api/v1/webhooks/providers/{sms|email|whatsapp|payment}` (public route, HMAC authenticated). Header `X-Kiorex-Signature: t=<unix>,v1=<hex HMAC-SHA256("<t>.<raw body>", <KIND>_WEBHOOK_SECRET)>`, 5 minute tolerance. Body `{id, type, createdAt, data:{id, error?, amount?, currency?, reference?}}` (or `{events:[...]}`), types `message.sent|delivered|read|failed`, `payment.succeeded|failed|expired`, `refund.succeeded|failed`. Events are deduplicated by `id` (`ProviderWebhookEvent`); receipts never downgrade a state (a late `failed` does not override `delivered`). A vendor with a different signature or payload is adapted in the kind's mapping file.
+`POST /api/v1/webhooks/providers/{sms|email|whatsapp|payment}` (public route, HMAC authenticated). Header `X-Kiorly-Signature: t=<unix>,v1=<hex HMAC-SHA256("<t>.<raw body>", <KIND>_WEBHOOK_SECRET)>`, 5 minute tolerance. Body `{id, type, createdAt, data:{id, error?, amount?, currency?, reference?}}` (or `{events:[...]}`), types `message.sent|delivered|read|failed`, `payment.succeeded|failed|expired`, `refund.succeeded|failed`. Events are deduplicated by `id` (`ProviderWebhookEvent`); receipts never downgrade a state (a late `failed` does not override `delivered`). A vendor with a different signature or payload is adapted in the kind's mapping file.
 
 State is persisted in `NotificationAttempt` (status, providerMessageId, error, deliveredAt) and `PayLink` (+ the booked `Payment` / `Refund`).
 

@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { normalizeStatement } from "./commission-statement";
 import { renderStatementHtml } from "./statement-html";
 
-/** LG-COM-20: the provider sees the same cash / cash-transfer split as Kiorex finance (two-way visibility, 26 Nov 2026). */
+/** LG-COM-20: the provider sees the same cash / cash-transfer split as Kiorly finance (two-way visibility, 26 Nov 2026). */
 const from = new Date("2026-12-01T00:00:00Z"); const to = new Date("2027-01-01T00:00:00Z");
 const raw = {
   orgRef: "org_1", currency: "EGP", onlineCollectionsMinor: 0, cashVisitCommissionAccruedMinor: 3000, cashVisitCommissionNettedMinor: 1000, cashVisitCommissionOpenMinor: 2000, cashVisitCharges: 3,

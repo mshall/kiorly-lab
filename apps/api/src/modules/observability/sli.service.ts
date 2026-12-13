@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
-import { requestStats } from "@kiorex/engines";
+import { requestStats } from "@kiorly/engines";
 import { apiStats } from "./process-stats";
 
 const { median, pct } = requestStats;

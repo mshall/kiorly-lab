@@ -1,5 +1,5 @@
 import { KiorlyPayBillingCharge, ModeSelectedBillingCharge, type BillingChargePort, type KiorlyPayChargeSavedMethod } from "@kiorly/commerce-kernel";
-import type { ClientFetch } from "@kiorex/pay-contract/client";
+import type { ClientFetch } from "@kiorly/pay-contract/client";
 import { ProviderError } from "../providers/http";
 import { chargeSavedMethod, kiorlyPayConfig } from "../providers/kiorly-pay";
 

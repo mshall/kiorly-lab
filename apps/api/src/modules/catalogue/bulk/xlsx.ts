@@ -1,10 +1,10 @@
-import { xlsxWriter } from "@kiorex/engines";
+import { xlsxWriter } from "@kiorly/engines";
 import { strFromU8, unzipSync, type Unzipped } from "fflate";
 
 /**
  * Minimal, dependency-light .xlsx reader and writer for the catalogue import (first worksheet, cell text only).
  * Reading never evaluates anything: no formulas, macros, external links or images are touched (only the workbook map, shared strings and worksheet XML are unzipped; every other part is skipped),
- * and the unzipped size is capped (zip bomb guard). Writing goes through the shared @kiorex/engines xlsxWriter (inline strings, no formulas).
+ * and the unzipped size is capped (zip bomb guard). Writing goes through the shared @kiorly/engines xlsxWriter (inline strings, no formulas).
  */
 export class XlsxError extends Error {
   constructor(public readonly code: "XLSX_INVALID" | "XLSX_TOO_LARGE" | "XLSX_NO_SHEET", message: string) { super(message); }
@@ -112,7 +112,7 @@ export function readXlsx(buf: Uint8Array, opts: { maxRows?: number; maxCols?: nu
 export interface WriteSheet { name: string; rows: (string | number | null)[][]; widths?: number[]; rtl?: boolean }
 
 /**
- * A plain workbook on the shared @kiorex/engines xlsxWriter (inline strings, numbers as numbers, no formulas): the first row is the bold, frozen header;
+ * A plain workbook on the shared @kiorly/engines xlsxWriter (inline strings, numbers as numbers, no formulas): the first row is the bold, frozen header;
  * a row longer than the header gets blank header cells; no auto-filter (as before). Parity with the former Lab writer: xlsx-parity.node.test.ts.
  */
 export function writeXlsx(sheets: WriteSheet[]): Uint8Array {

@@ -84,7 +84,7 @@ describe("OFF contract tests (LB-OFF01..04): OFF => 403 FEATURE_DISABLED {key,sc
     t.flags.setSnapshot(null);
   });
 
-  it("LB-OFF04 lab.kiorex_bookings OFF: Kiorex-sourced orders refused (403) while clinic handoff and existing bookings are unaffected", async () => {
+  it("LB-OFF04 lab.kiorex_bookings OFF: Kiorly-sourced orders refused (403) while clinic handoff and existing bookings are unaffected", async () => {
     const owner = lab.tokens.OWNER;
     const kx = (await call(t, "POST", "/integration-clients", { token: owner, body: { source: "KIOREX_BOOKING" } })).body;
     const cl = (await call(t, "POST", "/integration-clients", { token: owner, body: { source: "KIORLY_CLINIC" } })).body;
@@ -169,7 +169,7 @@ describe("LB-SS05 never-flag CI: QC blocks, authorized release and critical esca
   });
 
   it("the shared contract catalogue agrees: lab.* flags exist and none of the never-flag safety ids is a flag", () => {
-    const cat = JSON.parse(readFileSync(require.resolve("@kiorex/contracts/flags/catalogue.json"), "utf8")) as { flags?: { key: string; product: string; dependsOn: string[]; launchLocked: boolean }[] } | { key: string; product: string; dependsOn: string[]; launchLocked: boolean }[];
+    const cat = JSON.parse(readFileSync(require.resolve("@kiorly/contracts/flags/catalogue.json"), "utf8")) as { flags?: { key: string; product: string; dependsOn: string[]; launchLocked: boolean }[] } | { key: string; product: string; dependsOn: string[]; launchLocked: boolean }[];
     const flags = Array.isArray(cat) ? cat : (cat.flags ?? []);
     const lab = flags.filter((f) => f.product === "kiorly-lab");
     assert.deepEqual(lab.map((f) => f.key).sort(), FLAG_KEYS.filter((k) => k.startsWith("lab.")).sort());
@@ -180,7 +180,7 @@ describe("LB-SS05 never-flag CI: QC blocks, authorized release and critical esca
       assert.deepEqual([...c.dependsOn].sort(), [...def.dependsOn].sort(), def.key);
       assert.equal(c.launchLocked, def.launchLocked);
     }
-    const never = JSON.parse(readFileSync(require.resolve("@kiorex/contracts/flags/safety-never-flags.json"), "utf8"));
+    const never = JSON.parse(readFileSync(require.resolve("@kiorly/contracts/flags/safety-never-flags.json"), "utf8"));
     const text = JSON.stringify(never);
     for (const k of FLAG_KEYS) assert.ok(!text.includes(`"${k}"`), `${k} must not be listed as a safety control`);
     assert.ok(resolve(__dirname).length > 0);

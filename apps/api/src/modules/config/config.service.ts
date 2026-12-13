@@ -1,11 +1,11 @@
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { configStore } from "@kiorex/engines";
+import { configStore } from "@kiorly/engines";
 import { PrismaService } from "../../prisma/prisma.service";
 import { AuditService } from "../../audit/audit.service";
 import type { AuthUser } from "../../auth/auth.types";
 import { CONFIG_KEYS } from "./config-keys";
 
-/** Prisma adapter for the engine's `ConfigStore` port. Storage only: key registry rules, locks and resolution are @kiorex/engines configStore.ConfigRunner. */
+/** Prisma adapter for the engine's `ConfigStore` port. Storage only: key registry rules, locks and resolution are @kiorly/engines configStore.ConfigRunner. */
 class PrismaConfigStore implements configStore.ConfigStore {
   constructor(private readonly prisma: PrismaService) {}
   entries(orgId: string, key?: string) { return this.prisma.configEntry.findMany({ where: { orgId, ...(key ? { key } : {}) }, select: { key: true, level: true, scope: true, value: true, lock: true } }); }

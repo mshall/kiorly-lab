@@ -1,4 +1,4 @@
-import { fiCommandCenter, type fiActionCenter, type fiDetectors, type fiMetrics } from "@kiorex/engines";
+import { fiCommandCenter, type fiActionCenter, type fiDetectors, type fiMetrics } from "@kiorly/engines";
 import { localDay, periodRange } from "../../common/business-time";
 import { D } from "../../common/db";
 import type { PrismaService } from "../../prisma/prisma.service";
@@ -6,7 +6,7 @@ import type { FinanceService } from "./finance.service";
 import type { AuthUser } from "../../auth/auth.types";
 
 /**
- * Lab's side of the shared Financial Intelligence contract (@kiorex/engines): read-only, tenant and branch scoped. Money in integer minor units.
+ * Lab's side of the shared Financial Intelligence contract (@kiorly/engines): read-only, tenant and branch scoped. Money in integer minor units.
  * A source is "complete" only when every record of that kind is answered with an amount; otherwise it is partial or omitted, never zero.
  * Record ids only: no patient names or clinical content.
  *

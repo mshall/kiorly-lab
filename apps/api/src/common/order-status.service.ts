@@ -38,7 +38,7 @@ export class OrderStatusService {
     return next;
   }
 
-  /** Recomputes the order status and, for externally sourced orders (Kiorex bookings), emits LabOrderStatusChanged via the outbox. */
+  /** Recomputes the order status and, for externally sourced orders (Kiorly bookings), emits LabOrderStatusChanged via the outbox. */
   async refreshOrder(db: Db, orderId: string): Promise<string> {
     const order = await db.labOrder.findUniqueOrThrow({ where: { id: orderId }, include: { items: true, specimens: true } });
     const next = deriveOrderStatus({ cancelled: order.status === "CANCELLED", items: order.items.map((i) => i.status), specimens: order.specimens.map((s) => s.status), current: order.status });

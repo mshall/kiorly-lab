@@ -1,7 +1,7 @@
 /**
  * Pure roll-up for the Growth performance view (GRW-P4-B1): bookings that came through the lab's own links versus orders that came through the
- * Kiorex marketplace. COUNTS ONLY: no order value, no Kiorex fee and no customer identifier is ever part of this view (a lab owes Kiorex no commission today).
- * Until the Kiorex acquisition block arrives (P4-B2) the link daily `orders` and `completed` are zero, so every Kiorex order is shown as marketplace.
+ * Kiorly marketplace. COUNTS ONLY: no order value, no Kiorly fee and no customer identifier is ever part of this view (a lab owes Kiorly no commission today).
+ * Until the Kiorly acquisition block arrives (P4-B2) the link daily `orders` and `completed` are zero, so every Kiorly order is shown as marketplace.
  */
 export interface MarketplaceOrderCounts { total: number; completed: number; rejectedOrCancelled: number }
 export interface LinkCountTotals { visits: number; orders: number; completed: number }

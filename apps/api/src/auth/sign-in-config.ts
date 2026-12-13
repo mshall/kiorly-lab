@@ -1,7 +1,7 @@
 import type { PrismaService } from "../prisma/prisma.service";
 import { cleanOrgHint, deploymentDefaultMethod, effectiveOrgDefault, resolvePublicSignInConfig, type OrgSignInFacts, type SignInDefaultMethod } from "./sign-in-default";
 
-/** Linked to Kiorex = an external Kiorex org id, or at least one active staff member who signed in with Kiorex Passport (has a Passport subject). */
+/** Linked to Kiorly = an external Kiorly org id, or at least one active staff member who signed in with Kiorly Passport (has a Passport subject). */
 export async function tenantLinkedToMarketplace(prisma: PrismaService, t: { id: string; externalOrgId: string | null }): Promise<boolean> {
   if (t.externalOrgId) return true;
   return (await prisma.staffUser.count({ where: { orgId: t.id, active: true, subject: { not: null } }, take: 1 })) > 0;
@@ -13,7 +13,7 @@ export async function orgSignInFacts(prisma: PrismaService, orgHint: unknown): P
   if (!slug) return null;
   const t = await prisma.tenant.findFirst({ where: { OR: [{ slug }, { id: slug }] }, select: { id: true, externalOrgId: true, defaultSignInMethod: true } });
   if (!t) return null;
-  return { stored: t.defaultSignInMethod, linkedToKiorex: await tenantLinkedToMarketplace(prisma, t) };
+  return { stored: t.defaultSignInMethod, linkedToKiorly: await tenantLinkedToMarketplace(prisma, t) };
 }
 
 export { deploymentDefaultMethod, effectiveOrgDefault, resolvePublicSignInConfig };

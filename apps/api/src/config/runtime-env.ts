@@ -9,7 +9,7 @@ type Env = Record<string, string | undefined>;
 export const DEFAULT_API_PREFIX = "api/v1";
 
 /**
- * Global HTTP prefix of the application API (health, auth, web calls). `API_PREFIX` (default `api/v1`, slashes trimmed). The Kiorex machine API and the
+ * Global HTTP prefix of the application API (health, auth, web calls). `API_PREFIX` (default `api/v1`, slashes trimmed). The Kiorly machine API and the
  * web build assume the default; change it only together with the proxy in front and the Passport redirect/back-channel URIs.
  */
 export function apiPrefix(env: Env = process.env): string {

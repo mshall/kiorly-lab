@@ -5,7 +5,7 @@ import { fetchAuthConfig } from "@/lib/passport";
 import { passportSecurityUrl } from "@/lib/mfa-required";
 import { Button } from "@/components/ui";
 
-/** Shown instead of the app when the API answers 403 MFA_REQUIRED: tells a real owner to enrol a second factor in Kiorex Passport (link) and sign in again. */
+/** Shown instead of the app when the API answers 403 MFA_REQUIRED: tells a real owner to enrol a second factor in Kiorly Passport (link) and sign in again. */
 export function MfaRequired() {
   const { t } = useTranslation();
   const { logout } = useAuth();

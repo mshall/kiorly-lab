@@ -1,7 +1,7 @@
 # Kiorly Lab API runtime image (host-agnostic: AWS App Runner, ECS, a single Docker host). Build from the repository root:
 #   docker build -f apps/api/Dockerfile -t kiorly-lab-api .
 #   docker buildx build --platform linux/amd64,linux/arm64 -f apps/api/Dockerfile -t kiorly-lab-api .   (multi-arch: no arch-specific steps)
-# Run: see Docs/DEPLOYMENT.md (env, health probes, volume). `vendor/` holds the file: tarballs the workspace depends on (@kiorex/contracts and @kiorly/field-visit);
+# Run: see Docs/DEPLOYMENT.md (env, health probes, volume). `vendor/` holds the file: tarballs the workspace depends on (@kiorly/contracts and @kiorly/field-visit);
 # it is copied BEFORE `npm ci` because package-lock resolves them from there.
 # The container starts apps/api/docker-entrypoint.mjs: DATABASE_URL (or DB_*), `prisma migrate deploy` with bounded retries (exit non-zero if it fails), then the server.
 FROM node:26-bookworm-slim AS deps

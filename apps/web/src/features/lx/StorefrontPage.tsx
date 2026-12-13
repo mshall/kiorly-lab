@@ -8,7 +8,7 @@ import { Badge, Button, Card, Field, Input, Select, Table, Tabs, Td, Textarea } 
 import { ErrorNote, PageHeader } from "@/components/common";
 import { Confirm, Note, Pill, QState, call, csv, put, useAct, useFields, useGet } from "./lx";
 
-/** ADR-090: white-label storefront settings, booking requests and a preview of the public booking page. The marketplace is not involved: no Kiorex branding is added and nothing is presented as verified here. */
+/** ADR-090: white-label storefront settings, booking requests and a preview of the public booking page. The marketplace is not involved: no Kiorly branding is added and nothing is presented as verified here. */
 export function StorefrontPage() {
   const { t } = useTranslation();
   const { can } = useAuth();

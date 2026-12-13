@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { burnRate, evaluate, sli } from "./slo";
-import { requestStats } from "@kiorex/engines";
+import { requestStats } from "@kiorly/engines";
 const { ApiStats } = requestStats;
 
 const slo = { name: "lab-api-availability", target: 0.999 };

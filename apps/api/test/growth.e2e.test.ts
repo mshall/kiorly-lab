@@ -1,7 +1,7 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { validateEvent } from "@kiorex/contracts";
+import { validateEvent } from "@kiorly/contracts";
 import type { PrismaClient, StaffRole } from "../src/generated/prisma/client";
 import { verifyLinkTouch } from "../src/modules/growth/link-touch";
 import { type Lab, type TestApp, bootApp, call, makeLab } from "./helpers/app";
@@ -27,7 +27,7 @@ describe("Growth provider links (lab)", () => {
   const patch = (id: string, body: object, token = f.tokens.OWNER, base = G) => call(t, "PATCH", `${base}/${id}`, { token, body });
   const lookup = (c: { key: string; secret: string }, path: string) => post(t, c, path, undefined, { method: "GET" });
   const events = (orgId: string, type: string) => prisma.outboxEvent.findMany({ where: { orgId, type }, orderBy: { occurredAt: "asc" } });
-  /** The public resolver must not be followed: the redirect target is the Kiorex host, which is not running here. */
+  /** The public resolver must not be followed: the redirect target is the Kiorly host, which is not running here. */
   const pub = (path: string, headers: Record<string, string> = { "user-agent": UA }) => fetch(`${t.base}/api/v1${path}`, { redirect: "manual", headers });
   const staff = async (lb: Lab, role: StaffRole, labIds: string[]) => { const s = await prisma.staffUser.create({ data: { orgId: lb.orgId, email: `${role.toLowerCase()}.${randomUUID().slice(0, 6)}@${lb.slug}.test`, displayName: `${role} scoped`, role, labIds } }); return t.tokens.signDev({ staffId: s.id, amr: ["pwd", "mfa"] }); };
   const connect = async (lb: Lab) => (await call(t, "POST", "/integration-clients", { token: lb.tokens.OWNER, body: { source: "KIOREX_BOOKING" } })).body;
@@ -134,7 +134,7 @@ describe("Growth provider links (lab)", () => {
     const l = await mk({ ownerScope: "DESK", labId: f.labId, channelKind: "QR_DESK", tags: { utm_campaign: "desk-26" } });
     const res = await pub(`/public/links/q/${l.code.toLowerCase()}`, { "user-agent": UA, "x-forwarded-for": "203.0.113.9" });
     assert.equal(res.status, 302);
-    const loc = new URL(res.headers.get("location")!); assert.equal(loc.pathname, "/lab"); assert.equal(loc.origin, new URL(process.env.KIOREX_PATIENT_WEB_URL ?? "http://localhost:5180").origin);
+    const loc = new URL(res.headers.get("location")!); assert.equal(loc.pathname, "/lab"); assert.equal(loc.origin, new URL(process.env.KIORLY_PATIENT_WEB_URL ?? "http://localhost:5180").origin);
     assert.equal(loc.searchParams.get("utm_medium"), "qr"); assert.equal(loc.searchParams.get("utm_campaign"), "desk-26");
     const v = verifyLinkTouch(loc.searchParams.get("lt")); assert.ok(v.ok); if (v.ok) { assert.equal(v.claims.o, f.orgId); assert.equal(v.claims.c, l.code); }
     await pub(`/public/links/q/${l.code}`, { "user-agent": "curl/8.4.0" });
@@ -157,7 +157,7 @@ describe("Growth provider links (lab)", () => {
 
   it("open redirect: nothing the caller sends changes the destination; paused, revoked, unknown and malformed codes never attribute or leak", async () => {
     const l = await mk({ ownerScope: "ORG" });
-    const kiorexHost = new URL(process.env.KIOREX_PATIENT_WEB_URL ?? "http://localhost:5180").host;
+    const kiorexHost = new URL(process.env.KIORLY_PATIENT_WEB_URL ?? "http://localhost:5180").host;
     for (const probe of [`?next=https://evil.test`, `?redirect=//evil.test`, `?url=javascript:alert(1)`, `?s=https://evil.test`]) {
       const r = await pub(`/public/links/q/${l.code}${probe}`, { "user-agent": UA, referer: "https://evil.test" });
       assert.equal(r.status, 302, probe); assert.equal(new URL(r.headers.get("location")!).host, kiorexHost, probe);
@@ -187,9 +187,9 @@ describe("Growth provider links (lab)", () => {
       assert.equal(await prisma.providerReferralLinkDaily.count({ where: { linkId: l.id } }), 0);
     } finally { await prisma.tenant.update({ where: { id: f.orgId }, data: { integrationMode: "INTEGRATED" } }); }
     assert.equal((await call(t, "GET", G, { token: f.tokens.OWNER })).status, 200);
-    await prisma.auditLog.create({ data: { orgId: f.orgId, action: "kiorex_connect.state", entityType: "KiorexConnect", entityId: f.orgId, meta: { status: "PAUSED" } } }); // a paused Kiorly connection is not connected either
+    await prisma.auditLog.create({ data: { orgId: f.orgId, action: "kiorex_connect.state", entityType: "KiorlyConnect", entityId: f.orgId, meta: { status: "PAUSED" } } }); // a paused Kiorly connection is not connected either
     assert.equal((await call(t, "GET", G, { token: f.tokens.OWNER })).body.code, "KIOREX_NOT_CONNECTED");
-    await prisma.auditLog.create({ data: { orgId: f.orgId, action: "kiorex_connect.state", entityType: "KiorexConnect", entityId: f.orgId, meta: { status: "APPROVED" } } });
+    await prisma.auditLog.create({ data: { orgId: f.orgId, action: "kiorex_connect.state", entityType: "KiorlyConnect", entityId: f.orgId, meta: { status: "APPROVED" } } });
     assert.equal((await call(t, "GET", G, { token: f.tokens.OWNER })).status, 200);
   });
 
@@ -224,9 +224,9 @@ describe("Growth provider links (lab)", () => {
     assert.deepEqual(keys.filter((k) => /value|price|amount|fee|money|revenue|commission|patient|phone|test/i.test(k)), []);
     const rec = (await call(t, "GET", "/growth/recommendations", { token: f.tokens.OWNER })).body;
     for (const r of rec.items) assert.ok(["CREATE_FIRST_LINK", "PRINT_COUNTER_CARD", "BRANCH_NOT_LISTED", "LINKS_UNUSED", "HIGH_REJECTION"].includes(r.id));
-    await prisma.auditLog.create({ data: { orgId: f.orgId, action: "kiorex_listing.paused", entityType: "KiorexListing", entityId: f.orgId, meta: {} } });
+    await prisma.auditLog.create({ data: { orgId: f.orgId, action: "kiorex_listing.paused", entityType: "KiorlyListing", entityId: f.orgId, meta: {} } });
     assert.ok(((await call(t, "GET", "/growth/recommendations", { token: f.tokens.OWNER })).body.items as Array<{ id: string }>).some((r) => r.id === "BRANCH_NOT_LISTED"));
-    await prisma.auditLog.create({ data: { orgId: f.orgId, action: "kiorex_listing.resumed", entityType: "KiorexListing", entityId: f.orgId, meta: {} } });
+    await prisma.auditLog.create({ data: { orgId: f.orgId, action: "kiorex_listing.resumed", entityType: "KiorlyListing", entityId: f.orgId, meta: {} } });
   });
 
   describe("Kiorly staff app: /mobile/growth", () => {

@@ -1,4 +1,4 @@
-import type { automationPolicy } from "@kiorex/engines";
+import type { automationPolicy } from "@kiorly/engines";
 type DomainAction = automationPolicy.DomainAction;
 
 /** First executable lab action: a central-procurement REQUEST for one reagent or consumable. It orders nothing and sends nothing: R2, approval required, retry-safe by key, reconcilable, undo = cancel the request. No patient data. */

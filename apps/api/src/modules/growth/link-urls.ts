@@ -1,4 +1,5 @@
 import { effectiveTags } from "./link-tags";
+import { kiorlyEnv } from "../../common/env-compat";
 
 /**
  * URL building for partner provider links (GRW-P4-B1, adapted from the Clinic `link-urls.ts`). Everything is derived from configuration and server-side
@@ -6,8 +7,8 @@ import { effectiveTags } from "./link-tags";
  * against the configured set before any 302.
  *
  *   LINK_SHORT_BASE_URL     origin that serves `/q/<code>` (today the public API `${PUBLIC_API_BASE_URL}/api/v1/public/links`, later `https://kiorly.link`, NH-008)
- *   KIOREX_PATIENT_WEB_URL  Kiorex patient site that serves the pharmacy or lab brand page (default http://localhost:5180 in dev)
- *   KIOREX_ALLOWED_REDIRECT_HOSTS  extra comma separated hosts
+ *   KIORLY_PATIENT_WEB_URL  Kiorly patient site that serves the pharmacy or lab brand page (default http://localhost:5180 in dev)
+ *   KIORLY_ALLOWED_REDIRECT_HOSTS  extra comma separated hosts
  */
 type Env = NodeJS.ProcessEnv;
 export type LinkProduct = "PHARMACY" | "LAB";
@@ -27,10 +28,10 @@ export function shortUrl(code: string, env: Env = process.env): string {
 }
 
 export function marketplaceWebBase(env: Env = process.env): string {
-  return trim(env.KIOREX_PATIENT_WEB_URL?.trim() || "http://localhost:5180");
+  return trim(kiorlyEnv(env, "PATIENT_WEB_URL")?.trim() || "http://localhost:5180");
 }
 
-/** Path of the Kiorex brand page of a product (PH: `/pharmacy`, LB: `/lab`; the ordering landing). */
+/** Path of the Kiorly brand page of a product (PH: `/pharmacy`, LB: `/lab`; the ordering landing). */
 export const PRODUCT_LANDING_PATH: Record<LinkProduct, string> = { PHARMACY: "/pharmacy", LAB: "/lab" };
 
 export interface LandingTarget {
@@ -41,7 +42,7 @@ export interface LandingTarget {
   tags?: unknown;
 }
 
-/** Kiorex landing URL with the signed touch and UTM tags (consumed by the Kiorex touch endpoint, then stripped from the canonical URL). */
+/** Kiorly landing URL with the signed touch and UTM tags (consumed by the Kiorly touch endpoint, then stripped from the canonical URL). */
 export function marketplaceLandingUrl(t: LandingTarget, env: Env = process.env): string {
   const url = new URL(`${marketplaceWebBase(env)}${PRODUCT_LANDING_PATH[t.product]}`);
   if (t.lt) {
@@ -53,7 +54,7 @@ export function marketplaceLandingUrl(t: LandingTarget, env: Env = process.env):
 
 export function allowedRedirectHosts(env: Env = process.env): Set<string> {
   const hosts = new Set<string>();
-  for (const raw of [marketplaceWebBase(env), env.KIOREX_ALLOWED_REDIRECT_HOSTS]) {
+  for (const raw of [marketplaceWebBase(env), kiorlyEnv(env, "ALLOWED_REDIRECT_HOSTS")]) {
     for (const part of String(raw ?? "").split(",")) {
       const v = part.trim();
       if (!v) continue;

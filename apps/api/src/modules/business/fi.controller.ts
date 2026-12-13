@@ -27,7 +27,7 @@ const Command = z.object({
 }).strict();
 const Scenario = z.object({ change: z.record(z.string(), z.union([z.string(), z.number()])), assumptions: z.record(z.string(), z.number()).optional(), variationBps: z.number().int().optional(), periods: z.number().int().min(1).max(12).optional() }).strict();
 
-/** Shared Financial Intelligence and Business Action Center (@kiorex/engines). Launch-locked OFF. */
+/** Shared Financial Intelligence and Business Action Center (@kiorly/engines). Launch-locked OFF. */
 @ApiTags("financial-intelligence")
 @ApiBearerAuth()
 @RequiresFlag(FI_FLAG)

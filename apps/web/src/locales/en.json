@@ -727,7 +727,7 @@
     "loadStarter": "Load starter catalogue",
     "neverFlags": "QC blocks, authorised release, critical-value escalation, audit, consent and tenant isolation are not flags.",
     "newClinicClient": "New Kiorly Clinic client",
-    "newKiorexClient": "New Kiorly client",
+    "newKiorlyClient": "New Kiorly client",
     "noTaxNote": "VAT is a configurable line on invoices only. Labs file their own taxes; nothing is reported by this product.",
     "permission": "Permission",
     "purpose": "Purpose",

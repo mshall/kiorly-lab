@@ -73,10 +73,10 @@ data "aws_route53_zone" "this" {
 # secrets (+ customer-managed KMS keys)
 # ---------------------------------------------------------------------------------------------------------
 locals {
-  # ADR-040 front door: shared signing secret for "Talk to us" leads. Same value in Kiorex (verifier) and in every product (signer).
+  # ADR-040 front door: shared signing secret for "Talk to us" leads. Same value in Kiorly (verifier) and in every product (signer).
   is_kiorex_platform = var.product == "kiorex-platform"
   lead_secret_name   = "/${var.product}/${var.env}/${local.is_kiorex_platform ? "partner-lead-signing" : "kiorex-lead-signing"}"
-  lead_secret_env    = local.is_kiorex_platform ? "PARTNER_LEAD_SIGNING_SECRET" : "KIOREX_LEAD_SIGNING_SECRET"
+  lead_secret_env    = local.is_kiorex_platform ? "PARTNER_LEAD_SIGNING_SECRET" : "KIORLY_LEAD_SIGNING_SECRET"
   lead_secret_inject = var.lead_signing_secret && var.lead_signing_secret_inject
 }
 

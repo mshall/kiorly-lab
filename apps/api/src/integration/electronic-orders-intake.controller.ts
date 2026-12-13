@@ -9,7 +9,7 @@ import { IntegrationAuthService } from "./integration-auth.service";
 import { ResultDeliveryService } from "./result-delivery.service";
 
 /**
- * Signed intake of LabOrderIssued / LabOrderCancelled / LabOrderSuperseded (contracts 1.17.0). Issuers: Kiorly Clinic, and Kiorex for telemedicine and external doctors.
+ * Signed intake of LabOrderIssued / LabOrderCancelled / LabOrderSuperseded (contracts 1.17.0). Issuers: Kiorly Clinic, and Kiorly for telemedicine and external doctors.
  * The body is the event envelope. Verified, deduplicated by event id, stored immutably per version. Creates no lab order and nothing chargeable.
  */
 @ApiTags("integration")
@@ -26,7 +26,7 @@ export class ElectronicOrdersIntakeController {
   }
 }
 
-/** Contracts 1.18.0: Kiorex relays the ordering doctor's acknowledgement of a critical result (LabCriticalAcknowledged). Same client rules as the order intake. */
+/** Contracts 1.18.0: Kiorly relays the ordering doctor's acknowledgement of a critical result (LabCriticalAcknowledged). Same client rules as the order intake. */
 @ApiTags("integration")
 @Controller("integration/v1/critical-acknowledgements")
 export class CriticalAcknowledgementIntakeController {
@@ -39,7 +39,7 @@ export class CriticalAcknowledgementIntakeController {
   }
 }
 
-/** Contracts 1.42.0: Kiorex reports a held lab result (LabResultDeliveryHeld) and its resolution (LabResultDeliveryResolved). Kiorex client only; ids and codes only. */
+/** Contracts 1.42.0: Kiorly reports a held lab result (LabResultDeliveryHeld) and its resolution (LabResultDeliveryResolved). Kiorly client only; ids and codes only. */
 @ApiTags("integration")
 @Controller("integration/v1/result-delivery-events")
 export class ResultDeliveryIntakeController {

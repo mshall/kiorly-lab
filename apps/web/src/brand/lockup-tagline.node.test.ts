@@ -1,4 +1,4 @@
-// Every product shows "Kiorly <Product> by Kiorex" with its management tagline beneath, in both languages (same file in all three web apps).
+// Every product shows "Kiorly <Product> by Kiorly" with its management tagline beneath, in both languages (same file in all three web apps).
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as React from "react";

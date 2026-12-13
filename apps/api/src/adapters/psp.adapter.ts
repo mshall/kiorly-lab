@@ -1,5 +1,5 @@
 import { ConflictException, Inject, Injectable, ServiceUnavailableException } from "@nestjs/common";
-import type { ClientFetch } from "@kiorex/pay-contract/client";
+import type { ClientFetch } from "@kiorly/pay-contract/client";
 import { FeatureFlagsService } from "../feature-flags/feature-flags.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { ProviderError } from "../providers/http";

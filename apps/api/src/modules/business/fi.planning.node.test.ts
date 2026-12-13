@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { fiActionCenter, fiMetrics } from "@kiorex/engines";
+import type { fiActionCenter, fiMetrics } from "@kiorly/engines";
 import { alreadyCounted, briefingPeriod, simulateFromRecords } from "./fi.planning";
 
 const action = (id: string, status: string, ...ids: string[]) => ({ id, status, measurement: { sources: ids.map((sourceId) => ({ sourceType: "invoice", sourceId })) } }) as unknown as fiActionCenter.ActionItem;

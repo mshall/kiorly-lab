@@ -39,7 +39,7 @@ export const PERMISSIONS = [
   "price.approve",
   // Provider settings per organisation (mode, adapter, secret references; a move to live needs a second person): owner and lab director only, never granted to another role
   "providers.manage",
-  // Shared Financial Intelligence and Business Action Center (@kiorex/engines): owner, director, manager and finance only
+  // Shared Financial Intelligence and Business Action Center (@kiorly/engines): owner, director, manager and finance only
   "fi.view", "fi.action.investigate", "fi.action.approve", "fi.action.assign", "fi.action.execute", "fi.action.verify",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];

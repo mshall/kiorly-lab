@@ -4,7 +4,7 @@ import type { SignInMethod } from "@/lib/sign-in-method";
 
 const ORDER: SignInMethod[] = ["passport", "password"];
 
-/** The two-option sign-in switch (Kiorex Passport first, Password second): a real tablist, arrow keys move between the tabs, 44px touch targets. */
+/** The two-option sign-in switch (Kiorly Passport first, Password second): a real tablist, arrow keys move between the tabs, 44px touch targets. */
 export function SignInMethodTabs({ value, onChange, labels, className }: { value: SignInMethod; onChange: (m: SignInMethod) => void; labels: { group: string; passport: string; password: string }; className?: string }) {
   const refs = useRef<Partial<Record<SignInMethod, HTMLButtonElement | null>>>({});
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {

@@ -3,7 +3,7 @@ import { readSignInMethod, type SignInMethod } from "@/lib/sign-in-method";
 import { resolveInitialMethod } from "@/lib/sign-in-default";
 
 /**
- * `offered`: whether the API offers Kiorex Passport (`undefined` while `/auth/config` is still loading).
+ * `offered`: whether the API offers Kiorly Passport (`undefined` while `/auth/config` is still loading).
  * `apiDefault`: the API's `defaultMethod` for the identified organisation, or the deployment default (see lib/sign-in-default.ts for the order).
  * `ready` is false only while the config loads for someone whose last method was not the password: render a placeholder instead of flashing the wrong method.
  */

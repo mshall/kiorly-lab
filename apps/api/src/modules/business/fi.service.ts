@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Inject, Inj
 import { accountingCutover } from "./cutover";
 import { checkCutover, type FiThresholds, parseThresholds } from "./fi-settings";
 import { randomUUID } from "node:crypto";
-import { fiActionCenter, fiActionStore, fiCommandCenter, fiDetectors, type providers } from "@kiorex/engines";
+import { fiActionCenter, fiActionStore, fiCommandCenter, fiDetectors, type providers } from "@kiorly/engines";
 import type { AuthUser } from "../../auth/auth.types";
 import { hasPermission } from "../../auth/rbac";
 import { localDay, marketTimeZone } from "../../common/business-time";

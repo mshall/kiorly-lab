@@ -26,7 +26,7 @@ export const SESSION_ISSUER = "kiorly-lab-passport-session";
 
 /**
  * Token verification port. AUTH_MODE=dev: HS256 tokens minted by /auth/dev-login (never in production).
- * AUTH_MODE=oidc: RS256 access tokens from Kiorex Account, validated against the issuer JWKS with aud/iss (ADR-012/013).
+ * AUTH_MODE=oidc: RS256 access tokens from Kiorly Account, validated against the issuer JWKS with aud/iss (ADR-012/013).
  * Tokens carry identity only; roles/tenant always come from our own database.
  */
 @Injectable()

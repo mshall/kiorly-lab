@@ -1,13 +1,13 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { validateEvent } from "@kiorex/contracts";
+import { validateEvent } from "@kiorly/contracts";
 import { type Lab, type TestApp, PATIENT, bootApp, call, makeLab, qcPass, toProcessing } from "./helpers/app";
 import { post } from "./helpers/hmac";
 import { consumer } from "./helpers/event-sinks";
 
 /**
- * Lab closure flow (2 Dec 2026), one chained scenario on a private database with synthetic data, real HTTP consumer fixtures for the ordering Clinic and Kiorex:
+ * Lab closure flow (2 Dec 2026), one chained scenario on a private database with synthetic data, real HTTP consumer fixtures for the ordering Clinic and Kiorly:
  * Clinic electronic order -> signed intake -> Clinic places the order (duplicate refused as a repeat) -> sample custody and accession -> QC -> simulated analyser
  * result (fixture, no hardware) -> critical value raised, escalated, acknowledged by the Clinic (replay is a duplicate) -> validation, signature, release ->
  * events at the Clinic -> correction after release -> revocation -> invoice and payment with ledger checks (payment never releases anything) -> cross-tenant refusals.
@@ -34,8 +34,8 @@ describe("closure flow: Clinic order to Lab release, correction, revocation and 
   const placeOrder = () => post(t, clinic, "/integration/v1/orders", { sourceRef: `cl_${LO}`, patient: { ...PATIENT, fullName: "Closure Flow Synthetic", phone: "+201000005501", externalId: `sub_${LO}` }, identifiersChecked: ["dateOfBirth", "phone"], consentChannels: ["KIORLY_CLINIC_IMPORT", "PRINTED"], referringDoctor: { name: "Dr Synthetic Close", ref: "dr_close", phone: "+201000005502" }, electronicOrder: { labOrderId: LO, version: 1, digestSha256: "c".repeat(64) } });
 
   before(async () => {
-    for (const k of ["KIOREX_MODE", "LAB_CLINIC_EVENTS"]) saved[k] = process.env[k];
-    process.env.KIOREX_MODE = "real"; process.env.LAB_CLINIC_EVENTS = "on";
+    for (const k of ["KIORLY_MODE", "LAB_CLINIC_EVENTS"]) saved[k] = process.env[k];
+    process.env.KIORLY_MODE = "real"; process.env.LAB_CLINIC_EVENTS = "on";
     t = await bootApp(); lab = await makeLab(t); other = await makeLab(t);
     kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIOREX_BOOKING", kiorexBaseUrl: await marketplaceSink.listen() } })).body;
     clinic = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_CLINIC" } })).body;

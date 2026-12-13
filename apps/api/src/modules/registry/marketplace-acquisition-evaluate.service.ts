@@ -15,7 +15,7 @@ export type AcquisitionEligibilityScaffold = {
  *
  * Mirrors Clinic `MarketplaceAcquisitionService.evaluateQuietly`: flag OFF (default)
  * → null; never blocks care; never sends WhatsApp/SMS / never calls MessagingHub.
- * Full `@kiorex/engines` patientMarketplaceAcquisition parity lands when Lab pins
+ * Full `@kiorly/engines` patientMarketplaceAcquisition parity lands when Lab pins
  * engines ≥ 0.15; until then ON + eligible path stays a fail-closed scaffold.
  */
 @Injectable()
@@ -47,7 +47,7 @@ export class MarketplaceAcquisitionEvaluateService {
       if (!this.flags?.isEnabled(MARKETPLACE_ACQUISITION_FLAG, { orgId: input.orgId, market: input.market })) {
         return null;
       }
-      const engines = await import("@kiorex/engines").catch(() => null);
+      const engines = await import("@kiorly/engines").catch(() => null);
       const pma = (engines as { patientMarketplaceAcquisition?: {
         mergeAcquisitionConfig: (p?: object) => { enabled: boolean; operatingMode: string };
         evaluateAcquisitionEligibility: (i: Record<string, unknown>) => AcquisitionEligibilityScaffold;
@@ -71,7 +71,7 @@ export class MarketplaceAcquisitionEvaluateService {
         messagingConsentForInviteChannel: false,
         priorInvitationCount: 0,
         patientOptedOut: false,
-        alreadyLinkedToKiorex: false,
+        alreadyLinkedToKiorly: false,
       });
     } catch (e) {
       this.log.warn(`marketplace acquisition evaluate failed open: ${(e as Error)?.message ?? e}`);

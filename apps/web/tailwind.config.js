@@ -1,4 +1,4 @@
-/** Same HSL-variable token scheme as clinics-management (Kiorly Clinical OS palette) + shared Kiorex "pulse" accent. */
+/** Same HSL-variable token scheme as clinics-management (Kiorly Clinical OS palette) + shared Kiorly "pulse" accent. */
 /** @type {import('tailwindcss').Config} */
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);

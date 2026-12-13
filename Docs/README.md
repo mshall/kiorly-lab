@@ -24,13 +24,13 @@ Governing doc: KX-07. Status: **MVP built with mock providers**; discovery, coun
 
 ## Standalone vs integrated (first-class both ways)
 
-Kiorly Lab is a **complete laboratory information system on its own**: registry, order entry, pre-analytics, analytics, QC and quality, inventory, reporting and release, billing and finance, admin and statistics all run with **no Kiorly Clinic, no Kiorex and no other external service**. Integration is an optional layer behind one tenant setting.
+Kiorly Lab is a **complete laboratory information system on its own**: registry, order entry, pre-analytics, analytics, QC and quality, inventory, reporting and release, billing and finance, admin and statistics all run with **no Kiorly Clinic, no Kiorly and no other external service**. Integration is an optional layer behind one tenant setting.
 
 | | **STANDALONE** | **INTEGRATED** |
 |---|---|---|
 | Setting | `Settings > General > Operating mode` (`PUT /settings {integrationMode}`); new self-serve tenants start here | existing tenants keep this (migration default), switch any time |
-| Orders in | reception, referring doctors, home collection, appointments | the same, plus Kiorex bookings, Kiorly Clinic hand-off, Kiorly Nurse samples (KNLAB01) over HMAC `/integration/v1/*` |
-| Results out | printed / secure patient link / doctor portal / email-WhatsApp-SMS delivery | the same, plus `LabResultReleased` and the other outbox events to Kiorex, clinic and nurse import channels |
+| Orders in | reception, referring doctors, home collection, appointments | the same, plus Kiorly bookings, Kiorly Clinic hand-off, Kiorly Nurse samples (KNLAB01) over HMAC `/integration/v1/*` |
+| Results out | printed / secure patient link / doctor portal / email-WhatsApp-SMS delivery | the same, plus `LabResultReleased` and the other outbox events to Kiorly, clinic and nurse import channels |
 | External traffic | none: integration requests get `403 INTEGRATION_DISABLED`, no outbox rows are written, mock providers only | HMAC partners + outbox webhooks (see `OPERATIONS.md`) |
 | Safety controls | identical in both modes (QC block, medical validation, critical escalation, label match, consent, audit) and never switchable |
 

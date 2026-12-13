@@ -1,6 +1,6 @@
 import { after, afterEach, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { providers } from "@kiorex/engines";
+import { providers } from "@kiorly/engines";
 import { type Lab, type TestApp, bootApp, call, makeLab } from "./helpers/app";
 import { ProviderPortsService } from "../src/provider-ports/provider-ports.service";
 

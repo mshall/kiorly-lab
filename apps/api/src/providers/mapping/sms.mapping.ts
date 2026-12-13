@@ -4,7 +4,7 @@ import { bearer, genericEvents, genericMessageResponse } from "./generic";
 
 /**
  * SMS: the ONLY file to adapt for a concrete SMS vendor (Twilio, Vonage, local Egyptian aggregator...).
- * Default = the generic Kiorex gateway shape: POST {SMS_API_URL}/messages  { to, from, text, reference, templateId, locale }  ->  { id, status }.
+ * Default = the generic Kiorly gateway shape: POST {SMS_API_URL}/messages  { to, from, text, reference, templateId, locale }  ->  { id, status }.
  */
 export const smsMapping = {
   sendPath: "/messages",

@@ -1,12 +1,12 @@
 /**
  * E06 flag gate parity (Phase 0 estimate-engine test pass). The flag gate exists three times (Clinic, Pharmacy, Lab). The contract oracle is
- * `evaluateFlag` from @kiorex/contracts (Pharmacy runs it directly). Lab runs the shared @kiorex/engines flagGate. For every combination below the
+ * `evaluateFlag` from @kiorly/contracts (Pharmacy runs it directly). Lab runs the shared @kiorly/engines flagGate. For every combination below the
  * EFFECTIVE decision (enabled / disabled) must be identical; the layer reported in the 403 body may legitimately differ and is checked separately.
  * Pure and offline: no database, no network.
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { evaluateFlag, type CodeDefaults } from "@kiorex/contracts";
+import { evaluateFlag, type CodeDefaults } from "@kiorly/contracts";
 import { FeatureFlagsService } from "./feature-flags.service";
 import { FLAG_DEFINITIONS } from "./feature-flag-keys";
 

@@ -7,7 +7,7 @@ export function isMfaRequired(e: unknown): boolean {
   return !!e && typeof e === "object" && (e as { code?: unknown }).code === "MFA_REQUIRED";
 }
 
-/** Where the person sets up the authenticator: the Security page of the Kiorex Passport account site on the issuer's own host. Null when the issuer is unknown. */
+/** Where the person sets up the authenticator: the Security page of the Kiorly Passport account site on the issuer's own host. Null when the issuer is unknown. */
 export function passportSecurityUrl(issuer: string | null | undefined): string | null {
   if (!issuer) return null;
   try {

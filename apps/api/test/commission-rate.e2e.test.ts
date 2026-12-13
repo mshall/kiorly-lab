@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { type Lab, type TestApp, bootApp, call, makeLab } from "./helpers/app";
 import { post } from "./helpers/hmac";
 
-/** COM-2 commission rate (lab): Kiorex reports it over the HMAC integration API; owner, lab director, branch manager and finance read it, read only. Every rate is a TEST placeholder. */
+/** COM-2 commission rate (lab): Kiorly reports it over the HMAC integration API; owner, lab director, branch manager and finance read it, read only. Every rate is a TEST placeholder. */
 describe("Kiorly marketplace commission rate view (lab)", () => {
   let t: TestApp, f: Lab, other: Lab, kx: { key: string; secret: string };
   before(async () => {

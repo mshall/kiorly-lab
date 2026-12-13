@@ -1,4 +1,5 @@
 import { providerMode } from "../providers/provider-env";
+import { kiorlyEnv } from "../common/env-compat";
 /** Central, lazily-read configuration. Every third-party provider has MODE=mock|real (default mock). */
 export const DEFAULT_PUBLIC_BASE_URL = "http://localhost:5193";
 export type Mode = "mock" | "real";
@@ -24,8 +25,8 @@ export const appConfig = {
     if (process.env.NODE_ENV === "production") throw new Error("JWT_SECRET (or AUTH_JWT_SECRET) is required in production");
     return "dev-only-secret-change-me-dev-only-secret";
   },
-  oidcIssuer: () => process.env.KIOREX_OIDC_ISSUER?.replace(/\/+$/, ""),
-  oidcAudience: () => process.env.KIOREX_OIDC_AUDIENCE ?? "kiorly-lab",
+  oidcIssuer: () => kiorlyEnv(process.env, "OIDC_ISSUER")?.replace(/\/+$/, ""),
+  oidcAudience: () => kiorlyEnv(process.env, "OIDC_AUDIENCE") ?? "kiorly-lab",
   mfaEnforced: () => process.env.FORCE_PRIVILEGED_MFA === "true" || process.env.NODE_ENV === "production",
   /** IANA zone defining "today" for lab-facing day boundaries (mobile summary). The lab has no per-lab timezone column yet; Egypt market default. */
   labTimezone: () => process.env.LAB_TIMEZONE?.trim() || "Africa/Cairo",
@@ -59,15 +60,15 @@ export const appConfig = {
   pspMode: (): Mode => providerMode("PAYMENT"),
   storageMode: (): Mode => providerMode("STORAGE"),
   analyzerMode: () => mode(process.env.ANALYZER_MODE),
-  kiorexMode: () => mode(process.env.KIOREX_MODE),
-  kiorexWebhookUrl: () => process.env.KIOREX_WEBHOOK_URL ?? "http://localhost:4000/api/v1/webhooks/lab",
-  kiorexWebhookSecret: () => process.env.KIOREX_WEBHOOK_SECRET ?? "kx_dev_lab_webhook_secret",
-  flagsWebhookSecret: () => process.env.KIOREX_FLAGS_WEBHOOK_SECRET ?? process.env.KIOREX_PRODUCT_SECRET ?? "ff_dev_secret_change_me",
+  kiorexMode: () => mode(kiorlyEnv(process.env, "MODE")),
+  kiorexWebhookUrl: () => kiorlyEnv(process.env, "WEBHOOK_URL") ?? "http://localhost:4000/api/v1/webhooks/lab",
+  kiorexWebhookSecret: () => kiorlyEnv(process.env, "WEBHOOK_SECRET") ?? "kx_dev_lab_webhook_secret",
+  flagsWebhookSecret: () => kiorlyEnv(process.env, "FLAGS_WEBHOOK_SECRET") ?? kiorlyEnv(process.env, "PRODUCT_SECRET") ?? "ff_dev_secret_change_me",
   /** Platform key-encryption-key for integration client secrets (dev default only). */
   kek: () => process.env.INTEGRATION_KEK ?? "dev-kek-change-me-dev-kek-change-me!",
   /** E46: electronic-order intake through the inbound inbox (retry, dead-letter, replay). OFF unless exactly "on". */
   inboxElectronicOrders: () => process.env.LAB_INBOX_ELECTRONIC_ORDERS === "on",
-  /** G-P0-01: OFF by default. `on` also sends report events to the ordering Kiorly Clinic (its configured, signed callback), besides Kiorex. */
+  /** G-P0-01: OFF by default. `on` also sends report events to the ordering Kiorly Clinic (its configured, signed callback), besides Kiorly. */
   clinicEvents: () => (process.env.LAB_CLINIC_EVENTS ?? "").trim().toLowerCase() === "on",
   /** E22: critical-value and delta-check rules change only through approved versions (maker-checker). OFF unless exactly "on". */
   safetyRuleApproval: () => process.env.LAB_SAFETY_RULE_APPROVAL === "on",

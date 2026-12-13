@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { isValidLoincNum } from "@kiorex/contracts";
+import { isValidLoincNum } from "@kiorly/contracts";
 import { parseCsv } from "../../../common/csv";
 import { readXlsx, XlsxError } from "./xlsx";
 

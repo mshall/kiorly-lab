@@ -11,6 +11,11 @@ variable "waf_rules" {
       action = string
     }))
   })
+
+  validation {
+    condition     = length(var.waf_rules.rules) > 0
+    error_message = "waf_rules.rules must list the rules from platform/waf-rules.json when the WAF is enabled."
+  }
 }
 
 variable "rate_limit" {

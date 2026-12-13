@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, Logger, NotFoundException, Optional } from "@nestjs/common";
-import { credentialExpiry } from "@kiorex/engines";
+import { credentialExpiry } from "@kiorly/engines";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
 import type { Db } from "../../common/db";
@@ -19,7 +19,7 @@ const SYSTEM = "system:credentials";
 export interface CredentialInput { kind: string; issuer: string; number: string; scope?: string; issuedOn?: string; expiresOn?: string; documentRef?: string }
 
 /**
- * OB-27 staff credential register on @kiorex/engines credentialExpiry, behind lab.credential_register (launch-locked, OFF: the Lab then works exactly as
+ * OB-27 staff credential register on @kiorly/engines credentialExpiry, behind lab.credential_register (launch-locked, OFF: the Lab then works exactly as
  * before). Professional licences and lab-scientist registrations are entered by one admin and verified by another (never the holder, never the person
  * who entered them; the database refuses it too). Regulated acts ask `assertCapability`: each act is decided on its own credentials, so a lapsed
  * credential restricts only what it backs (credential-rules.ts). Reminders at 90/60/30/14/7/0 days are raised once each by the daily pass. With

@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { type Lab, type TestApp, NORMAL, bootApp, call, enterAndTechValidate, makeLab, qcPass, toProcessing } from "./helpers/app";
 import { post } from "./helpers/hmac";
 
-/** GRW-P4-B2 partner half: the optional Kiorex acquisition block is stored, credits the organisation's own link once, and is ignored when absent, malformed or foreign. */
+/** GRW-P4-B2 partner half: the optional Kiorly acquisition block is stored, credits the organisation's own link once, and is ignored when absent, malformed or foreign. */
 describe("Product acquisition block (lab)", () => {
   let t: TestApp, lab: Lab, other: Lab, kx: { key: string; secret: string }, kxOther: { key: string; secret: string };
   const hash = "b".repeat(64);

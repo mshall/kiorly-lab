@@ -9,7 +9,7 @@ import { CommissionStatementService } from "./commission-statement.service";
 import { GrowthInsightsService } from "./growth-insights.service";
 import { ProviderLinksService, type CreateLinkBody, type UpdateLinkBody } from "./provider-links.service";
 
-/** Growth workspace API for the lab web app (GRW-P4-B1). Role matrix in `growth-access.ts`; every route needs a Kiorex-connected lab (403 KIOREX_NOT_CONNECTED). */
+/** Growth workspace API for the lab web app (GRW-P4-B1). Role matrix in `growth-access.ts`; every route needs a Kiorly-connected lab (403 KIOREX_NOT_CONNECTED). */
 @ApiTags("growth")
 @ApiBearerAuth()
 @UseGuards(GrowthFlagGuard)

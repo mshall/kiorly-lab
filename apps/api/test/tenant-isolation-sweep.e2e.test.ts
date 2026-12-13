@@ -2,7 +2,7 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
-import { tenantSweep as ts } from "@kiorex/engines/testkit";
+import { tenantSweep as ts } from "@kiorly/engines/testkit";
 import { type Lab, type TestApp, bootApp, call, makeLab, makeOrder, releaseOrder } from "./helpers/app";
 import { post } from "./helpers/hmac";
 
@@ -17,7 +17,7 @@ import { post } from "./helpers/hmac";
  *   - any A row (every table that carries an orgId) changed after B's whole sweep (writes cannot cross tenants),
  *   - an unauthenticated request reaches a route that is not on the pinned public-route list (a new public route forces a review).
  * Route discovery is dynamic, so a route added tomorrow is covered without editing this file. The generic sweep (route expansion, leak detector, cross-tenant,
- * low-privilege and widening sweeps, coverage guard, detector sensitivity) is @kiorex/engines/testkit tenantSweep; this file supplies the Lab fixtures,
+ * low-privilege and widening sweeps, coverage guard, detector sensitivity) is @kiorly/engines/testkit tenantSweep; this file supplies the Lab fixtures,
  * the pinned public-route list, the HMAC machine API probes and the positive controls.
  */
 

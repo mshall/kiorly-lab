@@ -8,13 +8,13 @@ test("deployment default: PASSWORD unless SIGNIN_DEFAULT_METHOD says PASSPORT", 
   assert.equal(deploymentDefaultMethod({ SIGNIN_DEFAULT_METHOD: "carrier-pigeon" }), "PASSWORD");
 });
 test("org default: explicit choice wins; automatic follows the Kiorly link", () => {
-  assert.equal(effectiveOrgDefault({ stored: null, linkedToKiorex: false }), "PASSWORD");
-  assert.equal(effectiveOrgDefault({ stored: null, linkedToKiorex: true }), "PASSPORT");
-  assert.equal(effectiveOrgDefault({ stored: "PASSWORD", linkedToKiorex: true }), "PASSWORD");
-  assert.equal(effectiveOrgDefault({ stored: "PASSPORT", linkedToKiorex: false }), "PASSPORT");
+  assert.equal(effectiveOrgDefault({ stored: null, linkedToKiorly: false }), "PASSWORD");
+  assert.equal(effectiveOrgDefault({ stored: null, linkedToKiorly: true }), "PASSPORT");
+  assert.equal(effectiveOrgDefault({ stored: "PASSWORD", linkedToKiorly: true }), "PASSWORD");
+  assert.equal(effectiveOrgDefault({ stored: "PASSPORT", linkedToKiorly: false }), "PASSPORT");
 });
 test("public config: no Passport means PASSWORD only; unknown org gets the deployment default", () => {
-  const org = { stored: "PASSPORT" as const, linkedToKiorex: false };
+  const org = { stored: "PASSPORT" as const, linkedToKiorly: false };
   assert.deepEqual(resolvePublicSignInConfig({ passportAvailable: false, org, deployment: "PASSPORT" }), { passportAvailable: false, defaultMethod: "PASSWORD" });
   assert.deepEqual(resolvePublicSignInConfig({ passportAvailable: true, org, deployment: "PASSWORD" }), { passportAvailable: true, defaultMethod: "PASSPORT" });
   assert.deepEqual(resolvePublicSignInConfig({ passportAvailable: true, org: null, deployment: "PASSPORT" }), { passportAvailable: true, defaultMethod: "PASSPORT" });

@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
-import { LOINC_REQUIRED_NOTICE, isValidLoincNum, normaliseSearchText } from "@kiorex/contracts";
+import { LOINC_REQUIRED_NOTICE, isValidLoincNum, normaliseSearchText } from "@kiorly/contracts";
 import { Prisma, type LabSection } from "../../../generated/prisma/client";
 import type { AuthUser } from "../../../auth/auth.types";
 import { AuditService } from "../../../audit/audit.service";

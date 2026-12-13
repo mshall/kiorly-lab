@@ -2,7 +2,7 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { DiscoveryService, MetadataScanner, Reflector, ModulesContainer } from "@nestjs/core";
 import { METHOD_METADATA, PATH_METADATA } from "@nestjs/common/constants";
-import { routePolicy } from "@kiorex/engines/testkit";
+import { routePolicy } from "@kiorly/engines/testkit";
 import { IS_PUBLIC, PERMS } from "../src/auth/decorators";
 import { bootApp, type TestApp } from "./helpers/app";
 

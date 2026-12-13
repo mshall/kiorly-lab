@@ -2,7 +2,7 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { type Lab, type TestApp, bootApp, call, makeLab } from "./helpers/app";
 
-/** Staff management: phone (E.164) for Kiorex Passport linking, unique inside the tenant, audited without the number, permission-guarded. */
+/** Staff management: phone (E.164) for Kiorly Passport linking, unique inside the tenant, audited without the number, permission-guarded. */
 describe("staff phone (Passport linking input)", () => {
   let t: TestApp, a: Lab, b: Lab;
   const RUN = Math.random().toString(36).slice(2, 8);

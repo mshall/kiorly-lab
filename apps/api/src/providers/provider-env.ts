@@ -14,7 +14,7 @@
  */
 import { derivedWebhookSecret, vendorApiUrl, vendorOf, vendorProblems } from "./vendor-kit";
 import { kiorlyPayProblems } from "./kiorly-pay";
-import { providers } from "@kiorex/engines";
+import { providers } from "@kiorly/engines";
 
 const { pushProblems } = providers.pushSender;
 

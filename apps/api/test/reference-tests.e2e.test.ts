@@ -1,6 +1,6 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { LOINC_REQUIRED_NOTICE } from "@kiorex/contracts";
+import { LOINC_REQUIRED_NOTICE } from "@kiorly/contracts";
 import { type Lab, type TestApp, bootApp, call, makeLab } from "./helpers/app";
 import { FakeFeed } from "./fake-reference-feed";
 import { ReferenceSyncService } from "../src/modules/catalogue/reference/reference-sync";
@@ -121,8 +121,8 @@ describe("reference tests (LOINC) in Kiorly Lab", () => {
     await t.prisma.$executeRawUnsafe(`UPDATE "ReferenceCatalogueState" SET "lastAttemptAt" = now()`);
     assert.equal((await call(t, "POST", "/catalogue/reference/sync", { token: a.tokens.OWNER })).body.status, "throttled");
     assert.equal((await call(t, "POST", "/catalogue/reference/sync", { token: a.tokens.TECHNOLOGIST })).status, 403);
-    const saved = process.env.KIOREX_PRODUCT_SECRET; delete process.env.KIOREX_PRODUCT_SECRET;
-    try { assert.equal((await t.app.get(ReferenceSyncService).syncOnce("schedule")).status, "not-configured"); assert.equal((await get("/status")).configured, false); assert.ok((await get("/tests")).items.length > 0); } finally { process.env.KIOREX_PRODUCT_SECRET = saved; }
+    const saved = process.env.KIORLY_PRODUCT_SECRET; delete process.env.KIORLY_PRODUCT_SECRET;
+    try { assert.equal((await t.app.get(ReferenceSyncService).syncOnce("schedule")).status, "not-configured"); assert.equal((await get("/status")).configured, false); assert.ok((await get("/tests")).items.length > 0); } finally { process.env.KIORLY_PRODUCT_SECRET = saved; }
   });
 
   it("syncs with its DEDICATED reference feed credential when the product has no product key; the plan-price pair is never used; with neither it is not configured", async () => {
@@ -130,8 +130,8 @@ describe("reference tests (LOINC) in Kiorly Lab", () => {
     feed.envClient();
     try { const r = await sync(); assert.equal(r.status, "updated"); assert.equal((await get("/tests?q=990071-3")).items.length, 1, "pulled with the dedicated reference feed credential");
       feed.wrongSecret = true; await reset(); feed.publish([test("990081-2")]); assert.equal((await sync()).status, "failed"); feed.wrongSecret = false;
-      delete process.env.KIOREX_REFERENCE_FEED_CLIENT_SECRET; assert.equal((await t.app.get(ReferenceSyncService).syncOnce("schedule")).status, "not-configured");
-      process.env.KIOREX_PLANS_ADMIN_CLIENT_KEY = feed.clientKey; process.env.KIOREX_PLANS_ADMIN_CLIENT_SECRET = feed.clientSecret; assert.equal((await t.app.get(ReferenceSyncService).syncOnce("schedule")).status, "not-configured", "no fallback to the plan-price pair");
-    } finally { delete process.env.KIOREX_PLANS_ADMIN_CLIENT_KEY; delete process.env.KIOREX_PLANS_ADMIN_CLIENT_SECRET; delete process.env.KIOREX_REFERENCE_FEED_CLIENT_KEY; delete process.env.KIOREX_REFERENCE_FEED_CLIENT_SECRET; feed.env(); }
+      delete process.env.KIORLY_REFERENCE_FEED_CLIENT_SECRET; assert.equal((await t.app.get(ReferenceSyncService).syncOnce("schedule")).status, "not-configured");
+      process.env.KIORLY_PLANS_ADMIN_CLIENT_KEY = feed.clientKey; process.env.KIORLY_PLANS_ADMIN_CLIENT_SECRET = feed.clientSecret; assert.equal((await t.app.get(ReferenceSyncService).syncOnce("schedule")).status, "not-configured", "no fallback to the plan-price pair");
+    } finally { delete process.env.KIORLY_PLANS_ADMIN_CLIENT_KEY; delete process.env.KIORLY_PLANS_ADMIN_CLIENT_SECRET; delete process.env.KIORLY_REFERENCE_FEED_CLIENT_KEY; delete process.env.KIORLY_REFERENCE_FEED_CLIENT_SECRET; feed.env(); }
   });
 });

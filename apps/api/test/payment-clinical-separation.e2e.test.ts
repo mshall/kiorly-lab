@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { type Lab, type TestApp, bootApp, call, makeLab, makeOrder } from "./helpers/app";
 import { post } from "./helpers/hmac";
 
-/** L-P0-6: money and clinical state are separate. Payment never marks a test performed; standalone and walk-in orders never produce anything Kiorex could commission. */
+/** L-P0-6: money and clinical state are separate. Payment never marks a test performed; standalone and walk-in orders never produce anything Kiorly could commission. */
 describe("payment vs clinical state separation, commission eligibility", () => {
   let t: TestApp, lab: Lab, kx: { key: string; secret: string };
   before(async () => { t = await bootApp(); lab = await makeLab(t); kx = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIOREX_BOOKING" } })).body; });

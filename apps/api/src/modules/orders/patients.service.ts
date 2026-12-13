@@ -73,7 +73,7 @@ export class PatientsService {
   }
 
   /**
-   * Staff decision to create a NEW patient after reviewing the candidates (Kiorex Passport scan): no reuse is attempted, so the person the staff member chose to create is the person created.
+   * Staff decision to create a NEW patient after reviewing the candidates (Kiorly Passport scan): no reuse is attempted, so the person the staff member chose to create is the person created.
    * Carries the per-provider pseudonym. The phone-shared audit row is still written.
    */
   async createNew(u: AuthUser, p: PatientInput, passportRef: string) {

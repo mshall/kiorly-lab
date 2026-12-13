@@ -1,4 +1,4 @@
-import { flagGate } from "@kiorex/engines";
+import { flagGate } from "@kiorly/engines";
 import { SAFETY_CONTROLS } from "@kiorly/lab-shared";
 
 /**

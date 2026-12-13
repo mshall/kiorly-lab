@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import type { Prisma } from "../generated/prisma/client";
-import { validateEvent } from "@kiorex/contracts";
+import { validateEvent } from "@kiorly/contracts";
 import { randomUUID } from "node:crypto";
 import { appConfig } from "../config/app-config";
 import { PrismaService } from "../prisma/prisma.service";
@@ -46,7 +46,7 @@ export interface EnqueueInput {
 
 /**
  * Transactional outbox (ADR-006/KX-09): rows are written in the SAME transaction as the state change.
- * Contract events are validated against @kiorex/contracts schemas BEFORE being stored, so an invalid event aborts the transaction.
+ * Contract events are validated against @kiorly/contracts schemas BEFORE being stored, so an invalid event aborts the transaction.
  * Payloads never contain raw result values (KLCRIT03), except LabStructuredResultsShared to a consenting vault, which its schema governs.
  * One logical event can have several rows: one per target (KIOREX, and `CLINIC:<integrationClientId>` for the ordering clinic). They share `eventId`
  * (the consumer's de-dup key) and an ordering key per laboratory order, so a correction never overtakes the release it corrects.
@@ -93,7 +93,7 @@ export class OutboxService {
   }
 
   /**
-   * ADR-080 amendment (G-XP-05): an event written ONLY for the ordering Kiorly Clinic (no Kiorex row). Used for LabStructuredResultsShared under the clinic's
+   * ADR-080 amendment (G-XP-05): an event written ONLY for the ordering Kiorly Clinic (no Kiorly row). Used for LabStructuredResultsShared under the clinic's
    * own import consent (`consentEvidence.scope` = that import channel). Same gates as the fan-out (LAB_CLINIC_EVENTS=on, an active clinic client with a callback,
    * not STANDALONE); consent is checked again at dispatch. Returns the row id, or null when nothing was written.
    */
@@ -133,7 +133,7 @@ export class OutboxService {
     }
     const rowId = `${eventId}~${client.id}`;
     if (await db.outboxEvent.findUnique({ where: { id: rowId }, select: { id: true } })) return rowId;
-    // The Clinic places an event by its OWN order id first (`labOrderId`, as the Kiorex relay sends it), else by the lab's id learned from a status event.
+    // The Clinic places an event by its OWN order id first (`labOrderId`, as the Kiorly relay sends it), else by the lab's id learned from a status event.
     // Direct delivery carries it too, so a correction or revocation is placed even when no status event reached the Clinic: the issuer's electronic-order id,
     // else the order's sourceRef (the Clinic's order id on an integration order).
     const eo = order.electronicOrderId ? await db.electronicLabOrder.findUnique({ where: { id: order.electronicOrderId }, select: { labOrderId: true } }) : null;

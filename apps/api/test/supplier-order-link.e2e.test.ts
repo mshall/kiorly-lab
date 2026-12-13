@@ -1,6 +1,6 @@
 import { after, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { signSupplierLink, validateSupplierOrderView } from "@kiorex/contracts";
+import { signSupplierLink, validateSupplierOrderView } from "@kiorly/contracts";
 import { type Lab, type TestApp, bootApp, call, makeLab } from "./helpers/app";
 import { SupplierLinkService } from "../src/modules/inventory/supplier-link.service";
 

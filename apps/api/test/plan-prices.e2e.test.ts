@@ -1,6 +1,6 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { signKiorlyRequest } from "@kiorex/contracts";
+import { signKiorlyRequest } from "@kiorly/contracts";
 import { bootApp, makeLab, type TestApp } from "./helpers/app";
 
 /** LG-SUB-1: plan prices through the signed platform route. Every number here is a TEST placeholder; the table is emptied before and after. */
@@ -15,8 +15,8 @@ describe("plan prices (signed platform route, append-only, maker-checker)", () =
   };
   const price = (o: object = {}) => ({ edition: "PRO", marketCode: "EG", interval: "MONTHLY", currency: "EGP", amount: "100.00", actor: actor("checker-1"), approval: { proposalId: `kpp_${Math.random().toString(36).slice(2)}`, proposedBy: "maker-1" }, ...o });
   const wipe = () => t.prisma.$executeRawUnsafe(`TRUNCATE TABLE "PlanPrice"`);
-  before(async () => { process.env.KIOREX_PLANS_ADMIN_CLIENT_KEY = KEY; process.env.KIOREX_PLANS_ADMIN_CLIENT_SECRET = SECRET; t = await bootApp(); await wipe(); });
-  after(async () => { await wipe(); await t.close(); delete process.env.KIOREX_PLANS_ADMIN_CLIENT_KEY; delete process.env.KIOREX_PLANS_ADMIN_CLIENT_SECRET; });
+  before(async () => { process.env.KIORLY_PLANS_ADMIN_CLIENT_KEY = KEY; process.env.KIORLY_PLANS_ADMIN_CLIENT_SECRET = SECRET; t = await bootApp(); await wipe(); });
+  after(async () => { await wipe(); await t.close(); delete process.env.KIORLY_PLANS_ADMIN_CLIENT_KEY; delete process.env.KIORLY_PLANS_ADMIN_CLIENT_SECRET; });
 
   it("starts empty: no price is shipped", async () => {
     const r = await call("GET", "/api/v1/integration/v1/plans");
@@ -76,7 +76,7 @@ describe("plan prices (signed platform route, append-only, maker-checker)", () =
     await t.prisma.planPrice.update({ where: { id: row.id }, data: { validTo: new Date("2040-01-01") } });
   });
   it("without the platform credential configured the route does not exist", async () => {
-    const k = process.env.KIOREX_PLANS_ADMIN_CLIENT_KEY; delete process.env.KIOREX_PLANS_ADMIN_CLIENT_KEY;
-    try { assert.equal((await call("GET", "/api/v1/integration/v1/plans")).status, 404); } finally { process.env.KIOREX_PLANS_ADMIN_CLIENT_KEY = k; }
+    const k = process.env.KIORLY_PLANS_ADMIN_CLIENT_KEY; delete process.env.KIORLY_PLANS_ADMIN_CLIENT_KEY;
+    try { assert.equal((await call("GET", "/api/v1/integration/v1/plans")).status, 404); } finally { process.env.KIORLY_PLANS_ADMIN_CLIENT_KEY = k; }
   });
 });

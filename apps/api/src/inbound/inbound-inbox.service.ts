@@ -1,12 +1,12 @@
 import { HttpException, Inject, Injectable } from "@nestjs/common";
-import { eventInbox, inboxRunner } from "@kiorex/engines";
+import { eventInbox, inboxRunner } from "@kiorly/engines";
 import type { Prisma } from "../generated/prisma/client";
 import { AuditService } from "../audit/audit.service";
 import { PrismaService } from "../prisma/prisma.service";
 
 /**
  * E46 idempotent inbound consumer with retry, dead-letter and controlled replay (ADR-096 G-02). The state machine is the shared
- * @kiorex/engines `inboxRunner.InboxRunner` (claim-then-handle in ONE transaction, backoff with jitter, dead letter, replay); this file is only the
+ * @kiorly/engines `inboxRunner.InboxRunner` (claim-then-handle in ONE transaction, backoff with jitter, dead letter, replay); this file is only the
  * Prisma store for it, Lab's permanent-answer rule and the operator list. Organisation-scoped (Lab is multi-tenant).
  *   - an HttpException below 500 is a PERMANENT answer (bad or conflicting event): rethrown unchanged to the sender, nothing recorded;
  *   - anything else is TRANSIENT: stored FAILED with exponential backoff and jitter; after maxAttempts it is DEAD (audited);

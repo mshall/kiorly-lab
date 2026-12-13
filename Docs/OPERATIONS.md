@@ -18,15 +18,15 @@ _Former file: `Docs/OPERATIONS.md`_
 ### Running locally
 - **Ports**: API 3200 (`/api/v1`), web 5193, Postgres 5433 (db `kiorly_lab`, tests `kiorly_lab_test`). If another process owns a port, run beside it with `PORT=3201` (API) and `LAB_WEB_PORT=5194 LAB_API_ORIGIN=http://127.0.0.1:3201` (web).
 - **Database**: `npm run db:setup` (creates the databases, applies migrations). New migrations: `apps/api/scripts/new-migration.sh <name>` (non-interactive: diffs against a throwaway shadow DB, writes the folder, applies it).
-- **Seeds** (synthetic, guarded by `DEMO_SEED_ALLOWED=true` + non-production environment): `npm run db:seed -w api` (base tenant `demo-lab` **plus the LIS dataset**), `npm run db:seed:demo -w api` (nurse/Kiorex orders), `npm run db:seed:lis -w api` (LIS dataset only, idempotent; for tenants seeded before the LIS modules existed). Logins `<role>@demo-lab.test` for owner, director, signatory, tech, supervisor, phleb, reception, finance, manager.
+- **Seeds** (synthetic, guarded by `DEMO_SEED_ALLOWED=true` + non-production environment): `npm run db:seed -w api` (base tenant `demo-lab` **plus the LIS dataset**), `npm run db:seed:demo -w api` (nurse/Kiorly orders), `npm run db:seed:lis -w api` (LIS dataset only, idempotent; for tenants seeded before the LIS modules existed). Logins `<role>@demo-lab.test` for owner, director, signatory, tech, supervisor, phleb, reception, finance, manager.
 - **Tests**: `npm test` (api unit + e2e on `kiorly_lab_test`, then web), `npm run test:e2e -w api`, `npm run e2e -w web` (Playwright; override ports with `LAB_E2E_API_PORT` / `LAB_E2E_WEB_PORT`).
 
 ### Standalone vs integrated
 - **Choose**: Settings > General > Operating mode, or `PUT /api/v1/settings {"integrationMode":"STANDALONE"|"INTEGRATED"}` (owner / manager with `settings.manage`). Self-serve onboarding creates STANDALONE tenants; tenants created before the setting existed are INTEGRATED.
 - **STANDALONE**: no external service is contacted or accepted. Partner requests are refused `403 INTEGRATION_DISABLED`; `OutboxService.enqueue` validates the event and drops it (no rows), so there is nothing to retry. Delivery of reports to patients/doctors uses the (mock) messaging adapter and secure links only. Nothing to configure, nothing to monitor beyond the app and the database.
-- **INTEGRATED**: register partners with `POST /integration-clients {source:"KIOREX_BOOKING"|"KIORLY_CLINIC"|"KIORLY_NURSE", kiorexBaseUrl?}` (secret shown once). Dev registers `kl_dev_kiorex`, `kl_dev_clinic`, `kl_dev_nurse`. Run against Kiorex: `KIOREX_MODE=real KIOREX_BASE_URL=http://localhost:4000 FLAGS_POLL_ENABLED=true KIOREX_PRODUCT_KEY=ff_kiorly-lab_dev KIOREX_PRODUCT_SECRET=ff_dev_secret_change_me OUTBOX_POLL_INTERVAL_MS=1000`.
+- **INTEGRATED**: register partners with `POST /integration-clients {source:"KIOREX_BOOKING"|"KIORLY_CLINIC"|"KIORLY_NURSE", kiorexBaseUrl?}` (secret shown once). Dev registers `kl_dev_kiorex`, `kl_dev_clinic`, `kl_dev_nurse`. Run against Kiorly: `KIORLY_MODE=real KIORLY_BASE_URL=http://localhost:4000 FLAGS_POLL_ENABLED=true KIORLY_PRODUCT_KEY=ff_kiorly-lab_dev KIORLY_PRODUCT_SECRET=ff_dev_secret_change_me OUTBOX_POLL_INTERVAL_MS=1000`.
 - **Switching INTEGRATED -> STANDALONE**: pending outbox rows stay and are delivered if you switch back; new events are not recorded while standalone. Switching back does not replay events produced meanwhile (a standalone lab never told the partner about them).
-- **Stuck events** (integrated): `OutboxEvent.status=FAILED` after 10 attempts -> fix the cause and reset to PENDING; Kiorex de-duplicates on eventId. Flag snapshot 401: sign the poll with the contract helper (ms timestamp, query-less path).
+- **Stuck events** (integrated): `OutboxEvent.status=FAILED` after 10 attempts -> fix the cause and reset to PENDING; Kiorly de-duplicates on eventId. Flag snapshot 401: sign the poll with the contract helper (ms timestamp, query-less path).
 
 ### Day-to-day operations
 - **Reception**: `/reception` queue and appointments; `/queue-board` is the waiting-room screen (codes only, no names; open it full-screen on a TV browser logged in as reception).
@@ -78,7 +78,7 @@ Tests after the upgrade: 109 unit + 153 e2e, 24 web unit, 2 Playwright; `npm aud
 | TypeScript | 6.0.3 (latest is 7.0.2, the native compiler) | `typescript-eslint` 8.73 peers `typescript <6.1`, `@nestjs/swagger` 12 peers `^5.5 \|\| ^6`, `@nestjs/cli` 12 ships `~6.0`; the Prisma generator and Nest decorator metadata path are not validated on 7 | typescript-eslint, Nest CLI/swagger declare TS 7 support; then bump and re-run typecheck + build |
 | Prisma | 7.10.1 (8.0.0 is only a release candidate) | no stable 8 yet | Prisma 8 GA: bump `prisma`, `@prisma/client`, `@prisma/adapter-pg` together and re-read the migration guide |
 | PostgreSQL in CI | `postgres:16-alpine` | binding stack rule (production RDS parity); the suites also pass on the local PostgreSQL 18 cluster | founder/infra decision to move RDS to 18 |
-| `@kiorex/contracts` | 1.6.0 tarball in `vendor/` | vendored on purpose; owned by `kiorex-contracts` | republish from `kiorex-contracts`, replace the tarball, `npm install` |
+| `@kiorly/contracts` | 1.6.0 tarball in `vendor/` | vendored on purpose; owned by `kiorex-contracts` | republish from `kiorex-contracts`, replace the tarball, `npm install` |
 
 ### What changed in the code (and why)
 

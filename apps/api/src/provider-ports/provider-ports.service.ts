@@ -1,5 +1,5 @@
 import { ForbiddenException, HttpException, Inject, Injectable, ServiceUnavailableException } from "@nestjs/common";
-import { providers } from "@kiorex/engines";
+import { providers } from "@kiorly/engines";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../audit/audit.service";
 
@@ -46,7 +46,7 @@ export const prismaTenantSql = (prisma: PrismaService): providers.TenantSql => (
 
 /**
  * Lab host for the shared provider ports. The host itself (adapter choice per organisation, secret references, OFF = never a fallback, the guarded runtime call) is
- * @kiorex/engines `providers.ProviderHost`; Lab supplies only the configuration source (the per-family switch below, until per-organisation settings exist), the Prisma
+ * @kiorly/engines `providers.ProviderHost`; Lab supplies only the configuration source (the per-family switch below, until per-organisation settings exist), the Prisma
  * stores and the HTTP mapping. No vendor adapter is configured, so nothing is ever LIVE from this service unless a test injects a host configuration.
  */
 @Injectable()

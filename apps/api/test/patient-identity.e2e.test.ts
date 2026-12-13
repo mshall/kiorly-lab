@@ -2,7 +2,7 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { type Lab, type TestApp, bootApp, call, makeLab, makeOrder } from "./helpers/app";
 
-/** @kiorex/patient-identity integration: a PatientRef is reused only on strong evidence; a shared phone never attaches two people. */
+/** @kiorly/patient-identity integration: a PatientRef is reused only on strong evidence; a shared phone never attaches two people. */
 describe("Patient identity (PatientRef reuse rule, match endpoint, National ID validation)", () => {
   let t: TestApp;
   let lab: Lab;

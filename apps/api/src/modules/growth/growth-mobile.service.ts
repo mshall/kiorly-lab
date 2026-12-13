@@ -11,7 +11,7 @@ import { ProviderLinksService, type CreateLinkBody, type UpdateLinkBody } from "
 
 /**
  * Kiorly staff app Growth payload for Lab roles (GRW-P4-B1). `/mobile/*` is plan-gated by MobileClientGuard (`mobile_staff_app`, 403 FEATURE_DISABLED)
- * before any of this runs; the role matrix and the Kiorex connection are enforced here. No customer data is returned; money appears only in the read-only commission rate and settlement statement (COM-2/COM-3).
+ * before any of this runs; the role matrix and the Kiorly connection are enforced here. No customer data is returned; money appears only in the read-only commission rate and settlement statement (COM-2/COM-3).
  */
 @Injectable()
 export class GrowthMobileService {
@@ -45,11 +45,11 @@ export class GrowthMobileService {
     };
   }
 
-  /** COM-2 / COM-3 read-only cards: the Kiorex commission rate and the settlement statement of one month (owner, lab director, branch manager, finance; others get 403). */
+  /** COM-2 / COM-3 read-only cards: the Kiorly commission rate and the settlement statement of one month (owner, lab director, branch manager, finance; others get 403). */
   commissionRate(u: AuthUser) { return this.rates.rate(u); }
   /**
-   * The staff app reads the statement on a normal screen, so "Kiorex is not connected for this organisation yet" is an ANSWER, not a server fault: 200 `{ connected: false, code: "STATEMENT_NOT_CONNECTED", period }`
-   * (the web workspace route keeps its 503 with the same code). A real failure (Kiorex unreachable, unreadable statement) and a role refusal still throw.
+   * The staff app reads the statement on a normal screen, so "Kiorly is not connected for this organisation yet" is an ANSWER, not a server fault: 200 `{ connected: false, code: "STATEMENT_NOT_CONNECTED", period }`
+   * (the web workspace route keeps its 503 with the same code). A real failure (Kiorly unreachable, unreadable statement) and a role refusal still throw.
    */
   async commissionStatement(u: AuthUser, period?: string) {
     try { return { connected: true as const, ...(await this.statements.statement(u, period)) }; }

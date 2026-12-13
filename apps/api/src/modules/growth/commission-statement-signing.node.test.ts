@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { signKiorlyRequest, verifyKiorlyRequest } from "@kiorex/contracts";
+import { signKiorlyRequest, verifyKiorlyRequest } from "@kiorly/contracts";
 import { assertStatementUrl, canonicalQuery, signStatementQuery, statementSigningSecret, statementWireHeaders } from "./commission-statement-signing";
 
 // Vector produced by the platform verifier (kiorex-platform apps/api/src/commissions/commission-partner-signing.ts, signStatementQuery) for these inputs.
@@ -39,8 +39,8 @@ test("a request signed like the service signs it verifies like the platform (con
 
 test("per-organisation secret from config wins, shared registered secret is the fallback", () => {
   assert.equal(statementSigningSecret("registered-secret", {}), "registered-secret");
-  assert.equal(statementSigningSecret("registered-secret", { KIOREX_STATEMENT_ORG_SECRET: "short" }), "registered-secret");
-  assert.equal(statementSigningSecret("registered-secret", { KIOREX_STATEMENT_ORG_SECRET: "  per-org-secret-0123456  " }), "per-org-secret-0123456");
+  assert.equal(statementSigningSecret("registered-secret", { KIORLY_STATEMENT_ORG_SECRET: "short" }), "registered-secret");
+  assert.equal(statementSigningSecret("registered-secret", { KIORLY_STATEMENT_ORG_SECRET: "  per-org-secret-0123456  " }), "per-org-secret-0123456");
 });
 
 test("the statement wire headers never carry the raw client secret but keep the signature set", () => {

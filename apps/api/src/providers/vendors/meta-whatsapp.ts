@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { providers } from '@kiorex/engines';
+import { providers } from '@kiorly/engines';
 
 /**
  * Meta WhatsApp Business Cloud API (Graph API). Pure wire-format helpers, no I/O.

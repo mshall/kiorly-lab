@@ -51,7 +51,7 @@ export class AuthController {
   ) {}
   private handoffCodes() { return new HandoffCodes(this.handoffStore, "lab"); }
 
-  /** Login page configuration: is the dev login offered, and is Kiorex Passport (OIDC + PKCE) available. Nothing secret. */
+  /** Login page configuration: is the dev login offered, and is Kiorly Passport (OIDC + PKCE) available. Nothing secret. */
   @Public() @Get("config")
   async config(@Query("org") org: string | undefined, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const base = await this.passport.publicConfig();

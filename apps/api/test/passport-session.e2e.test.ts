@@ -35,7 +35,7 @@ describe("Passport web session + back-channel logout", () => {
     });
     await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
     issuer = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-    process.env.AUTH_ACCEPT_PASSPORT = "true"; process.env.KIOREX_OIDC_ISSUER = issuer;
+    process.env.AUTH_ACCEPT_PASSPORT = "true"; process.env.KIORLY_OIDC_ISSUER = issuer;
     t = await bootApp(); lab = await makeLab(t);
     await t.prisma.staffUser.update({ where: { id: lab.staff.TECHNOLOGIST.id }, data: { phone: PHONE } });
   });

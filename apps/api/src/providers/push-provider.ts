@@ -1,8 +1,8 @@
 import { ProviderError, providerRequest, type FetchLike } from "./http";
 import { providerConfig } from "./provider-env";
-import { providers } from "@kiorex/engines";
+import { providers } from "@kiorly/engines";
 
-/** Push delivery (FCM v1, Expo, APNs) is the shared @kiorex/engines providers.pushSender; Lab owns the env mapping, the FetchLike adapter and its extra data keys. */
+/** Push delivery (FCM v1, Expo, APNs) is the shared @kiorly/engines providers.pushSender; Lab owns the env mapping, the FetchLike adapter and its extra data keys. */
 const { PushSender, pushConfigFromEnv, pushProblems } = providers.pushSender;
 /** Lab's staff app reads these routing keys from the push data besides the engine's closed list (alertKey opens a critical alert; pushId marks the inbox row read). Values still pass the engine's SAFE_VALUE check. */
 export const LAB_PUSH_DATA_KEYS = ["alertKey", "relatedType", "relatedId", "pushId"] as const;

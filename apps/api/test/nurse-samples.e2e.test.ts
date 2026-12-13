@@ -1,7 +1,7 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { validateEnvelope, validateEvent } from "@kiorex/contracts";
-import type { LabOrderPlacedData } from "@kiorex/contracts";
+import { validateEnvelope, validateEvent } from "@kiorly/contracts";
+import type { LabOrderPlacedData } from "@kiorly/contracts";
 import { type Lab, type TestApp, NORMAL, bootApp, call, enterAndTechValidate, makeLab, qcPass } from "./helpers/app";
 import { type Client, post } from "./helpers/hmac";
 import { readFileSync } from "node:fs";
@@ -10,7 +10,7 @@ import { labOrderPlacedToInbound, NurseHandoffError } from "../src/integration/n
 import { InboundOrder } from "../src/integration/integration.controller";
 
 /**
- * KNLAB01 / KLORD05 end to end: Kiorly Nurse visit -> LabOrderPlaced (kiorex-contracts 1.6.0) -> Kiorex relay -> Kiorly Lab inbound order
+ * KNLAB01 / KLORD05 end to end: Kiorly Nurse visit -> LabOrderPlaced (kiorex-contracts 1.6.0) -> Kiorly relay -> Kiorly Lab inbound order
  * (existing integration endpoints) -> chain of custody from the nurse's collection time -> receipt by scan -> results -> release on the
  * Kiorly Nurse import channel (KLCRIT02) -> nurse fetches the report. Also KLORD02 (source) and KLCRIT02 (channel) additions.
  */
@@ -63,8 +63,8 @@ describe("KNLAB01 nurse-collected samples (KLORD05, KLORD02, KLCRIT02)", () => {
   });
 
   it("the relay body and the lab's zod validator both conform to the ratified strict contract InboundLabOrder (kiorly-lab.v1.openapi.json 0.3.0)", () => {
-    const req = createRequire(createRequire(__filename).resolve("@kiorex/contracts/package.json")); // the Ajv the contracts package itself uses
-    const spec = JSON.parse(readFileSync(req.resolve("@kiorex/contracts/openapi/kiorly-lab.v1.openapi.json"), "utf8"));
+    const req = createRequire(createRequire(__filename).resolve("@kiorly/contracts/package.json")); // the Ajv the contracts package itself uses
+    const spec = JSON.parse(readFileSync(req.resolve("@kiorly/contracts/openapi/kiorly-lab.v1.openapi.json"), "utf8"));
     const AjvCls = req("ajv"); const fmt = req("ajv-formats");
     const ajv = new (AjvCls.default ?? AjvCls)({ strict: false, allErrors: true });
     (fmt.default ?? fmt)(ajv);
@@ -226,7 +226,7 @@ describe("KNLAB01 nurse-collected samples (KLORD05, KLORD02, KLCRIT02)", () => {
     // the custody chain is append-only even for nurse samples
     await assert.rejects(t.prisma.custodyEvent.update({ where: { id: chain[0].id }, data: { note: "tamper" } }), /append-only/);
 
-    // nurse can follow the chain (ids, times, temperature, NURSE|LAB only); a Kiorex client cannot
+    // nurse can follow the chain (ids, times, temperature, NURSE|LAB only); a Kiorly client cannot
     const view = await post(t, nurse, `/integration/v1/orders/${h.orderId}/custody`, undefined, { method: "GET" });
     assert.equal(view.status, 200, JSON.stringify(view.body));
     assert.equal(view.body.specimens[0].custody[0].by, "NURSE");
@@ -240,7 +240,7 @@ describe("KNLAB01 nurse-collected samples (KLORD05, KLORD02, KLCRIT02)", () => {
     assert.ok((await call(t, "POST", `/orders/${a.body.orderId}/medical-validate`, { token: lab.tokens.AUTHORIZED_SIGNATORY })).body.every((r: any) => r.ok));
     const rep = await call(t, "POST", `/orders/${a.body.orderId}/reports`, { token: lab.tokens.AUTHORIZED_SIGNATORY });
     assert.equal(rep.status, 201, JSON.stringify(rep.body));
-    // before release: neither the nurse nor Kiorex vault can fetch it
+    // before release: neither the nurse nor Kiorly vault can fetch it
     assert.equal((await post(t, nurse, `/integration/v1/reports/${rep.body.id}/pdf`, undefined, { method: "GET" })).status, 403);
     const rel = await call(t, "POST", `/reports/${rep.body.id}/release`, { token: lab.tokens.RECEPTION, body: { channels: ["KIORLY_NURSE_IMPORT"] } });
     assert.equal(rel.status, 201, JSON.stringify(rel.body));

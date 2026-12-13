@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { ROUTE_CLASSES, classOf } from "./slo-definitions";
-import { requestStats } from "@kiorex/engines";
+import { requestStats } from "@kiorly/engines";
 const { ApiStats } = requestStats;
 import { SloStateService } from "./slo-state.service";
 

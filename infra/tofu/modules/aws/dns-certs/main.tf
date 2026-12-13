@@ -6,7 +6,7 @@ data "aws_caller_identity" "current" {}
 resource "aws_route53_zone" "this" {
   for_each = var.zones
   name     = each.key
-  comment  = each.value.comment == "" ? "Kiorex ecosystem zone ${each.key}" : each.value.comment
+  comment  = each.value.comment == "" ? "Kiorly ecosystem zone ${each.key}" : each.value.comment
   tags     = var.tags
 }
 

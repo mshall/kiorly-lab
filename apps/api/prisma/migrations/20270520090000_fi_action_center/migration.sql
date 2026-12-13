@@ -1,4 +1,4 @@
--- Shared Business Action Center store (@kiorex/engines 0.22.0). Additive. RLS applies to non-owner database roles.
+-- Shared Business Action Center store (@kiorly/engines 0.22.0). Additive. RLS applies to non-owner database roles.
 
 create table if not exists fi_action (
   org_id text not null, id text not null, dedupe_key text not null, status text not null, version int not null check (version > 0),

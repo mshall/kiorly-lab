@@ -3,7 +3,7 @@
  * Allowed hosts = PAY_REDIRECT_HOSTS (comma list; exact host or "*.suffix") plus the hosts of the pay URLs this deployment is configured with
  * (KIORLY_PAY_API_URL). Only https; http only for localhost outside production.
  * Production: anything else is refused (the caller shows no link and logs the host, never the query). Outside production with no list set, any https host and
- * localhost pass, so local and mock gateways keep working. Pure; the same rule is in every product (Kiorex, Clinic, Pharmacy, Lab, Radiology, Dental).
+ * localhost pass, so local and mock gateways keep working. Pure; the same rule is in every product (Kiorly, Clinic, Pharmacy, Lab, Radiology, Dental).
  */
 export const PAY_REDIRECT_ENV_KEYS = ["KIORLY_PAY_API_URL"] as const;
 
