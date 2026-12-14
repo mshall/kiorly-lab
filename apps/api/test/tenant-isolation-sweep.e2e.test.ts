@@ -51,6 +51,7 @@ const PUBLIC_PINNED = new Set<string>([
   "POST /api/v1/integration/v1/kiorly-pay/events", "GET /api/v1/integration/v1/plans", "POST /api/v1/integration/v1/plans/prices",
   // FIN-01 / FINAL-017 billing projection: plans-admin HMAC verified in the handler (no bearer)
   "GET /api/v1/marketplace/v1/billing-subscriptions",
+  "GET /api/v1/marketplace/v1/adoption-signals",
 ]);
 
 function listRoutes(t: TestApp): RouteDef[] {
