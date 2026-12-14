@@ -63,3 +63,5 @@ http://localhost:5193/login.
 More: `DEMO_DATA.md` (L1-L9), `Docs/TEST_DATA.md`.
 
 **V5 P1 fixture (13 Dec 2026):** reject → recollection → collect replacement — `apps/api/src/modules/specimens/v5-reject-recollect.node.test.ts` (FIXTURE_TESTED, flags OFF).
+
+**Enterprise §28 fixture (14 Dec 2026):** reject → replacement → release v1 → corrected release v2 — `apps/api/src/modules/specimens/v5-reject-report-lifecycle.node.test.ts` (FIXTURE_TESTED, flags OFF). Evidence: `_docs/enterprise-product-completion/28_LABORATORY_ENTERPRISE_DEPTH.md`.
