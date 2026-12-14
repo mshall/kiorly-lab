@@ -49,6 +49,8 @@ const PUBLIC_PINNED = new Set<string>([
   "GET /api/v1/webhooks/providers/:kind", "POST /api/v1/webhooks/providers/:kind",
   // Kiorly Pay product callbacks (WS5): signed with the Lab's callback secret, verified in the handler; the merchant reference must match the link's organisation
   "POST /api/v1/integration/v1/kiorly-pay/events", "GET /api/v1/integration/v1/plans", "POST /api/v1/integration/v1/plans/prices",
+  // FIN-01 / FINAL-017 billing projection: plans-admin HMAC verified in the handler (no bearer)
+  "GET /api/v1/marketplace/v1/billing-subscriptions",
 ]);
 
 function listRoutes(t: TestApp): RouteDef[] {
