@@ -41,6 +41,7 @@ const CommandCenterPage = lazy(() => import("@/features/finance/CommandCenterPag
 const FinancePage = lazy(() => import("@/features/finance/FinancePage").then((m) => ({ default: m.FinancePage })));
 const InsurancePage = lazy(() => import("@/features/insurance/InsurancePage").then((m) => ({ default: m.InsurancePage })));
 const AnalyticsPage = lazy(() => import("@/features/analytics/AnalyticsPage").then((m) => ({ default: m.AnalyticsPage })));
+const ControlTowerPage = lazy(() => import("@/features/control-tower/ControlTowerPage").then((m) => ({ default: m.ControlTowerPage })));
 const DoctorPortalPage = lazy(() => import("@/features/portal/DoctorPortalPage").then((m) => ({ default: m.DoctorPortalPage })));
 const VerifyReportPage = lazy(() => import("@/features/portal/DoctorPortalPage").then((m) => ({ default: m.VerifyReportPage })));
 const PhlebApp = lazy(() => import("@/features/phleb/PhlebApp").then((m) => ({ default: m.PhlebApp })));
@@ -104,6 +105,7 @@ export function App() {
           <Route path="command-center" element={<CommandCenterPage />} />
           <Route path="growth" element={<GrowthPage />} />
           <Route path="analytics" element={<AnalyticsPage />} />
+          <Route path="control-tower" element={<ControlTowerPage />} />
           <Route path="orders" element={<OrdersPage />} />
           <Route path="orders/new" element={<NewOrderPage />} />
           <Route path="orders/:id" element={<OrderDetailPage />} />

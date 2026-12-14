@@ -64,7 +64,8 @@
     "procurement": "Central procurement",
     "chainAccounting": "Branch accounting",
     "fhirExport": "FHIR export",
-    "commandCenter": "Command center"
+    "commandCenter": "Command center",
+    "controlTower": "Control tower"
   },
   "shell": {
     "railExpand": "Expand menu",
@@ -2157,6 +2158,45 @@
       "finance": "Finance",
       "inventory": "Inventory"
     }
+  },
+  "tower": {
+    "title": "Laboratory control tower",
+    "sub": "Read-only snapshot: specimen and test workload, rule-based turnaround risk, unacknowledged critical alerts, and analyzer load. Nothing here moves work or creates orders.",
+    "honesty": "Figures come only from stored records in your organisation. \"At risk\" is a rule on elapsed time against each test's own target — not a prediction. Analyzer suggestions need supervisor approval; nothing is rebalanced automatically.",
+    "flagsOff": "Reagent reorder drafts and embedded QC/calibration findings stay launch-locked (OFF). This screen loads only the main snapshot until those gates open.",
+    "window": "Result window",
+    "h1": "Last 1 hour",
+    "h4": "Last 4 hours",
+    "h12": "Last 12 hours",
+    "h24": "Last 24 hours",
+    "branch": "Branch",
+    "allBranches": "All branches",
+    "none": "No snapshot returned.",
+    "generated": "Generated {{at}}",
+    "turnaround": "Turnaround risk (open tests)",
+    "truncated": "Delayed-item scan capped at {{n}} rows; counts may be incomplete.",
+    "section": "Section",
+    "specimens": "Specimens (7-day window)",
+    "orderItems": "Order items (7-day window)",
+    "criticals": "Critical value alerts",
+    "unacknowledged": "Unacknowledged",
+    "pastDeadline": "Past acknowledgement deadline",
+    "escalated": "Escalated",
+    "openCritical": "Open critical values screen",
+    "analyzers": "Analyzers",
+    "instrument": "Instrument",
+    "availability": "Availability",
+    "recentResults": "Results in window",
+    "available": "Available",
+    "unavail": {
+      "INACTIVE": "Inactive",
+      "OPEN_QC_BLOCK": "Open QC block"
+    },
+    "suggestions": "Rebalancing suggestions (approval only)",
+    "approvalOnly": "Requires approval",
+    "qualityFindings": "QC and calibration findings",
+    "qualityOff": "OFF (launch-locked). When enabled, missing calibration or QC evidence appears here as findings, never as proof of compliance.",
+    "qualityOn": "Findings are enabled for your organisation. They flag missing evidence only; they are not proof of compliance."
   },
   "lang": {
     "label": "Language",

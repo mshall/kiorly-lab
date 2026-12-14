@@ -2,7 +2,7 @@ import { usePageTitle } from "@/lib/page-title";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Boxes, Cpu, FileJson, Scale, ShoppingCart, FileX2, Gauge, Inbox, Landmark, Layers, MessagesSquare, Network, PhoneCall, Store, Tags, ClipboardCheck, Megaphone, Activity, AlertTriangle, BadgeCheck, BarChart3, BookOpen, BriefcaseMedical, Bug, ClipboardList, CreditCard, FileCheck2, FlaskConical, LayoutDashboard, EllipsisVertical, ArrowLeftRight, LineChart, Link2, LogOut, Menu, Microscope, Package, ScanBarcode, Settings, ShieldCheck, Smartphone, Snowflake, Ticket, Users, Wallet } from "lucide-react";
+import { Boxes, Cpu, FileJson, Scale, ShoppingCart, FileX2, Gauge, Inbox, Landmark, Layers, MessagesSquare, Network, PhoneCall, Store, Tags, ClipboardCheck, Megaphone, Activity, AlertTriangle, BadgeCheck, BarChart3, BookOpen, BriefcaseMedical, Bug, ClipboardList, CreditCard, FileCheck2, FlaskConical, LayoutDashboard, EllipsisVertical, ArrowLeftRight, LineChart, Link2, LogOut, Menu, Microscope, Package, RadioTower, ScanBarcode, Settings, ShieldCheck, Smartphone, Snowflake, Ticket, Users, Wallet } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { SetupBar, SetupChecklist } from "@/setup/setup-core";
@@ -54,6 +54,7 @@ const NAV_GROUPS = [
     { to: "/command-center", key: "commandCenter", icon: Wallet, perm: "dashboard.read" },
     { to: "/finance", key: "finance", icon: Wallet, perm: "billing.read" },
     { to: "/analytics", key: "analytics", icon: LineChart, perm: "analytics.read" },
+    { to: "/control-tower", key: "controlTower", icon: RadioTower, perm: "analytics.read" },
     { to: "/reports", key: "reports", icon: BarChart3, perm: "dashboard.read" },
     { to: "/growth", key: "growth", icon: Megaphone, perm: "referrers.read" },
     { to: "/kpi", key: "kpi", icon: Gauge, perm: "analytics.read" },
