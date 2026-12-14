@@ -11,7 +11,7 @@ export class AdoptionSignalsService {
     const w = Math.min(90, Math.max(1, Math.trunc(windowDays)));
     const windowStart = new Date(asOf.getTime() - w * 86_400_000);
 
-    const orgs = await this.prisma.org.findMany({ where: { marketCode }, select: { id: true } });
+    const orgs = await this.prisma.tenant.findMany({ where: { marketCode }, select: { id: true } });
     const orgIds = orgs.map((o) => o.id);
     if (!orgIds.length) return assembleLabAdoptionSnapshot({ market: marketCode, windowDays: w, rows: [], asOf });
 
