@@ -1,6 +1,6 @@
 /**
  * Kiorly unified sign-in card (founder decision 28 Nov 2026): ONE component for the Clinic, Pharmacy and Lab login pages (and reusable by Nurse).
- * Primary "Sign in with Kiorex Passport", then "or", then "E-mail and password". Which parts show is decided by the server through each product's
+ * Primary "Sign in with Kiorly Passport", then "or", then "E-mail and password". Which parts show is decided by the server through each product's
  * `/auth/config` (passport on or off, local login on or off); the card never decides by itself, and never shows a control the server refuses.
  *
  * CANONICAL SOURCE: kiorex-account/packages/unified-login/unified-sign-in.tsx. The three web apps hold VERBATIM copies at
@@ -75,7 +75,7 @@ function signInErrorText(lang: UnifiedLang, code?: string | null, serverMessage?
 
 export interface UnifiedSignInProps {
   lang: UnifiedLang;
-  /** From `/auth/config`: Kiorex Passport is available. */
+  /** From `/auth/config`: Kiorly Passport is available. */
   passport: { available: boolean; onStart: () => void };
   /** From `/auth/config`: e-mail + password is offered by this server. `onSubmit` must throw on failure (the card shows `error`). */
   local: { enabled: boolean; onSubmit: (v: { email: string; password: string; orgSlug?: string }) => Promise<void>; showOrg?: boolean; defaultOrg?: string; forgotHref?: string };
