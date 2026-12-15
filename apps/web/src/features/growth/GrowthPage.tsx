@@ -25,7 +25,7 @@ const CHANNELS = ["WEB_LINK", "QR_POSTER", "QR_DESK", "SOCIAL", "SMS", "WHATSAPP
 function RecAction({ action, onLinks }: { action: string; onLinks: () => void }) {
   const { t } = useTranslation();
   const cls = "inline-flex min-h-11 items-center gap-1 rounded-lg border border-input bg-card px-3 text-sm font-medium hover:bg-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2";
-  if (action === "connect") return <Link to="/kiorex-connect" className={cls} data-testid="growth-rec-open">{t("growth.recOpen")}</Link>;
+  if (action === "connect") return <Link to="/kiorly-connect" className={cls} data-testid="growth-rec-open">{t("growth.recOpen")}</Link>;
   if (action === "orders") return <Link to="/orders" className={cls} data-testid="growth-rec-open">{t("growth.recOpen")}</Link>;
   return <button type="button" className={cls} onClick={onLinks} data-testid="growth-rec-open">{t("growth.recOpen")}</button>;
 }
@@ -53,7 +53,7 @@ export function GrowthPage() {
     <div data-testid="growth-page">
       <PageHeader title={t("growth.title")} sub={t("growth.subtitle")} />
       <Card><div data-testid="growth-not-connected" className="flex flex-col items-start gap-3"><h2 className="text-base font-semibold">{t("growth.notConnected")}</h2><p className="max-w-prose text-sm text-muted-foreground">{t("growth.notConnectedBody")}</p>
-        {hasPerm("settings.manage") && <Link to="/kiorex-connect" className={buttonClass()}><Link2 aria-hidden className="size-4" />{t("growth.connectCta")}</Link>}</div></Card>
+        {hasPerm("settings.manage") && <Link to="/kiorly-connect" className={buttonClass()}><Link2 aria-hidden className="size-4" />{t("growth.connectCta")}</Link>}</div></Card>
     </div>);
 
   const items = links.data?.items ?? []; const p = perf.data;

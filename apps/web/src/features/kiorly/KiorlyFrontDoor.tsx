@@ -16,7 +16,7 @@ interface Step { key: string; status: StepStatus; optional?: boolean }
 interface Connect { legacy: boolean; status: string; progress: number; steps: Step[] }
 export type DoorState = "NOT_CONNECTED" | "IN_PROGRESS" | "WAITING" | "LIVE" | "ATTENTION";
 interface Door { state: DoorState; listing?: { paused: boolean; pausedAt: string | null; reason: string | null }; deliveryFeeMinor?: number | null; currency?: string | null; status: string; legacy: boolean; started: boolean; interestedAt: string | null; leadAt: string | null; month: Record<string, number> | null; recent: Array<Record<string, string | number>>; branches?: Array<{ id: string; name: string; optedIn: boolean }>; labs?: Array<{ id: string; name: string }>; connect: Connect }
-const BASE = "/kiorex-connect"; const KEY = ["kiorex-front-door"];
+const PAGE = "/kiorly-connect"; const API = "/kiorex-connect"; const KEY = ["kiorex-front-door"];
 const ICON = { done: CheckCircle2, action_needed: AlertCircle, waiting_kiorex: Clock, blocked: Lock } as const;
 const TONE = { done: "text-emerald-800 dark:text-emerald-300", action_needed: "text-amber-800 dark:text-amber-300", waiting_kiorex: "text-sky-700 dark:text-sky-400", blocked: "text-muted-foreground" } as const;
 const linkBtn = "inline-flex min-h-10 items-center justify-center rounded-lg px-4 text-sm font-medium focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2";
@@ -24,14 +24,14 @@ const LINK_PRIMARY = `${linkBtn} bg-primary text-primary-foreground hover:opacit
 const TIMES = ["MORNING", "AFTERNOON", "EVENING", "ANYTIME"] as const;
 
 const nextStep = (steps: Step[]) => steps.find((s) => !s.optional && s.status !== "done" && s.status !== "waiting_kiorex" && s.key !== "live") ?? steps.find((s) => !s.optional && s.status === "waiting_kiorex");
-const useDoor = (enabled = true) => useQuery({ queryKey: KEY, queryFn: () => api<Door>(`${BASE}/front-door`), enabled, retry: false, refetchInterval: (s) => (s.state.data?.state === "WAITING" ? 15000 : false) });
+const useDoor = (enabled = true) => useQuery({ queryKey: KEY, queryFn: () => api<Door>(`${API}/front-door`), enabled, retry: false, refetchInterval: (s) => (s.state.data?.state === "WAITING" ? 15000 : false) });
 const num = (n: number, lang: string) => new Intl.NumberFormat(lang.startsWith("ar") ? "ar-EG" : "en").format(n);
 
 function TalkToUsForm({ already, onDone }: { already: boolean; onDone: () => void }) {
   const { t } = useTranslation(); const qc = useQueryClient(); const { me } = useAuth();
   const [f, setF] = useState({ contactName: me?.user.displayName ?? "", contactRole: "", phone: "", email: "", preferredTime: "ANYTIME", note: "", consent: false });
   const [err, setErr] = useState<string | null>(null);
-  const send = useMutation({ mutationFn: () => api<Door>(`${BASE}/front-door/talk`, { method: "POST", body: f }), onSuccess: (d) => { qc.setQueryData(KEY, d); onDone(); }, onError: (e) => setErr(t(`kiorexMarketing.errors.${e instanceof ApiError ? e.code : ""}`, { defaultValue: t("kiorexMarketing.errors.generic") })) });
+  const send = useMutation({ mutationFn: () => api<Door>(`${API}/front-door/talk`, { method: "POST", body: f }), onSuccess: (d) => { qc.setQueryData(KEY, d); onDone(); }, onError: (e) => setErr(t(`kiorexMarketing.errors.${e instanceof ApiError ? e.code : ""}`, { defaultValue: t("kiorexMarketing.errors.generic") })) });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
   const lbl = "text-sm font-medium";
   return (
@@ -56,8 +56,8 @@ function TalkToUsForm({ already, onDone }: { already: boolean; onDone: () => voi
 
 function Landing({ door }: { door: Door }) {
   const { t } = useTranslation(); const qc = useQueryClient(); const nav = useNavigate(); const [talking, setTalking] = useState(false); const sent = useRef(false);
-  const start = useMutation({ mutationFn: () => api<Door>(`${BASE}/front-door/start`, { method: "POST" }), onSuccess: (d) => { qc.setQueryData(KEY, d); nav(`${BASE}/steps`); } });
-  useEffect(() => { if (!sent.current && !door.interestedAt) { sent.current = true; void api(`${BASE}/front-door/interest`, { method: "POST" }).catch(() => undefined); } }, [door.interestedAt]);
+  const start = useMutation({ mutationFn: () => api<Door>(`${API}/front-door/start`, { method: "POST" }), onSuccess: (d) => { qc.setQueryData(KEY, d); nav(`${PAGE}/steps`); } });
+  useEffect(() => { if (!sent.current && !door.interestedAt) { sent.current = true; void api(`${API}/front-door/interest`, { method: "POST" }).catch(() => undefined); } }, [door.interestedAt]);
   const required = door.connect.steps.filter((s) => !s.optional && s.key !== "live"); const done = required.filter((s) => s.status === "done").length;
   const benefits = ["search", "booking", "home", "queue", "consent"];
   return (
@@ -100,9 +100,9 @@ function Panel({ door, state }: { door: Door; state: Exclude<DoorState, "NOT_CON
       {state === "WAITING" ? <div className="rounded-2xl border bg-card p-5" data-testid="waiting-card"><div className="flex items-center gap-2"><Clock className="size-5 text-sky-700 dark:text-sky-400" aria-hidden="true" /><h2 className="text-lg font-semibold">{t("kiorexDoor.waiting.title")}</h2></div><p className="mt-1 text-sm text-muted-foreground">{t("kiorexDoor.waiting.body")}</p><h3 className="mt-4 text-sm font-semibold">{t("kiorexDoor.waiting.next")}</h3><ol className="mt-1 list-decimal space-y-1 ps-5 text-sm"><li>{t("kiorexDoor.waiting.n1")}</li><li>{t("kiorexDoor.waiting.n2")}</li><li>{t("kiorexDoor.waiting.n3")}</li></ol></div> : null}
       <div className="rounded-2xl border bg-card p-5">
         <div role="progressbar" aria-valuenow={c.progress} aria-valuemin={0} aria-valuemax={100} aria-label={t("kiorexDoor.progress.title")} data-testid="kiorex-progress"><div className="mb-1 flex items-center justify-between text-sm"><span className="font-medium">{t("kiorexDoor.progress.title")} · {t("kiorexDoor.progress.of", { done, total: required.length })}</span><b>{c.progress}%</b></div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${c.progress}%` }} /></div></div>
-        {next ? <div className="mt-4 rounded-xl border-2 border-primary/60 bg-primary/5 p-4" data-testid="next-step" data-step={next.key}><p className="text-xs font-semibold uppercase tracking-wide text-primary">{t("kiorexDoor.progress.next")}</p><p className="font-medium">{t(`kiorexConnect.step.${next.key}.title`)}</p><p className="text-sm text-muted-foreground">{t(`kiorexConnect.step.${next.key}.hint`)}</p><Link to={`${BASE}/steps`} className={`${LINK_PRIMARY} mt-2`} data-testid="next-step-go">{t("kiorexConnect.fix")}</Link></div> : state === "IN_PROGRESS" ? <p className="mt-3 text-sm text-emerald-700 dark:text-emerald-400">{t("kiorexDoor.progress.allDone")}</p> : null}
+        {next ? <div className="mt-4 rounded-xl border-2 border-primary/60 bg-primary/5 p-4" data-testid="next-step" data-step={next.key}><p className="text-xs font-semibold uppercase tracking-wide text-primary">{t("kiorexDoor.progress.next")}</p><p className="font-medium">{t(`kiorexConnect.step.${next.key}.title`)}</p><p className="text-sm text-muted-foreground">{t(`kiorexConnect.step.${next.key}.hint`)}</p><Link to={`${PAGE}/steps`} className={`${LINK_PRIMARY} mt-2`} data-testid="next-step-go">{t("kiorexConnect.fix")}</Link></div> : state === "IN_PROGRESS" ? <p className="mt-3 text-sm text-emerald-700 dark:text-emerald-400">{t("kiorexDoor.progress.allDone")}</p> : null}
         <ol className="mt-4 space-y-1.5" data-testid="kiorex-steps">{c.steps.map((s, i) => { const Icon = ICON[s.status]; return <li key={s.key} data-status={s.status} data-testid={`panel-step-${s.key}`} className={`flex items-center gap-2 text-sm ${next?.key === s.key ? "font-semibold" : ""}`}><Icon className={`size-4 shrink-0 ${TONE[s.status]}`} aria-hidden="true" /><span>{i + 1}. {t(`kiorexConnect.step.${s.key}.title`)}</span>{s.optional ? <span className="rounded-full border px-2 text-xs text-muted-foreground">{t("kiorexConnect.optional")}</span> : null}<span className={`ms-auto text-xs ${TONE[s.status]}`}>{t(`kiorexConnect.state.${s.status}`)}</span></li>; })}</ol>
-        <Link to={`${BASE}/steps`} className={`${LINK_OUTLINE} mt-4`} data-testid="panel-open-wizard">{t("kiorexDoor.progress.open")}</Link>
+        <Link to={`${PAGE}/steps`} className={`${LINK_OUTLINE} mt-4`} data-testid="panel-open-wizard">{t("kiorexDoor.progress.open")}</Link>
       </div>
     </div>
   );
@@ -110,14 +110,14 @@ function Panel({ door, state }: { door: Door; state: Exclude<DoorState, "NOT_CON
 
 function Live({ door }: { door: Door }) {
   const { t, i18n } = useTranslation(); const qc = useQueryClient(); const lang = i18n.language; const m = door.month ?? {};
-  const toggle = useMutation({ mutationFn: (v: { id: string; optedIn: boolean }) => api(`${BASE}/branches/${v.id}`, { method: "PUT", body: { optedIn: v.optedIn } }), onSuccess: () => void qc.invalidateQueries({ queryKey: KEY }) });
-  const pause = useMutation({ mutationFn: (on: boolean) => api<Door>(`${BASE}/front-door/listing/${on ? "pause" : "resume"}`, { method: "POST", body: {} }), onSuccess: (d) => { qc.setQueryData(KEY, d); void qc.invalidateQueries({ queryKey: KEY }); } });
+  const toggle = useMutation({ mutationFn: (v: { id: string; optedIn: boolean }) => api(`${API}/branches/${v.id}`, { method: "PUT", body: { optedIn: v.optedIn } }), onSuccess: () => void qc.invalidateQueries({ queryKey: KEY }) });
+  const pause = useMutation({ mutationFn: (on: boolean) => api<Door>(`${API}/front-door/listing/${on ? "pause" : "resume"}`, { method: "POST", body: {} }), onSuccess: (d) => { qc.setQueryData(KEY, d); void qc.invalidateQueries({ queryKey: KEY }); } });
   const paused = !!door.listing?.paused;
   const sites = door.branches ?? door.labs?.map((l) => ({ ...l, optedIn: true })) ?? [];
   const tiles = Object.keys(m);
   return (
     <section className="space-y-5" aria-labelledby="kx-live-h" data-testid="kiorex-live-dashboard">
-      <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="kx-live-h" className="text-xl font-semibold">{t("kiorexDoor.live.title")}</h2><Link to={`${BASE}/steps`} className={LINK_OUTLINE} data-testid="live-settings">{t("kiorexDoor.live.settings")}</Link></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="kx-live-h" className="text-xl font-semibold">{t("kiorexDoor.live.title")}</h2><Link to={`${PAGE}/steps`} className={LINK_OUTLINE} data-testid="live-settings">{t("kiorexDoor.live.settings")}</Link></div>
       <div className={`flex flex-wrap items-center gap-3 rounded-2xl border p-4 ${door.listing?.paused ? "border-amber-500/50 bg-amber-500/10" : "bg-card"}`} data-testid="live-listing-pause" data-paused={door.listing?.paused ? "true" : "false"}>
         <div className="min-w-0 flex-1"><h3 className="font-medium">{door.listing?.paused ? t("kiorexDoor.live.listingPausedTitle") : t("kiorexDoor.live.listingLiveTitle")}</h3><p className="text-sm text-muted-foreground">{door.listing?.paused ? t("kiorexDoor.live.listingPausedBody") : t("kiorexDoor.live.listingLiveBody")}</p></div>
         <Button size="sm" variant="outline" disabled={pause.isPending || door.state !== "LIVE"} onClick={() => pause.mutate(!door.listing?.paused)} data-testid={door.listing?.paused ? "listing-resume" : "listing-pause"}>{door.listing?.paused ? t("kiorexDoor.live.resumeListing") : t("kiorexDoor.live.pauseListing")}</Button>
@@ -136,7 +136,7 @@ function Wrap({ d, children }: { d?: Door; children: ReactNode }) {
   return <div className="space-y-6" data-testid="kiorex-front-door"><div><h1 className="text-xl font-semibold">{t("kiorexConnect.title")}</h1>{d ? <p className="mt-1 inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium" data-testid="kiorex-state" data-state={d.state}>{t(`kiorexDoor.state.${d.state}`)}</p> : null}</div>{children}</div>;
 }
 
-/** The page behind the "Connect to Kiorly" nav item: picks the right state. The old checklist moved to `/kiorex-connect/steps`. */
+/** The page behind the "Connect to Kiorly" nav item: picks the right state. The old checklist moved to `/kiorly-connect/steps` (legacy `/kiorex-connect/steps` still works). */
 export function KiorlyFrontDoor() {
   const { t } = useTranslation();
   const q = useDoor(); const d = q.data;
@@ -149,11 +149,11 @@ export function KiorlyFrontDoor() {
 export function MarketplaceHomeCard() {
   const { t } = useTranslation(); const { me, can } = useAuth();
   const allowed = !!me && can("settings.manage");
-  const q = useQuery({ queryKey: ["kiorex-home-card"], queryFn: () => api<Door>(`${BASE}/front-door`), enabled: allowed, retry: false });
+  const q = useQuery({ queryKey: ["kiorex-home-card"], queryFn: () => api<Door>(`${API}/front-door`), enabled: allowed, retry: false });
   if (!allowed || !q.data || !["NOT_CONNECTED", "IN_PROGRESS"].includes(q.data.state)) return null;
   return (
     <section className="relative rounded-2xl border bg-gradient-to-br from-primary/10 via-card to-card p-4 sm:p-5" aria-labelledby="kx-home-h" data-testid="kiorex-home-card">
-      <div className="flex flex-wrap items-center gap-3"><Sparkles className="size-5 shrink-0 text-primary" aria-hidden="true" /><div className="min-w-0 flex-1"><h2 id="kx-home-h" className="font-semibold">{t("kiorexMarketing.homeCard.title")}</h2><p className="text-sm text-muted-foreground">{t("kiorexMarketing.homeCard.body")}</p></div><Link to={BASE} className={LINK_PRIMARY} data-testid="home-card-open">{t("kiorexMarketing.homeCard.open")}</Link></div>
+      <div className="flex flex-wrap items-center gap-3"><Sparkles className="size-5 shrink-0 text-primary" aria-hidden="true" /><div className="min-w-0 flex-1"><h2 id="kx-home-h" className="font-semibold">{t("kiorexMarketing.homeCard.title")}</h2><p className="text-sm text-muted-foreground">{t("kiorexMarketing.homeCard.body")}</p></div><Link to={PAGE} className={LINK_PRIMARY} data-testid="home-card-open">{t("kiorexMarketing.homeCard.open")}</Link></div>
     </section>
   );
 }
