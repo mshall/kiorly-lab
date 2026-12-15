@@ -136,6 +136,8 @@ export function App() {
           <Route path="fhir-export" element={<FhirPage />} />
           <Route path="inventory-extras" element={<InventoryExtrasPage />} />
           <Route path="quality-extras" element={<QualityExtrasPage />} />
+          <Route path="kiorly-connect" element={<MarketplaceFrontDoor />} />
+          <Route path="kiorly-connect/steps" element={<MarketplaceConnectPage />} />
           <Route path="kiorex-connect" element={<MarketplaceFrontDoor />} />
           <Route path="kiorex-connect/steps" element={<MarketplaceConnectPage />} />
         </Route>

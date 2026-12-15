@@ -9,7 +9,7 @@ const FATAL = /Maximum update depth|Too many re-renders|Rendered (more|fewer) ho
 const IGNORED = [/Failed to load resource/i, /favicon/i, /ResizeObserver loop/i, /\[vite\]/i, /Download the React DevTools/i];
 
 const ROLES = { owner: "owner", director: "director", signatory: "signatory", tech: "tech", phleb: "phleb", reception: "reception", manager: "manager", finance: "finance" } as Record<string, string>;
-const ROUTES: string[] = ["/", "/queue-board", "/phleb", "/patients", "/patients/:patientId", "/referrers", "/reception", "/storage", "/microbiology", "/quality", "/inventory", "/finance", "/analytics", "/orders", "/orders/new", "/orders/:orderId", "/accessioning", "/worklist", "/validation", "/qc", "/release", "/critical", "/billing", "/reports", "/catalogue", "/settings", "/settings?tab=labs", "/settings?tab=staff", "/settings?tab=general", "/kiorex-connect", "/kiorex-connect/steps"];
+const ROUTES: string[] = ["/", "/queue-board", "/phleb", "/patients", "/patients/:patientId", "/referrers", "/reception", "/storage", "/microbiology", "/quality", "/inventory", "/finance", "/analytics", "/orders", "/orders/new", "/orders/:orderId", "/accessioning", "/worklist", "/validation", "/qc", "/release", "/critical", "/billing", "/reports", "/catalogue", "/settings", "/settings?tab=labs", "/settings?tab=staff", "/settings?tab=general", "/kiorly-connect", "/kiorly-connect/steps", "/kiorex-connect", "/kiorex-connect/steps"];
 
 const pick = (name: string, all: string[]) => (process.env[name] ? process.env[name]!.split(",") : all);
 const roles = pick("SWEEP_ROLES", Object.keys(ROLES));

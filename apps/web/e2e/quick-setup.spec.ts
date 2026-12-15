@@ -131,7 +131,7 @@ test("Lab journey: fresh lab created on the onboarding page, every step opens it
   // 7-8 first report needs the full bench pipeline (golden-flow); here only the screen is checked. Connect to Kiorly opens for the owner.
   await openStep(page, "first_report", /\/release/);
   await page.getByTestId("setup-bar-back").click();
-  await openStep(page, "connect_kiorex", /\/kiorex-connect/);
+  await openStep(page, "connect_kiorex", /\/kiorly-connect/);
   await page.getByTestId("setup-bar-back").click();
   await expect(checklist(page)).toBeVisible();
   expect(await pct(page)).toBeGreaterThanOrEqual(75);

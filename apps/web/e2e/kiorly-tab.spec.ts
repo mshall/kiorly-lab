@@ -20,7 +20,7 @@ const axe = async (page: Page) => { await page.waitForFunction(() => document.ge
 const noOverflow = async (page: Page) => { await page.waitForLoadState("networkidle"); await page.waitForTimeout(1500); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1); };
 const mock = async (page: Page, d: unknown) => { await page.route(/\/api\/v1\/kiorex-connect\/front-door$/, (r) => r.fulfill({ json: d })); await page.route(/\/api\/v1\/kiorex-connect\/front-door\/(interest|start)$/, (r) => r.fulfill({ json: d })); };
 const SOLO = { email: "owner@basic-lab.test", org: "basic-lab" }; // real stack: a standalone lab that never connected (NOT_CONNECTED), no mocks
-const open = async (page: Page, lang: "en" | "ar" = "en", who: { email: string; org: string } = { email: "director@demo-lab.test", org: "demo-lab" }) => { await signedIn(page, who.email, lang, who.org); await page.goto("/kiorex-connect"); await expect(page.getByTestId("kiorex-state")).toBeVisible({ timeout: 60_000 }); };
+const open = async (page: Page, lang: "en" | "ar" = "en", who: { email: string; org: string } = { email: "director@demo-lab.test", org: "demo-lab" }) => { await signedIn(page, who.email, lang, who.org); await page.goto("/kiorly-connect"); await expect(page.getByTestId("kiorex-state")).toBeVisible({ timeout: 60_000 }); };
 
 test.describe("Connect to Kiorly front door (lab)", () => {
   test("1 not connected (REAL standalone lab, no mocks): landing, true benefits, how it works, readiness, reassurance, fees confirmed by the team, Start and Talk to us", async ({ page }) => {
@@ -48,7 +48,7 @@ test.describe("Connect to Kiorly front door (lab)", () => {
   test("2 in progress: progress bar and the next step highlighted", async ({ page }) => {
     await mock(page, door("IN_PROGRESS", "STANDALONE", 3)); await open(page);
     await expect(page.getByTestId("kiorex-progress")).toBeVisible(); await expect(page.getByTestId("next-step")).toHaveAttribute("data-step", KEYS[3]!);
-    await expect(page.getByTestId("panel-open-wizard")).toHaveAttribute("href", "/kiorex-connect/steps"); await shot(page, "2-in-progress-1440"); await axe(page);
+    await expect(page.getByTestId("panel-open-wizard")).toHaveAttribute("href", "/kiorly-connect/steps"); await shot(page, "2-in-progress-1440"); await axe(page);
   });
   test("3 waiting for review: status and what happens next", async ({ page }) => {
     await mock(page, door("WAITING", "REQUESTED", KEYS.length - 2, {}, { request: "waiting_kiorex", live: "blocked" })); await open(page);
@@ -61,7 +61,7 @@ test.describe("Connect to Kiorly front door (lab)", () => {
   test("4 live: dashboard with this month, listings, recent, settings link", async ({ page }) => {
     await mock(page, door("LIVE", "APPROVED", KEYS.length - 1, { month: { orders: 7, completed: 5, rejected: 0 }, recent: [{ id: "o1", createdAt: new Date().toISOString(), status: "VALIDATED", lab: "Main lab", collection: "HOME" }], labs: [{ id: "l1", name: "Main lab" }] }));
     await open(page);
-    await expect(page.getByTestId("kiorex-live-dashboard")).toBeVisible(); await expect(page.getByTestId("live-recent")).toBeVisible(); await expect(page.getByTestId("live-settings")).toHaveAttribute("href", "/kiorex-connect/steps");
+    await expect(page.getByTestId("kiorex-live-dashboard")).toBeVisible(); await expect(page.getByTestId("live-recent")).toBeVisible(); await expect(page.getByTestId("live-settings")).toHaveAttribute("href", "/kiorly-connect/steps");
     await shot(page, "4-live-1440"); await axe(page);
   });
   for (const w of [360, 768, 1024, 1440, 2560]) test(`responsive ${w}px: no overflow, axe-clean`, async ({ page }) => {
@@ -79,7 +79,7 @@ test.describe("Connect to Kiorly front door (lab)", () => {
     await expect(page.getByTestId("kiorex-home-card").getByRole("button")).toHaveCount(0);
     await expect(page.getByTestId("home-card-dismiss")).toHaveCount(0);
     await page.reload(); await expect(page.getByTestId("kiorex-home-card")).toBeVisible({ timeout: 60_000 });
-    await page.goto("/kiorex-connect"); await expect(page.getByTestId("home-card-show")).toHaveCount(0);
+    await page.goto("/kiorly-connect"); await expect(page.getByTestId("home-card-show")).toHaveCount(0);
     // a browser flag left by an older version, no longer hides it
     const me = await (await page.request.get(`${API}/api/v1/auth/me`, { headers: { authorization: `Bearer ${await tokenOf(page, SOLO.email, SOLO.org)}` } })).json() as { user?: { id?: string }; id?: string };
     const id = me.user?.id ?? me.id ?? ""; expect(id).not.toBe("");
