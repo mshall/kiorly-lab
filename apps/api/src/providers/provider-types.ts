@@ -8,7 +8,7 @@ export interface MessageRequest {
   /** Sender id / from address (SMS_SENDER_ID, EMAIL_FROM, WHATSAPP_SENDER_ID). */
   from?: string;
   templateId: string;
-  locale: "en" | "ar";
+  locale: "en" | "ar" | "fr" | "es";
   subject?: string;
   text: string;
   html?: string;

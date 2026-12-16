@@ -21,6 +21,7 @@ import { FeatureFlagsService } from "../../feature-flags/feature-flags.service";
 import { EDITION_CAPABILITIES } from "../../kernel-adapter/plan-catalog";
 import { PrismaService } from "../../prisma/prisma.service";
 import { StarterCatalogueService } from "./starter-catalogue.service";
+import type { Locale } from "../../common/locale";
 
 void _open;
 
@@ -204,7 +205,7 @@ export class AdminService {
     const linkedToMarketplace = await tenantLinkedToMarketplace(this.prisma, t);
     return { defaultSignInMethod: t.defaultSignInMethod, effectiveSignInMethod: effectiveOrgDefault({ stored: t.defaultSignInMethod, linkedToKiorly: linkedToMarketplace }), linkedToKiorly: linkedToMarketplace };
   }
-  async updateSettings(u: AuthUser, b: { integrationMode?: "STANDALONE" | "INTEGRATED"; defaultLocale?: "ar" | "en"; name?: string; vatRatePercent?: number; referringDoctorStatements?: boolean; qcValidityHours?: number; safetyContactName?: string | null; safetyContactPhone?: string | null; homeBufferBeforeMin?: number; homeBufferAfterMin?: number; homeDailyCap?: number | null; defaultSignInMethod?: SignInDefaultMethod | null; reportRevokeApproval?: "REQUIRE_SECOND_SIGNATORY" | "SINGLE_SIGNATORY" | null }) {
+  async updateSettings(u: AuthUser, b: { integrationMode?: "STANDALONE" | "INTEGRATED"; defaultLocale?: Locale; name?: string; vatRatePercent?: number; referringDoctorStatements?: boolean; qcValidityHours?: number; safetyContactName?: string | null; safetyContactPhone?: string | null; homeBufferBeforeMin?: number; homeBufferAfterMin?: number; homeDailyCap?: number | null; defaultSignInMethod?: SignInDefaultMethod | null; reportRevokeApproval?: "REQUIRE_SECOND_SIGNATORY" | "SINGLE_SIGNATORY" | null }) {
     const before = b.defaultSignInMethod !== undefined ? await this.prisma.tenant.findUniqueOrThrow({ where: { id: u.orgId }, select: { defaultSignInMethod: true } }) : null;
     const t = await this.prisma.tenant.update({ where: { id: u.orgId }, data: b });
     if (before && before.defaultSignInMethod !== t.defaultSignInMethod) await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "settings.default_signin_method", entityType: "Tenant", entityId: u.orgId, meta: { from: before.defaultSignInMethod, to: t.defaultSignInMethod } });

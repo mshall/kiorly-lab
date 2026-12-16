@@ -12,6 +12,7 @@ import { eventSource } from "../../common/order-source";
 import { OrderEditService } from "../reception/order-edit.service";
 import { OrdersService } from "../orders/orders.service";
 import { DUPLICATE_WINDOW_MS, diffTests, rootOf, sameTestSet, testKey, trustLabel, verifyIssued, type OrderTest } from "./electronic-orders.logic";
+import type { Locale } from "../../common/locale";
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 type Env = { eventId: string; type: string; data: any };
@@ -219,7 +220,7 @@ export class ElectronicOrdersService implements OnModuleInit {
   }
 
   /** Staff accept an AVAILABLE order for the patient at the desk. Identity (two identifiers) is verified by the normal order rules; only the ordered tests are created. */
-  async accept(u: AuthUser, id: string, b: { patient: { fullName: string; dateOfBirth?: string; sex?: "M" | "F" | "OTHER" | "UNKNOWN"; phone?: string; preferredLocale?: "ar" | "en" }; identifiersChecked: string[]; labId?: string; testMap?: Record<string, string>; confirmNotDuplicate?: boolean; consentChannels?: ("PRINTED" | "PATIENT_LINK_OTP" | "KIORLY_CLINIC_IMPORT" | "KIOREX_VAULT")[]; vaultConsentToken?: string }) {
+  async accept(u: AuthUser, id: string, b: { patient: { fullName: string; dateOfBirth?: string; sex?: "M" | "F" | "OTHER" | "UNKNOWN"; phone?: string; preferredLocale?: Locale }; identifiersChecked: string[]; labId?: string; testMap?: Record<string, string>; confirmNotDuplicate?: boolean; consentChannels?: ("PRINTED" | "PATIENT_LINK_OTP" | "KIORLY_CLINIC_IMPORT" | "KIOREX_VAULT")[]; vaultConsentToken?: string }) {
     const o = await this.prisma.electronicLabOrder.findFirst({ where: { id, orgId: u.orgId } });
     if (!o) throw new NotFoundException({ code: "ELECTRONIC_ORDER_NOT_FOUND" });
     const eff = this.expire(o);

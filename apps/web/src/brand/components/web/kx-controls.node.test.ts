@@ -27,7 +27,7 @@ test("language control is ONE button: globe + current code + chevron, a menu but
 });
 
 test("language menu lists each language in its own script, marks the current one and is keyboard navigable", () => {
-  assert.deepEqual(KX_LANGUAGES.map((l) => l.name), ["العربية", "English"]);
+  assert.deepEqual(KX_LANGUAGES.map((l) => l.name), ["العربية", "English", "Français", "Español"]); // fr/es are offered only when their flags pass them in `available`
   assert.equal(kxMenuNext("ArrowDown", 0, 2), 1); assert.equal(kxMenuNext("ArrowDown", 1, 2), 0);
   assert.equal(kxMenuNext("ArrowUp", 0, 2), 1); assert.equal(kxMenuNext("Home", 1, 2), 0); assert.equal(kxMenuNext("End", 0, 2), 1); assert.equal(kxMenuNext("a", 0, 2), -1);
 });

@@ -7,20 +7,21 @@ import { ReportsService } from "../release/reports.service";
 import { TemplatesService } from "../release/templates.service";
 import { PatientRegistryService } from "./patient-registry.service";
 import { ReferrersService } from "./referrers.service";
+import { LOCALES } from "../../common/locale";
 
 const num = z.coerce.number();
 const Patch = z.object({
   fullName: z.string().trim().min(2).max(160).optional(), dateOfBirth: z.string().nullable().optional(), sex: z.enum(["M", "F", "OTHER", "UNKNOWN"]).optional(), phone: z.string().min(6).max(24).nullable().optional(),
   email: z.string().email().nullable().optional(), address: z.string().max(300).nullable().optional(), city: z.string().max(80).nullable().optional(), nationality: z.string().max(60).nullable().optional(),
   bloodGroup: z.enum(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]).nullable().optional(), notes: z.string().max(1000).nullable().optional(), conditions: z.array(z.string().max(40)).max(10).optional(),
-  preferredLocale: z.enum(["ar", "en"]).optional(), active: z.boolean().optional(),
+  preferredLocale: z.enum(LOCALES).optional(), active: z.boolean().optional(),
 }).strict();
 const Merge = z.object({ targetId: z.string().min(1) }).strict();
 const Consent = z.object({ kind: z.enum(["RESULT_SHARING", "DATA_PROCESSING", "MARKETING", "RESEARCH"]), granted: z.boolean(), version: z.string().max(20).optional(), channel: z.string().max(30).optional(), note: z.string().max(300).optional() }).strict();
 const Referrer = z.object({
   kind: z.enum(["DOCTOR", "CLINIC", "HOSPITAL", "CORPORATE"]).optional(), name: z.string().min(2).max(160), specialty: z.string().max(80).optional(), phone: z.string().max(24).optional(), email: z.string().email().optional(),
   address: z.string().max(300).optional(), licenceNo: z.string().max(40).optional(), deliveryChannels: z.array(z.enum(["WHATSAPP", "SMS", "EMAIL"])).max(3).optional(), deliverOnRelease: z.boolean().optional(),
-  preferredLocale: z.enum(["ar", "en"]).optional(), commissionType: z.enum(["NONE", "PERCENT", "FIXED"]).optional(), commissionValue: num.nonnegative().max(1_000_000).optional(),
+  preferredLocale: z.enum(LOCALES).optional(), commissionType: z.enum(["NONE", "PERCENT", "FIXED"]).optional(), commissionValue: num.nonnegative().max(1_000_000).optional(),
   creditLimit: num.nonnegative().nullable().optional(), paymentTermsDays: z.number().int().min(0).max(365).optional(), active: z.boolean().optional(),
 }).strict();
 const ReferrerPatch = Referrer.partial();

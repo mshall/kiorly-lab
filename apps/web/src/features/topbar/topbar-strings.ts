@@ -1,4 +1,6 @@
 import i18n from "@/lib/i18n";
+import { registerFrEs } from "@/lib/i18n-extra";
+import { ES as TOP_ES, FR as TOP_FR } from "./topbar-fr-es";
 
 /** Top bar wording (organisation chip with plan, "Find a test for a patient"), merged at runtime under `topbar`. */
 const EN = {
@@ -20,3 +22,4 @@ const AR = {
 i18n.addResourceBundle("en", "translation", { "topbar": EN }, true, false);
 i18n.addResourceBundle("ar", "translation", { "topbar": AR }, true, false);
 export const topbarStrings = { EN, AR };
+registerFrEs("topbar", TOP_FR, TOP_ES, ["price", "specimen"], false); // price is financial and specimen is clinical: held

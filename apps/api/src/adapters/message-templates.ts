@@ -1,4 +1,4 @@
-export type Locale = "en" | "ar";
+export type Locale = "en" | "ar" | "fr" | "es";
 interface T { subject?: string; text: string }
 
 /**
@@ -25,11 +25,33 @@ export const MESSAGE_TEMPLATES: Record<string, { en: T; ar: T }> = {
   TODO_NEEDS_HUMAN_PAYMENT_LINK: { en: { subject: "Pay invoice {invoiceNumber}", text: "Pay {amount} {currency} for invoice {invoiceNumber} securely: {link}" }, ar: { subject: "ادفع الفاتورة {invoiceNumber}", text: "ادفع {amount} {currency} للفاتورة {invoiceNumber} بأمان: {link}" } },
 };
 
+/**
+ * KIORLY_I18N_FR_ES (W2-LB-API): French (vous) and Spanish (usted) wording, MACHINE_DRAFT, for the operational templates only.
+ * Clinical, financial and safety templates (report delivery and correction, result ready, critical alerts, recollection, safety prompts, invoices,
+ * receipts, payment links) are NOT here on purpose: they are NEEDS_NATIVE_REVIEW (critical-keys.json), so a French or Spanish recipient gets the
+ * approved English source and the provider is told it is English (`servedLocale`). Never put result values in a template (KLCRIT03).
+ */
+export const FR_ES_TEMPLATES: Record<string, { fr: T; es: T }> = {
+  TODO_NEEDS_HUMAN_REPORT_EXPORT: { fr: { subject: "Votre rapport planifié est prêt", text: "Kiorly Lab : le rapport planifié {name} pour {period} est prêt. Connectez-vous pour le télécharger." }, es: { subject: "Su informe programado está listo", text: "Kiorly Lab: el informe programado {name} de {period} está listo. Inicie sesión para descargarlo." } },
+  CONVERSATION_REPLY: { fr: { text: "{text}" }, es: { text: "{text}" } },
+  TODO_NEEDS_HUMAN_REPORT_OTP: { fr: { text: "Votre code de vérification Kiorly Lab est {otp}. Ne le communiquez à personne." }, es: { text: "Su código de verificación de Kiorly Lab es {otp}. No lo comparta con nadie." } },
+  TODO_NEEDS_HUMAN_COLLECTION_REMINDER: { fr: { text: "Rappel : votre prélèvement à domicile est prévu le {slotStart}." }, es: { text: "Recordatorio: su toma de muestras a domicilio está programada para el {slotStart}." } },
+  TODO_NEEDS_HUMAN_SLA_ALERT: { fr: { text: "La demande {orderNumber} ({test}) a dépassé son délai de rendu cible." }, es: { text: "La orden {orderNumber} ({test}) superó su tiempo de respuesta objetivo." } },
+  TODO_NEEDS_HUMAN_PASSWORD_RESET: { fr: { subject: "Réinitialisez votre mot de passe Kiorly Lab", text: "Utilisez ce lien dans les 30 minutes pour choisir un nouveau mot de passe : {link}. Si vous ne l'avez pas demandé, ignorez ce message." }, es: { subject: "Restablezca su contraseña de Kiorly Lab", text: "Use este enlace en los próximos 30 minutos para elegir una contraseña nueva: {link}. Si no lo solicitó, ignore este mensaje." } },
+};
+
+/** Any BCP-47 tag to a supported locale (English when unknown). */
+export const toLocale = (x: unknown): Locale => { const b = typeof x === "string" ? x.toLowerCase().split(/[-_]/)[0] : ""; return b === "ar" || b === "fr" || b === "es" ? b : "en"; };
+
+/** The locale a template can really be served in: fr/es only where wording exists above, else English (never a machine draft for critical copy). */
+export const servedTemplateLocale = (templateId: string, locale: Locale): Locale => ((locale === "fr" || locale === "es") && !FR_ES_TEMPLATES[templateId] ? "en" : locale);
+
 const fill = (s: string, p: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_m, k: string) => String(p[k] ?? `{${k}}`));
 
 export function renderMessage(templateId: string, params: Record<string, string | number> = {}, locale: Locale = "en"): { subject?: string; text: string } {
   const t = MESSAGE_TEMPLATES[templateId];
   if (!t) return { text: `Kiorly Lab notification (${templateId})` };
-  const l = t[locale] ?? t.en;
+  const served = servedTemplateLocale(templateId, locale);
+  const l = (served === "fr" || served === "es" ? FR_ES_TEMPLATES[templateId]?.[served] : t[served]) ?? t.en;
   return { subject: l.subject ? fill(l.subject, params) : undefined, text: fill(l.text, params) };
 }

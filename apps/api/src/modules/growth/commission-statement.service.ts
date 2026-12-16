@@ -72,7 +72,7 @@ export class CommissionStatementService {
     const s = await this.statement(user, period);
     const tenant = await this.prisma.tenant.findUnique({ where: { id: user.orgId }, select: { name: true } });
     await this.prisma.auditLog.create({ data: { orgId: user.orgId, action: "kiorex.commission_statement.printed", entityType: "KiorlyCommissionStatement", entityId: s.period.key, meta: { by: user.staffId } } as never }).catch(() => undefined);
-    return renderStatementHtml({ product: "LAB", lang: o.lang === "en" ? "en" : "ar", periodKey: s.period.key, organisation: tenant?.name ?? s.orgRef, statement: s, autoPrint: o.print });
+    return renderStatementHtml({ product: "LAB", lang: o.lang === "en" || o.lang === "fr" || o.lang === "es" ? "en" : "ar" /* financial: fr/es held, English source */, periodKey: s.period.key, organisation: tenant?.name ?? s.orgRef, statement: s, autoPrint: o.print });
   }
 
   async exportCsv(user: AuthUser, period: string) {

@@ -251,7 +251,7 @@ export class ProviderLinksService {
   async posterHtml(user: AuthUser, id: string, opts: { lang?: string; size?: string; kind?: string; print?: boolean }): Promise<string> {
     const link = await this.loadLink(user, id, "view");
     await this.assertConnected(user.orgId);
-    const lang: PosterLang = opts.lang === "en" ? "en" : "ar";
+    const lang: PosterLang = opts.lang === "en" || opts.lang === "fr" || opts.lang === "es" ? "en" : "ar"; // fr/es are not offered on posters yet: English source
     const size: PosterSize = opts.size === "A5" ? "A5" : "A4";
     const requested = String(opts.kind ?? "").toUpperCase();
     const kind: PosterKind = requested === "DESK" || (!requested && link.ownerScope === "DESK") ? "DESK" : "POSTER";

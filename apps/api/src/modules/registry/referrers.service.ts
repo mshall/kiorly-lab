@@ -5,10 +5,11 @@ import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
 import { D, type Db, round2 } from "../../common/db";
 import { PrismaService } from "../../prisma/prisma.service";
+import type { Locale } from "../../common/locale";
 
 export interface ReferrerInput {
   kind?: ReferrerKind; name: string; specialty?: string; phone?: string; email?: string; address?: string; licenceNo?: string;
-  deliveryChannels?: NotificationChannel[]; deliverOnRelease?: boolean; preferredLocale?: "ar" | "en";
+  deliveryChannels?: NotificationChannel[]; deliverOnRelease?: boolean; preferredLocale?: Locale;
   commissionType?: CommissionType; commissionValue?: number; creditLimit?: number | null; paymentTermsDays?: number; active?: boolean;
 }
 
