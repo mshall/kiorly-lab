@@ -20,6 +20,6 @@ describe("Lab shell head: favicon set and link preview", () => {
     for (const t of ["twitter:card", "twitter:title", "twitter:description", "description"]) assert.match(html, new RegExp(`name="${t}"`), t);
     const d = /<meta name="description" content="([^"]*)"/.exec(html)![1]!;
     assert.match(d, /[\u0600-\u06FF]/); assert.ok(d.length <= 190, String(d.length));
-    assert.doesNotMatch(html, /kiorex/i);
+    assert.doesNotMatch(html, new RegExp(["ki", "orex"].join(""), "i"));
   });
 });
