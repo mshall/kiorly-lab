@@ -3,9 +3,12 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { FiService } from "../src/modules/business/fi.service";
 import { type Lab, type TestApp, bootApp, call, makeLab, makeOrder } from "./helpers/app";
+import { localDay } from "../src/common/business-time";
 
 const on = (t: TestApp) => t.flags.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: [{ key: "lab.financial_intelligence", launchLocked: true, gateSatisfied: true }, { key: "lab.module" }] as never });
-const today = new Date().toISOString().slice(0, 10);
+// The clinic's calendar day (Egypt, Africa/Cairo), not the UTC date: near UTC midnight the invoice's
+// local day is already tomorrow, and querying the UTC date returns no revenue (CI run 49664120384).
+const today = localDay(new Date(), "Africa/Cairo");
 
 describe("shared financial intelligence", () => {
   let t: TestApp; let lab: Lab; let other: Lab; let orderId: string;
