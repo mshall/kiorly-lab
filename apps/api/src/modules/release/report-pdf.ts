@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import PDFDocument from "pdfkit";
 import { qrMatrix } from "../specimens";
+import { latinSafe as latin } from "../../common/pdf-latin";
 
 export interface ReportLine {
   test: string;
@@ -67,7 +68,6 @@ export function label(key: keyof typeof LBL, lang: "AR" | "EN" | "BILINGUAL", v?
  * If the font files are missing the generator falls back to "?" for non-Latin characters instead of failing.
  */
 const AR = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
-const latin = (s: string) => s.replace(/[^\x20-\x7e]/g, "?");
 function fontDir(): string | null {
   for (const d of [join(process.cwd(), "assets/fonts"), join(__dirname, "../../../assets/fonts"), join(__dirname, "../../../../assets/fonts"), join(__dirname, "../../assets/fonts")]) if (existsSync(join(d, "ibm-plex-sans-arabic-arabic-400-normal.woff"))) return d;
   return null;
@@ -106,12 +106,12 @@ export class Typesetter {
       ordered.push(...words.slice(i, j).reverse());
       i = j;
     }
-    const widthOf = (w: string) => doc.font(this.fontFor(w, bold)).widthOfString(w);
+    const widthOf = (w: string) => doc.font(this.fontFor(w, bold)).widthOfString(AR.test(w) ? w : latin(w));
     const space = doc.font(this.latinFont(bold)).widthOfString(" ");
     const total = ordered.reduce((a, w) => a + widthOf(w), 0) + space * Math.max(0, ordered.length - 1);
     let px = rtl ? x + Math.max(0, o.width - total) : x;
     for (const w of ordered) {
-      doc.font(this.fontFor(w, bold)).text(w, px, y, { lineBreak: false });
+      doc.font(this.fontFor(w, bold)).text(AR.test(w) ? w : latin(w), px, y, { lineBreak: false });
       px += widthOf(w) + space;
     }
     if (o.color) doc.fillColor("#000000");

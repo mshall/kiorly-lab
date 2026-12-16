@@ -6,6 +6,7 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { InsightsService } from "./insights.service";
 import { FinanceService } from "./finance.service";
 import { renderTablePdf } from "../../common/table-pdf";
+import { latinSafe as latin } from "../../common/pdf-latin";
 import type { AuthUser } from "../../auth/auth.types";
 
 /** CSV cell with RFC4180 quoting and spreadsheet-formula neutralisation (a leading = + - @ becomes text). */
@@ -106,7 +107,6 @@ export class ExportsService {
     const inv = await this.prisma.invoice.findFirst({ where: { id, orgId }, include: { lines: true, payments: { where: { status: "SUCCEEDED" } }, order: { select: { orderNumber: true, patient: { select: { fullName: true } } } } } });
     if (!inv) throw new NotFoundException({ code: "INVOICE_NOT_FOUND" });
     const lab = await this.prisma.lab.findUniqueOrThrow({ where: { id: inv.labId } });
-    const latin = (s: string) => s.replace(/[^\x20-\x7e]/g, "?");
     return new Promise((resolve, reject) => {
       const doc = new PDFDocument({ size: "A4", margin: 48, info: { Title: `Invoice ${inv.number}` } });
       const chunks: Buffer[] = [];

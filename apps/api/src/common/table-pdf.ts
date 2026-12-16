@@ -1,4 +1,5 @@
 import PDFDocument from "pdfkit";
+import { latinSafe as latin } from "./pdf-latin";
 
 export interface TablePdfInput {
   title: string;
@@ -10,7 +11,6 @@ export interface TablePdfInput {
   landscape?: boolean;
 }
 
-const latin = (s: string) => s.replace(/[^\x20-\x7e]/g, "?");
 const fmt = (v: unknown) => (v == null ? "" : typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(2)) : v instanceof Date ? v.toISOString().slice(0, 10) : String(v));
 
 /** Generic printable table (CSV companion): header, striped rows, totals line, page numbers. Latin text only (exports for accountants). */
