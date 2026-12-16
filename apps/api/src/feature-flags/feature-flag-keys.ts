@@ -45,6 +45,9 @@ export const PENDING_CATALOGUE_FLAGS: readonly FlagDefinition[] = [
   { key: "lab.insurance_claims", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Insurance routes answer 403 FEATURE_DISABLED; B2B and insurance accounts (coverage percent, payer settlements) work as today" },
   /** ADR-110 Final Closure: evaluate-only marketplace acquisition scaffold; launch-locked OFF; never sends. */
   { key: "lab.marketplace_acquisition", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "No Kiorly marketplace invitation eligibility evaluate after local patient create; registration never blocked" },
+  /** KIORLY_I18N_FR_ES (contracts 1.91.0 catalogue rows platform.i18n_fr / platform.i18n_es): MACHINE_DRAFT languages, Launch-locked, default OFF. TODO(contracts): move into FLAG_DEFINITIONS once the vendored contracts package is 1.91.0. */
+  { key: "platform.i18n_fr", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "French is not offered in the language menu and no French wording is served; Arabic and English work as today" },
+  { key: "platform.i18n_es", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "Spanish is not offered in the language menu and no Spanish wording is served; Arabic and English work as today" },
 ];
 export const EVALUATED_FLAG_DEFINITIONS: readonly FlagDefinition[] = [...FLAG_DEFINITIONS, ...PENDING_CATALOGUE_FLAGS];
 
@@ -53,7 +56,7 @@ export type FlagKey = string;
 export const isKnownFlagKey = (key: string): boolean => FLAG_KEYS.includes(key);
 
 /** Flags the web console needs state for. */
-export const FEATURE_FLAG_KEYS_FOR_UI: readonly string[] = FLAG_KEYS;
+export const FEATURE_FLAG_KEYS_FOR_UI: readonly string[] = [...FLAG_KEYS, ...PENDING_CATALOGUE_FLAGS.filter((f) => f.key.startsWith("platform.i18n_")).map((f) => f.key)];
 
 /**
  * Control-plane entitlement keys that are NOT (yet) in the shared flag catalogue of @kiorly/contracts (flags/catalogue.json), so they are kept out of

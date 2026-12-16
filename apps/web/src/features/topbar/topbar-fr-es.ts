@@ -1,0 +1,46 @@
+// KIORLY_I18N_FR_ES (W2-LB-WEB): French and Spanish wording for the topbar strings, MACHINE_DRAFT (not native reviewed). Hidden behind platform.i18n_fr / platform.i18n_es.
+// Pure data. Keys the critical list holds back (money, statements, plan billing, specimen) are removed at registration, so the English source shows.
+export const FR = {
+  "more": "Plus",
+  "plan": "Offre",
+  "planHint": "L'offre Kiorly actuelle de votre organisation",
+  "findTest": "Rechercher une analyse pour un patient",
+  "dialogTitle": "Rechercher une analyse pour un patient",
+  "hint": "Saisissez au moins 2 lettres du nom de l'analyse ou de son code, puis démarrez une demande pour un patient.",
+  "placeholder": "Nom ou code de l'analyse",
+  "none": "Aucune analyse ne correspond à cette recherche.",
+  "failed": "La liste des analyses n'a pas pu se charger. Réessayez.",
+  "loading": "Chargement des analyses",
+  "specimen": "Échantillon",
+  "container": "Contenant",
+  "turnaround": "Délai de rendu",
+  "price": "Prix",
+  "fasting": "À jeun obligatoire",
+  "minutes": "{{count}} min",
+  "hours": "{{count}} h",
+  "orderFor": "Demande pour un patient",
+  "openCatalogue": "Ouvrir dans le catalogue",
+  "shortcut": "Raccourci : Ctrl ou Cmd + K"
+};
+export const ES = {
+  "more": "Más",
+  "plan": "Plan",
+  "planHint": "El plan actual de Kiorly de su organización",
+  "findTest": "Buscar una prueba para un paciente",
+  "dialogTitle": "Buscar una prueba para un paciente",
+  "hint": "Escriba al menos 2 letras del nombre de la prueba o de su código y luego inicie una orden para un paciente.",
+  "placeholder": "Nombre o código de la prueba",
+  "none": "Ninguna prueba coincide con esta búsqueda.",
+  "failed": "No se pudo cargar la lista de pruebas. Inténtelo de nuevo.",
+  "loading": "Cargando pruebas",
+  "specimen": "Muestra",
+  "container": "Recipiente",
+  "turnaround": "Tiempo de respuesta",
+  "price": "Precio",
+  "fasting": "Requiere ayuno",
+  "minutes": "{{count}} min",
+  "hours": "{{count}} h",
+  "orderFor": "Orden para un paciente",
+  "openCatalogue": "Abrir en el catálogo",
+  "shortcut": "Atajo: Ctrl o Cmd + K"
+};

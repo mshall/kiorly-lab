@@ -4,9 +4,10 @@ import { CurrentUser, Perm } from "../../auth/decorators";
 import type { AuthUser } from "../../auth/auth.types";
 import { ZBody, z } from "../../common/zod";
 import { ElectronicOrdersService } from "./electronic-orders.service";
+import { LOCALES } from "../../common/locale";
 
 const Accept = z.object({
-  patient: z.object({ fullName: z.string().min(2), dateOfBirth: z.string().optional(), sex: z.enum(["M", "F", "OTHER", "UNKNOWN"]).optional(), phone: z.string().optional(), preferredLocale: z.enum(["ar", "en"]).optional() }).strict(),
+  patient: z.object({ fullName: z.string().min(2), dateOfBirth: z.string().optional(), sex: z.enum(["M", "F", "OTHER", "UNKNOWN"]).optional(), phone: z.string().optional(), preferredLocale: z.enum(LOCALES).optional() }).strict(),
   identifiersChecked: z.array(z.string()).min(2), labId: z.string().optional(), testMap: z.record(z.string(), z.string()).optional(), confirmNotDuplicate: z.boolean().optional(),
   consentChannels: z.array(z.enum(["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIOREX_VAULT"])).optional(), vaultConsentToken: z.string().min(8).max(512).optional(),
 }).strict();

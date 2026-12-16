@@ -13,7 +13,7 @@ export interface MetaInbound { from: string; text?: string; buttonPayload?: stri
 
 export const metaPhone = (e164: string) => e164.replace(/^\+/, '').replace(/[^\d]/g, '');
 
-export function metaTemplateBody(i: { to: string; templateName: string; language: 'ar' | 'en'; bodyParams: string[]; urlButtonParam?: string }) {
+export function metaTemplateBody(i: { to: string; templateName: string; language: 'ar' | 'en' | 'fr' | 'es'; bodyParams: string[]; urlButtonParam?: string }) {
   const components: unknown[] = [];
   if (i.bodyParams.length) components.push({ type: 'body', parameters: i.bodyParams.map((text) => ({ type: 'text', text })) });
   if (i.urlButtonParam) components.push({ type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: i.urlButtonParam }] }); // OTP "copy code" button

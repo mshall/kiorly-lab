@@ -1,3 +1,4 @@
+import { localDay, marketTimeZone, periodRange } from "../../common/business-time";
 import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { applyLayout, toLayout } from "./layout";
 import type { AuthUser } from "../../auth/auth.types";
@@ -41,12 +42,14 @@ const GATEWAY_SILENT_MS = 15 * 60_000;
 export class IntelligenceService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService, @Inject(FinanceService) private readonly finance: FinanceService) {}
 
-  private period(from?: string, to?: string) {
+  /** A period is a run of the organisation's LOCAL calendar days (its market zone, Africa/Cairo for EG), like the rest of the business reports; UTC only when the market has no single zone. */
+  private period(from?: string, to?: string, zone = "UTC") {
     const day = /^\d{4}-\d{2}-\d{2}$/;
-    const t = to ?? new Date().toISOString().slice(0, 10);
+    const t = to ?? localDay(new Date(), zone);
     const f = from ?? new Date(Date.parse(`${t}T00:00:00Z`) - 30 * 86_400_000).toISOString().slice(0, 10);
     if (!day.test(f) || !day.test(t) || f > t || Number.isNaN(Date.parse(f)) || Number.isNaN(Date.parse(t))) throw new BadRequestException({ code: "PERIOD_INVALID" });
-    return { from: f, to: t, gte: new Date(`${f}T00:00:00.000Z`), lte: new Date(`${t}T23:59:59.999Z`) };
+    const r = periodRange(f, t, zone);
+    return { from: f, to: t, gte: r.gte, lte: new Date(r.lt.getTime() - 1) };
   }
 
   /** A person limited to some branches only ever sees those; asking for another one is refused, not widened. */
@@ -59,11 +62,11 @@ export class IntelligenceService {
   }
 
   private async load(u: AuthUser, q: { from?: string; to?: string; labId?: string }) {
-    const p = this.period(q.from, q.to), lab = this.labs(u, q.labId), orgId = u.orgId, range = { gte: p.gte, lte: p.lte };
+    const tenant = await this.prisma.tenant.findUniqueOrThrow({ where: { id: u.orgId } });
+    const p = this.period(q.from, q.to, marketTimeZone(tenant.marketCode ?? "") ?? "UTC"), lab = this.labs(u, q.labId), orgId = u.orgId, range = { gte: p.gte, lte: p.lte };
     const specimenLab = lab.labId ? { specimen: { labId: lab.labId } } : {};
     const orderLab = lab.labId ? { labId: lab.labId } : {};
-    const [tenant, invoices, payments, sendOuts, movements, results, qcRuns, instruments, tests, items] = await Promise.all([
-      this.prisma.tenant.findUniqueOrThrow({ where: { id: orgId } }),
+    const [invoices, payments, sendOuts, movements, results, qcRuns, instruments, tests, items] = await Promise.all([
       this.prisma.invoice.findMany({ where: { orgId, status: { not: "VOID" }, issuedAt: range, ...lab }, take: MAX_ROWS, orderBy: { issuedAt: "desc" } }),
       this.prisma.payment.findMany({ where: { orgId, status: { in: ["SUCCEEDED", "REFUNDED"] }, createdAt: range, ...lab }, take: MAX_ROWS, orderBy: { createdAt: "desc" } }),
       this.prisma.sendOutCost.findMany({ where: { orgId, recordedAt: range }, take: MAX_ROWS, orderBy: { recordedAt: "desc" } }),

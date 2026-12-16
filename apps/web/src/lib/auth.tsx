@@ -5,6 +5,7 @@ import { takeEndSessionUrl } from "@/lib/passport";
 import { rememberSignInOrg } from "@/lib/sign-in-default";
 import { IDLE_NOTICE_KEY, idleLimitMs } from "@/lib/idle";
 import { isMfaRequired } from "@/lib/mfa-required";
+import { setI18nFlags } from "@/lib/i18n";
 
 export interface Me {
   user: { id: string; displayName: string; role: string; signatory: boolean };
@@ -36,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // the next visit to the login page asks the API for THIS organisation's default sign-in method
   const orgId = q.data?.tenant.id;
   useEffect(() => { rememberSignInOrg(orgId); }, [orgId]);
+  useEffect(() => { setI18nFlags(q.data?.flags); }, [q.data?.flags]);
   const limit = idleLimitMs(import.meta.env.VITE_SESSION_IDLE_MINUTES as string | undefined);
   useEffect(() => {
     if (!token || !limit) return;
