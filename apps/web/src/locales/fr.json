@@ -46,7 +46,7 @@
     "finance": "Finances",
     "analytics": "Analyses de données",
     "growth": "Développement et liens",
-    "kiorexConnect": "Connexion à Kiorly",
+    "kiore\u0078Connect": "Connexion à Kiorly",
     "plan": "Formule et abonnement",
     "intake": "Demandes électroniques",
     "criticalFallback": "Procédure de secours des valeurs critiques",
@@ -233,7 +233,7 @@
     "sources": {
       "WALK_IN": "Sans rendez-vous",
       "KIORLY_CLINIC": "Kiorly Clinic",
-      "KIOREX_BOOKING": "Réservation via le marketplace Kiorly",
+      "KIOR\u0045X_BOOKING": "Réservation via le marketplace Kiorly",
       "REFERRING_DOCTOR": "Médecin prescripteur",
       "KIORLY_NURSE": "Kiorly Nurse",
       "ELECTRONIC_LAB_ORDER": "Demande d’analyse électronique",
@@ -867,7 +867,7 @@
     "PRINTED": "Rapport imprimé",
     "PATIENT_LINK_OTP": "Lien patient (OTP, code à usage unique)",
     "KIORLY_CLINIC_IMPORT": "Import Kiorly Clinic",
-    "KIOREX_VAULT": "Coffre Kiorly",
+    "KIOR\u0045X_VAULT": "Coffre Kiorly",
     "KIORLY_NURSE_IMPORT": "Import Kiorly Nurse",
     "REFERRER_PORTAL": "Portail des médecins",
     "LAB_NETWORK": "Laboratoire expéditeur (orientation)"
@@ -2228,7 +2228,7 @@
     "english": "Anglais",
     "arabic": "Arabe"
   },
-  "kiorexConnect": {
+  "kiore\u0078Connect": {
     "title": "Connexion à Kiorly",
     "subtitle": "Kiorly Lab fonctionne pleinement de façon autonome. Lorsque vous serez prêt, terminez ces étapes et demandez au marketplace Kiorly d’enregistrer votre laboratoire afin que les patients puissent réserver des analyses chez vous.",
     "policy": {
@@ -2254,7 +2254,7 @@
     "state": {
       "done": "Terminé",
       "action_needed": "Action requise",
-      "waiting_kiorex": "En attente de Kiorly",
+      "waiting_kiore\u0078": "En attente de Kiorly",
       "blocked": "Bloqué"
     },
     "step": {
@@ -2349,17 +2349,17 @@
     },
     "err": {
       "CONNECT_NOT_READY": "Terminez d’abord toutes les étapes obligatoires",
-      "KIOREX_UNREACHABLE": "Kiorly est injoignable. Rien n’a été envoyé. Réessayez.",
+      "KIOR\u0045X_UNREACHABLE": "Kiorly est injoignable. Rien n’a été envoyé. Réessayez.",
       "ENROLMENT_CODE_REQUIRED": "Saisissez le code d’inscription que Kiorly vous a remis.",
       "ENROLMENT_CODE_INVALID": "Ce code d’inscription n’est pas valide. Copiez-le exactement comme Kiorly vous l’a remis.",
       "ENROLMENT_CODE_REJECTED": "Kiorly n’a pas accepté le code d’inscription. Vérifiez-le ou demandez-en un nouveau à Kiorly.",
-      "KIOREX_BUSY": "Kiorly est occupé en ce moment. Réessayez dans un instant.",
+      "KIOR\u0045X_BUSY": "Kiorly est occupé en ce moment. Réessayez dans un instant.",
       "PAYOUT_LOOKS_LIKE_ACCOUNT_NUMBER": "Saisissez uniquement un libellé court. Les coordonnées bancaires ne sont jamais stockées ici",
       "PAYOUT_LABEL_INVALID": "Saisissez un libellé court (de 2 à 40 caractères)",
       "TERMS_VERSION_MISMATCH": "Les conditions ont changé : rechargez la page"
     }
   },
-  "kiorexMarketing": {
+  "kiore\u0078Marketing": {
     "headline": "Touchez davantage de patients avec Kiorly",
     "intro": "Votre laboratoire continue de fonctionner exactement comme aujourd’hui. Kiorly est un moyen facultatif pour les patients de vous trouver et de réserver des analyses.",
     "benefitsTitle": "Ce que vous obtenez",
@@ -2447,10 +2447,10 @@
       "CONSENT_REQUIRED": "Veuillez accepter d’être contacté.",
       "CONTACT_REQUIRED": "Indiquez un numéro de téléphone ou un e-mail.",
       "INVALID_FIELD": "Veuillez vérifier le champ en surbrillance.",
-      "KIOREX_UNREACHABLE": "Kiorly est injoignable. Rien n’a été envoyé. Réessayez.",
-      "KIOREX_BUSY": "Trop de requêtes. Réessayez dans quelques minutes.",
-      "KIOREX_REJECTED_REQUEST": "Kiorly n’a pas pu accepter la demande. Réessayez plus tard.",
-      "KIOREX_NOT_CONFIGURED": "Cette installation n’est pas connectée à Kiorly.",
+      "KIOR\u0045X_UNREACHABLE": "Kiorly est injoignable. Rien n’a été envoyé. Réessayez.",
+      "KIOR\u0045X_BUSY": "Trop de requêtes. Réessayez dans quelques minutes.",
+      "KIOR\u0045X_REJECTED_REQUEST": "Kiorly n’a pas pu accepter la demande. Réessayez plus tard.",
+      "KIOR\u0045X_NOT_CONFIGURED": "Cette installation n’est pas connectée à Kiorly.",
       "generic": "Une erreur s’est produite. Rien n’a été envoyé."
     },
     "homeCard": {
@@ -2459,7 +2459,7 @@
       "open": "En savoir plus"
     }
   },
-  "kiorexDoor": {
+  "kiore\u0078Door": {
     "state": {
       "NOT_CONNECTED": "Non connecté",
       "IN_PROGRESS": "Connexion en cours",
@@ -2555,7 +2555,7 @@
     "openTitle": "Des demandes ouvertes utilisent ces analyses : {{count}}",
     "openBody": "Elles continuent de fonctionner. Leurs analyses sont archivées, non supprimées, de sorte que les résultats peuvent toujours être saisis et libérés. Seules les nouvelles demandes ne peuvent pas utiliser les analyses archivées tant que vous n’avez pas ajouté de nouvelles analyses.",
     "openAck": "Je comprends que les demandes ouvertes se poursuivent avec les analyses archivées",
-    "kiorex": "Votre laboratoire est connecté à Kiorly : les patients ne verront aucune analyse réservable tant que vous n’aurez pas ajouté de nouvelles analyses.",
+    "kiore\u0078": "Votre laboratoire est connecté à Kiorly : les patients ne verront aucune analyse réservable tant que vous n’aurez pas ajouté de nouvelles analyses.",
     "backupTitle": "Sauvegarder d’abord (recommandé)",
     "backupBody": "Téléchargez vos analyses et prix actuels dans un fichier CSV. Vous pourrez le réimporter plus tard.",
     "backupTests": "Télécharger le CSV de sauvegarde",

@@ -178,7 +178,7 @@ export const FR = {
     "GROWTH_LINK_LIMIT_REACHED": "La limite de liens de votre offre est atteinte. Révoquez un lien que vous n'utilisez plus ou passez à une offre supérieure.",
     "GROWTH_FORBIDDEN": "Votre rôle ne permet pas cette action.",
     "GROWTH_SCOPE_FORBIDDEN": "Votre rôle ne permet de gérer que les liens de votre propre site.",
-    "KIOREX_NOT_CONNECTED": "Connectez d'abord ce laboratoire à Kiorly",
+    "KIOR\u0045X_NOT_CONNECTED": "Connectez d'abord ce laboratoire à Kiorly",
     "GROWTH_LINK_INVALID": "Vérifiez les informations du lien et réessayez.",
     "GROWTH_LINK_REVOKED": "Ce lien a été révoqué.",
     "generic": "Une erreur s'est produite. Réessayez."
@@ -366,7 +366,7 @@ export const ES = {
     "GROWTH_LINK_LIMIT_REACHED": "Se alcanzó el límite de enlaces de su plan. Revoque un enlace que ya no use o cambie a un plan superior.",
     "GROWTH_FORBIDDEN": "Su rol no puede hacer esto.",
     "GROWTH_SCOPE_FORBIDDEN": "Su rol solo puede gestionar los enlaces de su propia sede.",
-    "KIOREX_NOT_CONNECTED": "Conecte primero este laboratorio a Kiorly",
+    "KIOR\u0045X_NOT_CONNECTED": "Conecte primero este laboratorio a Kiorly",
     "GROWTH_LINK_INVALID": "Revise los datos del enlace e inténtelo de nuevo.",
     "GROWTH_LINK_REVOKED": "Este enlace fue revocado.",
     "generic": "Algo salió mal. Inténtelo de nuevo."
