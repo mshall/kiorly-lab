@@ -190,7 +190,30 @@
     "title": "Dashboard",
     "attention": "Needs attention",
     "grpResults": "Results pipeline",
-    "grpOps": "Quality and turnaround"
+    "grpOps": "Quality and turnaround",
+    "tw": {
+      "note": "Figures from this laboratory's own records, as of the last refresh.",
+      "label": "Laboratory overview",
+      "ordersPerDay": "Orders per day",
+      "vsPrevious": "vs the previous {{n}} days",
+      "previousDays": "Previous {{n}} days",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "tatOnTarget": "Turnaround on target",
+      "tatOf": "{{a}} of {{b}} tests",
+      "noTests": "No tests tracked yet",
+      "doneLate": "Finished late",
+      "attention": "Needs attention",
+      "open": "open",
+      "attentionLine": "Critical alerts {{a}} · QC blocks {{b}}",
+      "orders": "orders",
+      "today2": "Waiting on you",
+      "awaitValidation": " results await validation, and ",
+      "awaitRelease": " signed reports are not yet released.",
+      "widget": "Widget",
+      "range": "Range",
+      "chart": "chart"
+    }
   },
   "orders": {
     "address": "Address",

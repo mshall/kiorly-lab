@@ -8,6 +8,7 @@ import { money } from "@/lib/format";
 import { Badge, Card, Spinner } from "@/components/ui";
 import { PageHeader, StatusBadge } from "@/components/common";
 import { StatCard } from "@/brand/ui-kit";
+import { TwinlitPanel } from "./TwinlitPanel";
 
 function Stat({ label, value, to, tone }: { label: string; value: number | string; to?: string; tone?: "crit" | "warn" }) {
   const hot = (tone === "crit" || tone === "warn") && Number(value) > 0;
@@ -45,6 +46,7 @@ export function DashboardPage() {
         <Stat label={t("dash.tatAtRisk")} value={d.tat.atRisk} to="/reports" tone="warn" />
         {d.paymentsToday != null && <Stat label={t("dash.paymentsToday")} value={money(d.paymentsToday, me?.tenant.currency, i18n.language)} to="/billing" />}
       </div>
+      <TwinlitPanel snap={d} />
       <Card className="mt-6">
         <h2 className="mb-3 text-sm font-semibold">{t("dash.ordersByStatus")}</h2>
         <div className="flex flex-wrap gap-2">

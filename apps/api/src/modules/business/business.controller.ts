@@ -98,6 +98,7 @@ export class BusinessController {
   @Post("cash-closes") @Perm("billing.cashclose") @ZBody(Close) close(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof Close>) { return this.billing.cashClose(u, b); }
 
   @Get("dashboard") @Perm("dashboard.read") dashboard(@CurrentUser() u: AuthUser) { return this.insights.dashboard(u); }
+  @Get("dashboard/trend") @Perm("dashboard.read") trend(@CurrentUser() u: AuthUser, @Query() q: { days?: string }) { return this.insights.trend(u, q); }
   @Get("tat") @Perm("dashboard.read") tat(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string }) { return this.insights.tat(u.orgId, q); }
   @Post("tat/sla-sweep") @Perm("settings.manage") sweep() { return this.insights.slaSweep(); }
   @Get("statements/referring-doctors") @Perm("exports.run") statements(@CurrentUser() u: AuthUser, @Query() q: { from?: string; to?: string }) { return this.insights.referringDoctorStatements(u, q); }
