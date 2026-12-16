@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "@/lib/api";
 import { loadPremium } from "@/lib/premium-loader.mjs";
+import "./twinlit-strings";
 import { twinlitOptions, type DashSnapshot, type DashTrend } from "./twinlit-data";
 
 /**

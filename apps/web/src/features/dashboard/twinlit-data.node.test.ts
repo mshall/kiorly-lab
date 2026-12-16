@@ -19,7 +19,7 @@ describe("Twinlit dashboard options from real figures", () => {
   it("turnaround on target is done-on-time plus ok over all tracked; none tracked is stated, not 100%", () => {
     assert.equal(o().data.gauge.life.value, 60);
     const none = o({ ...snap, tat: { total: 0, ok: 0, atRisk: 0, breached: 0, doneOnTime: 0, doneLate: 0 } });
-    assert.equal(none.data.gauge.life.value, 0); assert.equal(none.data.gauge.life.label, "dash.tw.noTests");
+    assert.equal(none.data.gauge.life.value, 0); assert.equal(none.data.gauge.life.label, "dashtw.noTests");
   });
   it("no previous period gives no percentage rather than a made-up one", () => {
     assert.equal(o(snap, { ...trend, previous: [0, 0, 0] }).data.kpi.life.delta, "–");
@@ -34,5 +34,5 @@ describe("Twinlit dashboard options from real figures", () => {
     assert.deepEqual(x.hide, ["rings", "range", "sleep"]);
     assert.equal(x.data.rings.life.items.length, 0);
   });
-  it("a note says where the figures come from", () => { assert.equal(o().note, "dash.tw.note"); assert.ok(o().label); });
+  it("a note says where the figures come from", () => { assert.equal(o().note, "dashtw.note"); assert.ok(o().label); });
 });
