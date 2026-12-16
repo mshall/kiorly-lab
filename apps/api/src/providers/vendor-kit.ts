@@ -50,7 +50,7 @@ export function vendorSend(vendor: string, r: MessageRequest, cfg: ProviderConfi
   if (vendor === "meta") {
     const numbered = Object.entries(r.params ?? {}).filter(([k]) => /^\d+$/.test(k)).sort((a, b) => Number(a[0]) - Number(b[0])).map(([, v]) => String(v));
     const code = r.params?.code !== undefined ? String(r.params.code) : undefined;
-    return { path: `/${encodeURIComponent(cfg.senderId ?? "")}/messages`, body: metaTemplateBody({ to: r.to, templateName: tmplName(r.templateId, env), language: r.locale === "en" ? "en" : "ar", bodyParams: numbered.length ? numbered : code ? [code] : [r.text], urlButtonParam: code }) };
+    return { path: `/${encodeURIComponent(cfg.senderId ?? "")}/messages`, body: metaTemplateBody({ to: r.to, templateName: tmplName(r.templateId, env), language: r.locale, bodyParams: numbered.length ? numbered : code ? [code] : [r.text], urlButtonParam: code }) };
   }
   if (vendor === "ses") {
     const url = vendorApiUrl("EMAIL", env) ?? "";

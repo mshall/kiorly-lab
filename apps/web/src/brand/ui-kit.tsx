@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { KiorlyLogo, REGISTRY, resolveProduct } from "./kiorly-logo";
 import { PulseLine } from "./PulseLine";
 import { footSegments } from "./components/shared/foot-text";
+import { selectableLangs } from "../lib/i18n-flags";
 import { KxControlPair, KxLanguageToggle, KxThemeToggle, withThemeTransition, type KxLang } from "./components/web/KxControls";
 export { KxControlPair };
 
@@ -204,7 +205,7 @@ export function ThemeToggle({ labels, className }: { labels: { light: string; da
 /** Shared language control (globe + AR / EN). `onChange` is the app's own setLang (sets lang/dir on <html> and persists). */
 export function LanguageToggle({ onChange, className }: { onChange: (next: KxLang) => void; className?: string }) {
   const { t, i18n } = useTranslation();
-  return <KxLanguageToggle lang={i18n.language} onChange={onChange} className={className} labels={{ language: t("lang.label"), english: t("lang.english"), arabic: t("lang.arabic") }} />;
+  return <KxLanguageToggle lang={i18n.language} onChange={onChange} className={className} available={selectableLangs()} labels={{ language: t("lang.label"), english: t("lang.english"), arabic: t("lang.arabic") }} />;
 }
 /** The lockup ("Kiorly <Product>") with the localised product tagline ("<Product> Management") beneath it: sidebar, drawer, login and onboarding all use this. */
 export function KiorlyBrandLockup({ height = 44, tagline = true, nurse, className }: { height?: number; tagline?: boolean; nurse?: boolean; className?: string }) {

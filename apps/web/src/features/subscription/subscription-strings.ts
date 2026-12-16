@@ -1,4 +1,6 @@
 import i18n from "@/lib/i18n";
+import { registerFrEs } from "@/lib/i18n-extra";
+import { ES as SUB_ES, FR as SUB_FR } from "./subscription-fr-es";
 
 /** SUB-01 wording, merged at runtime under `sub` (shared locale files stay untouched). Arabic copy review and every renewal/charging sentence are NEEDS_HUMAN (LG-SUB-2). No prices: amounts come from the plan catalog. */
 const EN = {
@@ -50,3 +52,5 @@ const AR: typeof EN = {
 i18n.addResourceBundle("en", "translation", { sub: EN }, true, false);
 i18n.addResourceBundle("ar", "translation", { sub: AR }, true, false);
 export const subStrings = { EN, AR };
+// Plan, price, renewal and invoice wording is financial (critical list): the whole module is held, so the English source shows until finance signs the French and Spanish.
+registerFrEs("sub", SUB_FR, SUB_ES, [""], false);

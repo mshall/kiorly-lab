@@ -13,12 +13,13 @@ import { ParticipationService } from "../modules/compliance/participation.servic
 import { ElectronicOrdersService } from "../modules/electronic-orders/electronic-orders.service";
 import { IntegrationAuthService } from "./integration-auth.service";
 import { IntegrationCatalogueService } from "./integration-catalogue.service";
+import { LOCALES } from "../common/locale";
 
 /** Inbound order shape for Kiorly bookings, Kiorly Clinic lab-order handoff and Kiorly Nurse samples: `InboundLabOrder` of kiorly-lab.v1.openapi.json (kiorex-contracts 1.6.0, strict; the Nurse fields are the ratified optional additions). */
 export const InboundOrder = z.object({
   sourceRef: z.string().min(1).max(120),
   labId: z.string().optional(),
-  patient: z.object({ fullName: z.string().min(2), dateOfBirth: z.string().optional(), sex: z.enum(["M", "F", "OTHER", "UNKNOWN"]).optional(), phone: z.string().optional(), externalId: z.string().optional(), preferredLocale: z.enum(["ar", "en"]).optional() }).strict(),
+  patient: z.object({ fullName: z.string().min(2), dateOfBirth: z.string().optional(), sex: z.enum(["M", "F", "OTHER", "UNKNOWN"]).optional(), phone: z.string().optional(), externalId: z.string().optional(), preferredLocale: z.enum(LOCALES).optional() }).strict(),
   testCodes: z.array(z.string()).optional(),
   packageCodes: z.array(z.string()).optional(),
   priority: z.enum(["ROUTINE", "URGENT", "STAT"]).optional(),

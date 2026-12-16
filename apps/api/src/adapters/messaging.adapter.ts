@@ -5,7 +5,7 @@ import { appConfig } from "../config/app-config";
 import { PrismaService } from "../prisma/prisma.service";
 import type { Db } from "../common/db";
 import { MobilePushService } from "./mobile-push.adapter";
-import { renderMessage } from "./message-templates";
+import { renderMessage, servedTemplateLocale, toLocale } from "./message-templates";
 import { ProviderError, type FetchLike } from "../providers/http";
 import { messageProvider } from "../providers/messaging-provider";
 import { providerConfig, providerMode } from "../providers/provider-env";
@@ -145,7 +145,7 @@ export class MessagingAdapter implements OnModuleInit, OnModuleDestroy {
     if (!row || row.status !== "QUEUED") return row?.status === "FAILED" ? "FAILED" : "SENT";
     const kind = row.channel as MessageChannelKind;
     const params = (row.params ?? {}) as Record<string, string | number>;
-    const locale = params.locale === "ar" ? "ar" : "en";
+    const locale = servedTemplateLocale(row.templateId, toLocale(params.locale)); // fr/es only where a template exists, else the English source
     const body = renderMessage(row.templateId, params, locale);
     try {
       const provider = messageProvider(kind, process.env, MessagingAdapter.fetchImpl);

@@ -1,4 +1,6 @@
 import i18n from "@/lib/i18n";
+import { registerFrEs } from "@/lib/i18n-extra";
+import { ES as SETUP_ES, FR as SETUP_FR } from "./setup-fr-es";
 
 /** Quick-setup strings live beside the feature (merged into the app bundle at runtime) so the shared locale files stay untouched. */
 const EN = {
@@ -133,3 +135,4 @@ const AR = {
 };
 i18n.addResourceBundle("en", "translation", { setup: EN }, true, true);
 i18n.addResourceBundle("ar", "translation", { setup: AR }, true, true);
+registerFrEs("setup", SETUP_FR, SETUP_ES); // MACHINE_DRAFT, behind platform.i18n_fr / platform.i18n_es

@@ -3915,7 +3915,9 @@
                     "type": "string",
                     "enum": [
                       "ar",
-                      "en"
+                      "en",
+                      "fr",
+                      "es"
                     ]
                   },
                   "name": {
@@ -4260,7 +4262,9 @@
                     "type": "string",
                     "enum": [
                       "ar",
-                      "en"
+                      "en",
+                      "fr",
+                      "es"
                     ]
                   },
                   "email": {
@@ -4596,7 +4600,9 @@
                         "type": "string",
                         "enum": [
                           "ar",
-                          "en"
+                          "en",
+                          "fr",
+                          "es"
                         ]
                       },
                       "email": {
@@ -4890,7 +4896,9 @@
                     "type": "string",
                     "enum": [
                       "ar",
-                      "en"
+                      "en",
+                      "fr",
+                      "es"
                     ]
                   },
                   "active": {
@@ -4989,7 +4997,9 @@
                         "type": "string",
                         "enum": [
                           "ar",
-                          "en"
+                          "en",
+                          "fr",
+                          "es"
                         ]
                       },
                       "email": {
@@ -7489,7 +7499,9 @@
                     "type": "string",
                     "enum": [
                       "ar",
-                      "en"
+                      "en",
+                      "fr",
+                      "es"
                     ]
                   },
                   "commissionType": {
@@ -7667,7 +7679,9 @@
                     "type": "string",
                     "enum": [
                       "ar",
-                      "en"
+                      "en",
+                      "fr",
+                      "es"
                     ]
                   },
                   "commissionType": {
@@ -24034,7 +24048,9 @@
                         "type": "string",
                         "enum": [
                           "ar",
-                          "en"
+                          "en",
+                          "fr",
+                          "es"
                         ]
                       }
                     },
