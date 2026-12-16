@@ -141,7 +141,13 @@ describe("K2 lab: delayed handoff, reassignment, corrected released report (T13,
     const corr = await events("LabReportCorrected");
     assert.equal(corr.length, 1);
     assert.deepEqual([(corr[0]!.payload as { data: { reportId: string; reportVersion: number } }).data.reportId, (corr[0]!.payload as { data: { reportVersion: number } }).data.reportVersion], [state.v2, 2]);
-    assert.ok(!/Late Visit|fullName|104|140/.test(JSON.stringify(corr[0]!.payload)), "no name or value in the event");
+    // The envelope carries occurredAt and ids, whose digits can contain "104"/"140" by chance. Check the
+    // name as text and the result values as numbers, not substrings of the whole JSON.
+    assert.ok(!/Late Visit|fullName/.test(JSON.stringify(corr[0]!.payload)), "no name in the event");
+    const nums: number[] = [];
+    const walk = (v: unknown): void => { if (typeof v === "number") nums.push(v); else if (v && typeof v === "object") for (const x of Object.values(v as Record<string, unknown>)) walk(x); };
+    walk((corr[0]!.payload as { data: unknown }).data);
+    assert.ok(!nums.includes(104) && !nums.includes(140), "no result value in the event");
     assert.deepEqual((await events("LabResultReleased")).map((e) => (e.payload as { data: { reportVersion: number } }).data.reportVersion), [1, 2]);
     await call(t, "POST", `/reports/${state.v2}/release`, { token: T().RECEPTION, body: { channels: ["PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT"] } });
     assert.equal((await events("LabReportCorrected")).length, 1, "a repeated release sends no second correction notice");
