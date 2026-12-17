@@ -31,5 +31,6 @@ export const BOUNDED_CONTEXTS = [
   { dir: "workflow-automation", name: "WorkflowAutomationModule", prefix: "V5.1", title: "V5.1 durable workflow runtime: DB-backed executions, reagent reorder request action with approval, behind lab.reagent_reorder_drafts (OFF)", safetyPath: false },
   { dir: "central-procurement", name: "CentralProcurementModule", prefix: "L-P1-11", title: "Central procurement across branches (request, approval, consolidated purchase orders) and consolidated accounting summary, off by default", safetyPath: false },
   { dir: "storefront", name: "StorefrontModule", prefix: "L-P1-9/ADR-090", title: "White-label storefront data model and public booking API (requests, never marketplace)", safetyPath: false },
+  { dir: "passport-portal", name: "PassportPortalModule", prefix: "PASSPORT_SCALE_01/ps-09", title: "Branded public page /p/:slug (draft by default, published-only projection, flag lab.passport_portal OFF)", safetyPath: false },
   { dir: "inbox", name: "InboxModule", prefix: "L-P1-9/ADR-090", title: "Conversation inbox model on the messaging adapter (mock only)", safetyPath: false },
 ] as const;

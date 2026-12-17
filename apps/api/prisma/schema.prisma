@@ -5004,3 +5004,32 @@ model WorkflowAuditEvent {
   @@index([execId, at])
   @@index([orgId, at])
 }
+
+// ------------------------------------------------------- PASSPORT_SCALE_01 ps-09: branded public page ----
+
+enum PassportPortalStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+}
+
+/// Branded public page profile (PASSPORT_SCALE_01 section 08), same contract as the Clinic PassportPortalProfile (kiorly-clinic#299). DRAFT by default.
+/// There is deliberately NO slug column: the public path segment is Storefront.slug (the one existing slug store), so no second slug or identity store exists.
+model PassportPortalProfile {
+  id                   String               @id @default(cuid())
+  orgId                String               @unique
+  status               PassportPortalStatus @default(DRAFT)
+  displayName          String
+  primaryColor         String               @default("#4338CA")
+  logoAssetPath        String?
+  poweredBy            Boolean              @default(true)
+  services             Json                 @default("[]")
+  hours                String?
+  directions           String?
+  publicContact        String?
+  allowedWidgetOrigins String[]             @default([])
+  returnHosts          String[]             @default([])
+  publishedAt          DateTime?
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+}

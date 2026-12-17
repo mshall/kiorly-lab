@@ -27599,6 +27599,229 @@
         ]
       }
     },
+    "/api/v1/passport-portal": {
+      "get": {
+        "operationId": "PassportPortalController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "passport-portal"
+        ]
+      },
+      "put": {
+        "operationId": "PassportPortalController_put",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "primaryColor": {
+                    "type": "string",
+                    "maxLength": 7
+                  },
+                  "logoAssetPath": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "hours": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "directions": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "publicContact": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      {
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "services": {
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "priceMinor": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100000000
+                            },
+                            {
+                              "nullable": true
+                            }
+                          ]
+                        },
+                        "currency": {
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 3
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "priceMinor",
+                        "currency"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "allowedWidgetOrigins": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  },
+                  "returnHosts": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  }
+                },
+                "required": [
+                  "displayName"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "passport-portal"
+        ]
+      }
+    },
+    "/api/v1/passport-portal/publish": {
+      "post": {
+        "operationId": "PassportPortalController_publish",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "passport-portal"
+        ]
+      }
+    },
+    "/api/v1/passport-portal/unpublish": {
+      "post": {
+        "operationId": "PassportPortalController_unpublish",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "passport-portal"
+        ]
+      }
+    },
+    "/api/v1/public/portal/{slug}": {
+      "get": {
+        "operationId": "PublicPassportPortalController_get",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "passport-portal"
+        ]
+      }
+    },
     "/api/v1/inbox/conversations": {
       "get": {
         "operationId": "InboxController_list",
