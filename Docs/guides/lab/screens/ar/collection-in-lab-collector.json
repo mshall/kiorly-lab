@@ -1,0 +1,34 @@
+{
+ "id": "collection-in-lab-collector",
+ "guideId": "lab.collector.collection-in-lab",
+ "locale": "ar",
+ "viewport": {
+  "width": 1440,
+  "height": 1000
+ },
+ "source": "repo demo seed (synthetic) on a private local stack",
+ "callouts": [
+  {
+   "n": 1,
+   "labelKey": "spec.scanOpen",
+   "step": "s2",
+   "box": {
+    "x": 170,
+    "y": 219,
+    "width": 1115,
+    "height": 48
+   }
+  },
+  {
+   "n": 2,
+   "labelKey": "spec.open",
+   "step": "s3",
+   "box": {
+    "x": 87,
+    "y": 219,
+    "width": 71,
+    "height": 48
+   }
+  }
+ ]
+}

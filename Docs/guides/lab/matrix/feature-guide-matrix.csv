@@ -1,0 +1,808 @@
+featureId,module,route,actionType,label,permissions,gates,guideId,stepId,lastVerifiedResult
+lab.ui.AnalyticsPage.literal.39,business,/analytics,control,"setKind(x.kind)} className= `}>",analytics.read,,,,NOT_COVERED
+lab.ui.AnalyticsPage.literal.46,business,/analytics,control,"void download(`/analytics/reports/$ .csv?$ `, `$ .csv`)}> CSV",analytics.read,,,,NOT_COVERED
+lab.ui.AnalyticsPage.literal.46,business,/analytics,control,"void download(`/analytics/reports/$ .pdf?$ `, `$ .pdf`)}> PDF",analytics.read,,,,NOT_COVERED
+lab.ui.AnalyticsPage.common.from.43,business,/analytics,input,"From",analytics.read,,,,NOT_COVERED
+lab.ui.AnalyticsPage.common.to.44,business,/analytics,input,"To",analytics.read,,,,NOT_COVERED
+lab.ui.AnalyticsPage.ana.branch.45,business,/analytics,input,"Branch",analytics.read,,,,NOT_COVERED
+lab.ui.MfaRequired.auth.mfaRequired.signOutAgain.25,auth,,control,"Sign out and sign in again",,,,,NOT_COVERED
+lab.ui.OnboardingPage.literal.52,auth,,control,"set(\"edition\", x)} className= >",,,,,NOT_COVERED
+lab.ui.OnboardingPage.onboarding.create.74,auth,,control,"Create lab",,,,,NOT_COVERED
+lab.ui.OnboardingPage.onboarding.company.47,auth,,input,"Company name",,,,,NOT_COVERED
+lab.ui.OnboardingPage.onboarding.slug.48,auth,,input,"Workspace id",,,,,NOT_COVERED
+lab.ui.OnboardingPage.onboarding.labName.60,auth,,input,"Lab name",,,,,NOT_COVERED
+lab.ui.OnboardingPage.onboarding.labCode.61,auth,,input,"Lab code",,,,,NOT_COVERED
+lab.ui.OnboardingPage.onboarding.ownerName.67,auth,,input,"Owner name",,,,,NOT_COVERED
+lab.ui.OnboardingPage.onboarding.ownerEmail.68,auth,,input,"Owner email",,,,,NOT_COVERED
+lab.ui.PasswordPages.auth.forgotSend.32,auth,,control,"Send the link",,,,,NOT_COVERED
+lab.ui.PasswordPages.auth.resetSave.51,auth,,control,"Save the password",,,,,NOT_COVERED
+lab.ui.PasswordPages.auth.email.30,auth,,input,"Email",,,,,NOT_COVERED
+lab.ui.PasswordPages.auth.newPassword.49,auth,,input,"New password",,,,,NOT_COVERED
+lab.ui.BillingPage.bill.refundApprove.57,business,/billing,control,"Approve and refund",billing.read,,,,NOT_COVERED
+lab.ui.BillingPage.bill.pay.66,business,/billing,control,"Pay",billing.payment+billing.read,,,,NOT_COVERED
+lab.ui.BillingPage.literal.85,business,/billing,control,"void download(`/invoices/$ /pdf`, `$ .pdf`)}>PDF",billing.read,,,,NOT_COVERED
+lab.ui.BillingPage.bill.closeDay.106,business,/billing,control,"Close the day",billing.cashclose+billing.read,,,,NOT_COVERED
+lab.ui.BillingPage.common.add.112,business,/billing,control,"Add",billing.pricing+billing.read,,,,NOT_COVERED
+lab.ui.BillingPage.bill.refundAsk.147,business,/billing,control,"Ask for refund",billing.read,,,,NOT_COVERED
+lab.ui.BillingPage.bill.recordPayment.148,business,/billing,control,"Record payment",billing.read,,,,NOT_COVERED
+lab.ui.BillingPage.bill.refund.149,business,/billing,control,"Refund",billing.payment+billing.read,,,,NOT_COVERED
+lab.ui.BillingPage.bill.newPriceList.112,business,/billing,input,"New price list",billing.read,,,,NOT_COVERED
+lab.ui.BillingPage.common.name.119,business,/billing,input,"Name",billing.read,,,,NOT_COVERED
+lab.ui.BillingPage.bill.priceList.119,business,/billing,input,"Price list",billing.read,,,,NOT_COVERED
+lab.ui.BillingPage.bill.terms.119,business,/billing,input,"Payment terms",billing.read,,,,NOT_COVERED
+lab.ui.BillingPage.bill.method.142,business,/billing,input,"Method",billing.read,,,,NOT_COVERED
+lab.ui.BillingPage.bill.amount.143,business,/billing,input,"Amount",billing.read,,,,NOT_COVERED
+lab.ui.BillingPage.bill.cardToken.144,business,/billing,input,"Card token",billing.read,,,,NOT_COVERED
+lab.ui.BillingPage.bill.refundReason.147,business,/billing,input,"Reason for the refund",billing.read,,,,NOT_COVERED
+lab.ui.CataloguePage.cat.newTest.46,admin,/catalogue,control,"New test",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.catImport.open.47,admin,/catalogue,control,"Import tests",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.catReset.open.48,admin,/catalogue,control,"Reset catalogue",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.cat.intervals.63,admin,/catalogue,control,"Reference intervals",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.common.save.81,admin,/catalogue,control,"Save",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.cat.addVersion.98,admin,/catalogue,control,"Add new version",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.cat.code.70,admin,/catalogue,input,"Code",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.cat.specimen.71,admin,/catalogue,input,"Specimen",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.cat.nameEn.72,admin,/catalogue,input,"English name",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.cat.nameAr.73,admin,/catalogue,input,"Arabic name",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.cat.container.74,admin,/catalogue,input,"Container",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.cat.volume.75,admin,/catalogue,input,"Volume (mL)",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.cat.tat.76,admin,/catalogue,input,"TAT (min)",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.common.price.77,admin,/catalogue,input,"Price",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.cat.analytes.79,admin,/catalogue,input,"Analytes",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.orders.sex.93,admin,/catalogue,input,"Sex",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.cat.ageFrom.94,admin,/catalogue,input,"Age from (days)",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.CataloguePage.cat.source.97,admin,/catalogue,input,"Source",catalogue.read,lab.module,,,NOT_COVERED
+lab.ui.ImportWizard.catImport.templateXlsx.55,catalogue,,control,"Template (Excel)",,,,,NOT_COVERED
+lab.ui.ImportWizard.catImport.templateCsv.56,catalogue,,control,"Template (CSV)",,,,,NOT_COVERED
+lab.ui.ImportWizard.catImport.reading+catImport.choose.68,catalogue,,control,"Reading {{name}}... / Choose file",,,,,NOT_COVERED
+lab.ui.ImportWizard.catImport.next.98,catalogue,,control,"Check the file",,,,,NOT_COVERED
+lab.ui.ImportWizard.catImport.fixMapping.134,catalogue,,control,"Fix the column matching",,,,,NOT_COVERED
+lab.ui.ImportWizard.catImport.filters.${f}.159,catalogue,,control,"} className= `} data-testid= `}> `)}",,,,,NOT_COVERED
+lab.ui.ImportWizard.catImport.errorReport.161,catalogue,,control,"Download problems (CSV)",,,,,NOT_COVERED
+lab.ui.ImportWizard.catImport.recheck.180,catalogue,,control,"Check again",,,,,NOT_COVERED
+lab.ui.ImportWizard.catImport.back.186,catalogue,,control,"Back",,,,,NOT_COVERED
+lab.ui.ImportWizard.catImport.importing+catImport.apply.187,catalogue,,control,"Importing... / Import {{n}} tests",,,,,NOT_COVERED
+lab.ui.ImportWizard.catImport.finish.207,catalogue,,control,"Close",,,,,NOT_COVERED
+lab.ui.ReferenceTests.refTests.sync.now.33,catalogue,,control,"Update now",,lab.module,,,NOT_COVERED
+lab.ui.ReferenceTests.common.cancel.70,catalogue,,control,"Cancel",,lab.module,,,NOT_COVERED
+lab.ui.ReferenceTests.refTests.adopt.70,catalogue,,control,"Adopt",,lab.module,,,NOT_COVERED
+lab.ui.ReferenceTests.refTests.changes.ack.84,catalogue,,control,"Mark as seen",,lab.module,,,NOT_COVERED
+lab.ui.ReferenceTests.refTests.loadMore.137,catalogue,,control,"Load more",,lab.module,,,NOT_COVERED
+lab.ui.ReferenceTests.refTests.ownCode.58,catalogue,,input,"Your test code",,lab.module,,,NOT_COVERED
+lab.ui.ReferenceTests.cat.specimen.59,catalogue,,input,"Specimen",,lab.module,,,NOT_COVERED
+lab.ui.ReferenceTests.cat.nameEn.60,catalogue,,input,"English name",,lab.module,,,NOT_COVERED
+lab.ui.ReferenceTests.cat.nameAr.61,catalogue,,input,"Arabic name",,lab.module,,,NOT_COVERED
+lab.ui.ReferenceTests.refTests.section.62,catalogue,,input,"Section",,lab.module,,,NOT_COVERED
+lab.ui.ReferenceTests.common.price.63,catalogue,,input,"Price",,lab.module,,,NOT_COVERED
+lab.ui.ReferenceTests.cat.tat.64,catalogue,,input,"TAT (min)",,lab.module,,,NOT_COVERED
+lab.ui.ReferenceTests.cat.unit.65,catalogue,,input,"Unit",,lab.module,,,NOT_COVERED
+lab.ui.ResetCatalogue.catReset.backupTests.89,catalogue,,control,"Download backup CSV",,,,,NOT_COVERED
+lab.ui.ResetCatalogue.catReset.backupPanels.90,catalogue,,control,"Panels CSV",,,,,NOT_COVERED
+lab.ui.ResetCatalogue.common.cancel.105,catalogue,,control,"Cancel",,,,,NOT_COVERED
+lab.ui.ResetCatalogue.catReset.busy+catReset.action.106,catalogue,,control,"Resetting... / Reset catalogue",,,,,NOT_COVERED
+lab.ui.ResetCatalogue.catReset.undo.137,catalogue,,control,"Undo reset",,,,,NOT_COVERED
+lab.ui.ControlTowerPage.tower.window.28,business,/control-tower,input,"Result window",analytics.read,,,,NOT_COVERED
+lab.ui.ControlTowerPage.tower.branch.36,business,/control-tower,input,"Branch",analytics.read,,,,NOT_COVERED
+lab.ui.CommandCenterPage.cc.done+cc.customize.54,business,/command-center,control,"Done / Customize",dashboard.read,,,,NOT_COVERED
+lab.ui.CommandCenterPage.cc.up.60,business,/command-center,control,"Move up",dashboard.read,,,,NOT_COVERED
+lab.ui.CommandCenterPage.cc.down.61,business,/command-center,control,"Move down",dashboard.read,,,,NOT_COVERED
+lab.ui.CommandCenterPage.cc.show+cc.hide.62,business,/command-center,control,"Show / Hide records",dashboard.read,,,,NOT_COVERED
+lab.ui.CommandCenterPage.cc.restore.65,business,/command-center,control,"Restore default",dashboard.read,,,,NOT_COVERED
+lab.ui.CommandCenterPage.cc.hide+cc.details.101,business,/command-center,control,"Hide records / Show records",dashboard.read,,,,NOT_COVERED
+lab.ui.CommandCenterPage.common.from.84,business,/command-center,input,"From",dashboard.read,,,,NOT_COVERED
+lab.ui.CommandCenterPage.common.to.84,business,/command-center,input,"To",dashboard.read,,,,NOT_COVERED
+lab.ui.FinancePage.fin.export.${k}.57,business,/finance,control,"void download(`/exports/$ .csv?from=$ &to=$ `, `$ .csv`)}> `)}",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.literal.66,business,/finance,control,"void download(\"/finance/aging.pdf\", \"aging.pdf\")}> PDF",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.fin.addExpense.74,business,/finance,control,"Add expense",expenses.manage+billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.bill.void.75,business,/finance,control,"Void",expenses.manage+billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.literal.79,business,/finance,control,"void download(`/exports/commissions.csv?from=$ &to=$ `, \"commissions.csv\")}> CSV",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.fin.newContract.83,business,/finance,control,"New contract",billing.pricing+billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.common.edit.84,business,/finance,control,"Edit",billing.pricing+billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.common.save.89,business,/finance,control,"Save",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.common.from.41,business,/finance,input,"From",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.common.to.41,business,/finance,input,"To",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.common.date.89,business,/finance,input,"Date",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.fin.category.89,business,/finance,input,"Category",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.common.amount.89,business,/finance,input,"Amount",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.fin.vendor.89,business,/finance,input,"Vendor",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.fin.paidVia.89,business,/finance,input,"Paid via",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.fin.reference.89,business,/finance,input,"Reference",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.common.name.92,business,/finance,input,"Name",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.common.type.92,business,/finance,input,"Type",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.fin.contractRef.92,business,/finance,input,"Contract ref.",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.fin.discount.92,business,/finance,input,"Discount %",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.fin.coverage.92,business,/finance,input,"Payer covers %",billing.read,,,,NOT_COVERED
+lab.ui.FinancePage.fin.terms.92,business,/finance,input,"Terms (days)",billing.read,,,,NOT_COVERED
+lab.ui.Planning.fi.plan.run.49,finance,,control,"Estimate",,,,,NOT_COVERED
+lab.ui.Planning.fi.plan.cadence.37,finance,,input,"Period",,,,,NOT_COVERED
+lab.ui.Planning.fi.plan.type.45,finance,,input,"Change",,,,,NOT_COVERED
+lab.ui.Planning.fi.plan.months.48,finance,,input,"Months ahead",,,,,NOT_COVERED
+lab.ui.CommissionRateCard.growth.stmt.export.62,growth,,control,"void csv()} className=\"min-h-11 rounded-md border px-3 text-sm\" data-testid=\"growth-stmt-csv\">",,,,,NOT_COVERED
+lab.ui.CommissionRateCard.growth.stmt.print.63,growth,,control,"void printPdf()} className=\"min-h-11 rounded-md border px-3 text-sm\" data-testid=\"growth-stmt-print\">",,,,,NOT_COVERED
+lab.ui.CommissionRateCard.literal.98,growth,,control,"setTab(x)} className= `}>",,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.recOpen.30,business,/growth,control,"",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.create.63,business,/growth,control,"setCreate(true)}>",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.cancel.91,business,/growth,control,"setRevoke(null)}>",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.confirmRevoke.91,business,/growth,control,"revoke && patch.mutate( )}>",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.qr.104,business,/growth,control,"aria-label=",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.copy.105,business,/growth,control,"void copy()}> aria-label=",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.printAr.106,business,/growth,control,"void print(\"ar\")}> ع aria-label=",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.printEn.107,business,/growth,control,"void print(\"en\")}> EN aria-label=",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.pause.108,business,/growth,control,"onPatch(\"PAUSED\")}> aria-label=",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.resume.109,business,/growth,control,"onPatch(\"ACTIVE\")}> aria-label=",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.revoke.110,business,/growth,control,"aria-label=",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.close.122,business,/growth,control,"",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.cancel.140,business,/growth,control,"",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.submit.140,business,/growth,control,"",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.fLabel.136,business,/growth,input,"",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.fScope.137,business,/growth,input,"",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.fSite.138,business,/growth,input,"",referrers.read,,,,NOT_COVERED
+lab.ui.GrowthPage.growth.fChannel.139,business,/growth,input,"",referrers.read,,,,NOT_COVERED
+lab.ui.InsurancePage.ins.q.${s.name}.29,business,/insurance,control,"setOpen( )}> `)} ( ) `)}",billing.read,,,,NOT_COVERED
+lab.ui.InsurancePage.ins.open.40,business,/insurance,control,"Open",billing.read,,,,NOT_COVERED
+lab.ui.InsurancePage.ins.submit.84,business,/insurance,control,"Mark as sent to payer",billing.invoice+billing.read,,,,NOT_COVERED
+lab.ui.InsurancePage.ins.review.85,business,/insurance,control,"Mark as under review",billing.invoice+billing.read,,,,NOT_COVERED
+lab.ui.InsurancePage.ins.decide.89,business,/insurance,control,"Record payer's decision",billing.read,,,,NOT_COVERED
+lab.ui.InsurancePage.ins.record.96,business,/insurance,control,"Record payment",billing.read,,,,NOT_COVERED
+lab.ui.InsurancePage.ins.o.${outcome}.125,business,/insurance,control,"act.mutate( /decide`, body: })}> `)}",billing.pricing+billing.read,,,,NOT_COVERED
+lab.ui.InsurancePage.ins.fileAppeal.130,business,/insurance,control,"File an appeal",billing.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.newItem.55,quality,/inventory,control,"New item",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.receive.55,quality,/inventory,control,"Receive goods",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.disposeExpired.62,quality,/inventory,control,"Dispose expired",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.lots.66,quality,/inventory,control,"Lots",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.newPo.73,quality,/inventory,control,"New purchase order",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.newSupplier.73,quality,/inventory,control,"New supplier",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.send.76,quality,/inventory,control,"Send",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.cancelPo.76,quality,/inventory,control,"Cancel order",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.supLink.staff.open.76,quality,/inventory,control,"Supplier link",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.startCount.81,quality,/inventory,control,"Start stock count",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.completeCount.82,quality,/inventory,control,"Complete count",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.quarantine.94,quality,/inventory,control,"Quarantine",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.release.94,quality,/inventory,control,"Release",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.adjust.94,quality,/inventory,control,"Adjust",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.common.save.103,quality,/inventory,control,"Save",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.code.98,quality,/inventory,input,"Code",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.common.name.98,quality,/inventory,input,"Name",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.unit.98,quality,/inventory,input,"Unit",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.category.98,quality,/inventory,input,"Category",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.reorderLevel.98,quality,/inventory,input,"Reorder level",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.reorderQty.98,quality,/inventory,input,"Reorder quantity",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.supplier.98,quality,/inventory,input,"Supplier",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.orders.phone.99,quality,/inventory,input,"Phone",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.pat.email.99,quality,/inventory,input,"E-mail",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.leadTime.99,quality,/inventory,input,"Lead time (days)",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.item.100,quality,/inventory,input,"Item",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.qty.100,quality,/inventory,input,"Quantity",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.unitCost.100,quality,/inventory,input,"Unit cost",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.lot.101,quality,/inventory,input,"Lot",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.qm.expires.101,quality,/inventory,input,"Expires",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.invoiceRef.101,quality,/inventory,input,"Supplier invoice no.",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.inv.qtySigned.102,quality,/inventory,input,"Quantity (+/-)",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryPage.common.note.102,quality,/inventory,input,"Note",inventory.read,,,,NOT_COVERED
+lab.ui.SupplierLinkDialog.supLink.staff.resend+supLink.staff.send.38,inventory,,control,"Send a new link / Send link",,,,,NOT_COVERED
+lab.ui.SupplierLinkDialog.supLink.staff.revoke.50,inventory,,control,"Withdraw link",,,,,NOT_COVERED
+lab.ui.SupplierLinkDialog.supLink.staff.approve.60,inventory,,control,"Approve changes",po.approve,,,,NOT_COVERED
+lab.ui.SupplierLinkDialog.supLink.staff.reject.60,inventory,,control,"Reject changes",po.approve,,,,NOT_COVERED
+lab.ui.SupplierLinkDialog.supLink.staff.close.63,inventory,,control,"Close",,,,,NOT_COVERED
+lab.ui.SupplierLinkDialog.supLink.staff.via.37,inventory,,input,"Send by",,,,,NOT_COVERED
+lab.ui.SupplierLinkDialog.supLink.staff.revokeReason.49,inventory,,input,"Reason to withdraw",,,,,NOT_COVERED
+lab.ui.SupplierOrderPage.supLink.send.98,public,//supplier-orders/:token,control,"Send answer",,,,,NOT_COVERED
+lab.ui.SupplierOrderPage.supLink.newDate.95,public,//supplier-orders/:token,input,"Proposed delivery date",,,,,NOT_COVERED
+lab.ui.KiorlyConnectPage.legacy-brandConnect.request.79,public,/kiorly-connect/steps,control,"Request registration",,,,,NOT_COVERED
+lab.ui.KiorlyConnectPage.legacy-brandConnect.licenceUpload.choose.82,public,/kiorly-connect/steps,control,"Upload licence (PDF, PNG or JPG)",,,,,NOT_COVERED
+lab.ui.KiorlyConnectPage.legacy-brandConnect.payout.save.83,public,/kiorly-connect/steps,control,"Save label",,,,,NOT_COVERED
+lab.ui.KiorlyConnectPage.legacy-brandConnect.terms.accept.84,public,/kiorly-connect/steps,control,"Accept terms",,,,,NOT_COVERED
+lab.ui.KiorlyConnectPage.legacy-brandConnect.rotate.87,public,/kiorly-connect/steps,control,"Rotate credentials",,,,,NOT_COVERED
+lab.ui.KiorlyConnectPage.legacy-brandConnect.dismiss.88,public,/kiorly-connect/steps,control,"Done, I have copied them",,,,,NOT_COVERED
+lab.ui.KiorlyConnectPage.legacy-brandConnect.refresh.89,public,/kiorly-connect/steps,control,"Refresh status",,,,,NOT_COVERED
+lab.ui.KiorlyFrontDoor.legacy-brandMarketing.form.send.52,admin,/kiorly-connect,control,"Send",settings.manage,,,,NOT_COVERED
+lab.ui.KiorlyFrontDoor.legacy-brandMarketing.form.cancel.52,admin,/kiorly-connect,control,"Cancel",settings.manage,,,,NOT_COVERED
+lab.ui.KiorlyFrontDoor.legacy-brandMarketing.start.68,admin,/kiorly-connect,control,"Start connecting",settings.manage,,,,NOT_COVERED
+lab.ui.KiorlyFrontDoor.legacy-brandMarketing.talk.68,admin,/kiorly-connect,control,"Talk to us",settings.manage,,,,NOT_COVERED
+lab.ui.KiorlyFrontDoor.legacy-brandDoor.live.resumeListing+legacy-brandDoor.live.pauseListing.123,admin,/kiorly-connect,control,"Resume listing / Pause listing",settings.manage,,,,NOT_COVERED
+lab.ui.KiorlyFrontDoor.legacy-brandDoor.live.pause+legacy-brandDoor.live.resume.126,admin,/kiorly-connect,control,"Pause / Resume",settings.manage,,,,NOT_COVERED
+lab.ui.ChainAccountingPage.lx.cr.apply.38,business,/chain-accounting,control,"Apply",billing.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ChainAccountingPage.lx.cr.from.36,business,/chain-accounting,input,"From",billing.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ChainAccountingPage.lx.cr.to.37,business,/chain-accounting,input,"To",billing.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.editOrg.43,network,/compliance,control,"Licence details",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.addAccr.44,network,/compliance,control,"Add accreditation",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.edit.71,network,/compliance,control,"Edit",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.submit.72,network,/compliance,control,"Submit for review",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.history.74,network,/compliance,control,"History",audit.read+dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.common.cancel.126,network,/compliance,control,"Cancel",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.common.save.126,network,/compliance,control,"Save",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.pol.propose.186,network,/compliance,control,"Propose a rule",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.pol.approve.196,network,/compliance,control,"Approve",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.pol.reject.196,network,/compliance,control,"Reject",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.par.turnOff+lx.par.turnOn.261,network,/compliance,control,"Turn off / Turn on",settings.manage+dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.authority.118,network,/compliance,input,"Licensing authority",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.licenceNo.119,network,/compliance,input,"Licence number",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.licenceIssued.120,network,/compliance,input,"Issued on",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.licenceExpiry.121,network,/compliance,input,"Licence expires",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.director.122,network,/compliance,input,"Laboratory director",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.directorLicence.123,network,/compliance,input,"Director licence number",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.directorExpiry.124,network,/compliance,input,"Director licence expires",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.evidenceRef.125,network,/compliance,input,"Evidence reference",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.scopeLabel.142,network,/compliance,input,"Scope",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.branch.143,network,/compliance,input,"Branch",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.testCodes.144,network,/compliance,input,"Test codes",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.accrBody.145,network,/compliance,input,"Accreditation body",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.standard.146,network,/compliance,input,"Standard",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.certificateNo.147,network,/compliance,input,"Certificate number",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.fac.expires.149,network,/compliance,input,"Expires",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.pol.kind.184,network,/compliance,input,"Rule type",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.common.status.185,network,/compliance,input,"Status",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.pol.subject.220,network,/compliance,input,"Subject",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.pol.testCode.220,network,/compliance,input,"Test code",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.pol.daysLabel.222,network,/compliance,input,"Days (1 to 36500)",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.pol.minutesLabel.223,network,/compliance,input,"Minutes (1 to 1440)",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.pol.retireLabel.224,network,/compliance,input,"Retire this rule",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.pol.effectiveFrom.225,network,/compliance,input,"Effective from",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.pol.effectiveTo.226,network,/compliance,input,"Effective until",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.pol.source.227,network,/compliance,input,"Source",dashboard.read,,,,NOT_COVERED
+lab.ui.CompliancePage.lx.note.228,network,/compliance,input,"Note",dashboard.read,,,,NOT_COVERED
+lab.ui.ConsolidatedPage.lx.cr.apply.42,business,/consolidated,control,"Apply",analytics.read,,,,NOT_COVERED
+lab.ui.ConsolidatedPage.lx.cr.csv.43,business,/consolidated,control,"Download CSV",analytics.read,,,,NOT_COVERED
+lab.ui.ConsolidatedPage.lx.cr.newSchedule.72,business,/consolidated,control,"New schedule",analytics.read,,,,NOT_COVERED
+lab.ui.ConsolidatedPage.lx.cr.runDue.72,business,/consolidated,control,"Run due exports now",analytics.read,,,,NOT_COVERED
+lab.ui.ConsolidatedPage.lx.cr.rows.80,business,/consolidated,control,"{{n}} rows",analytics.read,,,,NOT_COVERED
+lab.ui.ConsolidatedPage.lx.cr.pause+lx.net.activate.82,business,/consolidated,control,"Pause / Activate",analytics.read,,,,NOT_COVERED
+lab.ui.ConsolidatedPage.common.cancel.106,business,/consolidated,control,"Cancel",analytics.read,,,,NOT_COVERED
+lab.ui.ConsolidatedPage.common.save.106,business,/consolidated,control,"Save",analytics.read,,,,NOT_COVERED
+lab.ui.ConsolidatedPage.lx.cr.from.40,business,/consolidated,input,"From",analytics.read,,,,NOT_COVERED
+lab.ui.ConsolidatedPage.lx.cr.to.41,business,/consolidated,input,"To",analytics.read,,,,NOT_COVERED
+lab.ui.ConsolidatedPage.lx.cr.name.102,business,/consolidated,input,"Name",analytics.read,,,,NOT_COVERED
+lab.ui.ConsolidatedPage.lx.cr.frequency.103,business,/consolidated,input,"Frequency",analytics.read,,,,NOT_COVERED
+lab.ui.ConsolidatedPage.lx.cr.recipients.104,business,/consolidated,input,"Recipients",analytics.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.addContact.40,lab,/critical-fallback,control,"Add contact",critical.configure+critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.net.deactivate+lx.net.activate.50,lab,/critical-fallback,control,"Deactivate / Activate",critical.configure+critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.common.cancel.79,lab,/critical-fallback,control,"Cancel",critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.common.save.79,lab,/critical-fallback,control,"Save",critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.declare.93,lab,/critical-fallback,control,"Declare an outage",critical.ack+critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.closeOutage.97,lab,/critical-fallback,control,"Close outage",critical.ack+critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.recordManual.157,lab,/critical-fallback,control,"Record manual escalation",critical.ack+critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.escalateNow.158,lab,/critical-fallback,control,"Escalate now",critical.ack+critical.configure+critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.name.71,lab,/critical-fallback,input,"Name",critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.roleLabel.72,lab,/critical-fallback,input,"Role",critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.phone.73,lab,/critical-fallback,input,"Phone",critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.level.74,lab,/critical-fallback,input,"Level",critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.startHour.77,lab,/critical-fallback,input,"From hour (0 to 23)",critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.endHour.78,lab,/critical-fallback,input,"Until hour (1 to 24)",critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.kind.115,lab,/critical-fallback,input,"Kind",critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.procedure.116,lab,/critical-fallback,input,"Procedure",critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.summary.131,lab,/critical-fallback,input,"Summary of what happened",critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.method.179,lab,/critical-fallback,input,"How",critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.outcome.180,lab,/critical-fallback,input,"Outcome",critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.cf.contact.181,lab,/critical-fallback,input,"Contact",critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.lx.note.182,lab,/critical-fallback,input,"Note",critical.read,,,,NOT_COVERED
+lab.ui.CriticalFallbackPage.common.status.197,lab,/critical-fallback,input,"Status",critical.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.addGateway.42,lab,/devices,control,"Add gateway",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.rotate.52,lab,/devices,control,"Rotate key",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.revoke.52,lab,/devices,control,"Revoke",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.copy.62,lab,/devices,control,"Copy",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.savedKey.62,lab,/devices,control,"I have saved it",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.common.cancel.79,lab,/devices,control,"Cancel",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.addModel.117,lab,/devices,control,"Add device model",instruments.manage+qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.changeStatus.124,lab,/devices,control,"Change status",settings.manage+qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.open.148,lab,/devices,control,"Connection and mapping",instruments.manage+qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.assignModel.148,lab,/devices,control,"Link to model",instruments.manage+qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.common.save.188,lab,/devices,control,"Save",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.addMapping.192,lab,/devices,control,"Add mapping",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.edit.198,lab,/devices,control,"Edit",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.close.204,lab,/devices,control,"Close",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.assign.309,lab,/devices,control,"Link to specimen",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.dismiss.309,lab,/devices,control,"Dismiss",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.site.76,lab,/devices,input,"Site",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.gwName.77,lab,/devices,input,"Gateway name",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.grace.93,lab,/devices,input,"Grace period (minutes)",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.protocol.180,lab,/devices,input,"Protocol",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.transport.181,lab,/devices,input,"Connection",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.host.182,lab,/devices,input,"Address",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.port.182,lab,/devices,input,"Port",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.serialPath.183,lab,/devices,input,"Serial port",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.baud.183,lab,/devices,input,"Baud rate",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.folder.184,lab,/devices,input,"Export folder",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.framing.185,lab,/devices,input,"ASTM framing",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.hostQuery.186,lab,/devices,input,"Orders to the analyzer",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.credentialRef.187,lab,/devices,input,"Device credential reference",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.deviceCode.219,lab,/devices,input,"Device code",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.analyte.220,lab,/devices,input,"Analyte",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.unit.221,lab,/devices,input,"Expected unit",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.low.222,lab,/devices,input,"Lowest measurable",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.cfg.high.222,lab,/devices,input,"Highest measurable",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.common.status.224,lab,/devices,input,"Status",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.manufacturer.241,lab,/devices,input,"Manufacturer",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.model.242,lab,/devices,input,"Model",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.note.244,lab,/devices,input,"Note",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.validation.261,lab,/devices,input,"Validation status",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.evidence.263,lab,/devices,input,"Evidence reference",qc.read,,,,NOT_COVERED
+lab.ui.DevicesPage.lx.dev.specimenId.318,lab,/devices,input,"Specimen id",qc.read,,,,NOT_COVERED
+lab.ui.FhirPage.lx.fhir.request.60,network,/fhir-export,control,"Request export",fhir.read,moduleSwitch:fhir,,,NOT_COVERED
+lab.ui.FhirPage.lx.fhir.metadata.61,network,/fhir-export,control,"Show capability statement",fhir.read,moduleSwitch:fhir,,,NOT_COVERED
+lab.ui.FhirPage.lx.fhir.readBtn.66,network,/fhir-export,control,"Read",fhir.read,moduleSwitch:fhir,,,NOT_COVERED
+lab.ui.FhirPage.lx.fhir.download.77,network,/fhir-export,control,"Download JSON",fhir.read,moduleSwitch:fhir,,,NOT_COVERED
+lab.ui.FhirPage.lx.fhir.type.55,network,/fhir-export,input,"Resource type",fhir.read,moduleSwitch:fhir,,,NOT_COVERED
+lab.ui.FhirPage.lx.fhir.patient.56,network,/fhir-export,input,"Patient id (optional)",fhir.read,moduleSwitch:fhir,,,NOT_COVERED
+lab.ui.FhirPage.lx.fhir.count.57,network,/fhir-export,input,"Resources per page (1 to 100)",fhir.read,moduleSwitch:fhir,,,NOT_COVERED
+lab.ui.FhirPage.lx.fhir.page.58,network,/fhir-export,input,"Page",fhir.read,moduleSwitch:fhir,,,NOT_COVERED
+lab.ui.InboxPage.lx.ib.simulate.25,business,/inbox,control,"Simulate a message",settings.manage+queue.manage,,,,NOT_COVERED
+lab.ui.InboxPage.literal.29,business,/inbox,control,"setSel(c.id)} className= `}> : null}",queue.manage,,,,NOT_COVERED
+lab.ui.InboxPage.lx.ib.simulateSend.49,business,/inbox,control,"Add simulated message",queue.manage,,,,NOT_COVERED
+lab.ui.InboxPage.lx.ib.reopen.66,business,/inbox,control,"Reopen",queue.manage,,,,NOT_COVERED
+lab.ui.InboxPage.lx.ib.snooze.66,business,/inbox,control,"Snooze",queue.manage,,,,NOT_COVERED
+lab.ui.InboxPage.lx.ib.close.66,business,/inbox,control,"Close",queue.manage,,,,NOT_COVERED
+lab.ui.InboxPage.lx.ib.send.72,business,/inbox,control,"Send",queue.manage,,,,NOT_COVERED
+lab.ui.InboxPage.common.status.24,business,/inbox,input,"Status",queue.manage,,,,NOT_COVERED
+lab.ui.InboxPage.lx.ib.from.45,business,/inbox,input,"From (phone)",queue.manage,,,,NOT_COVERED
+lab.ui.InboxPage.lx.eo.patientName.46,business,/inbox,input,"Patient name",queue.manage,,,,NOT_COVERED
+lab.ui.InboxPage.lx.ib.message.47,business,/inbox,input,"Message",queue.manage,,,,NOT_COVERED
+lab.ui.InboxPage.lx.ib.reply.70,business,/inbox,input,"Reply",queue.manage,,,,NOT_COVERED
+lab.ui.IntakePage.lx.open.55,front,/intake,control,"Open",orders.read,,,,NOT_COVERED
+lab.ui.IntakePage.lx.eo.applyAmendment.97,front,/intake,control,"Apply amendment",orders.edit+orders.read,,,,NOT_COVERED
+lab.ui.IntakePage.lx.eo.accept.102,front,/intake,control,"Accept for a patient",orders.create+orders.read,,,,NOT_COVERED
+lab.ui.IntakePage.common.cancel.133,front,/intake,control,"Cancel",orders.read,,,,NOT_COVERED
+lab.ui.IntakePage.lx.eo.requestReflex.154,front,/intake,control,"Request authorisation",orders.edit+orders.read,,,,NOT_COVERED
+lab.ui.IntakePage.lx.pol.approve.159,front,/intake,control,"Approve",results.medical_validate+orders.read,,,,NOT_COVERED
+lab.ui.IntakePage.lx.pol.reject.159,front,/intake,control,"Reject",results.medical_validate+orders.read,,,,NOT_COVERED
+lab.ui.IntakePage.common.status.42,front,/intake,input,"Status",orders.read,,,,NOT_COVERED
+lab.ui.IntakePage.lx.eo.patientName.124,front,/intake,input,"Patient name",orders.read,,,,NOT_COVERED
+lab.ui.IntakePage.lx.eo.dob.125,front,/intake,input,"Date of birth",orders.read,,,,NOT_COVERED
+lab.ui.IntakePage.lx.eo.sex.126,front,/intake,input,"Sex",orders.read,,,,NOT_COVERED
+lab.ui.IntakePage.lx.dev.phone.127,front,/intake,input,"Phone",orders.read,,,,NOT_COVERED
+lab.ui.IntakePage.lx.pol.testCode.179,front,/intake,input,"Test code",orders.read,,,,NOT_COVERED
+lab.ui.IntakePage.lx.eo.reason.180,front,/intake,input,"Reason",orders.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.common.save.44,quality,/inventory-extras,control,"Save",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.markOpened.55,quality,/inventory-extras,control,"Mark opened",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.quarantine.56,quality,/inventory-extras,control,"Quarantine",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.releaseQ.57,quality,/inventory-extras,control,"Release from quarantine",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.newRecall.84,quality,/inventory-extras,control,"Open a recall",inventory.manage+inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.impact.88,quality,/inventory-extras,control,"Impact",inventory.manage+inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.closeRecall.88,quality,/inventory-extras,control,"Close recall",inventory.manage+inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.common.cancel.112,quality,/inventory-extras,control,"Cancel",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.newReturn.150,quality,/inventory-extras,control,"New return",inventory.manage+inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.recordCredit.152,quality,/inventory-extras,control,"Record credit",inventory.manage+inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.newTransfer.210,quality,/inventory-extras,control,"New transfer",inventory.manage+inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.receive.213,quality,/inventory-extras,control,"Receive",inventory.manage+inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.cancelTransfer.213,quality,/inventory-extras,control,"Cancel transfer",inventory.manage+inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.dispatch.237,quality,/inventory-extras,control,"Dispatch",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.item.43,quality,/inventory-extras,input,"Item",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.stabilityDays.44,quality,/inventory-extras,input,"Days usable once opened",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.lotNumbers.109,quality,/inventory-extras,input,"Lot numbers",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.eo.reason.110,quality,/inventory-extras,input,"Reason",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.pol.source.111,quality,/inventory-extras,input,"Source",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.net.amount.157,quality,/inventory-extras,input,"Amount",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.lot.175,quality,/inventory-extras,input,"Lot",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.qty.189,quality,/inventory-extras,input,"Quantity",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.from.231,quality,/inventory-extras,input,"From branch",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.iv.to.233,quality,/inventory-extras,input,"To branch",inventory.read,,,,NOT_COVERED
+lab.ui.InventoryExtrasPage.lx.note.235,quality,/inventory-extras,input,"Note",inventory.read,,,,NOT_COVERED
+lab.ui.KpiPage.lx.kpi.window.20,business,/kpi,input,"Time window",analytics.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.invite.42,network,/network,control,"Invite a lab",settings.manage+dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.accept.50,network,/network,control,"Accept",settings.manage+dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.decline.50,network,/network,control,"Decline",settings.manage+dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.suspend.51,network,/network,control,"Suspend",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.end.52,network,/network,control,"End",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.common.cancel.75,network,/network,control,"Cancel",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.setOffer.96,network,/network,control,"Save offer",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.deactivate+lx.net.activate.103,network,/network,control,"Deactivate / Activate",settings.manage+dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.newReferral.123,network,/network,control,"New referral",orders.create+dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.open.131,network,/network,control,"Open",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.find.178,network,/network,control,"Look up",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.getQuote.205,network,/network,control,"Get quote",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.createDraft.206,network,/network,control,"Create draft referral",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.send.249,network,/network,control,"Send to partner",orders.create+dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.cancelReferral.250,network,/network,control,"Cancel referral",orders.create+orders.cancel+dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.recollect.251,network,/network,control,"Request recollection",orders.cancel+specimens.reject+dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.receive.253,network,/network,control,"Record receipt",specimens.receive+dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.markFailed.254,network,/network,control,"Mark as failed",specimens.receive+dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.recordPayment.311,network,/network,control,"Record payment",billing.payment+dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.raiseDispute.312,network,/network,control,"Raise a dispute",billing.payment+dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.confirmPayment.313,network,/network,control,"Confirm {{amount}}",billing.payment+billing.invoice+dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.common.save.339,network,/network,control,"Save",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.withdraw.376,network,/network,control,"Withdraw",billing.payment+billing.invoice+dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.resolve.376,network,/network,control,"Resolve",billing.payment+billing.invoice+dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.slug.72,network,/network,input,"Partner lab code",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.note.73,network,/network,input,"Note",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.pol.testCode.93,network,/network,input,"Test code",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.price.94,network,/network,input,"Price",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.tat.95,network,/network,input,"Turnaround (hours)",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.direction.122,network,/network,input,"Direction",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.partner.174,network,/network,input,"Partner",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.findOrder.177,network,/network,input,"Find the order",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.clinical.199,network,/network,input,"Clinical information",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.temperature.282,network,/network,input,"Temperature on arrival (°C)",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.role.303,network,/network,input,"Our role",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.amount.335,network,/network,input,"Amount",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.method.336,network,/network,input,"Method",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.reference.337,network,/network,input,"Reference",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.reason.352,network,/network,input,"Reason",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.disputedAmount.353,network,/network,input,"Disputed amount",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.action.394,network,/network,input,"Action",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.creditAmount.395,network,/network,input,"Credit amount",dashboard.read,,,,NOT_COVERED
+lab.ui.NetworkPage.lx.net.resolution.396,network,/network,input,"Resolution",dashboard.read,,,,NOT_COVERED
+lab.ui.OrderPicker.lx.net.find.26,lx,,control,"Look up",,,,,NOT_COVERED
+lab.ui.ProcurementPage.lx.pr.new.61,business,/procurement,control,"New request",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.lx.pr.view.72,business,/procurement,control,"View",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.lx.pr.submit.73,business,/procurement,control,"Submit",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.lx.pr.cancel.74,business,/procurement,control,"Cancel request",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.lx.pr.close.97,business,/procurement,control,"Close",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.lx.pr.removeLine+lx.pr.removeLine.123,business,/procurement,control,"Remove line / Remove line",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.lx.pr.addLine.126,business,/procurement,control,"Add line",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.common.cancel.131,business,/procurement,control,"Cancel",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.lx.pr.saveDraft.131,business,/procurement,control,"Save as draft",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.lx.pr.approve.162,business,/procurement,control,"Approve",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.lx.pr.reject.163,business,/procurement,control,"Reject",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.literal.176,business,/procurement,control,"go.mutate( )}>",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.lx.pr.makeOrders.220,business,/procurement,control,"Create draft purchase orders",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.common.status.62,business,/procurement,input,"Status",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.lx.pr.branch.116,business,/procurement,input,"Branch",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.lx.pr.item.121,business,/procurement,input,"Item",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.lx.pr.qty.122,business,/procurement,input,"Quantity",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.ProcurementPage.lx.pr.note.129,business,/procurement,input,"Note",inventory.read,moduleSwitch:chain,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.planAudit.33,quality,/quality-extras,control,"Plan an audit",quality.manage+quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.start.45,quality,/quality-extras,control,"Start audit",quality.log+quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.addFinding.46,quality,/quality-extras,control,"Add finding",quality.log+quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.complete.46,quality,/quality-extras,control,"Complete audit",quality.log+quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.common.cancel.73,quality,/quality-extras,control,"Cancel",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.common.save.73,quality,/quality-extras,control,"Save",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.hold.115,quality,/quality-extras,control,"Hold a review",quality.manage+quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.assess.151,quality,/quality-extras,control,"Record assessment",quality.manage+quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.cr.apply.196,quality,/quality-extras,control,"Apply",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.addEvidence.197,quality,/quality-extras,control,"Add evidence",quality.manage+quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.auditTitle.68,quality,/quality-extras,input,"Title",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.scope.69,quality,/quality-extras,input,"Scope",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.planned.70,quality,/quality-extras,input,"Planned",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.clause.88,quality,/quality-extras,input,"Clause",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.severity.89,quality,/quality-extras,input,"Severity",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.description.90,quality,/quality-extras,input,"Description",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.heldAt.133,quality,/quality-extras,input,"Date held",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.attendees.134,quality,/quality-extras,input,"Attendees",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.decisions.135,quality,/quality-extras,input,"Decisions",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.actionTitle.136,quality,/quality-extras,input,"Follow-up action (optional)",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.competencyName.173,quality,/quality-extras,input,"Competency",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.result.174,quality,/quality-extras,input,"Result",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.validUntil.175,quality,/quality-extras,input,"Valid until",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.note.176,quality,/quality-extras,input,"Note",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.requiredClauses.195,quality,/quality-extras,input,"Clauses you must cover",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.qx.evidenceTitle.223,quality,/quality-extras,input,"Title",quality.read,,,,NOT_COVERED
+lab.ui.QualityExtrasPage.lx.fac.evidenceRef.224,quality,/quality-extras,input,"Evidence reference",quality.read,,,,NOT_COVERED
+lab.ui.RevocationsPage.lx.rv.request.26,lab,/revocations,control,"Request revocation",reports.read,,lab.approver.corrections-revocation,s2,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.RevocationsPage.lx.pol.approve.38,lab,/revocations,control,"Approve",reports.read,,lab.approver.corrections-revocation,a1,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.RevocationsPage.lx.rv.decline.38,lab,/revocations,control,"Decline",reports.read,,lab.approver.corrections-revocation,a2,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.RevocationsPage.common.cancel.72,lab,/revocations,control,"Cancel",reports.read,,,,NOT_COVERED
+lab.ui.RevocationsPage.common.status.31,lab,/revocations,input,"Status",reports.read,,,,NOT_COVERED
+lab.ui.RevocationsPage.lx.rv.report.67,lab,/revocations,input,"Report",reports.read,,lab.approver.corrections-revocation,s4,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.RevocationsPage.lx.rv.reasonCode.70,lab,/revocations,input,"Reason type",reports.read,,lab.approver.corrections-revocation,s5,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.RevocationsPage.lx.eo.reason.71,lab,/revocations,input,"Reason",reports.read,,lab.approver.corrections-revocation,s6,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.SpecimenExceptionsPage.lx.net.find.27,lab,/specimen-exceptions,control,"Look up",specimens.read,,,,NOT_COVERED
+lab.ui.SpecimenExceptionsPage.lx.sx.relabel.36,lab,/specimen-exceptions,control,"Relabel",specimens.exception+specimens.read,,,,NOT_COVERED
+lab.ui.SpecimenExceptionsPage.lx.sx.reassign.36,lab,/specimen-exceptions,control,"Move to another order",specimens.exception+specimens.read,,,,NOT_COVERED
+lab.ui.SpecimenExceptionsPage.common.cancel.69,lab,/specimen-exceptions,control,"Cancel",specimens.read,,,,NOT_COVERED
+lab.ui.SpecimenExceptionsPage.common.save.69,lab,/specimen-exceptions,control,"Save",specimens.read,,,,NOT_COVERED
+lab.ui.SpecimenExceptionsPage.lx.net.globalId.26,lab,/specimen-exceptions,input,"Global specimen id",specimens.read,,,,NOT_COVERED
+lab.ui.SpecimenExceptionsPage.lx.sx.newBarcode.65,lab,/specimen-exceptions,input,"New barcode",specimens.read,,,,NOT_COVERED
+lab.ui.SpecimenExceptionsPage.lx.sx.reason.66,lab,/specimen-exceptions,input,"Reason",specimens.read,,,,NOT_COVERED
+lab.ui.SpecimenExceptionsPage.lx.sx.witness.67,lab,/specimen-exceptions,input,"Witness",specimens.read,,,,NOT_COVERED
+lab.ui.SpecimenExceptionsPage.lx.note.68,lab,/specimen-exceptions,input,"Note",specimens.read,,,,NOT_COVERED
+lab.ui.StorefrontPage.common.save.61,public,//s/:slug,control,"Save",,,,,NOT_COVERED
+lab.ui.StorefrontPage.lx.sf.confirm.82,public,//s/:slug,control,"Confirm",orders.create+appointments.manage,,,,NOT_COVERED
+lab.ui.StorefrontPage.lx.sf.decline.82,public,//s/:slug,control,"Decline",orders.create+appointments.manage,,,,NOT_COVERED
+lab.ui.StorefrontPage.lx.sf.submitDisabled.136,public,//s/:slug,control,"Send booking request (disabled in preview)",,,,,NOT_COVERED
+lab.ui.StorefrontPage.lx.sf.submit+lx.sf.bookingOff.136,public,//s/:slug,control,"Send booking request / Booking is not open right now",,,,,NOT_COVERED
+lab.ui.StorefrontPage.lx.sf.slug.51,public,//s/:slug,input,"Page address",,,,,NOT_COVERED
+lab.ui.StorefrontPage.lx.sf.brandColor.52,public,//s/:slug,input,"Brand colour",,,,,NOT_COVERED
+lab.ui.StorefrontPage.lx.sf.nameEn.53,public,//s/:slug,input,"Display name (English)",,,,,NOT_COVERED
+lab.ui.StorefrontPage.lx.sf.nameAr.54,public,//s/:slug,input,"Display name (Arabic)",,,,,NOT_COVERED
+lab.ui.StorefrontPage.lx.sf.welcome.55,public,//s/:slug,input,"Welcome text",,,,,NOT_COVERED
+lab.ui.StorefrontPage.lx.sf.terms.56,public,//s/:slug,input,"Booking terms",,,,,NOT_COVERED
+lab.ui.StorefrontPage.lx.sf.tests.57,public,//s/:slug,input,"Tests offered",,,,,NOT_COVERED
+lab.ui.StorefrontPage.common.status.77,public,//s/:slug,input,"Status",,,,,NOT_COVERED
+lab.ui.StorefrontPage.lx.eo.patientName.127,public,//s/:slug,input,"Patient name",,,,,NOT_COVERED
+lab.ui.StorefrontPage.lx.dev.phone.128,public,//s/:slug,input,"Phone",,,,,NOT_COVERED
+lab.ui.StorefrontPage.lx.sf.preferred.129,public,//s/:slug,input,"Preferred time",,,,,NOT_COVERED
+lab.ui.StorefrontPage.lx.sf.address.131,public,//s/:slug,input,"Address",,,,,NOT_COVERED
+lab.ui.SwitchCard.lx.sw.turnOff+lx.sw.turnOn.29,lx,,control,"Turn off / Turn on",settings.manage,,,,NOT_COVERED
+lab.ui.lx.lx.retry.16,lx,,control,"Try again",,,,,NOT_COVERED
+lab.ui.lx.common.cancel.45,lx,,control,"Cancel",,,,,NOT_COVERED
+lab.ui.lx.literal.46,lx,,control,"onConfirm(text.trim())}>",,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.open.61,lab,/microbiology,control,"Open culture case",micro.enter+results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.startIncubation.81,lab,/microbiology,control,"Start incubation",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.markNoGrowth.82,lab,/microbiology,control,"Record no growth",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.common.save.96,lab,/microbiology,control,"Save",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.addIsolate.103,lab,/microbiology,control,"Add isolate",micro.enter+results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.finalise.106,lab,/microbiology,control,"Finalise report",micro.enter+results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.advance.135,lab,/microbiology,control,"Next step",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.signOut.136,lab,/microbiology,control,"Sign out",results.medical_validate+results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.addendumPrompt+mic.addAddendum.137,lab,/microbiology,control,"Addendum text (the signed diagnosis is never edited) / Add addendum",results.medical_validate+results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.organism.103,lab,/microbiology,input,"Organism",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.quantity.103,lab,/microbiology,input,"Quantity",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.qc.instrument.106,lab,/microbiology,input,"Instrument",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.common.note.106,lab,/microbiology,input,"Note",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.site.122,lab,/microbiology,input,"Site / source",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.morph.123,lab,/microbiology,input,"Morphology code",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.clinical.124,lab,/microbiology,input,"Clinical history",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.gross.125,lab,/microbiology,input,"Gross description",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.micro.126,lab,/microbiology,input,"Microscopic description",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.diagnosis.127,lab,/microbiology,input,"Diagnosis",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.blocks.128,lab,/microbiology,input,"Blocks",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.slides.129,lab,/microbiology,input,"Slides",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.orderItem.144,lab,/microbiology,input,"Culture test",results.read,,,,NOT_COVERED
+lab.ui.MicrobiologyPage.mic.gram.144,lab,/microbiology,input,"Gram stain",results.read,,,,NOT_COVERED
+lab.ui.NewOrderPage.literal.81,public,/orders/new,control,"}> · ·",,lab.home_collection,,,NOT_COVERED
+lab.ui.NewOrderPage.common.change.83,public,/orders/new,control,"Change",,lab.home_collection,,,NOT_COVERED
+lab.ui.NewOrderPage.literal.134,public,/orders/new,control,"}> ·",,lab.home_collection,,,NOT_COVERED
+lab.ui.NewOrderPage.common.remove.135,public,/orders/new,control,"Remove",,lab.home_collection,,,NOT_COVERED
+lab.ui.NewOrderPage.orders.seats.147,public,/orders/new,control,"{{n}} left",,lab.home_collection,,,NOT_COVERED
+lab.ui.NewOrderPage.orders.create.156,public,/orders/new,control,"Create order",,lab.home_collection,lab.reception.order-intake,s10,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.NewOrderPage.orders.findPatient.80,public,/orders/new,input,"Find existing patient",,lab.home_collection,lab.reception.order-intake,s3,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.NewOrderPage.orders.fullName.90,public,/orders/new,input,"Full name",,lab.home_collection,lab.reception.order-intake,s3c,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.NewOrderPage.orders.dob.91,public,/orders/new,input,"Date of birth",,lab.home_collection,lab.reception.order-intake,s3d,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.NewOrderPage.orders.sex.92,public,/orders/new,input,"Sex",,lab.home_collection,lab.reception.order-intake,s3e,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.NewOrderPage.orders.phone.93,public,/orders/new,input,"Phone",,lab.home_collection,lab.reception.order-intake,s3f,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.NewOrderPage.orders.nationalId.94,public,/orders/new,input,"National ID",,lab.home_collection,lab.reception.order-intake,s3g,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.NewOrderPage.orders.source.115,public,/orders/new,input,"Source",,lab.home_collection,lab.reception.order-intake,s7,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.NewOrderPage.orders.priority.116,public,/orders/new,input,"Priority",,lab.home_collection,lab.reception.order-intake,s8,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.NewOrderPage.orders.doctorName.117,public,/orders/new,input,"Referring doctor",,lab.home_collection,,,NOT_COVERED
+lab.ui.NewOrderPage.orders.doctorPhone.118,public,/orders/new,input,"Doctor phone",,lab.home_collection,,,NOT_COVERED
+lab.ui.NewOrderPage.ref.referrer.129,public,/orders/new,input,"Referrer",,lab.home_collection,lab.reception.order-intake,s7b,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.NewOrderPage.oe.clinical.131,public,/orders/new,input,"Clinical information",,lab.home_collection,,,NOT_COVERED
+lab.ui.NewOrderPage.oe.icd.132,public,/orders/new,input,"ICD-10 hints",,lab.home_collection,,,NOT_COVERED
+lab.ui.NewOrderPage.orders.slotDate.145,public,/orders/new,input,"Collection date",,lab.home_collection,,,NOT_COVERED
+lab.ui.NewOrderPage.orders.address.149,public,/orders/new,input,"Address",,lab.home_collection,,,NOT_COVERED
+lab.ui.OrderDetailPage.order.cancel.68,public,/orders/:id,control,"Cancel order",orders.cancel,,,,NOT_COVERED
+lab.ui.OrderDetailPage.order.medicalValidate.109,public,/orders/:id,control,"Medical validation",results.medical_validate,,lab.approver.review-validation,o1,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.OrderDetailPage.order.sign.110,public,/orders/:id,control,"Sign report",results.medical_validate+reports.sign,,lab.approver.authorize-sign,s3,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.OrderDetailPage.ux.preview.open.129,public,/orders/:id,control,"Preview",,,,,NOT_COVERED
+lab.ui.OrderDetailPage.literal.130,public,/orders/:id,control,"void download(`/reports/$ /pdf`, `$ -v$ .pdf`)}>PDF",,,,,NOT_COVERED
+lab.ui.OrderDetailPage.order.release.131,public,/orders/:id,control,"Release",reports.release,,lab.reception.delivery-status,s3,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.OrderDetailPage.oe.deliver.132,public,/orders/:id,control,"Send link",reports.release+reports.deliver,,lab.reception.delivery-status,d2,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.OrderDetailPage.order.verify.157,public,/orders/:id,control,"Record verification",,,lab.collector.collection-in-lab,s3b,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.OrderDetailPage.common.save.163,public,/orders/:id,control,"Save",orders.create,,,,NOT_COVERED
+lab.ui.OrderDetailPage.common.open.172,public,/orders/:id,control,"Open",specimens.read,,,,NOT_COVERED
+lab.ui.OrderDetailPage.order.createInvoice.207,public,/orders/:id,control,"Create invoice",,,,,NOT_COVERED
+lab.ui.OrderDetailPage.oe.send.226,public,/orders/:id,control,"Send",,,,,NOT_COVERED
+lab.ui.OrdersPage.orders.new.47,front,/orders,control,"New order",orders.create+orders.read,lab.module,,,NOT_COVERED
+lab.ui.OrdersPage.ux.clearFilters.62,front,/orders,control,"Clear filters",orders.read,lab.module,,,NOT_COVERED
+lab.ui.OrdersPage.ux.prev.93,front,/orders,control,"Previous",orders.read,lab.module,,,NOT_COVERED
+lab.ui.OrdersPage.ux.next.95,front,/orders,control,"Next",orders.read,lab.module,,,NOT_COVERED
+lab.ui.PatientProfilePage.pat.cumulative.40,public,/patients/:id,control,"Cumulative report",results.read,,,,NOT_COVERED
+lab.ui.PatientProfilePage.orders.new.41,public,/patients/:id,control,"New order",results.read+orders.create,,,,NOT_COVERED
+lab.ui.PatientProfilePage.common.edit.42,public,/patients/:id,control,"Edit",orders.create+patients.write,,,,NOT_COVERED
+lab.ui.PatientProfilePage.literal.72,public,/patients/:id,control,"setSel(s.analyte.id)} aria-pressed= className= `}> : null} $ %` : \"\"}",,,,,NOT_COVERED
+lab.ui.PatientProfilePage.pat.withdraw+pat.grant.98,public,/patients/:id,control,"Withdraw / Grant",patients.write,,,,NOT_COVERED
+lab.ui.PatientProfilePage.common.save.117,public,/patients/:id,control,"Save",,,,,NOT_COVERED
+lab.ui.PatientProfilePage.orders.fullName.110,public,/patients/:id,input,"Full name",,,,,NOT_COVERED
+lab.ui.PatientProfilePage.orders.phone.111,public,/patients/:id,input,"Phone",,,,,NOT_COVERED
+lab.ui.PatientProfilePage.pat.email.112,public,/patients/:id,input,"E-mail",,,,,NOT_COVERED
+lab.ui.PatientProfilePage.pat.city.113,public,/patients/:id,input,"City",,,,,NOT_COVERED
+lab.ui.PatientProfilePage.pat.blood.114,public,/patients/:id,input,"Blood group",,,,,NOT_COVERED
+lab.ui.PatientProfilePage.pat.conditions.115,public,/patients/:id,input,"Conditions",,,,,NOT_COVERED
+lab.ui.PatientProfilePage.pat.notes.116,public,/patients/:id,input,"Notes",,,,,NOT_COVERED
+lab.ui.PatientsPage.pat.new.52,front,/patients,control,"New patient",patients.write+patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.pat.merge.86,front,/patients,control,"Merge",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.common.save.110,front,/patients,control,"Save",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.pat.mergeConfirm.118,front,/patients,control,"Merge into selected",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.orders.fullName.95,front,/patients,input,"Full name",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.orders.dob.96,front,/patients,input,"Date of birth",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.orders.sex.97,front,/patients,input,"Sex",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.pat.reg.type.98,front,/patients,input,"Registration type",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.pat.reg.guardian.99,front,/patients,input,"Guardian name",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.pat.reg.relation.99,front,/patients,input,"Relationship",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.pat.reg.passport.100,front,/patients,input,"Passport number (only the last 4 are kept)",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.pat.reg.country.100,front,/patients,input,"Issuing country code",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.pat.reg.age.101,front,/patients,input,"Approximate age",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.orders.phone.102,front,/patients,input,"Phone",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.orders.nationalId.103,front,/patients,input,"National ID",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.pat.email.105,front,/patients,input,"E-mail",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.pat.city.106,front,/patients,input,"City",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.pat.blood.107,front,/patients,input,"Blood group",patients.read,,,,NOT_COVERED
+lab.ui.PatientsPage.pat.notes.108,front,/patients,input,"Notes",patients.read,,,,NOT_COVERED
+lab.ui.PhlebApp.phleb.syncNow.192,public,//phleb,control,"Sync now",,,,,NOT_COVERED
+lab.ui.PhlebApp.phleb.dismiss.194,public,//phleb,control,"Dismiss failed",,,,,NOT_COVERED
+lab.ui.PhlebApp.phleb.start.209,public,//phleb,control,"Start",,,lab.collector.home-collection-route,s3,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.PhlebApp.phleb.arrive.210,public,//phleb,control,"I've arrived",,,lab.collector.home-collection-route,s4,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.PhlebApp.phleb.collect.211,public,//phleb,control,"Collect",,,lab.collector.home-collection-route,s5,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.PhlebApp.phleb.imOk.223,public,//phleb,control,"I'm OK",,,,,NOT_COVERED
+lab.ui.PhlebApp.phleb.sos.224,public,//phleb,control,"SOS",,,,,NOT_COVERED
+lab.ui.PhlebApp.phleb.leaveUnsafe.225,public,//phleb,control,"Leave visit - unsafe",,,,,NOT_COVERED
+lab.ui.PhlebApp.common.add.257,public,//phleb,control,"Add",,,,,NOT_COVERED
+lab.ui.PhlebApp.phleb.camera.258,public,//phleb,control,"Scan with camera",,,,,NOT_COVERED
+lab.ui.PhlebApp.phleb.retake+phleb.takePhoto.265,public,//phleb,control,"Retake photo / Take photo",,,lab.collector.home-collection-route,s8,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.PhlebApp.phleb.confirm.269,public,//phleb,control,"Confirm collection",,,lab.collector.home-collection-route,s9,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.PhlebApp.phleb.markFailed.272,public,//phleb,control,"Mark visit failed",,,,,NOT_COVERED
+lab.ui.DoctorPortalPage.literal.47,public,//portal/:token,control,"void open(o.id)}> PDF v",,,,,NOT_COVERED
+lab.ui.DoctorPortalPage.portal.verifyCodeCheck.103,public,//portal/:token,control,"Check",,,,,NOT_COVERED
+lab.ui.StoragePage.sto.newUnit.47,lab,/storage,control,"New storage unit",storage.manage+specimens.read,,,,NOT_COVERED
+lab.ui.StoragePage.sto.kinds.${u.kind}.51,lab,/storage,control,"setUnit(u.id)} className=\"rounded-xl border border-border bg-card p-4 text-start shadow-kx-1 transition hover:border-primary\"> `)} 85 ? \"bg-[hsl(var(--danger-text))]\" : \"bg-primary\"}`} style= %` }} /> / …$ °C` : \"\"}",specimens.read,,,,NOT_COVERED
+lab.ui.StoragePage.sto.disposeN.64,lab,/storage,control,"Dispose {{n}} sample(s)",specimens.process+specimens.read,,,,NOT_COVERED
+lab.ui.StoragePage.sto.notifyAgain.76,lab,/storage,control,"Notify again",specimens.reject+specimens.read,,lab.technician.reject-recollect,r3,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.StoragePage.sto.newManifest.82,lab,/storage,control,"New manifest",manifests.manage+specimens.read,,lab.technician.transport-manifests,s3,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.StoragePage.sto.dispatch.87,lab,/storage,control,"Dispatch",manifests.manage+specimens.read,,lab.technician.transport-manifests,s9,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.StoragePage.sto.addEvent.88,lab,/storage,control,"Tracking event",specimens.read,,lab.technician.transport-manifests,s10,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.StoragePage.sto.receive.88,lab,/storage,control,"Receive",specimens.read,,,,NOT_COVERED
+lab.ui.StoragePage.common.cancel.89,lab,/storage,control,"Cancel",specimens.read,,,,NOT_COVERED
+lab.ui.StoragePage.common.save.110,lab,/storage,control,"Save",specimens.read,,lab.technician.transport-manifests,s8,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.StoragePage.common.name.107,lab,/storage,input,"Name",specimens.read,,,,NOT_COVERED
+lab.ui.StoragePage.sto.kind.108,lab,/storage,input,"Kind",specimens.read,,lab.technician.transport-manifests,s4,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.StoragePage.sto.rows.109,lab,/storage,input,"Rows",specimens.read,,,,NOT_COVERED
+lab.ui.StoragePage.sto.cols.109,lab,/storage,input,"Columns",specimens.read,,,,NOT_COVERED
+lab.ui.StoragePage.sto.toBranch.117,lab,/storage,input,"Destination branch",specimens.read,,lab.technician.transport-manifests,s5,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.StoragePage.sto.destination.117,lab,/storage,input,"Referral lab / destination",specimens.read,,lab.technician.transport-manifests,s5b,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.StoragePage.sto.courier.118,lab,/storage,input,"Courier",specimens.read,,lab.technician.transport-manifests,s6,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.StoragePage.common.status.125,lab,/storage,input,"Status",specimens.read,,,,NOT_COVERED
+lab.ui.StoragePage.sto.location.125,lab,/storage,input,"Location",specimens.read,,,,NOT_COVERED
+lab.ui.QcPage.qc.record.63,quality,/qc,control,"Record QC",qc.read,lab.analyzer_interfaces,lab.technician.quality-checks,s6,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.QcPage.literal.77,quality,/qc,control,"sim.mutate(z)}>z =",analyzers.ingest+qc.read,lab.analyzer_interfaces,,,NOT_COVERED
+lab.ui.QcPage.qc.clear.92,quality,/qc,control,"Clear block",qc.clear_block+qc.read,lab.analyzer_interfaces,lab.technician.quality-checks,c1,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.QcPage.work.instrument.58,quality,/qc,input,"Instrument",qc.read,lab.analyzer_interfaces,lab.technician.quality-checks,s3,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.QcPage.qc.material.59,quality,/qc,input,"Control material",qc.read,lab.analyzer_interfaces,lab.technician.quality-checks,s4,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.QcPage.qc.passingRun.106,quality,/qc,input,"Clearing run (passing)",qc.read,lab.analyzer_interfaces,lab.technician.quality-checks,c2,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.QcPage.qc.clearNote.108,quality,/qc,input,"Corrective action",qc.read,lab.analyzer_interfaces,lab.technician.quality-checks,c3,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.QualityPage.literal.63,quality,/quality,control,"}> · (v )",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.retire.69,quality,/quality,control,"Retire lot",quality.manage+quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.addCalibration.73,quality,/quality,control,"Record calibration",quality.log+quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.addEqa.78,quality,/quality,control,"Record EQA result",quality.log+quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.addSchedule.84,quality,/quality,control,"New schedule",quality.manage+quality.log+quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.logMaintenance.84,quality,/quality,control,"Log maintenance",quality.manage+quality.log+quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.markDone.85,quality,/quality,control,"Mark done",quality.manage+quality.log+quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.raiseNcr.90,quality,/quality,control,"Raise non-conformance",quality.log+quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.newDoc.95,quality,/quality,control,"New document",quality.manage+quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.common.save.110,quality,/quality,control,"Save",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.effectiveness+qm.verify.120,quality,/quality,control,"How was effectiveness verified? / Verify effectiveness",quality.log+quality.manage+quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.capaPrompt+qm.addAction.121,quality,/quality,control,"Corrective / preventive action / Add CAPA action",quality.log+quality.manage+quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.moveTo+qm.ncStatus.${next}.122,quality,/quality,control,"Move to: {{status}}",quality.manage+quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.submitReview.135,quality,/quality,control,"Submit for review",quality.manage+quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.approve.136,quality,/quality,control,"Approve",quality.manage+documents.approve+quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.returnDraft.136,quality,/quality,control,"Return to draft",quality.manage+documents.approve+quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.ack.137,quality,/quality,control,"I have read and understood",documents.approve+quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.changeNote+qm.revise.141,quality,/quality,control,"What changed? / New revision",quality.manage+quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qc.instrument.102,quality,/quality,input,"Instrument",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qc.analyte.103,quality,/quality,input,"Analyte",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.calLot.104,quality,/quality,input,"Calibrator lot",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.common.status.104,quality,/quality,input,"Status",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.nextDueDays.104,quality,/quality,input,"Next due in (days)",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.common.note.104,quality,/quality,input,"Note",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.scheme.105,quality,/quality,input,"Scheme",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.cycle.105,quality,/quality,input,"Cycle",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.sample.105,quality,/quality,input,"Sample",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.reported.105,quality,/quality,input,"Reported",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.assigned.105,quality,/quality,input,"Assigned",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.groupSd.105,quality,/quality,input,"Peer group SD",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.task.106,quality,/quality,input,"Task",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.everyDays.106,quality,/quality,input,"Repeat every (days)",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.kind.107,quality,/quality,input,"Kind",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.downtime.107,quality,/quality,input,"Downtime (min)",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.common.title.108,quality,/quality,input,"Title",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.area.108,quality,/quality,input,"Area",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.severity.108,quality,/quality,input,"Severity",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.common.description.108,quality,/quality,input,"Description",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.code.109,quality,/quality,input,"Code",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.category.109,quality,/quality,input,"Category",quality.read,,,,NOT_COVERED
+lab.ui.QualityPage.qm.body.109,quality,/quality,input,"Content (Markdown)",quality.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.rec.openBoard.38,front,/reception,control,"Open waiting-room screen",orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.rec.serve.49,front,/reception,control,"Start",queue.manage+orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.rec.skip.49,front,/reception,control,"Skip",queue.manage+orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.rec.done.50,front,/reception,control,"Done",orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.rec.recall.51,front,/reception,control,"Recall",orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.orders.new.52,front,/reception,control,"New order",orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.rec.callNext.65,front,/reception,control,"Call next",orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.rec.issue.71,front,/reception,control,"Issue ticket",orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.rec.book.80,front,/reception,control,"Book appointment",appointments.manage+orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.literal.84,front,/reception,control,"setBook( )} className= `}> /",appointments.manage+orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.rec.checkIn.91,front,/reception,control,"Check in",appointments.manage+orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.rec.noShow.91,front,/reception,control,"No-show",appointments.manage+orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.common.cancel.91,front,/reception,control,"Cancel",appointments.manage+orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.rec.counter.63,front,/reception,input,"Counter",orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.orders.patient.69,front,/reception,input,"Patient",orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.orders.priority.70,front,/reception,input,"Priority",orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.common.date.79,front,/reception,input,"Date",orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.orders.fullName.101,front,/reception,input,"Full name",orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.orders.phone.102,front,/reception,input,"Phone",orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.common.time.102,front,/reception,input,"Time",orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.rec.kind.103,front,/reception,input,"Kind",orders.read,,,,NOT_COVERED
+lab.ui.ReceptionPage.orders.tests.104,front,/reception,input,"Tests",orders.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.ref.new.52,front,/referrers,control,"New referrer",referrers.write+referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.common.copied+common.copy.78,front,/referrers,control,"Copied / Copy",referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.ref.portalIssue.79,front,/referrers,control,"New link",referrers.write+referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.ref.portalRevoke.79,front,/referrers,control,"Revoke",referrers.write+referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.common.edit.82,front,/referrers,control,"Edit",referrers.write+referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.ref.payout.91,front,/referrers,control,"Pay out commission",referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.ref.creditCharge.92,front,/referrers,control,"Charge credit",referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.ref.creditPay.92,front,/referrers,control,"Record payment",referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.common.save.127,front,/referrers,control,"Save",referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.common.amount.88,front,/referrers,input,"Amount",referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.common.note.89,front,/referrers,input,"Note",referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.ref.name.112,front,/referrers,input,"Name",referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.ref.kind.113,front,/referrers,input,"Kind",referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.ref.specialty.114,front,/referrers,input,"Specialty",referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.orders.phone.115,front,/referrers,input,"Phone",referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.pat.email.116,front,/referrers,input,"E-mail",referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.ref.commissionType.117,front,/referrers,input,"Commission type",referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.ref.commissionValue.118,front,/referrers,input,"Value (% or amount)",referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.ref.creditLimit.119,front,/referrers,input,"Credit limit",referrers.read,,,,NOT_COVERED
+lab.ui.ReferrersPage.ref.terms.120,front,/referrers,input,"Payment terms (days)",referrers.read,,,,NOT_COVERED
+lab.ui.CriticalPage.crit.ack.51,lab,/critical,control,"Acknowledge",critical.ack+critical.read,,,,NOT_COVERED
+lab.ui.CriticalPage.common.edit.76,lab,/critical,control,"Edit",critical.configure+critical.read,,,,NOT_COVERED
+lab.ui.CriticalPage.common.save.95,lab,/critical,control,"Save",critical.read,,,,NOT_COVERED
+lab.ui.PublicReportPage.public.sendCode.47,public,//r/:token,control,"Send me a code",,,,,NOT_COVERED
+lab.ui.PublicReportPage.public.download.50,public,//r/:token,control,"Verify and download",,,,,NOT_COVERED
+lab.ui.PublicReportPage.ux.public.resendIn+ux.public.resend.51,public,//r/:token,control,"Send a new code in {{n}}s / Send a new code",,,,,NOT_COVERED
+lab.ui.ReleasePage.order.sign.69,lab,/release,control,"Sign report",reports.sign+reports.read,,lab.approver.authorize-sign,s3,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.ReleasePage.literal.85,lab,/release,control,"void download(`/reports/$ /pdf`, `$ -v$ .pdf`)}>PDF",reports.read,,,,NOT_COVERED
+lab.ui.ReleasePage.order.release.86,lab,/release,control,"Release",reports.release+reports.read,,lab.reception.delivery-status,s3,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.ReleasePage.ux.cancel.105,lab,/release,control,"Cancel",reports.read,,,,NOT_COVERED
+lab.ui.ReportsPage.rep.runSweep.27,business,/reports,control,"Run SLA check",settings.manage+dashboard.read,,,,NOT_COVERED
+lab.ui.ReportsPage.rep.export.${k}.48,business,/reports,control,"void download(`/exports/$ .csv`, `$ .csv`)}> `)} CSV",dashboard.read,,,,NOT_COVERED
+lab.ui.ValidationPage.valid.review.63,lab,/validation,control,"Review",results.read,,,,NOT_COVERED
+lab.ui.ValidationPage.valid.validateTech+valid.validateMedical.69,lab,/validation,control,"Technically validate ({{n}}) / Medically validate ({{n}})",results.read,,lab.approver.review-validation,s5,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.ValidationPage.valid.acknowledge.75,lab,/validation,control,"Acknowledge and validate",results.read,,,,NOT_COVERED
+lab.ui.WorklistPage.work.enter.58,lab,/worklist,control,"Enter",results.read,lab.analyzer_interfaces,lab.technician.worklist-result-entry,s6,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.WorklistPage.work.confirm.75,lab,/worklist,control,"Confirm",results.read,lab.analyzer_interfaces,,,NOT_COVERED
+lab.ui.WorklistPage.work.techValidate.78,lab,/worklist,control,"Technical validation",results.read,lab.analyzer_interfaces,lab.technician.worklist-result-entry,s8,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.WorklistPage.work.rerun.81,lab,/worklist,control,"Rerun",results.rerun+results.read,lab.analyzer_interfaces,lab.technician.worklist-result-entry,s9,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.WorklistPage.ux.worklist.selectReady.142,lab,/worklist,control,"Select all ready ({{n}})",results.read,lab.analyzer_interfaces,,,NOT_COVERED
+lab.ui.WorklistPage.ux.worklist.showAll.168,lab,/worklist,control,"Show all specimens",results.read,lab.analyzer_interfaces,,,NOT_COVERED
+lab.ui.WorklistPage.work.runAnalyzer.183,lab,/worklist,control,"Run on simulated analyzer",analyzers.ingest+results.read,lab.analyzer_interfaces,,,NOT_COVERED
+lab.ui.WorklistPage.ux.worklist.bulkValidate.195,lab,/worklist,control,"Technically validate ({{n}})",results.read,lab.analyzer_interfaces,,,NOT_COVERED
+lab.ui.SettingsExtras.tpl.new.40,settings,,control,"New template",,,,,NOT_COVERED
+lab.ui.SettingsExtras.tpl.preview.48,settings,,control,"Preview",,,,,NOT_COVERED
+lab.ui.SettingsExtras.common.edit.48,settings,,control,"Edit",,,,,NOT_COVERED
+lab.ui.SettingsExtras.tpl.uploadLogo.48,settings,,control,"Upload logo",,,,,NOT_COVERED
+lab.ui.SettingsExtras.tpl.makeDefault.48,settings,,control,"Make default",,,,,NOT_COVERED
+lab.ui.SettingsExtras.common.remove.48,settings,,control,"Remove",,,,,NOT_COVERED
+lab.ui.SettingsExtras.common.save.62,settings,,control,"Save",,,,,NOT_COVERED
+lab.ui.SettingsExtras.catImport.open.92,settings,,control,"Import tests",,,,,NOT_COVERED
+lab.ui.SettingsExtras.imp.template.100,settings,,control,"Download template",,,,,NOT_COVERED
+lab.ui.SettingsExtras.imp.validate.104,settings,,control,"Validate",,,,,NOT_COVERED
+lab.ui.SettingsExtras.imp.apply.104,settings,,control,"Apply import",,,,,NOT_COVERED
+lab.ui.SettingsExtras.imp.renamePrompt+imp.rename.116,settings,,control,"New name for {{unit}} / Rename",,,,,NOT_COVERED
+lab.ui.SettingsExtras.common.name.54,settings,,input,"Name",,,,,NOT_COVERED
+lab.ui.SettingsExtras.tpl.language.55,settings,,input,"Language",,,,,NOT_COVERED
+lab.ui.SettingsExtras.tpl.headerTitle.56,settings,,input,"Header title",,,,,NOT_COVERED
+lab.ui.SettingsExtras.tpl.branch.57,settings,,input,"Branch",,,,,NOT_COVERED
+lab.ui.SettingsExtras.tpl.headerSubtitle.58,settings,,input,"Header details (address, phone)",,,,,NOT_COVERED
+lab.ui.SettingsExtras.tpl.footer.59,settings,,input,"Footer text",,,,,NOT_COVERED
+lab.ui.SettingsExtras.tpl.accent.60,settings,,input,"Accent colour",,,,,NOT_COVERED
+lab.ui.SettingsExtras.imp.kind.99,settings,,input,"What to import",,,,,NOT_COVERED
+lab.ui.SettingsExtras.set.action.131,settings,,input,"Action",,,,,NOT_COVERED
+lab.ui.SettingsExtras.set.entity.132,settings,,input,"Entity",,,,,NOT_COVERED
+lab.ui.SettingsExtras.common.from.133,settings,,input,"From",,,,,NOT_COVERED
+lab.ui.SettingsExtras.common.to.134,settings,,input,"To",,,,,NOT_COVERED
+lab.ui.SettingsPage.set.savePhone.29,admin,/settings,control,"Save number",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.common.save.45,admin,/settings,control,"Save",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.common.add.104,admin,/settings,control,"Add",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.set.active+common.inactive.109,admin,/settings,control,"Active / Inactive",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.set.loadStarter.183,admin,/settings,control,"Load starter catalogue",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.set.newKiorlyClient.200,admin,/settings,control,"New Kiorly client",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.set.newClinicClient.200,admin,/settings,control,"New Kiorly Clinic client",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.auth.email.99,admin,/settings,input,"Email",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.common.name.100,admin,/settings,input,"Name",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.set.role.101,admin,/settings,input,"Role",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.set.phone.102,admin,/settings,input,"Mobile number",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.set.licence.103,admin,/settings,input,"Licence no.",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.onboarding.labCode.146,admin,/settings,input,"Lab code",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.set.vat.165,admin,/settings,input,"VAT rate (%)",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.set.defaultLocale.166,admin,/settings,input,"Default language",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.set.qcHours.172,admin,/settings,input,"QC validity (hours)",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.set.safetyName.176,admin,/settings,input,"Safety contact name",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.set.safetyPhone.177,admin,/settings,input,"Safety contact phone",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.set.homeBuffers.178,admin,/settings,input,"Travel buffer before / after (min)",staff.manage,,,,NOT_COVERED
+lab.ui.SettingsPage.set.homeCap.179,admin,/settings,input,"Daily home collections per phlebotomist",staff.manage,,,,NOT_COVERED
+lab.ui.SignInDefaultCard.common.save.39,settings,,control,"Save",,,,,NOT_COVERED
+lab.ui.AccessioningPage.spec.open.40,lab,/accessioning,control,"Open",specimens.read,,lab.collector.collection-in-lab,s3,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.AccessioningPage.common.open.60,lab,/accessioning,control,"Open",specimens.read,,,,NOT_COVERED
+lab.ui.SpecimenPanel.spec.action.${n.action}.71,specimens,,control,"act.mutate(n.action)} disabled= > `)}",,,,,NOT_COVERED
+lab.ui.SpecimenPanel.spec.reject.80,specimens,,control,"Reject",,,lab.technician.reject-recollect,s5,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.SpecimenPanel.spec.makeAliquots.84,specimens,,control,"Make aliquots",specimens.process,,,,NOT_COVERED
+lab.ui.SpecimenPanel.spec.printLabel.92,specimens,,control,"Print label",specimens.label,,lab.collector.collection-in-lab,s7,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.SpecimenPanel.spec.scanLabel.66,specimens,,input,"Scan the specimen label",,,lab.collector.collection-in-lab,s4,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.SpecimenPanel.spec.temperature.69,specimens,,input,"Temperature (°C)",,,lab.collector.collection-in-lab,s5,SOURCE_CHECKED_NOT_RUN_LIVE
+lab.ui.PlanPage.literal.14,admin,/plan,control,"onChange(!checked)} className= `}> aria-label=",settings.manage,,,,NOT_COVERED
+lab.ui.PlanPage.sub.keep.60,admin,/plan,control,"setOpen(false)}>",settings.manage,,,,NOT_COVERED
+lab.ui.PlanPage.sub.offDone+sub.offConfirm.60,admin,/plan,control,"m.autoRenew.mutate( , })}>",settings.manage,,,,NOT_COVERED
+lab.ui.PlanPage.sub.retry.73,admin,/plan,control,"}>",settings.manage,,,,NOT_COVERED
+lab.ui.PlanPage.literal.96,admin,/plan,control,"setInterval(i)} className= `}>",settings.manage,,,,NOT_COVERED
+lab.ui.PlanPage.sub.reactivate+sub.ed_${p.edition}+sub.upgrade.105,admin,/plan,control,"setTarget(p)} data-testid= `}> `) }) : t(\"sub.upgrade\")}",settings.manage,,,,NOT_COVERED
+lab.ui.PlanPage.sub.addCard.116,admin,/plan,control,"m.card.mutate( `, brand: \"Visa\", last4: \"4242\", expMonth: 12, expYear: 2030 })}>",settings.manage,,,,NOT_COVERED
+lab.ui.PlanPage.sub.cancel.126,admin,/plan,control,"setTarget(null)}>",settings.manage,,,,NOT_COVERED
+lab.ui.PlanPage.sub.upgraded+sub.needsCard+sub.confirm.126,admin,/plan,control,"m.reactivate.mutate( , ` : \"\")); setTarget(null); } })}>",settings.manage,,,,NOT_COVERED

@@ -1,0 +1,2132 @@
+{
+ "schema": "kfb-guide-index/1",
+ "product": "lab",
+ "sourceVersion": "4c12c28",
+ "guides": [
+  {
+   "guideId": "lab.approver.authorize-sign",
+   "taskId": "lab.report.sign",
+   "persona": "approver",
+   "module": "reports",
+   "riskTier": "clinical",
+   "route": "/release",
+   "deepLink": "/release",
+   "steps": [
+    {
+     "id": "s1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.release"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s2",
+     "kind": "look",
+     "labelKeys": [
+      "release.readyToSign"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "GET release-queue"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s3",
+     "kind": "click",
+     "labelKeys": [
+      "order.sign"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s4",
+     "kind": "within",
+     "labelKeys": [
+      "ux.release.signTitle"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s5",
+     "kind": "click",
+     "labelKeys": [
+      "order.sign"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST orders/:id/reports"
+     ],
+     "screenshotId": null
+    }
+   ],
+   "locales": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "endsAtHandoff": false,
+   "requires": {
+    "predicate": {
+     "allPerm": [
+      "reports.read",
+      "reports.sign"
+     ]
+    }
+   }
+  },
+  {
+   "guideId": "lab.collector.collection-in-lab",
+   "taskId": "lab.specimen.collect",
+   "persona": "collector",
+   "module": "specimens",
+   "riskTier": "clinical",
+   "route": "/accessioning",
+   "deepLink": "/accessioning",
+   "steps": [
+    {
+     "id": "s1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.accessioning"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s2",
+     "kind": "scan",
+     "labelKeys": [
+      "spec.scanOpen"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST specimens/scan"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s3",
+     "kind": "click",
+     "labelKeys": [
+      "spec.open"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s3b",
+     "kind": "click",
+     "labelKeys": [
+      "order.verify"
+     ],
+     "when": {
+      "all": [
+       {
+        "state": "identityNotVerified"
+       },
+       {
+        "perm": "orders.create"
+       }
+      ]
+     },
+     "insertAfter": "s3",
+     "api": [
+      "POST orders/:id/verify-identity"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s4",
+     "kind": "scan",
+     "labelKeys": [
+      "spec.scanLabel"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s5",
+     "kind": "enter",
+     "labelKeys": [
+      "spec.temperature"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s6",
+     "kind": "click",
+     "labelKeys": [
+      "spec.action.collect"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST specimens/:id/collect"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s7",
+     "kind": "click",
+     "labelKeys": [
+      "spec.printLabel"
+     ],
+     "when": {
+      "perm": "specimens.label"
+     },
+     "insertAfter": "s6",
+     "api": [
+      "POST specimens/:id/label/print"
+     ],
+     "screenshotId": null
+    }
+   ],
+   "locales": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "endsAtHandoff": false,
+   "requires": {
+    "predicate": {
+     "allPerm": [
+      "specimens.read",
+      "specimens.collect"
+     ]
+    }
+   }
+  },
+  {
+   "guideId": "lab.approver.corrections-revocation",
+   "taskId": "lab.report.revoke",
+   "persona": "approver",
+   "module": "reports",
+   "riskTier": "clinical",
+   "route": "/revocations",
+   "deepLink": "/revocations",
+   "steps": [
+    {
+     "id": "s1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.revocations"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s2",
+     "kind": "click",
+     "labelKeys": [
+      "lx.rv.request"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST reports/:id/revoke"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s3",
+     "kind": "enter",
+     "labelKeys": [
+      "lx.net.findOrder"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s4",
+     "kind": "choose",
+     "labelKeys": [
+      "lx.rv.report"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s5",
+     "kind": "choose",
+     "labelKeys": [
+      "lx.rv.reasonCode"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s6",
+     "kind": "enter",
+     "labelKeys": [
+      "lx.eo.reason"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s7",
+     "kind": "click",
+     "labelKeys": [
+      "lx.rv.request"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "a1",
+     "kind": "click",
+     "labelKeys": [
+      "lx.pol.approve"
+     ],
+     "when": {
+      "state": "twoPersonRule"
+     },
+     "insertAfter": "s7",
+     "api": [
+      "POST report-revocations/:id/approve"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "a2",
+     "kind": "click",
+     "labelKeys": [
+      "lx.rv.decline"
+     ],
+     "when": {
+      "state": "twoPersonRule"
+     },
+     "insertAfter": "s7",
+     "api": [
+      "POST report-revocations/:id/decline"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "a3",
+     "kind": "click",
+     "labelKeys": [
+      "order.sign"
+     ],
+     "when": {
+      "state": "afterRevocation"
+     },
+     "insertAfter": "s7",
+     "api": [],
+     "screenshotId": null
+    }
+   ],
+   "locales": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "endsAtHandoff": false,
+   "requires": {
+    "predicate": {
+     "allPerm": [
+      "reports.read",
+      "reports.sign"
+     ]
+    }
+   }
+  },
+  {
+   "guideId": "lab.reception.delivery-status",
+   "taskId": "lab.report.delivery",
+   "persona": "reception",
+   "module": "reports",
+   "riskTier": "clinical",
+   "route": "/release",
+   "deepLink": "/release",
+   "steps": [
+    {
+     "id": "s1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.release"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s2",
+     "kind": "look",
+     "labelKeys": [
+      "release.signedNotReleased"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "GET release-queue"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s3",
+     "kind": "click",
+     "labelKeys": [
+      "order.release"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST reports/:id/release"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s4",
+     "kind": "within",
+     "labelKeys": [
+      "order.releaseTitle"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s5",
+     "kind": "click",
+     "labelKeys": [
+      "order.release"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "d1",
+     "kind": "look",
+     "labelKeys": [
+      "order.reports"
+     ],
+     "when": {
+      "perm": "reports.deliver"
+     },
+     "insertAfter": "s5",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "d2",
+     "kind": "click",
+     "labelKeys": [
+      "oe.deliver"
+     ],
+     "when": {
+      "perm": "reports.deliver"
+     },
+     "insertAfter": "s5",
+     "api": [
+      "POST reports/:id/deliver"
+     ],
+     "screenshotId": null
+    }
+   ],
+   "locales": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "endsAtHandoff": false,
+   "requires": {
+    "predicate": {
+     "allPerm": [
+      "reports.read",
+      "reports.release"
+     ]
+    }
+   }
+  },
+  {
+   "guideId": "lab.collector.home-collection-route",
+   "taskId": "lab.homecollection.perform",
+   "persona": "collector",
+   "module": "collection",
+   "riskTier": "clinical",
+   "route": "/phleb",
+   "deepLink": "/phleb",
+   "steps": [
+    {
+     "id": "s1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.phleb"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s2",
+     "kind": "look",
+     "labelKeys": [
+      "phleb.title"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "GET home-collections/my-route"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s3",
+     "kind": "click",
+     "labelKeys": [
+      "phleb.start"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST home-collections/:id/start"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s4",
+     "kind": "click",
+     "labelKeys": [
+      "phleb.arrive"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST home-collections/:id/arrive"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s5",
+     "kind": "click",
+     "labelKeys": [
+      "phleb.collect"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s6",
+     "kind": "check",
+     "labelKeys": [
+      "phleb.verifyId"
+     ],
+     "when": {
+      "state": "identityNotVerified"
+     },
+     "insertAfter": "s5",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s7",
+     "kind": "scan",
+     "labelKeys": [
+      "phleb.scanTubes"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s8",
+     "kind": "click",
+     "labelKeys": [
+      "phleb.takePhoto"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST home-collections/:id/label-photo"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s9",
+     "kind": "click",
+     "labelKeys": [
+      "phleb.confirm"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST home-collections/:id/confirm"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "f1",
+     "kind": "enter",
+     "labelKeys": [
+      "phleb.failReason"
+     ],
+     "when": {
+      "state": "visitFailed"
+     },
+     "insertAfter": "s5",
+     "api": [
+      "POST home-collections/:id/fail"
+     ],
+     "screenshotId": null
+    }
+   ],
+   "locales": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "endsAtHandoff": false,
+   "requires": {
+    "predicate": {
+     "allPerm": [
+      "collection.perform",
+      "orders.read"
+     ]
+    },
+    "flags": [
+     "lab.home_collection"
+    ],
+    "plans": [
+     "home_collection"
+    ]
+   }
+  },
+  {
+   "guideId": "lab.reception.labels-reprints",
+   "taskId": "lab.specimen.label",
+   "persona": "reception",
+   "module": "specimens",
+   "riskTier": "standard",
+   "route": "/orders",
+   "deepLink": "/orders",
+   "steps": [
+    {
+     "id": "s1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.orders"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s2",
+     "kind": "enter",
+     "labelKeys": [
+      "orders.search"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "GET orders"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s3",
+     "kind": "pick",
+     "labelKeys": [
+      "orders.number"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s4",
+     "kind": "click",
+     "labelKeys": [
+      "oe.labels"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "GET orders/:orderId/labels"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s5",
+     "kind": "look",
+     "labelKeys": [
+      "oe.labels"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s6",
+     "kind": "click",
+     "labelKeys": [
+      "common.print"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "r1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.accessioning"
+     ],
+     "when": {
+      "perm": "specimens.read"
+     },
+     "insertAfter": "s6",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "r2",
+     "kind": "scan",
+     "labelKeys": [
+      "spec.scanOpen"
+     ],
+     "when": {
+      "perm": "specimens.read"
+     },
+     "insertAfter": "s6",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "r3",
+     "kind": "click",
+     "labelKeys": [
+      "spec.open"
+     ],
+     "when": {
+      "perm": "specimens.read"
+     },
+     "insertAfter": "s6",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "r4",
+     "kind": "click",
+     "labelKeys": [
+      "spec.printLabel"
+     ],
+     "when": {
+      "perm": "specimens.label"
+     },
+     "insertAfter": "s6",
+     "api": [
+      "POST specimens/:id/label/print"
+     ],
+     "screenshotId": null
+    }
+   ],
+   "locales": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "endsAtHandoff": false,
+   "requires": {
+    "predicate": {
+     "allPerm": [
+      "orders.read",
+      "specimens.read",
+      "specimens.label"
+     ]
+    }
+   }
+  },
+  {
+   "guideId": "lab.reception.order-intake",
+   "taskId": "lab.order.create",
+   "persona": "reception",
+   "module": "orders",
+   "riskTier": "standard",
+   "route": "/orders/new",
+   "deepLink": "/orders/new",
+   "steps": [
+    {
+     "id": "s1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.orders"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "GET orders"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s2",
+     "kind": "click",
+     "labelKeys": [
+      "orders.new"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s3",
+     "kind": "enter",
+     "labelKeys": [
+      "orders.findPatient"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "GET patients"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s3b",
+     "kind": "pick",
+     "labelKeys": [
+      "orders.patient"
+     ],
+     "when": {
+      "state": "existingPatient"
+     },
+     "insertAfter": "s3",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s3c",
+     "kind": "enter",
+     "labelKeys": [
+      "orders.fullName"
+     ],
+     "when": {
+      "all": [
+       {
+        "state": "newPatient"
+       },
+       {
+        "perm": "patients.write"
+       }
+      ]
+     },
+     "insertAfter": "s3",
+     "api": [
+      "POST patients"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s3d",
+     "kind": "enter",
+     "labelKeys": [
+      "orders.dob"
+     ],
+     "when": {
+      "all": [
+       {
+        "state": "newPatient"
+       },
+       {
+        "perm": "patients.write"
+       }
+      ]
+     },
+     "insertAfter": "s3",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s3e",
+     "kind": "choose",
+     "labelKeys": [
+      "orders.sex"
+     ],
+     "when": {
+      "all": [
+       {
+        "state": "newPatient"
+       },
+       {
+        "perm": "patients.write"
+       }
+      ]
+     },
+     "insertAfter": "s3",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s3f",
+     "kind": "enter",
+     "labelKeys": [
+      "orders.phone"
+     ],
+     "when": {
+      "all": [
+       {
+        "state": "newPatient"
+       },
+       {
+        "perm": "patients.write"
+       }
+      ]
+     },
+     "insertAfter": "s3",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s3g",
+     "kind": "enter",
+     "labelKeys": [
+      "orders.nationalId"
+     ],
+     "when": {
+      "all": [
+       {
+        "state": "newPatient"
+       },
+       {
+        "perm": "patients.write"
+       }
+      ]
+     },
+     "insertAfter": "s3",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s4",
+     "kind": "check",
+     "labelKeys": [
+      "orders.identifiers"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s5",
+     "kind": "enter",
+     "labelKeys": [
+      "common.search"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s6",
+     "kind": "check",
+     "labelKeys": [
+      "orders.tests"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s6b",
+     "kind": "check",
+     "labelKeys": [
+      "oe.fastingConfirm"
+     ],
+     "when": {
+      "state": "fastingTest"
+     },
+     "insertAfter": "s6",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s7",
+     "kind": "choose",
+     "labelKeys": [
+      "orders.source"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s7b",
+     "kind": "choose",
+     "labelKeys": [
+      "ref.referrer"
+     ],
+     "when": {
+      "perm": "referrers.read"
+     },
+     "insertAfter": "s7",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s8",
+     "kind": "choose",
+     "labelKeys": [
+      "orders.priority"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s9",
+     "kind": "check",
+     "labelKeys": [
+      "orders.consent"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s9b",
+     "kind": "check",
+     "labelKeys": [
+      "orders.homeCollection"
+     ],
+     "when": {
+      "all": [
+       {
+        "flag": "lab.home_collection"
+       },
+       {
+        "plan": "home_collection"
+       }
+      ]
+     },
+     "insertAfter": "s9",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s10",
+     "kind": "click",
+     "labelKeys": [
+      "orders.create"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST orders"
+     ],
+     "screenshotId": null
+    }
+   ],
+   "locales": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "endsAtHandoff": false,
+   "requires": {
+    "predicate": {
+     "allPerm": [
+      "orders.create",
+      "patients.read"
+     ]
+    },
+    "flags": [
+     "lab.module"
+    ]
+   }
+  },
+  {
+   "guideId": "lab.technician.quality-checks",
+   "taskId": "lab.qc.run",
+   "persona": "technician",
+   "module": "qc",
+   "riskTier": "clinical",
+   "route": "/qc",
+   "deepLink": "/qc",
+   "steps": [
+    {
+     "id": "s1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.qc"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s2",
+     "kind": "click",
+     "labelKeys": [
+      "qc.charts"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s3",
+     "kind": "choose",
+     "labelKeys": [
+      "work.instrument"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s4",
+     "kind": "choose",
+     "labelKeys": [
+      "qc.material"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s5",
+     "kind": "enter",
+     "labelKeys": [
+      "qc.value"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s6",
+     "kind": "click",
+     "labelKeys": [
+      "qc.record"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST qc/runs"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s7",
+     "kind": "look",
+     "labelKeys": [
+      "qc.blocks"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "c1",
+     "kind": "click",
+     "labelKeys": [
+      "qc.clear"
+     ],
+     "when": {
+      "perm": "qc.clear_block"
+     },
+     "insertAfter": "s7",
+     "api": [
+      "POST qc/blocks/:id/clear"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "c2",
+     "kind": "choose",
+     "labelKeys": [
+      "qc.passingRun"
+     ],
+     "when": {
+      "perm": "qc.clear_block"
+     },
+     "insertAfter": "s7",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "c3",
+     "kind": "enter",
+     "labelKeys": [
+      "qc.clearNote"
+     ],
+     "when": {
+      "perm": "qc.clear_block"
+     },
+     "insertAfter": "s7",
+     "api": [],
+     "screenshotId": null
+    }
+   ],
+   "locales": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "endsAtHandoff": true,
+   "requires": {
+    "predicate": {
+     "allPerm": [
+      "qc.read",
+      "qc.run"
+     ]
+    }
+   }
+  },
+  {
+   "guideId": "lab.technician.receive-specimen",
+   "taskId": "lab.specimen.receive",
+   "persona": "technician",
+   "module": "specimens",
+   "riskTier": "clinical",
+   "route": "/accessioning",
+   "deepLink": "/accessioning",
+   "steps": [
+    {
+     "id": "s1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.accessioning"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s2",
+     "kind": "scan",
+     "labelKeys": [
+      "spec.scanOpen"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s3",
+     "kind": "click",
+     "labelKeys": [
+      "spec.open"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s4",
+     "kind": "scan",
+     "labelKeys": [
+      "spec.scanLabel"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s5",
+     "kind": "enter",
+     "labelKeys": [
+      "spec.temperature"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s6",
+     "kind": "click",
+     "labelKeys": [
+      "spec.action.receive"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST specimens/:id/receive"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s7",
+     "kind": "scan",
+     "labelKeys": [
+      "spec.scanLabel"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s8",
+     "kind": "click",
+     "labelKeys": [
+      "spec.action.process"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST specimens/:id/process"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s9",
+     "kind": "enter",
+     "labelKeys": [
+      "spec.aliquots"
+     ],
+     "when": {
+      "state": "needsAliquots"
+     },
+     "insertAfter": "s8",
+     "api": [
+      "POST specimens/:id/aliquots"
+     ],
+     "screenshotId": null
+    }
+   ],
+   "locales": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "endsAtHandoff": false,
+   "requires": {
+    "predicate": {
+     "allPerm": [
+      "specimens.read",
+      "specimens.receive",
+      "specimens.process"
+     ]
+    }
+   }
+  },
+  {
+   "guideId": "lab.technician.reject-recollect",
+   "taskId": "lab.specimen.reject",
+   "persona": "technician",
+   "module": "specimens",
+   "riskTier": "clinical",
+   "route": "/accessioning",
+   "deepLink": "/accessioning",
+   "steps": [
+    {
+     "id": "s1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.accessioning"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s2",
+     "kind": "scan",
+     "labelKeys": [
+      "spec.scanOpen"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s3",
+     "kind": "click",
+     "labelKeys": [
+      "spec.open"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s4",
+     "kind": "choose",
+     "labelKeys": [
+      "spec.reason"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s5",
+     "kind": "click",
+     "labelKeys": [
+      "spec.reject"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST specimens/:id/reject"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "r1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.storage"
+     ],
+     "when": {
+      "perm": "specimens.reject"
+     },
+     "insertAfter": "s5",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "r2",
+     "kind": "click",
+     "labelKeys": [
+      "sto.recollections"
+     ],
+     "when": {
+      "perm": "specimens.reject"
+     },
+     "insertAfter": "s5",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "r3",
+     "kind": "click",
+     "labelKeys": [
+      "sto.notifyAgain"
+     ],
+     "when": {
+      "perm": "specimens.reject"
+     },
+     "insertAfter": "s5",
+     "api": [
+      "POST recollections/:id/notify"
+     ],
+     "screenshotId": null
+    }
+   ],
+   "locales": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "endsAtHandoff": false,
+   "requires": {
+    "predicate": {
+     "allPerm": [
+      "specimens.read",
+      "specimens.reject"
+     ]
+    }
+   }
+  },
+  {
+   "guideId": "lab.approver.release-report",
+   "taskId": "lab.report.release",
+   "persona": "approver",
+   "module": "reports",
+   "riskTier": "clinical",
+   "route": "/release",
+   "deepLink": "/release",
+   "steps": [
+    {
+     "id": "s1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.release"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s2",
+     "kind": "look",
+     "labelKeys": [
+      "release.signedNotReleased"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s3",
+     "kind": "click",
+     "labelKeys": [
+      "order.release"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s4",
+     "kind": "within",
+     "labelKeys": [
+      "ux.preview.title"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s5",
+     "kind": "within",
+     "labelKeys": [
+      "order.releaseTitle"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s6",
+     "kind": "click",
+     "labelKeys": [
+      "order.release"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST reports/:id/release"
+     ],
+     "screenshotId": null
+    }
+   ],
+   "locales": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "endsAtHandoff": false,
+   "requires": {
+    "predicate": {
+     "allPerm": [
+      "reports.read",
+      "reports.release"
+     ]
+    }
+   }
+  },
+  {
+   "guideId": "lab.approver.review-validation",
+   "taskId": "lab.result.medical-validate",
+   "persona": "approver",
+   "module": "results",
+   "riskTier": "clinical",
+   "route": "/validation",
+   "deepLink": "/validation",
+   "steps": [
+    {
+     "id": "s1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.validation"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s2",
+     "kind": "click",
+     "labelKeys": [
+      "valid.medical"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "GET validation-queue"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s3",
+     "kind": "look",
+     "labelKeys": [
+      "valid.medical"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s4",
+     "kind": "check",
+     "labelKeys": [
+      "valid.selected"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s5",
+     "kind": "click",
+     "labelKeys": [
+      "valid.validateMedical"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST results/:id/medical-validate"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "o1",
+     "kind": "click",
+     "labelKeys": [
+      "order.medicalValidate"
+     ],
+     "when": {
+      "state": "fromOrderPage"
+     },
+     "insertAfter": "s5",
+     "api": [
+      "POST orders/:id/medical-validate"
+     ],
+     "screenshotId": null
+    }
+   ],
+   "locales": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "endsAtHandoff": false,
+   "requires": {
+    "predicate": {
+     "allPerm": [
+      "results.read",
+      "results.medical_validate"
+     ]
+    }
+   }
+  },
+  {
+   "guideId": "lab.technician.transport-manifests",
+   "taskId": "lab.manifest.manage",
+   "persona": "technician",
+   "module": "preanalytics",
+   "riskTier": "clinical",
+   "route": "/storage",
+   "deepLink": "/storage",
+   "steps": [
+    {
+     "id": "s1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.storage"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s2",
+     "kind": "click",
+     "labelKeys": [
+      "sto.transport"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s3",
+     "kind": "click",
+     "labelKeys": [
+      "sto.newManifest"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s4",
+     "kind": "choose",
+     "labelKeys": [
+      "sto.kind"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s5",
+     "kind": "choose",
+     "labelKeys": [
+      "sto.toBranch"
+     ],
+     "when": {
+      "state": "interBranchManifest"
+     },
+     "insertAfter": "s4",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s5b",
+     "kind": "enter",
+     "labelKeys": [
+      "sto.destination"
+     ],
+     "when": {
+      "state": "sendOutManifest"
+     },
+     "insertAfter": "s4",
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s6",
+     "kind": "enter",
+     "labelKeys": [
+      "sto.courier"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s7",
+     "kind": "check",
+     "labelKeys": [
+      "sto.specimens"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s8",
+     "kind": "click",
+     "labelKeys": [
+      "common.save"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST manifests"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s9",
+     "kind": "click",
+     "labelKeys": [
+      "sto.dispatch"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST manifests/:id/dispatch"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s10",
+     "kind": "click",
+     "labelKeys": [
+      "sto.addEvent"
+     ],
+     "when": {
+      "state": "manifestInTransit"
+     },
+     "insertAfter": "s9",
+     "api": [
+      "POST manifests/:id/events"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s11",
+     "kind": "scan",
+     "labelKeys": [
+      "sto.scanned"
+     ],
+     "when": {
+      "state": "manifestInTransit"
+     },
+     "insertAfter": "s9",
+     "api": [
+      "POST manifests/:id/receive"
+     ],
+     "screenshotId": null
+    }
+   ],
+   "locales": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "endsAtHandoff": false,
+   "requires": {
+    "predicate": {
+     "allPerm": [
+      "specimens.read",
+      "manifests.manage"
+     ]
+    }
+   }
+  },
+  {
+   "guideId": "lab.collector.transport",
+   "taskId": "lab.specimen.transport",
+   "persona": "collector",
+   "module": "specimens",
+   "riskTier": "clinical",
+   "route": "/accessioning",
+   "deepLink": "/accessioning",
+   "steps": [
+    {
+     "id": "s1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.accessioning"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s2",
+     "kind": "scan",
+     "labelKeys": [
+      "spec.scanOpen"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s3",
+     "kind": "click",
+     "labelKeys": [
+      "spec.open"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s4",
+     "kind": "scan",
+     "labelKeys": [
+      "spec.scanLabel"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s5",
+     "kind": "enter",
+     "labelKeys": [
+      "spec.temperature"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s6",
+     "kind": "click",
+     "labelKeys": [
+      "spec.action.transport"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST specimens/:id/transport"
+     ],
+     "screenshotId": null
+    }
+   ],
+   "locales": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "endsAtHandoff": false,
+   "requires": {
+    "predicate": {
+     "allPerm": [
+      "specimens.read",
+      "specimens.collect"
+     ]
+    }
+   }
+  },
+  {
+   "guideId": "lab.technician.worklist-result-entry",
+   "taskId": "lab.result.enter",
+   "persona": "technician",
+   "module": "results",
+   "riskTier": "clinical",
+   "route": "/worklist",
+   "deepLink": "/worklist",
+   "steps": [
+    {
+     "id": "s1",
+     "kind": "open",
+     "labelKeys": [
+      "nav.worklist"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s2",
+     "kind": "choose",
+     "labelKeys": [
+      "work.instrument"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s3",
+     "kind": "choose",
+     "labelKeys": [
+      "work.section"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "GET worklist"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s4",
+     "kind": "click",
+     "labelKeys": [
+      "ux.worklist.enter"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s5",
+     "kind": "enter",
+     "labelKeys": [
+      "work.value"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [],
+     "screenshotId": null
+    },
+    {
+     "id": "s6",
+     "kind": "click",
+     "labelKeys": [
+      "work.enter"
+     ],
+     "when": null,
+     "insertAfter": null,
+     "api": [
+      "POST results"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s7",
+     "kind": "enter",
+     "labelKeys": [
+      "work.rekey"
+     ],
+     "when": {
+      "all": [
+       {
+        "state": "dualEntryPending"
+       },
+       {
+        "perm": "results.second_entry"
+       }
+      ]
+     },
+     "insertAfter": "s6",
+     "api": [
+      "POST results/:id/second-entry"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s8",
+     "kind": "click",
+     "labelKeys": [
+      "work.techValidate"
+     ],
+     "when": {
+      "perm": "results.tech_validate"
+     },
+     "insertAfter": "s6",
+     "api": [
+      "POST results/:id/tech-validate"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s9",
+     "kind": "click",
+     "labelKeys": [
+      "work.rerun"
+     ],
+     "when": {
+      "perm": "results.rerun"
+     },
+     "insertAfter": "s6",
+     "api": [
+      "POST results/:id/rerun"
+     ],
+     "screenshotId": null
+    },
+    {
+     "id": "s10",
+     "kind": "look",
+     "labelKeys": [
+      "work.deltaReview"
+     ],
+     "when": {
+      "state": "deltaFlagged"
+     },
+     "insertAfter": "s6",
+     "api": [],
+     "screenshotId": null
+    }
+   ],
+   "locales": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "endsAtHandoff": true,
+   "requires": {
+    "predicate": {
+     "allPerm": [
+      "results.read",
+      "results.enter",
+      "results.tech_validate"
+     ]
+    },
+    "flags": [
+     "lab.module"
+    ]
+   }
+  }
+ ]
+}

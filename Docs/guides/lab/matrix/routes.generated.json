@@ -1,0 +1,1012 @@
+{
+ "routes": [
+  {
+   "path": "//login",
+   "component": "LoginPage",
+   "file": null,
+   "nav": null,
+   "public": true
+  },
+  {
+   "path": "//forgot-password",
+   "component": "ForgotPasswordPage",
+   "file": null,
+   "nav": null,
+   "public": true
+  },
+  {
+   "path": "//reset-password",
+   "component": "ResetPasswordPage",
+   "file": null,
+   "nav": null,
+   "public": true
+  },
+  {
+   "path": "//auth/callback",
+   "component": "AuthCallback",
+   "file": null,
+   "nav": null,
+   "public": true
+  },
+  {
+   "path": "//onboarding",
+   "component": "OnboardingPage",
+   "file": null,
+   "nav": null,
+   "public": true
+  },
+  {
+   "path": "//r/:token",
+   "component": "PublicReportPage",
+   "file": "apps/web/src/features/release/PublicReportPage.tsx",
+   "nav": null,
+   "public": true
+  },
+  {
+   "path": "//supplier-orders/:token",
+   "component": "SupplierOrderPage",
+   "file": "apps/web/src/features/inventory/SupplierOrderPage.tsx",
+   "nav": null,
+   "public": true
+  },
+  {
+   "path": "//portal/:token",
+   "component": "DoctorPortalPage",
+   "file": "apps/web/src/features/portal/DoctorPortalPage.tsx",
+   "nav": null,
+   "public": true
+  },
+  {
+   "path": "//s/:slug",
+   "component": "PublicStorefrontPage",
+   "file": "apps/web/src/features/lx/StorefrontPage.tsx",
+   "nav": null,
+   "public": true
+  },
+  {
+   "path": "//verify",
+   "component": "VerifyReportPage",
+   "file": "apps/web/src/features/portal/DoctorPortalPage.tsx",
+   "nav": null,
+   "public": true
+  },
+  {
+   "path": "//verify/:id",
+   "component": "VerifyReportPage",
+   "file": "apps/web/src/features/portal/DoctorPortalPage.tsx",
+   "nav": null,
+   "public": true
+  },
+  {
+   "path": "//queue-board",
+   "component": "QueueBoardPage",
+   "file": "apps/web/src/features/reception/QueueBoardPage.tsx",
+   "nav": null,
+   "public": false
+  },
+  {
+   "path": "//phleb",
+   "component": "PhlebApp",
+   "file": "apps/web/src/features/phleb/PhlebApp.tsx",
+   "nav": null,
+   "public": false
+  },
+  {
+   "path": "/",
+   "component": "DashboardPage",
+   "file": null,
+   "nav": {
+    "group": "front",
+    "to": "/",
+    "key": "dashboard",
+    "perm": "dashboard.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/patients",
+   "component": "PatientsPage",
+   "file": "apps/web/src/features/patients/PatientsPage.tsx",
+   "nav": {
+    "group": "front",
+    "to": "/patients",
+    "key": "patients",
+    "perm": "patients.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/patients/:id",
+   "component": "PatientProfilePage",
+   "file": "apps/web/src/features/patients/PatientProfilePage.tsx",
+   "nav": null,
+   "public": false
+  },
+  {
+   "path": "/referrers",
+   "component": "ReferrersPage",
+   "file": "apps/web/src/features/referrers/ReferrersPage.tsx",
+   "nav": {
+    "group": "front",
+    "to": "/referrers",
+    "key": "referrers",
+    "perm": "referrers.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/reception",
+   "component": "ReceptionPage",
+   "file": "apps/web/src/features/reception/ReceptionPage.tsx",
+   "nav": {
+    "group": "front",
+    "to": "/reception",
+    "key": "reception",
+    "perm": "orders.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/storage",
+   "component": "StoragePage",
+   "file": "apps/web/src/features/preanalytics/StoragePage.tsx",
+   "nav": {
+    "group": "lab",
+    "to": "/storage",
+    "key": "storage",
+    "perm": "specimens.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/microbiology",
+   "component": "MicrobiologyPage",
+   "file": "apps/web/src/features/micro/MicrobiologyPage.tsx",
+   "nav": {
+    "group": "lab",
+    "to": "/microbiology",
+    "key": "microbiology",
+    "perm": "results.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/quality",
+   "component": "QualityPage",
+   "file": "apps/web/src/features/quality/QualityPage.tsx",
+   "nav": {
+    "group": "quality",
+    "to": "/quality",
+    "key": "quality",
+    "perm": "quality.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/inventory",
+   "component": "InventoryPage",
+   "file": "apps/web/src/features/inventory/InventoryPage.tsx",
+   "nav": {
+    "group": "quality",
+    "to": "/inventory",
+    "key": "inventory",
+    "perm": "inventory.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/finance",
+   "component": "FinancePage",
+   "file": "apps/web/src/features/finance/FinancePage.tsx",
+   "nav": {
+    "group": "business",
+    "to": "/finance",
+    "key": "finance",
+    "perm": "billing.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/insurance",
+   "component": "InsurancePage",
+   "file": "apps/web/src/features/insurance/InsurancePage.tsx",
+   "nav": {
+    "group": "business",
+    "to": "/insurance",
+    "key": "insurance",
+    "perm": "billing.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/command-center",
+   "component": "CommandCenterPage",
+   "file": "apps/web/src/features/finance/CommandCenterPage.tsx",
+   "nav": {
+    "group": "business",
+    "to": "/command-center",
+    "key": "commandCenter",
+    "perm": "dashboard.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/growth",
+   "component": "GrowthPage",
+   "file": "apps/web/src/features/growth/GrowthPage.tsx",
+   "nav": {
+    "group": "business",
+    "to": "/growth",
+    "key": "growth",
+    "perm": "referrers.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/analytics",
+   "component": "AnalyticsPage",
+   "file": "apps/web/src/features/analytics/AnalyticsPage.tsx",
+   "nav": {
+    "group": "business",
+    "to": "/analytics",
+    "key": "analytics",
+    "perm": "analytics.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/control-tower",
+   "component": "ControlTowerPage",
+   "file": "apps/web/src/features/control-tower/ControlTowerPage.tsx",
+   "nav": {
+    "group": "business",
+    "to": "/control-tower",
+    "key": "controlTower",
+    "perm": "analytics.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/orders",
+   "component": "OrdersPage",
+   "file": "apps/web/src/features/orders/OrdersPage.tsx",
+   "nav": {
+    "group": "front",
+    "to": "/orders",
+    "key": "orders",
+    "perm": "orders.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/orders/new",
+   "component": "NewOrderPage",
+   "file": "apps/web/src/features/orders/NewOrderPage.tsx",
+   "nav": null,
+   "public": false
+  },
+  {
+   "path": "/orders/:id",
+   "component": "OrderDetailPage",
+   "file": "apps/web/src/features/orders/OrderDetailPage.tsx",
+   "nav": null,
+   "public": false
+  },
+  {
+   "path": "/accessioning",
+   "component": "AccessioningPage",
+   "file": "apps/web/src/features/specimens/AccessioningPage.tsx",
+   "nav": {
+    "group": "lab",
+    "to": "/accessioning",
+    "key": "accessioning",
+    "perm": "specimens.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/worklist",
+   "component": "WorklistPage",
+   "file": "apps/web/src/features/results/WorklistPage.tsx",
+   "nav": {
+    "group": "lab",
+    "to": "/worklist",
+    "key": "worklist",
+    "perm": "results.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/validation",
+   "component": "ValidationPage",
+   "file": "apps/web/src/features/results/ValidationPage.tsx",
+   "nav": {
+    "group": "lab",
+    "to": "/validation",
+    "key": "validation",
+    "perm": "results.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/qc",
+   "component": "QcPage",
+   "file": "apps/web/src/features/qc/QcPage.tsx",
+   "nav": {
+    "group": "quality",
+    "to": "/qc",
+    "key": "qc",
+    "perm": "qc.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/release",
+   "component": "ReleasePage",
+   "file": "apps/web/src/features/release/ReleasePage.tsx",
+   "nav": {
+    "group": "lab",
+    "to": "/release",
+    "key": "release",
+    "perm": "reports.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/critical",
+   "component": "CriticalPage",
+   "file": "apps/web/src/features/release/CriticalPage.tsx",
+   "nav": {
+    "group": "lab",
+    "to": "/critical",
+    "key": "critical",
+    "perm": "critical.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/billing",
+   "component": "BillingPage",
+   "file": "apps/web/src/features/billing/BillingPage.tsx",
+   "nav": {
+    "group": "business",
+    "to": "/billing",
+    "key": "billing",
+    "perm": "billing.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/reports",
+   "component": "ReportsPage",
+   "file": "apps/web/src/features/reports/ReportsPage.tsx",
+   "nav": {
+    "group": "business",
+    "to": "/reports",
+    "key": "reports",
+    "perm": "dashboard.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/catalogue",
+   "component": "CataloguePage",
+   "file": "apps/web/src/features/catalogue/CataloguePage.tsx",
+   "nav": {
+    "group": "admin",
+    "to": "/catalogue",
+    "key": "catalogue",
+    "perm": "catalogue.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/plan",
+   "component": "PlanPage",
+   "file": "apps/web/src/features/subscription/PlanPage.tsx",
+   "nav": {
+    "group": "admin",
+    "to": "/plan",
+    "key": "plan",
+    "perm": "settings.manage",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/settings",
+   "component": "SettingsPage",
+   "file": "apps/web/src/features/settings/SettingsPage.tsx",
+   "nav": {
+    "group": "admin",
+    "to": "/settings",
+    "key": "settings",
+    "perm": "staff.manage",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/compliance",
+   "component": "CompliancePage",
+   "file": "apps/web/src/features/lx/CompliancePage.tsx",
+   "nav": {
+    "group": "network",
+    "to": "/compliance",
+    "key": "compliance",
+    "perm": "dashboard.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/network",
+   "component": "NetworkPage",
+   "file": "apps/web/src/features/lx/NetworkPage.tsx",
+   "nav": {
+    "group": "network",
+    "to": "/network",
+    "key": "network",
+    "perm": "dashboard.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/critical-fallback",
+   "component": "CriticalFallbackPage",
+   "file": "apps/web/src/features/lx/CriticalFallbackPage.tsx",
+   "nav": {
+    "group": "lab",
+    "to": "/critical-fallback",
+    "key": "criticalFallback",
+    "perm": "critical.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/devices",
+   "component": "DevicesPage",
+   "file": "apps/web/src/features/lx/DevicesPage.tsx",
+   "nav": {
+    "group": "lab",
+    "to": "/devices",
+    "key": "devices",
+    "perm": "qc.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/intake",
+   "component": "IntakePage",
+   "file": "apps/web/src/features/lx/IntakePage.tsx",
+   "nav": {
+    "group": "front",
+    "to": "/intake",
+    "key": "intake",
+    "perm": "orders.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/revocations",
+   "component": "RevocationsPage",
+   "file": "apps/web/src/features/lx/RevocationsPage.tsx",
+   "nav": {
+    "group": "lab",
+    "to": "/revocations",
+    "key": "revocations",
+    "perm": "reports.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/specimen-exceptions",
+   "component": "SpecimenExceptionsPage",
+   "file": "apps/web/src/features/lx/SpecimenExceptionsPage.tsx",
+   "nav": {
+    "group": "lab",
+    "to": "/specimen-exceptions",
+    "key": "specimenExceptions",
+    "perm": "specimens.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/kpi",
+   "component": "KpiPage",
+   "file": "apps/web/src/features/lx/KpiPage.tsx",
+   "nav": {
+    "group": "business",
+    "to": "/kpi",
+    "key": "kpi",
+    "perm": "analytics.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/storefront",
+   "component": "StorefrontPage",
+   "file": "apps/web/src/features/lx/StorefrontPage.tsx",
+   "nav": {
+    "group": "business",
+    "to": "/storefront",
+    "key": "storefront",
+    "perm": "dashboard.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/inbox",
+   "component": "InboxPage",
+   "file": "apps/web/src/features/lx/InboxPage.tsx",
+   "nav": {
+    "group": "business",
+    "to": "/inbox",
+    "key": "inbox",
+    "perm": "queue.manage",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/consolidated",
+   "component": "ConsolidatedPage",
+   "file": "apps/web/src/features/lx/ConsolidatedPage.tsx",
+   "nav": {
+    "group": "business",
+    "to": "/consolidated",
+    "key": "consolidated",
+    "perm": "analytics.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/procurement",
+   "component": "ProcurementPage",
+   "file": "apps/web/src/features/lx/ProcurementPage.tsx",
+   "nav": {
+    "group": "business",
+    "to": "/procurement",
+    "key": "procurement",
+    "perm": "inventory.read",
+    "moduleSwitch": "chain"
+   },
+   "public": false
+  },
+  {
+   "path": "/chain-accounting",
+   "component": "ChainAccountingPage",
+   "file": "apps/web/src/features/lx/ChainAccountingPage.tsx",
+   "nav": {
+    "group": "business",
+    "to": "/chain-accounting",
+    "key": "chainAccounting",
+    "perm": "billing.read",
+    "moduleSwitch": "chain"
+   },
+   "public": false
+  },
+  {
+   "path": "/fhir-export",
+   "component": "FhirPage",
+   "file": "apps/web/src/features/lx/FhirPage.tsx",
+   "nav": {
+    "group": "network",
+    "to": "/fhir-export",
+    "key": "fhirExport",
+    "perm": "fhir.read",
+    "moduleSwitch": "fhir"
+   },
+   "public": false
+  },
+  {
+   "path": "/inventory-extras",
+   "component": "InventoryExtrasPage",
+   "file": "apps/web/src/features/lx/InventoryExtrasPage.tsx",
+   "nav": {
+    "group": "quality",
+    "to": "/inventory-extras",
+    "key": "inventoryExtras",
+    "perm": "inventory.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/quality-extras",
+   "component": "QualityExtrasPage",
+   "file": "apps/web/src/features/lx/QualityExtrasPage.tsx",
+   "nav": {
+    "group": "quality",
+    "to": "/quality-extras",
+    "key": "qualityExtras",
+    "perm": "quality.read",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/kiorly-connect",
+   "component": "MarketplaceFrontDoor",
+   "file": "apps/web/src/features/kiorly/KiorlyFrontDoor.tsx",
+   "nav": {
+    "group": "admin",
+    "to": "/kiorly-connect",
+    "key": "legacy-brandConnect",
+    "perm": "settings.manage",
+    "moduleSwitch": null
+   },
+   "public": false
+  },
+  {
+   "path": "/kiorly-connect/steps",
+   "component": "MarketplaceConnectPage",
+   "file": "apps/web/src/features/kiorly/KiorlyConnectPage.tsx",
+   "nav": null,
+   "public": false
+  },
+  {
+   "path": "/legacy-brand-connect",
+   "component": "MarketplaceFrontDoor",
+   "file": "apps/web/src/features/kiorly/KiorlyFrontDoor.tsx",
+   "nav": null,
+   "public": false
+  },
+  {
+   "path": "/legacy-brand-connect/steps",
+   "component": "MarketplaceConnectPage",
+   "file": "apps/web/src/features/kiorly/KiorlyConnectPage.tsx",
+   "nav": null,
+   "public": false
+  },
+  {
+   "path": "/*",
+   "component": "Navigate",
+   "file": null,
+   "nav": null,
+   "public": false
+  }
+ ],
+ "nav": [
+  {
+   "group": "front",
+   "to": "/",
+   "key": "dashboard",
+   "perm": "dashboard.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "front",
+   "to": "/reception",
+   "key": "reception",
+   "perm": "orders.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "front",
+   "to": "/orders",
+   "key": "orders",
+   "perm": "orders.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "front",
+   "to": "/intake",
+   "key": "intake",
+   "perm": "orders.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "front",
+   "to": "/patients",
+   "key": "patients",
+   "perm": "patients.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "front",
+   "to": "/referrers",
+   "key": "referrers",
+   "perm": "referrers.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "lab",
+   "to": "/accessioning",
+   "key": "accessioning",
+   "perm": "specimens.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "lab",
+   "to": "/storage",
+   "key": "storage",
+   "perm": "specimens.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "lab",
+   "to": "/worklist",
+   "key": "worklist",
+   "perm": "results.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "lab",
+   "to": "/microbiology",
+   "key": "microbiology",
+   "perm": "results.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "lab",
+   "to": "/validation",
+   "key": "validation",
+   "perm": "results.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "lab",
+   "to": "/release",
+   "key": "release",
+   "perm": "reports.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "lab",
+   "to": "/critical",
+   "key": "critical",
+   "perm": "critical.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "lab",
+   "to": "/critical-fallback",
+   "key": "criticalFallback",
+   "perm": "critical.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "lab",
+   "to": "/revocations",
+   "key": "revocations",
+   "perm": "reports.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "lab",
+   "to": "/specimen-exceptions",
+   "key": "specimenExceptions",
+   "perm": "specimens.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "lab",
+   "to": "/devices",
+   "key": "devices",
+   "perm": "qc.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "quality",
+   "to": "/qc",
+   "key": "qc",
+   "perm": "qc.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "quality",
+   "to": "/quality",
+   "key": "quality",
+   "perm": "quality.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "quality",
+   "to": "/inventory",
+   "key": "inventory",
+   "perm": "inventory.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "quality",
+   "to": "/inventory-extras",
+   "key": "inventoryExtras",
+   "perm": "inventory.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "quality",
+   "to": "/quality-extras",
+   "key": "qualityExtras",
+   "perm": "quality.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "business",
+   "to": "/billing",
+   "key": "billing",
+   "perm": "billing.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "business",
+   "to": "/insurance",
+   "key": "insurance",
+   "perm": "billing.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "business",
+   "to": "/command-center",
+   "key": "commandCenter",
+   "perm": "dashboard.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "business",
+   "to": "/finance",
+   "key": "finance",
+   "perm": "billing.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "business",
+   "to": "/analytics",
+   "key": "analytics",
+   "perm": "analytics.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "business",
+   "to": "/control-tower",
+   "key": "controlTower",
+   "perm": "analytics.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "business",
+   "to": "/reports",
+   "key": "reports",
+   "perm": "dashboard.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "business",
+   "to": "/growth",
+   "key": "growth",
+   "perm": "referrers.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "business",
+   "to": "/kpi",
+   "key": "kpi",
+   "perm": "analytics.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "business",
+   "to": "/consolidated",
+   "key": "consolidated",
+   "perm": "analytics.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "business",
+   "to": "/procurement",
+   "key": "procurement",
+   "perm": "inventory.read",
+   "moduleSwitch": "chain"
+  },
+  {
+   "group": "business",
+   "to": "/chain-accounting",
+   "key": "chainAccounting",
+   "perm": "billing.read",
+   "moduleSwitch": "chain"
+  },
+  {
+   "group": "business",
+   "to": "/storefront",
+   "key": "storefront",
+   "perm": "dashboard.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "business",
+   "to": "/inbox",
+   "key": "inbox",
+   "perm": "queue.manage",
+   "moduleSwitch": null
+  },
+  {
+   "group": "network",
+   "to": "/compliance",
+   "key": "compliance",
+   "perm": "dashboard.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "network",
+   "to": "/network",
+   "key": "network",
+   "perm": "dashboard.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "network",
+   "to": "/fhir-export",
+   "key": "fhirExport",
+   "perm": "fhir.read",
+   "moduleSwitch": "fhir"
+  },
+  {
+   "group": "admin",
+   "to": "/catalogue",
+   "key": "catalogue",
+   "perm": "catalogue.read",
+   "moduleSwitch": null
+  },
+  {
+   "group": "admin",
+   "to": "/kiorly-connect",
+   "key": "legacy-brandConnect",
+   "perm": "settings.manage",
+   "moduleSwitch": null
+  },
+  {
+   "group": "admin",
+   "to": "/plan",
+   "key": "plan",
+   "perm": "settings.manage",
+   "moduleSwitch": null
+  },
+  {
+   "group": "admin",
+   "to": "/settings",
+   "key": "settings",
+   "perm": "staff.manage",
+   "moduleSwitch": null
+  },
+  {
+   "to": "/phleb",
+   "key": "phleb",
+   "perm": "collection.perform",
+   "group": "mobile"
+  }
+ ]
+}

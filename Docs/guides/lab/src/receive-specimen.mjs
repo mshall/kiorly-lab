@@ -1,0 +1,48 @@
+import { L, guide, step } from "../../../../tools/guides/author.mjs";
+export default guide({
+  guideId: "lab.technician.receive-specimen", slug: "receive-specimen", taskId: "lab.specimen.receive", persona: "technician", module: "specimens", riskTier: "clinical",
+  surfaces: ["apps/web/src/features/specimens/AccessioningPage.tsx", "apps/web/src/features/specimens/SpecimenPanel.tsx", "apps/web/src/components/AppShell.tsx"],
+  route: "/accessioning", deepLink: "/accessioning", breadcrumb: ["nav.groups.lab", "nav.accessioning"],
+  requires: { predicate: { allPerm: ["specimens.read", "specimens.receive", "specimens.process"] } }, device: "web", mobile: "menu",
+  related: ["lab.collector.transport", "lab.technician.reject-recollect", "lab.technician.worklist-result-entry"],
+  steps: [
+    step("s1", "open", "nav.accessioning"),
+    step("s2", "scan", "spec.scanOpen", L("the barcode on the tube that just arrived", "الباركود على الأنبوب الذي وصل للتو", "le code-barres du tube qui vient d'arriver", "el código de barras del tubo que acaba de llegar")),
+    step("s3", "click", "spec.open"),
+    step("s4", "scan", "spec.scanLabel", L("the tube label again; it must match the specimen on screen", "ملصق الأنبوب مرة أخرى؛ ويجب أن يطابق العينة على الشاشة", "l'étiquette du tube à nouveau ; elle doit correspondre au prélèvement affiché", "la etiqueta del tubo otra vez; debe coincidir con la muestra en pantalla")),
+    step("s5", "enter", "spec.temperature", L("the temperature at arrival in °C if your procedure asks for it", "درجة الحرارة عند الوصول بالمئوية إن كان الإجراء يطلبها", "la température à l'arrivée en °C si votre procédure l'exige", "la temperatura de llegada en °C si su procedimiento lo pide")),
+    step("s6", "click", "spec.action.receive", null, { api: ["POST specimens/:id/receive"] }),
+    step("s7", "scan", "spec.scanLabel", L("the label once more", "الملصق مرة أخرى", "l'étiquette une fois de plus", "la etiqueta una vez más")),
+    step("s8", "click", "spec.action.process", null, { api: ["POST specimens/:id/process"] }),
+    step("s9", "enter", "spec.aliquots", L("the number of aliquots (1 to 20), then press {{spec.makeAliquots}}", "عدد العيّنات الفرعية (من 1 إلى 20) ثم اضغط {{spec.makeAliquots}}", "le nombre d'aliquotes (1 à 20), puis appuyez sur {{spec.makeAliquots}}", "el número de alícuotas (1 a 20) y luego pulse {{spec.makeAliquots}}"), { when: { state: "needsAliquots" }, insertAfter: "s8", api: ["POST specimens/:id/aliquots"] }),
+  ],
+  branches: [
+    { when: { state: "rejectedSpecimen" }, text: L("If the tube is leaking, clotted or unlabelled, do not receive it. Use the rejection guide instead.", "إذا كان الأنبوب يسرّب أو متجلطًا أو بلا ملصق فلا تستلمه. استخدم دليل الرفض بدلًا من ذلك.", "Si le tube fuit, est coagulé ou n'a pas d'étiquette, ne le réceptionnez pas. Utilisez plutôt le guide de rejet.", "Si el tubo gotea, está coagulado o no tiene etiqueta, no lo reciba. Use la guía de rechazo.") },
+    { when: { not: { perm: "specimens.process" } }, text: L("Without the processing permission you can receive but {{spec.action.process}} does not appear.", "بدون صلاحية المعالجة تستطيع الاستلام لكن لا يظهر {{spec.action.process}}.", "Sans la permission de traitement, vous pouvez réceptionner mais {{spec.action.process}} n'apparaît pas.", "Sin el permiso de procesamiento puede recibir, pero no aparece {{spec.action.process}}.") },
+    { when: { mode: "offline" }, text: L("No offline mode. Keep the tube in its place on the bench and record it when the connection is back; the time recorded is the time you press the button.", "لا يوجد وضع بدون اتصال. اترك الأنبوب في مكانه وسجّله عند عودة الاتصال؛ الوقت المسجَّل هو وقت ضغطك على الزر.", "Pas de mode hors connexion. Gardez le tube à sa place et enregistrez-le au retour de la connexion ; l'heure enregistrée est celle de l'appui sur le bouton.", "No hay modo sin conexión. Deje el tubo en su lugar y regístrelo al volver la conexión; la hora registrada es la de pulsar el botón.") },
+  ],
+  title: L("Receive a specimen and start processing", "استلام عينة وبدء معالجتها", "Réceptionner un prélèvement et lancer son traitement", "Recibir una muestra e iniciar su procesamiento"),
+  outcome: L("Confirm that the tube in your hand is the specimen on screen, record its arrival and start processing.", "تتأكد أن الأنبوب في يدك هو العينة على الشاشة، وتسجّل وصولها وتبدأ معالجتها.", "Confirmer que le tube que vous tenez est bien le prélèvement affiché, enregistrer son arrivée et lancer le traitement.", "Confirmar que el tubo que tiene en la mano es la muestra de la pantalla, registrar su llegada e iniciar el procesamiento."),
+  who: L("Laboratory technologists.", "فنيو المعمل.", "Les technologues de laboratoire.", "Tecnólogos de laboratorio."),
+  result: L("The specimen shows {{spec.event.RECEIVED}} and {{spec.event.PROCESSING_STARTED}} and appears on the worklist.", "تعرض العينة {{spec.event.RECEIVED}} و{{spec.event.PROCESSING_STARTED}} وتظهر في قائمة العمل.", "Le prélèvement affiche {{spec.event.RECEIVED}} et {{spec.event.PROCESSING_STARTED}} et apparaît dans la liste de travail.", "La muestra muestra {{spec.event.RECEIVED}} y {{spec.event.PROCESSING_STARTED}} y aparece en la lista de trabajo."),
+  prereq: [
+    L("The specimen was collected and, if sent from elsewhere, is {{status.IN_TRANSIT}} or {{status.COLLECTED}}.", "تم سحب العينة، وإن جاءت من مكان آخر فحالتها {{status.IN_TRANSIT}} أو {{status.COLLECTED}}.", "Le prélèvement a été effectué et, s'il vient d'ailleurs, est {{status.IN_TRANSIT}} ou {{status.COLLECTED}}.", "La muestra fue recolectada y, si viene de otro lugar, está {{status.IN_TRANSIT}} o {{status.COLLECTED}}."),
+    L("You have the tube and its label in front of you.", "الأنبوب وملصقه أمامك.", "Vous avez le tube et son étiquette devant vous.", "Tiene el tubo y su etiqueta delante."),
+  ],
+  confirm: [
+    L("The status changes to {{status.RECEIVED}}, then {{status.PROCESSING}}.", "تتغير الحالة إلى {{status.RECEIVED}} ثم {{status.PROCESSING}}.", "Le statut passe à {{status.RECEIVED}}, puis {{status.PROCESSING}}.", "El estado cambia a {{status.RECEIVED}} y luego a {{status.PROCESSING}}."),
+    L("The custody list gains a line for each step with the time and your name.", "تُضاف إلى سلسلة الحفظ سطر لكل خطوة بوقتها واسمك.", "La liste de custodie gagne une ligne par étape avec l'heure et votre nom.", "La lista de custodia gana una línea por paso con la hora y su nombre."),
+  ],
+  undo: [
+    L("Custody lines cannot be edited. If you received the wrong tube, tell the supervisor; a wrong barcode or order is fixed only through {{nav.specimenExceptions}} with a witness.", "لا يمكن تعديل سطور الحفظ. إذا استلمت الأنبوب الخطأ فأخبر المشرف؛ ولا يُصحَّح الباركود أو الطلب الخطأ إلا عبر {{nav.specimenExceptions}} مع شاهد.", "Les lignes de custodie ne sont pas modifiables. Si vous avez réceptionné le mauvais tube, prévenez le superviseur ; un mauvais code-barres ou une mauvaise commande ne se corrige que via {{nav.specimenExceptions}} avec un témoin.", "Las líneas de custodia no se editan. Si recibió el tubo equivocado, avise al supervisor; un código u orden erróneos solo se corrigen en {{nav.specimenExceptions}} con un testigo."),
+  ],
+  errors: [
+    { see: { key: "errors.LABEL_MISMATCH" }, why: L("The scanned label does not match this specimen.", "الملصق الممسوح لا يطابق هذه العينة.", "L'étiquette scannée ne correspond pas à ce prélèvement.", "La etiqueta escaneada no coincide con esta muestra."), next: L("Processing is blocked on purpose. Check the tube against the order, then scan the right one.", "المعالجة محجوبة عمدًا. قارن الأنبوب بالطلب ثم امسح الصحيح.", "Le traitement est bloqué volontairement. Vérifiez le tube avec la commande, puis scannez le bon.", "El procesamiento se bloquea a propósito. Compare el tubo con el pedido y escanee el correcto.") },
+    { see: { key: "errors.ILLEGAL_SPECIMEN_TRANSITION" }, why: L("That step is not allowed from the current status.", "هذه الخطوة غير مسموحة من الحالة الحالية.", "Cette étape n'est pas permise depuis le statut actuel.", "Ese paso no está permitido desde el estado actual."), next: L("Refresh and use the buttons that the panel offers now.", "حدّث الصفحة واستخدم الأزرار التي تعرضها اللوحة الآن.", "Actualisez et utilisez les boutons que le panneau propose maintenant.", "Actualice y use los botones que ofrece ahora el panel.") },
+    { see: { key: "errors.INSUFFICIENT_VOLUME" }, why: L("The aliquots need more volume than is left.", "العينات الفرعية تحتاج حجمًا أكبر من المتبقي.", "Les aliquotes demandent plus de volume que celui qui reste.", "Las alícuotas necesitan más volumen del que queda."), next: L("Make fewer aliquots. If the volume is not enough for the tests, use the rejection guide.", "اصنع عددًا أقل. إذا لم يكفِ الحجم للتحاليل فاستخدم دليل الرفض.", "Faites moins d'aliquotes. Si le volume ne suffit pas pour les tests, utilisez le guide de rejet.", "Haga menos alícuotas. Si el volumen no alcanza para las pruebas, use la guía de rechazo.") },
+    { ref: "noAccess" },
+  ],
+  faq: [
+    { q: L("Why do I have to scan twice?", "لماذا أمسح مرتين؟", "Pourquoi dois-je scanner deux fois ?", "¿Por qué debo escanear dos veces?"), a: L("Each step that moves the specimen is matched to its label. A wrong or missing scan blocks the move and is logged.", "كل خطوة تنقل العينة تُطابَق بملصقها. المسح الخاطئ أو الناقص يمنع الخطوة ويُسجَّل.", "Chaque étape qui fait avancer le prélèvement est vérifiée avec son étiquette. Un scan erroné ou manquant bloque l'étape et est consigné.", "Cada paso que mueve la muestra se verifica con su etiqueta. Un escaneo erróneo o ausente bloquea el paso y queda registrado.") },
+  ],
+});
