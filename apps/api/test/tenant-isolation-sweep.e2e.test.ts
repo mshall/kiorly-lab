@@ -42,7 +42,7 @@ const PUBLIC_PINNED = new Set<string>([
   "GET /api/v1/public/reports/:token", "GET /api/v1/public/reports/:token/download", "POST /api/v1/public/reports/:token/otp", "POST /api/v1/public/reports/:token/verify",
   // supplier order link (contracts 1.45.0): the signed token is the only credential
   "GET /api/v1/public/supplier-orders/:token", "POST /api/v1/public/supplier-orders/:token/responses",
-  "GET /api/v1/public/storefront/:slug", "GET /api/v1/public/storefront/:slug/bookings/:ref", "POST /api/v1/public/storefront/:slug/bookings",
+  "GET /api/v1/public/portal/:slug", "GET /api/v1/public/storefront/:slug", "GET /api/v1/public/storefront/:slug/bookings/:ref", "POST /api/v1/public/storefront/:slug/bookings",
   "GET /api/v1/public/track/:ref", "GET /api/v1/public/verify/:reportId", "GET /api/v1/public/verify/ref/:ref", "POST /api/v1/public/verify/ref/:ref/document",
   // machine endpoints that authenticate in the handler (gateway enrolment token, analyzer key, provider webhook signature, price feed)
   "POST /api/v1/analyzers/gateway/enrol", "POST /api/v1/analyzers/gateway/ingest", "POST /api/v1/analyzers/ingest",
