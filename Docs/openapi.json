@@ -15298,6 +15298,25 @@
         ]
       }
     },
+    "/api/v1/dashboard/trend": {
+      "get": {
+        "operationId": "BusinessController_trend",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "business"
+        ]
+      }
+    },
     "/api/v1/tat": {
       "get": {
         "operationId": "BusinessController_tat",
