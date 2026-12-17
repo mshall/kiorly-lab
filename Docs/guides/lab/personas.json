@@ -1,0 +1,7 @@
+{
+  "note": "Validation aid only. referenceRole is the shipped role whose grants must be able to reach every step of the article; it never appears in guide text or predicates, which use permission keys.",
+  "reception": { "referenceRole": "RECEPTION", "endsAtHandoff": false },
+  "collector": { "referenceRole": "PHLEBOTOMIST", "endsAtHandoff": false },
+  "technician": { "referenceRole": "TECHNOLOGIST", "endsAtHandoff": false },
+  "approver": { "referenceRole": "AUTHORIZED_SIGNATORY", "endsAtHandoff": false }
+}

@@ -1,0 +1,524 @@
+{
+  "schema": "kfb-guide/1",
+  "note": "Local schema. KFB-CORE had not published its schema on branch kfb/core of the workspace repository when this was written; field names follow the task brief and are mapped 1:1 by tools/guides/export-core.mjs once it lands.",
+  "headings": {
+    "outcome": {
+      "en": "What you will do",
+      "ar": "ما الذي ستنجزه",
+      "fr": "Ce que vous allez faire",
+      "es": "Qué va a hacer"
+    },
+    "who": {
+      "en": "Who this is for",
+      "ar": "لمن هذا الدليل",
+      "fr": "À qui s'adresse ce guide",
+      "es": "A quién va dirigido"
+    },
+    "result": {
+      "en": "Result",
+      "ar": "النتيجة",
+      "fr": "Résultat",
+      "es": "Resultado"
+    },
+    "start": {
+      "en": "Where to start",
+      "ar": "من أين تبدأ",
+      "fr": "Par où commencer",
+      "es": "Dónde empezar"
+    },
+    "breadcrumb": {
+      "en": "Path",
+      "ar": "المسار",
+      "fr": "Chemin",
+      "es": "Ruta"
+    },
+    "shortcut": {
+      "en": "Quick open",
+      "ar": "فتح سريع",
+      "fr": "Ouverture rapide",
+      "es": "Apertura rápida"
+    },
+    "mobile": {
+      "en": "On a phone or tablet",
+      "ar": "على الهاتف أو التابلت",
+      "fr": "Sur téléphone ou tablette",
+      "es": "En teléfono o tableta"
+    },
+    "prereq": {
+      "en": "Before you start",
+      "ar": "قبل أن تبدأ",
+      "fr": "Avant de commencer",
+      "es": "Antes de empezar"
+    },
+    "steps": {
+      "en": "Steps",
+      "ar": "الخطوات",
+      "fr": "Étapes",
+      "es": "Pasos"
+    },
+    "branches": {
+      "en": "When your screen is different",
+      "ar": "عندما تختلف شاشتك",
+      "fr": "Quand votre écran est différent",
+      "es": "Cuando su pantalla es distinta"
+    },
+    "confirm": {
+      "en": "How you know it worked",
+      "ar": "كيف تعرف أن الخطوة نجحت",
+      "fr": "Comment savoir que c'est réussi",
+      "es": "Cómo saber que funcionó"
+    },
+    "undo": {
+      "en": "Correct, cancel or reverse",
+      "ar": "التصحيح أو الإلغاء أو التراجع",
+      "fr": "Corriger, annuler ou revenir en arrière",
+      "es": "Corregir, cancelar o revertir"
+    },
+    "errors": {
+      "en": "Common problems",
+      "ar": "مشكلات شائعة",
+      "fr": "Problèmes fréquents",
+      "es": "Problemas frecuentes"
+    },
+    "see": {
+      "en": "What you see",
+      "ar": "ما تراه",
+      "fr": "Ce que vous voyez",
+      "es": "Qué ve"
+    },
+    "why": {
+      "en": "Likely reason",
+      "ar": "السبب المحتمل",
+      "fr": "Cause probable",
+      "es": "Causa probable"
+    },
+    "next": {
+      "en": "Safe next step",
+      "ar": "الخطوة الآمنة التالية",
+      "fr": "Prochaine étape sûre",
+      "es": "Siguiente paso seguro"
+    },
+    "related": {
+      "en": "Related guides",
+      "ar": "أدلة ذات صلة",
+      "fr": "Guides liés",
+      "es": "Guías relacionadas"
+    },
+    "faq": {
+      "en": "Questions",
+      "ar": "أسئلة",
+      "fr": "Questions fréquentes",
+      "es": "Preguntas frecuentes"
+    },
+    "verified": {
+      "en": "Last verified",
+      "ar": "آخر تحقق",
+      "fr": "Dernière vérification",
+      "es": "Última verificación"
+    },
+    "feedback": {
+      "en": "Feedback",
+      "ar": "ملاحظاتك",
+      "fr": "Votre avis",
+      "es": "Comentarios"
+    }
+  },
+  "feedbackLine": {
+    "en": "Something in this guide does not match your screen? Tell your lab owner or the Kiorly support team, and mention the guide name and the version above.",
+    "ar": "هل يختلف شيء في هذا الدليل عمّا تراه على شاشتك؟ أخبر مالك المعمل أو فريق دعم كيورلي، واذكر اسم الدليل ورقم الإصدار أعلاه.",
+    "fr": "Un élément de ce guide ne correspond pas à votre écran ? Signalez-le au propriétaire du laboratoire ou à l'équipe d'assistance Kiorly, en indiquant le nom du guide et la version ci-dessus.",
+    "es": "¿Algo de esta guía no coincide con su pantalla? Avise al propietario del laboratorio o al equipo de soporte de Kiorly e indique el nombre de la guía y la versión que figura arriba."
+  },
+  "reviewNotice": {
+    "SOURCE": {
+      "en": "English source text.",
+      "ar": "",
+      "fr": "",
+      "es": ""
+    },
+    "MACHINE_DRAFT": {
+      "en": "",
+      "ar": "",
+      "fr": "Brouillon automatique : pas encore relu par un locuteur natif.",
+      "es": "Borrador automático: aún no revisado por un hablante nativo."
+    },
+    "NEEDS_NATIVE_REVIEW": {
+      "en": "",
+      "ar": "يحتاج إلى مراجعة لغوية من متحدث أصلي قبل الاعتماد (خطوات نتائج أو إصدار أو مالية).",
+      "fr": "À faire relire par un locuteur natif avant publication (étapes de résultats, de diffusion ou financières).",
+      "es": "Debe revisarlo un hablante nativo antes de publicarse (pasos de resultados, entrega o financieros)."
+    }
+  },
+  "words": {
+    "and": {
+      "en": "and",
+      "ar": "و",
+      "fr": "et",
+      "es": "y"
+    },
+    "or": {
+      "en": "or",
+      "ar": "أو",
+      "fr": "ou",
+      "es": "o"
+    },
+    "not": {
+      "en": "not",
+      "ar": "ليس",
+      "fr": "pas",
+      "es": "no"
+    },
+    "perm": {
+      "en": "you have permission",
+      "ar": "لديك الصلاحية",
+      "fr": "vous avez la permission",
+      "es": "usted tiene el permiso"
+    },
+    "flag": {
+      "en": "the switch is on:",
+      "ar": "المفتاح مفعّل:",
+      "fr": "l'interrupteur est activé :",
+      "es": "el interruptor está activado:"
+    },
+    "plan": {
+      "en": "your plan includes",
+      "ar": "باقتك تشمل",
+      "fr": "votre forfait inclut",
+      "es": "su plan incluye"
+    },
+    "state": {
+      "newPatient": {
+        "en": "you are registering a new patient",
+        "ar": "تسجّل مريضًا جديدًا",
+        "fr": "vous enregistrez un nouveau patient",
+        "es": "registra a un paciente nuevo"
+      },
+      "existingPatient": {
+        "en": "you picked an existing patient",
+        "ar": "اخترت مريضًا موجودًا",
+        "fr": "vous avez choisi un patient existant",
+        "es": "eligió a un paciente existente"
+      },
+      "fastingTest": {
+        "en": "a selected test needs fasting",
+        "ar": "أحد التحاليل المختارة يتطلب الصيام",
+        "fr": "un test choisi exige le jeûne",
+        "es": "una prueba elegida requiere ayuno"
+      },
+      "homeVisit": {
+        "en": "the order is a home collection",
+        "ar": "الطلب سحب منزلي",
+        "fr": "la commande est un prélèvement à domicile",
+        "es": "el pedido es una recolección a domicilio"
+      },
+      "dualEntryPending": {
+        "en": "a manual result waits for its second entry",
+        "ar": "نتيجة يدوية تنتظر الإدخال الثاني",
+        "fr": "un résultat manuel attend sa seconde saisie",
+        "es": "un resultado manual espera su segunda captura"
+      },
+      "deltaFlagged": {
+        "en": "a result failed the delta check",
+        "ar": "نتيجة لم تجتز فحص التغيّر",
+        "fr": "un résultat n'a pas passé le contrôle delta",
+        "es": "un resultado no pasó la verificación delta"
+      },
+      "qcBlockOpen": {
+        "en": "a QC block is open",
+        "ar": "يوجد حظر جودة مفتوح",
+        "fr": "un blocage CQ est ouvert",
+        "es": "hay un bloqueo de control de calidad abierto"
+      },
+      "consentOnFile": {
+        "en": "the patient consented to at least one channel",
+        "ar": "وافق المريض على قناة واحدة على الأقل",
+        "fr": "le patient a consenti à au moins un canal",
+        "es": "el paciente consintió al menos un canal"
+      },
+      "identityNotVerified": {
+        "en": "the order shows Identity not verified",
+        "ar": "الطلب يعرض «لم يتم التحقق من الهوية»",
+        "fr": "la commande indique que l'identité n'est pas vérifiée",
+        "es": "el pedido indica que la identidad no está verificada"
+      },
+      "twoPersonRule": {
+        "en": "the two-person revocation rule applies",
+        "ar": "تنطبق قاعدة الشخصين على السحب",
+        "fr": "la règle des deux personnes s'applique à la révocation",
+        "es": "se aplica la regla de dos personas a la revocación"
+      },
+      "referredOrder": {
+        "en": "the order came from a partner lab",
+        "ar": "الطلب محوّل من معمل شريك",
+        "fr": "la commande vient d'un laboratoire partenaire",
+        "es": "el pedido viene de un laboratorio asociado"
+      },
+      "visitFailed": {
+        "en": "the visit could not be completed",
+        "ar": "تعذر إتمام الزيارة",
+        "fr": "la visite n'a pas pu être menée à bien",
+        "es": "no se pudo completar la visita"
+      },
+      "specimenInTransit": {
+        "en": "the specimen status is In transit",
+        "ar": "حالة العينة «في الطريق»",
+        "fr": "le statut du prélèvement est En transit",
+        "es": "el estado de la muestra es En tránsito"
+      },
+      "rejectedSpecimen": {
+        "en": "a specimen was rejected",
+        "ar": "تم رفض عينة",
+        "fr": "un prélèvement a été rejeté",
+        "es": "se rechazó una muestra"
+      },
+      "manifestDraft": {
+        "en": "the manifest is still a draft",
+        "ar": "البيان ما زال مسودة",
+        "fr": "le manifeste est encore un brouillon",
+        "es": "el manifiesto sigue en borrador"
+      },
+      "manifestInTransit": {
+        "en": "the manifest is dispatched or in transit",
+        "ar": "تم إرسال البيان أو هو في الطريق",
+        "fr": "le manifeste est expédié ou en transit",
+        "es": "el manifiesto está despachado o en tránsito"
+      },
+      "instrumentChosen": {
+        "en": "an instrument is chosen",
+        "ar": "تم اختيار جهاز",
+        "fr": "un instrument est choisi",
+        "es": "hay un instrumento elegido"
+      },
+      "analyzerSimulatorOn": {
+        "en": "analyzer interfaces are switched on",
+        "ar": "واجهات الأجهزة مفعّلة",
+        "fr": "les interfaces d'automates sont activées",
+        "es": "las interfaces de analizadores están activadas"
+      },
+      "choiceAnalyte": {
+        "en": "the analyte takes a list of allowed values",
+        "ar": "التحليل له قيم مسموحة في قائمة",
+        "fr": "l'analyte prend une liste de valeurs permises",
+        "es": "el analito admite una lista de valores permitidos"
+      },
+      "qcRunFailed": {
+        "en": "the latest QC run failed",
+        "ar": "آخر تشغيل لضبط الجودة فشل",
+        "fr": "le dernier passage CQ a échoué",
+        "es": "la última corrida de control de calidad falló"
+      },
+      "reportNotReady": {
+        "en": "the order shows items that must be completed before signing",
+        "ar": "يعرض الطلب بنودًا يجب إكمالها قبل التوقيع",
+        "fr": "la commande indique des éléments à terminer avant la signature",
+        "es": "el pedido muestra elementos que deben completarse antes de firmar"
+      },
+      "criticalValue": {
+        "en": "a result is critical",
+        "ar": "نتيجة حرجة",
+        "fr": "un résultat est critique",
+        "es": "un resultado es crítico"
+      },
+      "needsAliquots": {
+        "en": "the tests need more than one tube of the sample",
+        "ar": "التحاليل تحتاج أكثر من أنبوب من العينة",
+        "fr": "les tests nécessitent plusieurs aliquotes",
+        "es": "las pruebas necesitan más de una alícuota"
+      },
+      "wrongPatientSuspected": {
+        "en": "the tube may belong to another patient",
+        "ar": "قد يخص الأنبوب مريضًا آخر",
+        "fr": "le tube peut appartenir à un autre patient",
+        "es": "el tubo puede ser de otro paciente"
+      },
+      "interBranchManifest": {
+        "en": "the manifest kind is Between branches",
+        "ar": "نوع البيان «بين الفروع»",
+        "fr": "le type du manifeste est Entre agences",
+        "es": "el tipo de manifiesto es Entre sucursales"
+      },
+      "sendOutManifest": {
+        "en": "the manifest kind is Send-out",
+        "ar": "نوع البيان «إرسال خارجي»",
+        "fr": "le type du manifeste est Envoi externe",
+        "es": "el tipo de manifiesto es Envío externo"
+      },
+      "fromOrderPage": {
+        "en": "you are on the order page instead",
+        "ar": "أنت في صفحة الطلب بدلًا من ذلك",
+        "fr": "vous êtes plutôt sur la page de la commande",
+        "es": "está en la página del pedido"
+      },
+      "orderPickerOpen": {
+        "en": "the order picker is open",
+        "ar": "نافذة اختيار الطلب مفتوحة",
+        "fr": "le sélecteur de commande est ouvert",
+        "es": "el selector de pedido está abierto"
+      },
+      "afterRevocation": {
+        "en": "the revocation was approved",
+        "ar": "تمت الموافقة على السحب",
+        "fr": "la révocation a été approuvée",
+        "es": "se aprobó la revocación"
+      }
+    },
+    "mode": {
+      "readOnly": {
+        "en": "read-only view",
+        "ar": "عرض للقراءة فقط",
+        "fr": "vue en lecture seule",
+        "es": "vista de solo lectura"
+      },
+      "edit": {
+        "en": "edit mode",
+        "ar": "وضع التعديل",
+        "fr": "mode modification",
+        "es": "modo de edición"
+      },
+      "pendingApproval": {
+        "en": "waiting for approval by another person",
+        "ar": "بانتظار موافقة شخص آخر",
+        "fr": "en attente de l'approbation d'une autre personne",
+        "es": "pendiente de aprobación de otra persona"
+      },
+      "offline": {
+        "en": "no connection",
+        "ar": "بدون اتصال",
+        "fr": "hors connexion",
+        "es": "sin conexión"
+      }
+    },
+    "noPerm": {
+      "en": "you do not have permission",
+      "ar": "ليست لديك الصلاحية",
+      "fr": "vous n'avez pas la permission",
+      "es": "usted no tiene el permiso"
+    },
+    "flagOff": {
+      "en": "the switch is off:",
+      "ar": "المفتاح متوقف:",
+      "fr": "l'interrupteur est désactivé :",
+      "es": "el interruptor está desactivado:"
+    },
+    "permsNeeded": {
+      "en": "Permissions needed",
+      "ar": "الصلاحيات المطلوبة",
+      "fr": "Permissions requises",
+      "es": "Permisos necesarios"
+    },
+    "switchesNeeded": {
+      "en": "Lab switches that must be on",
+      "ar": "مفاتيح يجب أن تكون مفعّلة",
+      "fr": "Interrupteurs à activer",
+      "es": "Interruptores que deben estar activados"
+    },
+    "plansNeeded": {
+      "en": "Plan capability needed",
+      "ar": "ميزة مطلوبة في الباقة",
+      "fr": "Capacité du forfait requise",
+      "es": "Capacidad del plan necesaria"
+    },
+    "if": {
+      "en": "If",
+      "ar": "إذا",
+      "fr": "Si",
+      "es": "Si"
+    },
+    "afterStep": {
+      "en": "after step",
+      "ar": "بعد الخطوة",
+      "fr": "après l'étape",
+      "es": "después del paso"
+    }
+  },
+  "chrome": {
+    "palette": {
+      "en": "Press Ctrl+Shift+K (Cmd+Shift+K on Mac) to open the screen finder, then type the screen name.",
+      "ar": "اضغط Ctrl+Shift+K (أو Cmd+Shift+K على ماك) لفتح البحث عن الشاشات، ثم اكتب اسم الشاشة.",
+      "fr": "Appuyez sur Ctrl+Maj+K (Cmd+Maj+K sur Mac) pour ouvrir la recherche d'écran, puis saisissez le nom de l'écran.",
+      "es": "Pulse Ctrl+Mayús+K (Cmd+Mayús+K en Mac) para abrir el buscador de pantallas y escriba el nombre de la pantalla."
+    },
+    "phoneMenu": {
+      "en": "On a narrow screen, open the menu button at the top left (top right in Arabic) to see the sidebar.",
+      "ar": "على الشاشة الضيقة اضغط زر القائمة في أعلى اليمين لعرض القائمة الجانبية.",
+      "fr": "Sur un écran étroit, ouvrez le bouton de menu en haut à gauche pour afficher le menu latéral.",
+      "es": "En una pantalla estrecha, abra el botón de menú de la parte superior izquierda para ver el menú lateral."
+    },
+    "desktopOnly": {
+      "en": "This task is designed for a desktop or laptop screen. On a phone, ask a colleague at a desk to finish it, or open the same address on a larger screen.",
+      "ar": "هذه المهمة مصممة لشاشة كمبيوتر. على الهاتف اطلب من زميل على مكتب إكمالها، أو افتح العنوان نفسه على شاشة أكبر.",
+      "fr": "Cette tâche est conçue pour un écran d'ordinateur. Sur téléphone, demandez à un collègue au poste de la terminer, ou ouvrez la même adresse sur un écran plus grand.",
+      "es": "Esta tarea está pensada para una pantalla de computadora. En el teléfono, pida a un colega en un puesto que la termine, o abra la misma dirección en una pantalla mayor."
+    }
+  },
+  "commonErrors": {
+    "noAccess": {
+      "see": {
+        "key": "shell.noAccessTitle"
+      },
+      "why": {
+        "en": "Your role does not include this screen.",
+        "ar": "دورك الوظيفي لا يتضمن هذه الشاشة.",
+        "fr": "Votre rôle ne comprend pas cet écran.",
+        "es": "Su rol no incluye esta pantalla."
+      },
+      "next": {
+        "en": "Do not try another account. Ask the lab owner to check your role.",
+        "ar": "لا تستخدم حسابًا آخر. اطلب من مالك المعمل مراجعة دورك.",
+        "fr": "N'essayez pas un autre compte. Demandez au propriétaire du laboratoire de vérifier votre rôle.",
+        "es": "No use otra cuenta. Pida al propietario del laboratorio que revise su rol."
+      }
+    },
+    "planRequired": {
+      "see": {
+        "key": "errors.PLAN_REQUIRED"
+      },
+      "why": {
+        "en": "The lab's subscription does not include this capability.",
+        "ar": "اشتراك المعمل لا يتضمن هذه الميزة.",
+        "fr": "L'abonnement du laboratoire n'inclut pas cette capacité.",
+        "es": "La suscripción del laboratorio no incluye esta capacidad."
+      },
+      "next": {
+        "en": "Ask the lab owner to review the plan. Nothing was saved.",
+        "ar": "اطلب من مالك المعمل مراجعة الباقة. لم يُحفظ شيء.",
+        "fr": "Demandez au propriétaire du laboratoire de revoir le forfait. Rien n'a été enregistré.",
+        "es": "Pida al propietario del laboratorio que revise el plan. No se guardó nada."
+      }
+    },
+    "featureOff": {
+      "see": {
+        "key": "errors.FEATURE_DISABLED"
+      },
+      "why": {
+        "en": "The lab turned this capability off.",
+        "ar": "أوقف المعمل هذه الميزة.",
+        "fr": "Le laboratoire a désactivé cette capacité.",
+        "es": "El laboratorio desactivó esta capacidad."
+      },
+      "next": {
+        "en": "Ask the lab owner whether it should be on. Use the normal in-lab route meanwhile.",
+        "ar": "اسأل مالك المعمل إن كان يجب تفعيلها. استخدم المسار المعتاد داخل المعمل في الأثناء.",
+        "fr": "Demandez au propriétaire du laboratoire si elle doit être activée. En attendant, utilisez le circuit habituel dans le laboratoire.",
+        "es": "Pregunte al propietario del laboratorio si debe activarse. Mientras tanto use el circuito habitual dentro del laboratorio."
+      }
+    },
+    "sessionEnded": {
+      "see": {
+        "key": "errors.SESSION_IDLE"
+      },
+      "why": {
+        "en": "The session ended after a period without activity.",
+        "ar": "انتهت الجلسة بعد فترة بلا نشاط.",
+        "fr": "La session s'est terminée après une période d'inactivité.",
+        "es": "La sesión terminó tras un periodo sin actividad."
+      },
+      "next": {
+        "en": "Sign in again, then check whether your last action was saved before repeating it.",
+        "ar": "سجّل الدخول من جديد، ثم تأكد هل حُفظ آخر إجراء قبل تكراره.",
+        "fr": "Reconnectez-vous, puis vérifiez si votre dernière action a été enregistrée avant de la répéter.",
+        "es": "Vuelva a iniciar sesión y compruebe si se guardó su última acción antes de repetirla."
+      }
+    }
+  }
+}
