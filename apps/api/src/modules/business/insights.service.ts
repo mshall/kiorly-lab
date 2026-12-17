@@ -92,6 +92,21 @@ export class InsightsService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
+  /**
+   * Orders created per UTC day for the last `days` days and the same number of days before (for the dashboard chart). A read of
+   * existing rows only: cancelled orders are not counted, nothing is estimated, and a day with no orders is a real zero.
+   */
+  async trend(u: AuthUser, q: { days?: string } = {}) {
+    const days = Math.min(30, Math.max(7, Math.round(Number(q.days) || 14)));
+    const DAY = 86_400_000;
+    const end = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00.000Z").getTime() + DAY; // exclusive: the start of tomorrow
+    const start = end - 2 * days * DAY;
+    const rows = await this.prisma.labOrder.findMany({ where: { orgId: u.orgId, createdAt: { gte: new Date(start), lt: new Date(end) }, status: { not: "CANCELLED" } }, select: { createdAt: true } });
+    const perDay = new Array<number>(2 * days).fill(0);
+    for (const r of rows) perDay[Math.floor((r.createdAt.getTime() - start) / DAY)]!++;
+    return { days, labels: Array.from({ length: days }, (_, i) => new Date(start + (days + i) * DAY).toISOString().slice(0, 10)), orders: perDay.slice(days), previous: perDay.slice(0, days) };
+  }
+
   // ----------------------------------- referring-doctor statements (gated)
   /**
    * KLBIZ03. Only where lawful (NH-LB-003): disabled until the tenant setting is turned on by a human. Plain aggregates; no commission or

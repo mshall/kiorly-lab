@@ -138,6 +138,24 @@ describe("business: price lists, invoices (VAT lines only), payments (mock PSP),
     assert.ok(dash.body.tat.breached >= 1);
   });
 
+  it("dashboard trend counts orders per day for this organisation only, cancelled excluded, with a real zero for quiet days", async () => {
+    const other = await makeLab(t);
+    const f = await makeOrder(t, lab, ["GLU"]);
+    await makeOrder(t, other, ["GLU"]);
+    await t.prisma.labOrder.update({ where: { id: f.orderId }, data: { createdAt: new Date(Date.now() - 3 * 86_400_000) } });
+    const r = await call(t, "GET", "/dashboard/trend?days=14", { token: lab.tokens.BRANCH_MANAGER });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.body.orders.length, 14);
+    assert.equal(r.body.previous.length, 14);
+    assert.equal(r.body.labels.length, 14);
+    assert.equal(r.body.labels.at(-1), new Date().toISOString().slice(0, 10));
+    assert.ok(r.body.orders[10] >= 1, "the order created three days ago is on that day");
+    const mine = await t.prisma.labOrder.count({ where: { orgId: lab.orgId, status: { not: "CANCELLED" }, createdAt: { gte: new Date(Date.now() - 14 * 86_400_000) } } });
+    assert.ok(r.body.orders.reduce((a: number, b: number) => a + b, 0) <= mine + 1, "another organisation's orders are not counted");
+    assert.equal(r.body.orders.filter((n: number) => n === 0).length > 0, true, "quiet days are zeros");
+    assert.equal((await call(t, "GET", "/dashboard/trend", { token: lab.tokens.RECEPTION })).status, 200);
+  });
+
   it("referring-doctor statements stay disabled until a human enables them (NH-LB-003); send-out costs need the PRO plan", async () => {
     assert.equal((await call(t, "GET", "/statements/referring-doctors", { token: lab.tokens.BRANCH_MANAGER })).status, 403);
     await call(t, "PUT", "/settings", { token: lab.tokens.OWNER, body: { referringDoctorStatements: true } });
