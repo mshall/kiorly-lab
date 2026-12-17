@@ -9,7 +9,7 @@ riskTier: standard
 reviewStatus: MACHINE_DRAFT
 route: /orders
 deepLink: /orders
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -91,6 +91,6 @@ Imprimir las etiquetas con código de barras de un pedido, o reimprimir la de un
 
 Cuenta cuántas veces se imprimió esta etiqueta. El supervisor puede ver las reimpresiones.
 
-**Última verificación:** 20a0d8a · 2026-12-17
+**Última verificación:** 4c12c28 · 2026-12-17
 
 **Comentarios:** ¿Algo de esta guía no coincide con su pantalla? Avise al propietario del laboratorio o al equipo de soporte de Kiorly e indique el nombre de la guía y la versión que figura arriba.

@@ -1,0 +1,94 @@
+{
+ "generated": "2026-12-17",
+ "base": "private local stack",
+ "report": [
+  {
+   "id": "order-intake-reception",
+   "locale": "en",
+   "status": "CAPTURED",
+   "callouts": 6,
+   "of": 6
+  },
+  {
+   "id": "collection-in-lab-collector",
+   "locale": "en",
+   "status": "CAPTURED",
+   "callouts": 2,
+   "of": 2
+  },
+  {
+   "id": "worklist-result-entry-technician",
+   "locale": "en",
+   "callout": "ux.worklist.enter",
+   "status": "NOT_FOUND_ON_SCREEN"
+  },
+  {
+   "id": "worklist-result-entry-technician",
+   "locale": "en",
+   "status": "CAPTURED",
+   "callouts": 5,
+   "of": 6
+  },
+  {
+   "id": "authorize-sign-approver",
+   "locale": "en",
+   "status": "CAPTURED",
+   "callouts": 2,
+   "of": 2
+  },
+  {
+   "id": "release-report-approver",
+   "locale": "en",
+   "status": "CAPTURED",
+   "callouts": 2,
+   "of": 2
+  },
+  {
+   "id": "order-intake-reception",
+   "locale": "ar",
+   "status": "CAPTURED",
+   "callouts": 6,
+   "of": 6
+  },
+  {
+   "id": "collection-in-lab-collector",
+   "locale": "ar",
+   "status": "CAPTURED",
+   "callouts": 2,
+   "of": 2
+  },
+  {
+   "id": "worklist-result-entry-technician",
+   "locale": "ar",
+   "callout": "ux.worklist.enter",
+   "status": "NOT_FOUND_ON_SCREEN"
+  },
+  {
+   "id": "worklist-result-entry-technician",
+   "locale": "ar",
+   "status": "CAPTURED",
+   "callouts": 5,
+   "of": 6
+  },
+  {
+   "id": "authorize-sign-approver",
+   "locale": "ar",
+   "status": "CAPTURED",
+   "callouts": 2,
+   "of": 2
+  },
+  {
+   "id": "release-report-approver",
+   "locale": "ar",
+   "callout": "order.release",
+   "status": "NOT_FOUND_ON_SCREEN"
+  },
+  {
+   "id": "release-report-approver",
+   "locale": "ar",
+   "status": "CAPTURED",
+   "callouts": 1,
+   "of": 2
+  }
+ ]
+}

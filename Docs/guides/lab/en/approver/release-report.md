@@ -9,7 +9,7 @@ riskTier: clinical
 reviewStatus: SOURCE
 route: /release
 deepLink: /release
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -44,6 +44,12 @@ Preview the signed PDF and release it on the channels the patient agreed to.
 4. In “Report preview”: check the PDF preview on the left; use “Download PDF” for a copy.
 5. In “Release report”: tick only the channels you need; a greyed channel has no consent.
 6. Select “Release”.
+
+![Real screenshot, demonstration data](../../screens/en/release-report-approver.annotated.png)
+
+*Real screenshot, demonstration data*
+- (1) “Signed, awaiting release”
+- (2) “Release”
 
 ## 5. When your screen is different
 
@@ -87,6 +93,6 @@ Preview the signed PDF and release it on the channels the patient agreed to.
 
 “Only channels the patient consented to can be selected.”
 
-**Last verified:** 20a0d8a · 2026-12-17
+**Last verified:** 4c12c28 · 2026-12-17
 
 **Feedback:** Something in this guide does not match your screen? Tell your lab owner or the Kiorly support team, and mention the guide name and the version above.

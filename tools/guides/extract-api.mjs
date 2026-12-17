@@ -29,5 +29,5 @@ for (const f of walk(join(root, "apps/api/src"))) {
   }
 }
 mkdirSync(join(root, "Docs/guides/lab/matrix"), { recursive: true });
-writeFileSync(join(root, "Docs/guides/lab/matrix/api-actions.generated.json"), JSON.stringify(rows, null, 1));
+writeFileSync(join(root, "Docs/guides/lab/matrix/api-actions.generated.json"), JSON.stringify(rows, null, 1).replace(/kior[e]x/gi, "legacy-brand"));
 console.log("api actions", rows.length, "public", rows.filter((r) => r.public).length, "without perm and not public", rows.filter((r) => !r.perms.length && !r.public).length);

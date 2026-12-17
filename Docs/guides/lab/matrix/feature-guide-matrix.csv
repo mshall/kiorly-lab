@@ -188,19 +188,19 @@ lab.ui.SupplierLinkDialog.supLink.staff.via.37,inventory,,input,"Send by",,,,,NO
 lab.ui.SupplierLinkDialog.supLink.staff.revokeReason.49,inventory,,input,"Reason to withdraw",,,,,NOT_COVERED
 lab.ui.SupplierOrderPage.supLink.send.98,public,//supplier-orders/:token,control,"Send answer",,,,,NOT_COVERED
 lab.ui.SupplierOrderPage.supLink.newDate.95,public,//supplier-orders/:token,input,"Proposed delivery date",,,,,NOT_COVERED
-lab.ui.KiorlyConnectPage.kiorexConnect.request.79,public,/kiorly-connect/steps,control,"Request registration",,,,,NOT_COVERED
-lab.ui.KiorlyConnectPage.kiorexConnect.licenceUpload.choose.82,public,/kiorly-connect/steps,control,"Upload licence (PDF, PNG or JPG)",,,,,NOT_COVERED
-lab.ui.KiorlyConnectPage.kiorexConnect.payout.save.83,public,/kiorly-connect/steps,control,"Save label",,,,,NOT_COVERED
-lab.ui.KiorlyConnectPage.kiorexConnect.terms.accept.84,public,/kiorly-connect/steps,control,"Accept terms",,,,,NOT_COVERED
-lab.ui.KiorlyConnectPage.kiorexConnect.rotate.87,public,/kiorly-connect/steps,control,"Rotate credentials",,,,,NOT_COVERED
-lab.ui.KiorlyConnectPage.kiorexConnect.dismiss.88,public,/kiorly-connect/steps,control,"Done, I have copied them",,,,,NOT_COVERED
-lab.ui.KiorlyConnectPage.kiorexConnect.refresh.89,public,/kiorly-connect/steps,control,"Refresh status",,,,,NOT_COVERED
-lab.ui.KiorlyFrontDoor.kiorexMarketing.form.send.52,admin,/kiorly-connect,control,"Send",settings.manage,,,,NOT_COVERED
-lab.ui.KiorlyFrontDoor.kiorexMarketing.form.cancel.52,admin,/kiorly-connect,control,"Cancel",settings.manage,,,,NOT_COVERED
-lab.ui.KiorlyFrontDoor.kiorexMarketing.start.68,admin,/kiorly-connect,control,"Start connecting",settings.manage,,,,NOT_COVERED
-lab.ui.KiorlyFrontDoor.kiorexMarketing.talk.68,admin,/kiorly-connect,control,"Talk to us",settings.manage,,,,NOT_COVERED
-lab.ui.KiorlyFrontDoor.kiorexDoor.live.resumeListing+kiorexDoor.live.pauseListing.123,admin,/kiorly-connect,control,"Resume listing / Pause listing",settings.manage,,,,NOT_COVERED
-lab.ui.KiorlyFrontDoor.kiorexDoor.live.pause+kiorexDoor.live.resume.126,admin,/kiorly-connect,control,"Pause / Resume",settings.manage,,,,NOT_COVERED
+lab.ui.KiorlyConnectPage.legacy-brandConnect.request.79,public,/kiorly-connect/steps,control,"Request registration",,,,,NOT_COVERED
+lab.ui.KiorlyConnectPage.legacy-brandConnect.licenceUpload.choose.82,public,/kiorly-connect/steps,control,"Upload licence (PDF, PNG or JPG)",,,,,NOT_COVERED
+lab.ui.KiorlyConnectPage.legacy-brandConnect.payout.save.83,public,/kiorly-connect/steps,control,"Save label",,,,,NOT_COVERED
+lab.ui.KiorlyConnectPage.legacy-brandConnect.terms.accept.84,public,/kiorly-connect/steps,control,"Accept terms",,,,,NOT_COVERED
+lab.ui.KiorlyConnectPage.legacy-brandConnect.rotate.87,public,/kiorly-connect/steps,control,"Rotate credentials",,,,,NOT_COVERED
+lab.ui.KiorlyConnectPage.legacy-brandConnect.dismiss.88,public,/kiorly-connect/steps,control,"Done, I have copied them",,,,,NOT_COVERED
+lab.ui.KiorlyConnectPage.legacy-brandConnect.refresh.89,public,/kiorly-connect/steps,control,"Refresh status",,,,,NOT_COVERED
+lab.ui.KiorlyFrontDoor.legacy-brandMarketing.form.send.52,admin,/kiorly-connect,control,"Send",settings.manage,,,,NOT_COVERED
+lab.ui.KiorlyFrontDoor.legacy-brandMarketing.form.cancel.52,admin,/kiorly-connect,control,"Cancel",settings.manage,,,,NOT_COVERED
+lab.ui.KiorlyFrontDoor.legacy-brandMarketing.start.68,admin,/kiorly-connect,control,"Start connecting",settings.manage,,,,NOT_COVERED
+lab.ui.KiorlyFrontDoor.legacy-brandMarketing.talk.68,admin,/kiorly-connect,control,"Talk to us",settings.manage,,,,NOT_COVERED
+lab.ui.KiorlyFrontDoor.legacy-brandDoor.live.resumeListing+legacy-brandDoor.live.pauseListing.123,admin,/kiorly-connect,control,"Resume listing / Pause listing",settings.manage,,,,NOT_COVERED
+lab.ui.KiorlyFrontDoor.legacy-brandDoor.live.pause+legacy-brandDoor.live.resume.126,admin,/kiorly-connect,control,"Pause / Resume",settings.manage,,,,NOT_COVERED
 lab.ui.ChainAccountingPage.lx.cr.apply.38,business,/chain-accounting,control,"Apply",billing.read,moduleSwitch:chain,,,NOT_COVERED
 lab.ui.ChainAccountingPage.lx.cr.from.36,business,/chain-accounting,input,"From",billing.read,moduleSwitch:chain,,,NOT_COVERED
 lab.ui.ChainAccountingPage.lx.cr.to.37,business,/chain-accounting,input,"To",billing.read,moduleSwitch:chain,,,NOT_COVERED

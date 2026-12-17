@@ -10,7 +10,7 @@ reviewStatus: ARABIC_SOURCE_REVIEW_PENDING
 nativeReview: NEEDS_NATIVE_REVIEW
 route: /validation
 deepLink: /validation
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -91,6 +91,6 @@ lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 
 نعم. فعّل النتائج التي راجعتها فقط. لا يمكن توقيع الطلب قبل اعتماد كل نتائجه.
 
-**آخر تحقق:** 20a0d8a · 2026-12-17
+**آخر تحقق:** 4c12c28 · 2026-12-17
 
 **ملاحظاتك:** هل يختلف شيء في هذا الدليل عمّا تراه على شاشتك؟ أخبر مالك المعمل أو فريق دعم كيورلي، واذكر اسم الدليل ورقم الإصدار أعلاه.

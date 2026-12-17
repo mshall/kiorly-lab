@@ -9,7 +9,7 @@ riskTier: clinical
 reviewStatus: SOURCE
 route: /accessioning
 deepLink: /accessioning
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -44,6 +44,12 @@ Match the tube to the order by its label, then mark the specimen as collected.
 4. Scan the label of the tube in your hand; it must match the specimen on screen in “Scan the specimen label”, or type it.
 5. Type the temperature in °C if your procedure asks for it in “Temperature (°C)”.
 6. Select “Mark collected”.
+
+![Real screenshot, demonstration data](../../screens/en/collection-in-lab-collector.annotated.png)
+
+*Real screenshot, demonstration data*
+- (1) “Scan or type a barcode”
+- (2) “Open”
 
 ## 5. When your screen is different
 
@@ -94,6 +100,6 @@ Match the tube to the order by its label, then mark the specimen as collected.
 
 Only when your lab procedure requires it. The field is optional on screen.
 
-**Last verified:** 20a0d8a · 2026-12-17
+**Last verified:** 4c12c28 · 2026-12-17
 
 **Feedback:** Something in this guide does not match your screen? Tell your lab owner or the Kiorly support team, and mention the guide name and the version above.

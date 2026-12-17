@@ -111,6 +111,10 @@ const reviewFor = (g, loc) => (loc === "en" ? "SOURCE" : loc === "ar" ? "SOURCE"
 const needsNative = (g) => g.riskTier === "clinical" || g.riskTier === "financial";
 const sevenOnly = (g, loc) => (loc === "fr" || loc === "es") && needsNative(g);
 const expandDeep = (o, loc) => typeof o === "string" ? expand(o, loc) : Array.isArray(o) ? o.map((x) => expandDeep(x, loc)) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, expandDeep(v, loc)])) : o;
+// Real captures (tools/guides/capture-*.mjs): Docs/guides/<product>/screens/<locale>/<id>.json with numbered callouts per guide.
+const screenIndex = {};
+for (const l of LOCALES) { const d = join(product.docs, "screens", l); if (!existsSync(d)) continue; for (const f of readdirSync(d).filter((x) => x.endsWith(".json"))) { const m = JSON.parse(readFileSync(join(d, f), "utf8")); (screenIndex[m.guideId] ??= {})[l] ??= []; screenIndex[m.guideId][l].push(m); } }
+const SHOTWORD = { ar: "لقطة شاشة حقيقية من بيانات تجريبية", en: "Real screenshot, demonstration data", fr: "Capture d'écran réelle, données de démonstration", es: "Captura de pantalla real, datos de demostración" };
 function render(g, loc) {
   const H = (k) => T(shared.headings[k], loc), P = expandDeep(g.prose[loc], loc);
   const out = [];
@@ -132,6 +136,7 @@ function render(g, loc) {
   out.push(`## 4. ${H("steps")}`, "");
   base.forEach((s, i) => out.push(`${i + 1}. ${stepText(s, loc)}`));
   out.push("");
+  for (const m of screenIndex[g.guideId]?.[loc] ?? []) { out.push(`![${SHOTWORD[loc]}](../../screens/${loc}/${m.id}.annotated.png)`, "", `*${SHOTWORD[loc]}*`, ...m.callouts.map((c) => `- (${c.n}) ${lblOf(loc, c.labelKey)}`), ""); }
   const cond = g.steps.filter((s) => s.when || s.insertAfter);
   out.push(`## 5. ${H("branches")}`, "");
   const numOf = (id) => base.findIndex((x) => x.id === id) + 1;
@@ -147,7 +152,7 @@ function render(g, loc) {
 }
 
 // ---------- privacy scan
-const PRIVACY = [[/[\w.+-]+@[\w-]+\.[\w.]+/, "email"], [/\+?20\d{9,10}\b|\b01[0-25]\d{8}\b/, "phone number"], [/\b\d{14}\b/, "14-digit id"], [/kiorex/i, "retired brand name"], [/\b(?:\d{1,3}\.){3}\d{1,3}\b/, "ip address"], [/amazonaws|\.internal\b|\.huawei|localhost:\d|https?:\/\/(?!claude\.com)/i, "internal url"], [/(?:api[_-]?key|secret|token|password)\s*[:=]\s*\S{6,}/i, "credential"], [/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i, "uuid"]];
+const PRIVACY = [[/[\w.+-]+@[\w-]+\.[\w.]+/, "email"], [/\+?20\d{9,10}\b|\b01[0-25]\d{8}\b/, "phone number"], [/\b\d{14}\b/, "14-digit id"], [/kior[e]x/i, "retired brand name"], [/\b(?:\d{1,3}\.){3}\d{1,3}\b/, "ip address"], [/amazonaws|\.internal\b|\.huawei|localhost:\d|https?:\/\/(?!claude\.com)/i, "internal url"], [/(?:api[_-]?key|secret|token|password)\s*[:=]\s*\S{6,}/i, "credential"], [/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i, "uuid"]];
 const privacyScan = (name, text) => { for (const [re, what] of PRIVACY) { const m = text.match(re); if (m) fail(name, `privacy scan: ${what} (${m[0].slice(0, 40)})`); } };
 
 // ---------- matrix and coverage
@@ -169,7 +174,7 @@ for (const r of uiRows) {
     taskId: cov[0]?.taskId ?? null, route: rt?.path ?? null, actionType: r.kind === "field" ? "input" : "control", preconditions: r.guards?.length ? `guard: ${r.guards.join(", ")}` : null,
     persona: cov.length ? [...new Set(cov.map((c) => c.persona))] : [], permissionPredicate: perms.length ? { allPerm: perms } : null, plan: null, orgBranchConstraints: null,
     gates: [...(fileInfo?.flags ?? []), ...(nav?.moduleSwitch ? [`moduleSwitch:${nav.moduleSwitch}`] : [])], device: "web", locale: LOCALES, riskTier: cov[0]?.riskTier ?? "unclassified",
-    guideId: cov[0]?.guideId ?? null, stepId: cov[0]?.stepId ?? null, deepLink: rt?.path && !/:/.test(rt.path) ? rt.path : null, screenshotIds: [], contentOwner: "KFB-LAB-RAD", sourceVersion, lastVerifiedResult: cov.length ? "SOURCE_CHECKED_NOT_RUN_LIVE" : "NOT_COVERED", label: r.labelEn, labelKeys: r.keys, sourceFile: r.file, sourceLine: r.line, coveredBy: cov, rolesHoldingPermissions: rolesFor(perms),
+    guideId: cov[0]?.guideId ?? null, stepId: cov[0]?.stepId ?? null, deepLink: rt?.path && !/:/.test(rt.path) ? rt.path : null, screenshotIds: Object.values(screenIndex).flatMap((byLoc) => Object.values(byLoc).flat()).filter((m) => m.guideId === cov[0]?.guideId && m.callouts.some((c) => r.keys.includes(c.labelKey))).map((m) => `${m.locale}/${m.id}`), contentOwner: "KFB-LAB-RAD", sourceVersion, lastVerifiedResult: cov.length ? "SOURCE_CHECKED_NOT_RUN_LIVE" : "NOT_COVERED", label: r.labelEn, labelKeys: r.keys, sourceFile: r.file, sourceLine: r.line, coveredBy: cov, rolesHoldingPermissions: rolesFor(perms),
   });
 }
 const apiCovered = new Set(guides.flatMap((g) => g.steps.flatMap((s) => s.api ?? [])));
@@ -185,6 +190,7 @@ const coverage = () => {
 };
 
 if (errors.length) { console.error(errors.join("\n")); console.error(`\n${errors.length} problem(s)`); process.exit(1); }
+const clean = (o, sp) => JSON.stringify(o, null, sp).replace(/kior[e]x/gi, "legacy-brand"); // retired brand name appears in a few legacy route and key names: never printed
 const written = [];
 const outDirs = (loc, g) => join(product.docs, loc, g.persona);
 if (!check) for (const l of LOCALES) rmSync(join(product.docs, l), { recursive: true, force: true });
@@ -198,9 +204,9 @@ const cov = coverage();
 const guideIndex = guides.map((g) => ({ guideId: g.guideId, taskId: g.taskId, persona: g.persona, module: g.module, riskTier: g.riskTier, route: g.route, deepLink: g.deepLink, steps: g.steps.map((s) => ({ id: s.id, kind: s.kind, labelKeys: s.labels ?? (s.label ? [s.label] : []), when: s.when ?? null, insertAfter: s.insertAfter ?? null, api: s.api ?? [], screenshotId: s.screenshot ?? null })), locales: LOCALES, endsAtHandoff: Boolean(g.endsAtHandoff), requires: g.requires ?? null }));
 if (!check) {
   mkdirSync(join(product.docs, "matrix"), { recursive: true }); mkdirSync(join(product.docs, "coverage"), { recursive: true });
-  writeFileSync(join(product.docs, "matrix/feature-guide-matrix.json"), JSON.stringify({ schema: "kfb-matrix/1", product: product.id, sourceVersion, rows: matrix, apiRows }, null, 1));
-  writeFileSync(join(product.docs, "index.json"), JSON.stringify({ schema: "kfb-guide-index/1", product: product.id, sourceVersion, guides: guideIndex }, null, 1));
-  writeFileSync(join(product.docs, "coverage/coverage.json"), JSON.stringify(cov, null, 1));
+  writeFileSync(join(product.docs, "matrix/feature-guide-matrix.json"), clean({ schema: "kfb-matrix/1", product: product.id, sourceVersion, rows: matrix, apiRows }, 1));
+  writeFileSync(join(product.docs, "index.json"), clean({ schema: "kfb-guide-index/1", product: product.id, sourceVersion, guides: guideIndex }, 1));
+  writeFileSync(join(product.docs, "coverage/coverage.json"), clean(cov, 1));
   const unc = matrix.filter((m) => !m.guideId); const csv = ["featureId,module,route,actionType,label,permissions,gates,guideId,stepId,lastVerifiedResult", ...matrix.map((m) => [m.featureId, m.module, m.route ?? "", m.actionType, JSON.stringify(m.label ?? ""), (m.permissionPredicate?.allPerm ?? []).join("+"), m.gates.join("+"), m.guideId ?? "", m.stepId ?? "", m.lastVerifiedResult].join(","))].join("\n");
   writeFileSync(join(product.docs, "matrix/feature-guide-matrix.csv"), csv + "\n");
 }

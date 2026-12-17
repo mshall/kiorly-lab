@@ -10,7 +10,7 @@ reviewStatus: MACHINE_DRAFT
 nativeReview: NEEDS_NATIVE_REVIEW
 route: /release
 deepLink: /release
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -90,6 +90,6 @@ Previsualizar el PDF firmado y entregarlo por los canales que aceptó el pacient
 
 «Solo se pueden seleccionar los canales que el paciente ha aceptado.»
 
-**Última verificación:** 20a0d8a · 2026-12-17
+**Última verificación:** 4c12c28 · 2026-12-17
 
 **Comentarios:** ¿Algo de esta guía no coincide con su pantalla? Avise al propietario del laboratorio o al equipo de soporte de Kiorly e indique el nombre de la guía y la versión que figura arriba.

@@ -1,7 +1,7 @@
 {
  "schema": "kfb-guide-index/1",
  "product": "lab",
- "sourceVersion": "20a0d8a",
+ "sourceVersion": "4c12c28",
  "guides": [
   {
    "guideId": "lab.approver.authorize-sign",

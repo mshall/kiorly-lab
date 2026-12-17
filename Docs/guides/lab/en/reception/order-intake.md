@@ -9,7 +9,7 @@ riskTier: standard
 reviewStatus: SOURCE
 route: /orders/new
 deepLink: /orders/new
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -49,6 +49,16 @@ Register a patient, confirm who they are, choose the tests and the consent chann
 8. Choose ROUTINE, URGENT or STAT (shown exactly like this) in “Priority”.
 9. Tick “Result-sharing consent”. Tick only the channels the patient agreed to (for example “Printed report”). Results are released only on these channels.
 10. Select “Create order”.
+
+![Real screenshot, demonstration data](../../screens/en/order-intake-reception.annotated.png)
+
+*Real screenshot, demonstration data*
+- (1) “Find existing patient”
+- (2) “Tests”
+- (3) “Source”
+- (4) “Priority”
+- (5) “Result-sharing consent”
+- (6) “Create order”
 
 ## 5. When your screen is different
 
@@ -108,6 +118,6 @@ Register a patient, confirm who they are, choose the tests and the consent chann
 
 Yes, if two other identifiers (for example date of birth and phone) are on the record and you verified both.
 
-**Last verified:** 20a0d8a · 2026-12-17
+**Last verified:** 4c12c28 · 2026-12-17
 
 **Feedback:** Something in this guide does not match your screen? Tell your lab owner or the Kiorly support team, and mention the guide name and the version above.

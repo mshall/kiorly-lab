@@ -10,7 +10,7 @@ reviewStatus: MACHINE_DRAFT
 nativeReview: NEEDS_NATIVE_REVIEW
 route: /storage
 deepLink: /storage
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -98,6 +98,6 @@ Crear un manifiesto de transporte con las muestras almacenadas, despacharlo, seg
 
 No. Use «Iniciar el transporte» en el panel de la muestra.
 
-**Última verificación:** 20a0d8a · 2026-12-17
+**Última verificación:** 4c12c28 · 2026-12-17
 
 **Comentarios:** ¿Algo de esta guía no coincide con su pantalla? Avise al propietario del laboratorio o al equipo de soporte de Kiorly e indique el nombre de la guía y la versión que figura arriba.

@@ -665,7 +665,7 @@
    "nav": {
     "group": "admin",
     "to": "/kiorly-connect",
-    "key": "kiorexConnect",
+    "key": "legacy-brandConnect",
     "perm": "settings.manage",
     "moduleSwitch": null
    },
@@ -679,14 +679,14 @@
    "public": false
   },
   {
-   "path": "/kiorex-connect",
+   "path": "/legacy-brand-connect",
    "component": "MarketplaceFrontDoor",
    "file": "apps/web/src/features/kiorly/KiorlyFrontDoor.tsx",
    "nav": null,
    "public": false
   },
   {
-   "path": "/kiorex-connect/steps",
+   "path": "/legacy-brand-connect/steps",
    "component": "MarketplaceConnectPage",
    "file": "apps/web/src/features/kiorly/KiorlyConnectPage.tsx",
    "nav": null,
@@ -984,7 +984,7 @@
   {
    "group": "admin",
    "to": "/kiorly-connect",
-   "key": "kiorexConnect",
+   "key": "legacy-brandConnect",
    "perm": "settings.manage",
    "moduleSwitch": null
   },

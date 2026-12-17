@@ -10,7 +10,7 @@ reviewStatus: ARABIC_SOURCE_REVIEW_PENDING
 nativeReview: NEEDS_NATIVE_REVIEW
 route: /accessioning
 deepLink: /accessioning
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -47,6 +47,12 @@ lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 4. امسح ملصق الأنبوب الذي في يدك؛ ويجب أن يطابق العينة على الشاشة ضوئيًا في خانة «امسح ملصق العينة»، أو اكتبه.
 5. اكتب درجة الحرارة بالمئوية إن كان إجراء العمل يطلبها في خانة «درجة الحرارة (°م)».
 6. اضغط على «تسجيل السحب».
+
+![لقطة شاشة حقيقية من بيانات تجريبية](../../screens/ar/collection-in-lab-collector.annotated.png)
+
+*لقطة شاشة حقيقية من بيانات تجريبية*
+- (1) «امسح الباركود أو اكتبه»
+- (2) «فتح»
 
 ## 5. عندما تختلف شاشتك
 
@@ -97,6 +103,6 @@ lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 
 فقط عندما يتطلب إجراء المعمل ذلك. الخانة اختيارية على الشاشة.
 
-**آخر تحقق:** 20a0d8a · 2026-12-17
+**آخر تحقق:** 4c12c28 · 2026-12-17
 
 **ملاحظاتك:** هل يختلف شيء في هذا الدليل عمّا تراه على شاشتك؟ أخبر مالك المعمل أو فريق دعم كيورلي، واذكر اسم الدليل ورقم الإصدار أعلاه.

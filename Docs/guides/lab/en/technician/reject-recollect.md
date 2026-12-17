@@ -9,7 +9,7 @@ riskTier: clinical
 reviewStatus: SOURCE
 route: /accessioning
 deepLink: /accessioning
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -86,6 +86,6 @@ Reject an unusable tube with the right reason and check that a new collection wa
 
 Pick “Other” and tell the supervisor what you saw.
 
-**Last verified:** 20a0d8a · 2026-12-17
+**Last verified:** 4c12c28 · 2026-12-17
 
 **Feedback:** Something in this guide does not match your screen? Tell your lab owner or the Kiorly support team, and mention the guide name and the version above.

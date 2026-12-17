@@ -1,0 +1,67 @@
+{
+ "id": "worklist-result-entry-technician",
+ "guideId": "lab.technician.worklist-result-entry",
+ "locale": "en",
+ "viewport": {
+  "width": 1440,
+  "height": 1000
+ },
+ "source": "repo demo seed (synthetic) on a private local stack",
+ "callouts": [
+  {
+   "n": 1,
+   "labelKey": "work.instrument",
+   "step": "s2",
+   "box": {
+    "x": 155,
+    "y": 213,
+    "width": 302,
+    "height": 40
+   }
+  },
+  {
+   "n": 2,
+   "labelKey": "work.section",
+   "step": "s3",
+   "box": {
+    "x": 469,
+    "y": 213,
+    "width": 128,
+    "height": 40
+   }
+  },
+  {
+   "n": 3,
+   "labelKey": "work.value",
+   "step": "s5",
+   "box": {
+    "x": 395,
+    "y": 729,
+    "width": 137,
+    "height": 40
+   }
+  },
+  {
+   "n": 4,
+   "labelKey": "work.enter",
+   "step": "s6",
+   "box": {
+    "x": 660,
+    "y": 729,
+    "width": 55,
+    "height": 40
+   }
+  },
+  {
+   "n": 5,
+   "labelKey": "work.techValidate",
+   "step": "s8",
+   "box": {
+    "x": 1102,
+    "y": 415,
+    "width": 163,
+    "height": 36
+   }
+  }
+ ]
+}

@@ -9,7 +9,7 @@ riskTier: clinical
 reviewStatus: SOURCE
 route: /worklist
 deepLink: /worklist
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -45,6 +45,15 @@ Enter or confirm results for specimens in processing and finish with technical v
 4. Select “To enter”. This shows only the specimens that wait for a value. “To confirm” and “To validate” show the other queues.
 5. Type the value read from the instrument or the printout, for the right analyte row in “Value”.
 6. Select “Enter”.
+
+![Real screenshot, demonstration data](../../screens/en/worklist-result-entry-technician.annotated.png)
+
+*Real screenshot, demonstration data*
+- (1) “Instrument”
+- (2) “Section”
+- (3) “Value”
+- (4) “Enter”
+- (5) “Technical validation”
 
 ## 5. When your screen is different
 
@@ -99,6 +108,6 @@ Enter or confirm results for specimens in processing and finish with technical v
 
 Manual entries need a second person to re-key the value (dual control) before technical validation.
 
-**Last verified:** 20a0d8a · 2026-12-17
+**Last verified:** 4c12c28 · 2026-12-17
 
 **Feedback:** Something in this guide does not match your screen? Tell your lab owner or the Kiorly support team, and mention the guide name and the version above.

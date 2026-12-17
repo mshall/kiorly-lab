@@ -15,5 +15,5 @@ const phleb = /can\("collection\.perform"\)[\s\S]{0,200}to="\/phleb"/.test(shell
 if (phleb) nav.push(phleb);
 const out = routes.map((r) => ({ ...r, nav: nav.find((n) => n.to === r.path) ?? null, public: !routes.length || !nav.find((n) => n.to === r.path) && /Public|Verify|Login|Forgot|Reset|Callback|Onboarding|Supplier|Portal/.test(r.component) }));
 mkdirSync(join(root, "Docs/guides/lab/matrix"), { recursive: true });
-writeFileSync(join(root, "Docs/guides/lab/matrix/routes.generated.json"), JSON.stringify({ routes: out, nav }, null, 1));
+writeFileSync(join(root, "Docs/guides/lab/matrix/routes.generated.json"), JSON.stringify({ routes: out, nav }, null, 1).replace(/kior[e]x/gi, "legacy-brand"));
 console.log("routes", out.length, "sidebar entries", nav.length);

@@ -10,7 +10,7 @@ reviewStatus: ARABIC_SOURCE_REVIEW_PENDING
 nativeReview: NEEDS_NATIVE_REVIEW
 route: /release
 deepLink: /release
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -45,6 +45,12 @@ lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 3. اضغط على «توقيع التقرير».
 4. في نافذة «توقيع التقرير»: اقرأ الملخص: عدد النتائج والقيم غير الطبيعية والحرجة ثم كل تحليل بقيمته.
 5. اضغط على «توقيع التقرير». يوقّع هذا باسمك ورخصتك («التوقيع باسم …»).
+
+![لقطة شاشة حقيقية من بيانات تجريبية](../../screens/ar/authorize-sign-approver.annotated.png)
+
+*لقطة شاشة حقيقية من بيانات تجريبية*
+- (1) «جاهزة للتوقيع»
+- (2) «توقيع التقرير»
 
 ## 5. عندما تختلف شاشتك
 
@@ -92,6 +98,6 @@ lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 
 لا. يُسجَّل التوقيع باسم ورخصة الشخص المسجَّل دخوله.
 
-**آخر تحقق:** 20a0d8a · 2026-12-17
+**آخر تحقق:** 4c12c28 · 2026-12-17
 
 **ملاحظاتك:** هل يختلف شيء في هذا الدليل عمّا تراه على شاشتك؟ أخبر مالك المعمل أو فريق دعم كيورلي، واذكر اسم الدليل ورقم الإصدار أعلاه.

@@ -9,7 +9,7 @@ riskTier: clinical
 reviewStatus: SOURCE
 route: /accessioning
 deepLink: /accessioning
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -90,6 +90,6 @@ Confirm that the tube in your hand is the specimen on screen, record its arrival
 
 Each step that moves the specimen is matched to its label. A wrong or missing scan blocks the move and is logged.
 
-**Last verified:** 20a0d8a · 2026-12-17
+**Last verified:** 4c12c28 · 2026-12-17
 
 **Feedback:** Something in this guide does not match your screen? Tell your lab owner or the Kiorly support team, and mention the guide name and the version above.

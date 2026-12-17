@@ -10,7 +10,7 @@ reviewStatus: MACHINE_DRAFT
 nativeReview: NEEDS_NATIVE_REVIEW
 route: /accessioning
 deepLink: /accessioning
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -93,6 +93,6 @@ Confirmar que el tubo que tiene en la mano es la muestra de la pantalla, registr
 
 Cada paso que mueve la muestra se verifica con su etiqueta. Un escaneo erróneo o ausente bloquea el paso y queda registrado.
 
-**Última verificación:** 20a0d8a · 2026-12-17
+**Última verificación:** 4c12c28 · 2026-12-17
 
 **Comentarios:** ¿Algo de esta guía no coincide con su pantalla? Avise al propietario del laboratorio o al equipo de soporte de Kiorly e indique el nombre de la guía y la versión que figura arriba.

@@ -2329,7 +2329,7 @@
   "line": 79,
   "kind": "button",
   "keys": [
-   "kiorexConnect.request"
+   "legacy-brandConnect.request"
   ],
   "labelEn": "Request registration",
   "guards": [],
@@ -2340,7 +2340,7 @@
   "line": 82,
   "kind": "button",
   "keys": [
-   "kiorexConnect.licenceUpload.choose"
+   "legacy-brandConnect.licenceUpload.choose"
   ],
   "labelEn": "Upload licence (PDF, PNG or JPG)",
   "guards": [],
@@ -2351,7 +2351,7 @@
   "line": 83,
   "kind": "button",
   "keys": [
-   "kiorexConnect.payout.save"
+   "legacy-brandConnect.payout.save"
   ],
   "labelEn": "Save label",
   "guards": [],
@@ -2362,7 +2362,7 @@
   "line": 84,
   "kind": "button",
   "keys": [
-   "kiorexConnect.terms.accept"
+   "legacy-brandConnect.terms.accept"
   ],
   "labelEn": "Accept terms",
   "guards": [],
@@ -2373,7 +2373,7 @@
   "line": 87,
   "kind": "button",
   "keys": [
-   "kiorexConnect.rotate"
+   "legacy-brandConnect.rotate"
   ],
   "labelEn": "Rotate credentials",
   "guards": [],
@@ -2384,7 +2384,7 @@
   "line": 88,
   "kind": "button",
   "keys": [
-   "kiorexConnect.dismiss"
+   "legacy-brandConnect.dismiss"
   ],
   "labelEn": "Done, I have copied them",
   "guards": [],
@@ -2395,7 +2395,7 @@
   "line": 89,
   "kind": "button",
   "keys": [
-   "kiorexConnect.refresh"
+   "legacy-brandConnect.refresh"
   ],
   "labelEn": "Refresh status",
   "guards": [],
@@ -2415,7 +2415,7 @@
   "line": 52,
   "kind": "button",
   "keys": [
-   "kiorexMarketing.form.send"
+   "legacy-brandMarketing.form.send"
   ],
   "labelEn": "Send",
   "guards": [],
@@ -2426,7 +2426,7 @@
   "line": 52,
   "kind": "button",
   "keys": [
-   "kiorexMarketing.form.cancel"
+   "legacy-brandMarketing.form.cancel"
   ],
   "labelEn": "Cancel",
   "guards": [],
@@ -2437,7 +2437,7 @@
   "line": 68,
   "kind": "button",
   "keys": [
-   "kiorexMarketing.start"
+   "legacy-brandMarketing.start"
   ],
   "labelEn": "Start connecting",
   "guards": [],
@@ -2448,7 +2448,7 @@
   "line": 68,
   "kind": "button",
   "keys": [
-   "kiorexMarketing.talk"
+   "legacy-brandMarketing.talk"
   ],
   "labelEn": "Talk to us",
   "guards": [],
@@ -2459,8 +2459,8 @@
   "line": 123,
   "kind": "button",
   "keys": [
-   "kiorexDoor.live.resumeListing",
-   "kiorexDoor.live.pauseListing"
+   "legacy-brandDoor.live.resumeListing",
+   "legacy-brandDoor.live.pauseListing"
   ],
   "labelEn": "Resume listing / Pause listing",
   "guards": [],
@@ -2471,8 +2471,8 @@
   "line": 126,
   "kind": "button",
   "keys": [
-   "kiorexDoor.live.pause",
-   "kiorexDoor.live.resume"
+   "legacy-brandDoor.live.pause",
+   "legacy-brandDoor.live.resume"
   ],
   "labelEn": "Pause / Resume",
   "guards": [],

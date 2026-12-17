@@ -1,0 +1,23 @@
+{
+ "id": "release-report-approver",
+ "guideId": "lab.approver.release-report",
+ "locale": "ar",
+ "viewport": {
+  "width": 1440,
+  "height": 1000
+ },
+ "source": "repo demo seed (synthetic) on a private local stack",
+ "callouts": [
+  {
+   "n": 1,
+   "labelKey": "release.signedNotReleased",
+   "step": "s2",
+   "box": {
+    "x": 547,
+    "y": 189,
+    "width": 114,
+    "height": 20
+   }
+  }
+ ]
+}

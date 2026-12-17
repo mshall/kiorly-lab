@@ -9,7 +9,7 @@ riskTier: clinical
 reviewStatus: SOURCE
 route: /qc
 deepLink: /qc
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -89,6 +89,6 @@ Record the control value for an instrument and see whether it passed, warned or 
 
 The screen says the rule set and warning policy await pathologist sign-off. Follow your lab's procedure meanwhile.
 
-**Last verified:** 20a0d8a · 2026-12-17
+**Last verified:** 4c12c28 · 2026-12-17
 
 **Feedback:** Something in this guide does not match your screen? Tell your lab owner or the Kiorly support team, and mention the guide name and the version above.

@@ -149,7 +149,7 @@
  {
   "file": "apps/api/src/comms-hub/comms-callback.controller.ts",
   "method": "POST",
-  "path": "/webhooks/kiorex/communications",
+  "path": "/webhooks/legacy-brand/communications",
   "handler": "status",
   "perms": [],
   "flag": null,
@@ -298,7 +298,7 @@
  {
   "file": "apps/api/src/integration/flag-webhook.controller.ts",
   "method": "POST",
-  "path": "/feature-flags/kiorex/changed",
+  "path": "/feature-flags/legacy-brand/changed",
   "handler": "changed",
   "perms": [],
   "flag": null,
@@ -408,7 +408,7 @@
  {
   "file": "apps/api/src/integration/kiorly-connect.controller.ts",
   "method": "GET",
-  "path": "/kiorex-connect",
+  "path": "/legacy-brand-connect",
   "handler": "get",
   "perms": [
    "settings.manage"
@@ -421,7 +421,7 @@
  {
   "file": "apps/api/src/integration/kiorly-connect.controller.ts",
   "method": "PUT",
-  "path": "/kiorex-connect/terms",
+  "path": "/legacy-brand-connect/terms",
   "handler": "terms",
   "perms": [
    "settings.manage"
@@ -434,7 +434,7 @@
  {
   "file": "apps/api/src/integration/kiorly-connect.controller.ts",
   "method": "PUT",
-  "path": "/kiorex-connect/payout",
+  "path": "/legacy-brand-connect/payout",
   "handler": "payout",
   "perms": [
    "settings.manage"
@@ -447,7 +447,7 @@
  {
   "file": "apps/api/src/integration/kiorly-connect.controller.ts",
   "method": "POST",
-  "path": "/kiorex-connect/licence",
+  "path": "/legacy-brand-connect/licence",
   "handler": "licence",
   "perms": [
    "settings.manage"
@@ -460,7 +460,7 @@
  {
   "file": "apps/api/src/integration/kiorly-connect.controller.ts",
   "method": "POST",
-  "path": "/kiorex-connect/request",
+  "path": "/legacy-brand-connect/request",
   "handler": "request",
   "perms": [
    "settings.manage"
@@ -473,7 +473,7 @@
  {
   "file": "apps/api/src/integration/kiorly-connect.controller.ts",
   "method": "POST",
-  "path": "/kiorex-connect/refresh",
+  "path": "/legacy-brand-connect/refresh",
   "handler": "refresh",
   "perms": [
    "settings.manage"
@@ -486,7 +486,7 @@
  {
   "file": "apps/api/src/integration/kiorly-front-door.controller.ts",
   "method": "GET",
-  "path": "/kiorex-connect/front-door",
+  "path": "/legacy-brand-connect/front-door",
   "handler": "get",
   "perms": [
    "settings.manage"
@@ -499,7 +499,7 @@
  {
   "file": "apps/api/src/integration/kiorly-front-door.controller.ts",
   "method": "POST",
-  "path": "/kiorex-connect/front-door/interest",
+  "path": "/legacy-brand-connect/front-door/interest",
   "handler": "interest",
   "perms": [
    "settings.manage"
@@ -512,7 +512,7 @@
  {
   "file": "apps/api/src/integration/kiorly-front-door.controller.ts",
   "method": "POST",
-  "path": "/kiorex-connect/front-door/start",
+  "path": "/legacy-brand-connect/front-door/start",
   "handler": "start",
   "perms": [
    "settings.manage"
@@ -525,7 +525,7 @@
  {
   "file": "apps/api/src/integration/kiorly-front-door.controller.ts",
   "method": "POST",
-  "path": "/kiorex-connect/front-door/listing/pause",
+  "path": "/legacy-brand-connect/front-door/listing/pause",
   "handler": "pause",
   "perms": [
    "settings.manage"
@@ -538,7 +538,7 @@
  {
   "file": "apps/api/src/integration/kiorly-front-door.controller.ts",
   "method": "POST",
-  "path": "/kiorex-connect/front-door/listing/resume",
+  "path": "/legacy-brand-connect/front-door/listing/resume",
   "handler": "resume",
   "perms": [
    "settings.manage"
@@ -551,7 +551,7 @@
  {
   "file": "apps/api/src/integration/kiorly-front-door.controller.ts",
   "method": "POST",
-  "path": "/kiorex-connect/front-door/talk",
+  "path": "/legacy-brand-connect/front-door/talk",
   "handler": "talk",
   "perms": [
    "settings.manage"

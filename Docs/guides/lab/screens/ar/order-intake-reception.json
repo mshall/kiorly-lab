@@ -1,0 +1,78 @@
+{
+ "id": "order-intake-reception",
+ "guideId": "lab.reception.order-intake",
+ "locale": "ar",
+ "viewport": {
+  "width": 1440,
+  "height": 1000
+ },
+ "source": "repo demo seed (synthetic) on a private local stack",
+ "callouts": [
+  {
+   "n": 1,
+   "labelKey": "orders.findPatient",
+   "step": "s3",
+   "box": {
+    "x": 711,
+    "y": 245,
+    "width": 574,
+    "height": 40
+   }
+  },
+  {
+   "n": 2,
+   "labelKey": "orders.tests",
+   "step": "s6",
+   "box": {
+    "x": 87,
+    "y": 193,
+    "width": 574,
+    "height": 20
+   }
+  },
+  {
+   "n": 3,
+   "labelKey": "orders.source",
+   "step": "s7",
+   "box": {
+    "x": 1004,
+    "y": 755,
+    "width": 281,
+    "height": 16
+   }
+  },
+  {
+   "n": 4,
+   "labelKey": "orders.priority",
+   "step": "s8",
+   "box": {
+    "x": 711,
+    "y": 755,
+    "width": 281,
+    "height": 16
+   }
+  },
+  {
+   "n": 5,
+   "labelKey": "orders.consent",
+   "step": "s9",
+   "box": {
+    "x": 711,
+    "y": 919,
+    "width": 574,
+    "height": 16
+   }
+  },
+  {
+   "n": 6,
+   "labelKey": "orders.create",
+   "step": "s10",
+   "box": {
+    "x": 1178,
+    "y": 1515,
+    "width": 124,
+    "height": 48
+   }
+  }
+ ]
+}

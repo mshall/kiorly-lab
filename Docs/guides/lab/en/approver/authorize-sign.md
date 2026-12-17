@@ -9,7 +9,7 @@ riskTier: clinical
 reviewStatus: SOURCE
 route: /release
 deepLink: /release
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -42,6 +42,12 @@ Review the summary of a fully validated order and sign the laboratory report.
 3. Select “Sign report”.
 4. In “Sign report”: read the summary: the number of results, abnormal values and critical values, then each analyte with its value.
 5. Select “Sign report”. This signs with your name and licence (“Signing as …”).
+
+![Real screenshot, demonstration data](../../screens/en/authorize-sign-approver.annotated.png)
+
+*Real screenshot, demonstration data*
+- (1) “Ready to sign”
+- (2) “Sign report”
 
 ## 5. When your screen is different
 
@@ -89,6 +95,6 @@ Review the summary of a fully validated order and sign the laboratory report.
 
 No. The signature is recorded with the name and licence of the signed-in person.
 
-**Last verified:** 20a0d8a · 2026-12-17
+**Last verified:** 4c12c28 · 2026-12-17
 
 **Feedback:** Something in this guide does not match your screen? Tell your lab owner or the Kiorly support team, and mention the guide name and the version above.

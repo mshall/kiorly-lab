@@ -9,7 +9,7 @@ riskTier: standard
 reviewStatus: MACHINE_DRAFT
 route: /orders
 deepLink: /orders
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -91,6 +91,6 @@ Imprimer les étiquettes code-barres d'une commande, ou réimprimer l'étiquette
 
 Il compte le nombre d'impressions de cette étiquette. Les réimpressions sont visibles du superviseur.
 
-**Dernière vérification:** 20a0d8a · 2026-12-17
+**Dernière vérification:** 4c12c28 · 2026-12-17
 
 **Votre avis:** Un élément de ce guide ne correspond pas à votre écran ? Signalez-le au propriétaire du laboratoire ou à l'équipe d'assistance Kiorly, en indiquant le nom du guide et la version ci-dessus.

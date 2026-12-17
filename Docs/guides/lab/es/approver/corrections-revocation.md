@@ -10,7 +10,7 @@ reviewStatus: MACHINE_DRAFT
 nativeReview: NEEDS_NATIVE_REVIEW
 route: /revocations
 deepLink: /revocations
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -95,6 +95,6 @@ Pedir la revocación de un informe firmado con un motivo, hacer que se decida se
 
 «Un informe firmado nunca se elimina. Revocarlo lo marca como retirado: la página pública de comprobación lo muestra entonces como revocado y se puede firmar un informe corregido.»
 
-**Última verificación:** 20a0d8a · 2026-12-17
+**Última verificación:** 4c12c28 · 2026-12-17
 
 **Comentarios:** ¿Algo de esta guía no coincide con su pantalla? Avise al propietario del laboratorio o al equipo de soporte de Kiorly e indique el nombre de la guía y la versión que figura arriba.

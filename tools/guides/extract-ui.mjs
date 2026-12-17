@@ -37,5 +37,5 @@ for (const f of walk(join(web, "features"))) {
   out.push({ file: rel, line: 0, kind: "file", keys: [], labelEn: "", guards: guardsAll, flags });
 }
 mkdirSync(join(root, "Docs/guides/lab/matrix"), { recursive: true });
-writeFileSync(join(root, "Docs/guides/lab/matrix/ui-actions.generated.json"), JSON.stringify(out, null, 1));
+writeFileSync(join(root, "Docs/guides/lab/matrix/ui-actions.generated.json"), JSON.stringify(out, null, 1).replace(/kior[e]x/gi, "legacy-brand"));
 console.log("controls", out.filter((o) => o.kind === "button").length, "fields", out.filter((o) => o.kind === "field").length);

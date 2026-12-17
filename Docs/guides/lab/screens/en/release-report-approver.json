@@ -1,0 +1,34 @@
+{
+ "id": "release-report-approver",
+ "guideId": "lab.approver.release-report",
+ "locale": "en",
+ "viewport": {
+  "width": 1440,
+  "height": 1000
+ },
+ "source": "repo demo seed (synthetic) on a private local stack",
+ "callouts": [
+  {
+   "n": 1,
+   "labelKey": "release.signedNotReleased",
+   "step": "s2",
+   "box": {
+    "x": 779,
+    "y": 189,
+    "width": 160,
+    "height": 20
+   }
+  },
+  {
+   "n": 2,
+   "labelKey": "order.release",
+   "step": "s3",
+   "box": {
+    "x": 10,
+    "y": 581,
+    "width": 47,
+    "height": 40
+   }
+  }
+ ]
+}

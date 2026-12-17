@@ -9,7 +9,7 @@ riskTier: standard
 reviewStatus: MACHINE_DRAFT
 route: /orders/new
 deepLink: /orders/new
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -110,6 +110,6 @@ Enregistrer un patient, confirmer son identité, choisir les tests et les canaux
 
 Oui, si deux autres identifiants (par exemple date de naissance et téléphone) figurent au dossier et que vous les avez vérifiés.
 
-**Dernière vérification:** 20a0d8a · 2026-12-17
+**Dernière vérification:** 4c12c28 · 2026-12-17
 
 **Votre avis:** Un élément de ce guide ne correspond pas à votre écran ? Signalez-le au propriétaire du laboratoire ou à l'équipe d'assistance Kiorly, en indiquant le nom du guide et la version ci-dessus.

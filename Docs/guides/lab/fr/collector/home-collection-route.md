@@ -10,7 +10,7 @@ reviewStatus: MACHINE_DRAFT
 nativeReview: NEEDS_NATIVE_REVIEW
 route: /phleb
 deepLink: /phleb
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -99,6 +99,6 @@ Suivre la tournée du jour, vous enregistrer à la visite, vérifier le patient,
 
 Parfois seul le quartier est affiché (« Adresse masquée (quartier uniquement) »). C'est voulu.
 
-**Dernière vérification:** 20a0d8a · 2026-12-17
+**Dernière vérification:** 4c12c28 · 2026-12-17
 
 **Votre avis:** Un élément de ce guide ne correspond pas à votre écran ? Signalez-le au propriétaire du laboratoire ou à l'équipe d'assistance Kiorly, en indiquant le nom du guide et la version ci-dessus.

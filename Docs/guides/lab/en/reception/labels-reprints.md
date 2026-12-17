@@ -9,7 +9,7 @@ riskTier: standard
 reviewStatus: SOURCE
 route: /orders
 deepLink: /orders
-sourceVersion: 20a0d8a
+sourceVersion: 4c12c28
 lastVerified: 2026-12-17
 lastVerifiedResult: SOURCE_CHECKED_NOT_RUN_LIVE
 ---
@@ -89,6 +89,6 @@ Print the barcode labels for an order, or reprint one label for a single specime
 
 It counts how many times this label was printed. Reprints are visible to the supervisor.
 
-**Last verified:** 20a0d8a · 2026-12-17
+**Last verified:** 4c12c28 · 2026-12-17
 
 **Feedback:** Something in this guide does not match your screen? Tell your lab owner or the Kiorly support team, and mention the guide name and the version above.
