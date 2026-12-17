@@ -25,3 +25,7 @@ apps/api/src/generated/
 
 # Local scratch
 reports/
+
+# licensed visuals are fetched at deploy time (scripts/fetch-premium.sh); only the empty manifest is committed
+apps/web/public/premium/*
+!apps/web/public/premium/manifest.json

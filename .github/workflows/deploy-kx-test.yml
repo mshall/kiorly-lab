@@ -99,6 +99,8 @@ jobs:
           set -euo pipefail
           npm ci --no-audit --no-fund
           npm run build -w web
+          # licensed visuals (private package, pinned); without access the dashboard simply keeps its own cards
+          if [ -f scripts/fetch-premium.sh ]; then bash scripts/fetch-premium.sh apps/web/dist; fi
           scripts/sync-static-site.sh apps/web/dist "$WEB_BUCKET" "$WEB_DISTRIBUTION_ID"
 
   release:

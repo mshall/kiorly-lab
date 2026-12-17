@@ -18,6 +18,7 @@ describe("i18n coverage", () => {
     const setupSrc = readFileSync(join(src, "setup/setup-strings.ts"), "utf8");
     const growthSrc = readFileSync(join(src, "features/growth/growth-strings-data.ts"), "utf8"); // Growth strings: merged at runtime like Quick setup (GRW-P4-B1)
     const topbarSrc = readFileSync(join(src, "features/topbar/topbar-strings.ts"), "utf8"); // top bar strings: merged at runtime like SUB-01
+    const twinlitSrc = readFileSync(join(src, "features/dashboard/twinlit-strings.ts"), "utf8"); // Twinlit overview strings: merged at runtime like the top bar
     const subSrc = readFileSync(join(src, "features/subscription/subscription-strings.ts"), "utf8"); // SUB-01 strings: merged at runtime like Quick setup
     for (const f of files(src)) {
       // a call with a default value (`t("key", "Default")`) always renders something; only bare keys must exist
@@ -25,6 +26,7 @@ describe("i18n coverage", () => {
         if (m[2]) continue;
         if (m[1].startsWith("growth.") && growthSrc.includes(`"${m[1].split(".").pop()}":`)) continue;
         if (m[1].startsWith("topbar.") && topbarSrc.includes(`"${m[1].slice(7)}":`)) continue;
+        if (m[1].startsWith("dashtw.") && twinlitSrc.includes(`"${m[1].slice(7)}":`)) continue;
         if (m[1].startsWith("sub.") && subSrc.includes(`"${m[1].slice(4)}":`)) continue;
         if (m[1].startsWith("setup.") && setupSrc.includes(`"${m[1].split(".").pop()}":`)) continue;
         if (typeof get(en, m[1]) !== "string") missing.add(m[1]);
