@@ -10,9 +10,10 @@ on:
 permissions:
   contents: read
 
+# Class B (V9): in-flight main CI is never cancelled (PR CI still supersedable) so the kx-test deploy can fire.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   ci:
