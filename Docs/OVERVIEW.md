@@ -254,7 +254,7 @@ Upgrade log, pinned items and what unblocks them: [Docs/OPERATIONS.md](OPERATION
 
 ## Quick start
 
-Prerequisites: Node 26 LTS (`nvm use`, see `.nvmrc`) and npm 11+, the workspace Postgres on `:5433` (see the workspace [README](https://github.com/mshall/kiorex-workspace)).
+Prerequisites: Node 26 LTS (`nvm use`, see `.nvmrc`) and npm 11+, the workspace Postgres on `:5433` (see the workspace [README](https://github.com/mshall/kiorly-workspace)).
 
 ```bash
 npm install
