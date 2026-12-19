@@ -98,3 +98,15 @@ Tests after the upgrade: 109 unit + 153 e2e, 24 web unit, 2 Playwright; `npm aud
 - Prisma 7 + `pg` verifies TLS certificates; the seed Lambda URL uses `sslmode=no-verify`, the API in AWS needs either the same or the RDS CA bundle via `NODE_EXTRA_CA_CERTS`.
 - The new `nodejs24.x` Lambda runtime passes `tofu validate` with provider 6.73; confirm it is available in `eu-central-1` before the next apply.
 - Standalone Prisma Accelerate URLs are not supported by the driver adapter (not used here).
+
+
+## Marketplace and control-plane outage (service separation, stage 1)
+
+Last-known-good flag cache (`apps/api/src/feature-flags/flag-lkg.ts`): the last control-plane snapshot is stored in `FlagSnapshotCache` (our own database), verified again on restore (signature and product), and served while the control plane or marketplace is down.
+- `KIORLY_FLAGS_LKG_MAX_AGE_MS` (default 86400000, range 60 s to 30 d): inside this age the cache is served as is. Past it (only when `FLAGS_POLL_ENABLED=true`) every launch-locked flag is forced OFF until a fresh snapshot arrives; other flags keep their cached value and an OFF never turns ON. A time-boxed restriction that lapses while the cache is unconfirmed stays in force.
+- No snapshot and no cache: code defaults, launch-locked flags OFF. Never fail open.
+- `KIORLY_FLAGS_FETCH_TIMEOUT_MS` (default 5000) bounds each poll; a failing control plane is retried with backoff (5 s doubling to 5 min). Webhook-triggered refreshes always try.
+- State and counters (versions, ages, counts; no organisation or person data) are in the internal `GET /health/ready` answer under `flagCache`, and state changes are logged.
+- Drill: `src/feature-flags/flag-lkg.node.test.ts` starts a control plane, kills it, restarts the product, and asserts the decisions stay the same; a cold start without cache keeps launch-locked OFF.
+
+Marketplace API calls go through a circuit breaker (`src/common/outbound-breaker.ts`, `KIORLY_MP_BREAKER_THRESHOLD` default 5, `KIORLY_MP_BREAKER_OPEN_MS` default 30000): breakers `marketplace.outbox` (a delivery refused by an open breaker is deferred: the row keeps its attempt budget and is looked at again after 30 s), `.leads`, `.funnel`, `.connect`, `.statement`, `.reference-feed`. Every caller already had a timeout and a graceful fallback; the breaker makes it fail at once instead of waiting. State is in `marketplaceBreakers` of the same health answer.

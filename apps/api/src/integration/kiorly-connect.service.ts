@@ -9,6 +9,7 @@ import { StorageAdapter } from "../adapters/storage.adapter";
 import { MARKETPLACE_TERMS_VERSION, canRequest, deriveStatusToken, intakeHeaders, intakeUrl, isEnrolmentCode, marketplaceHost, newClientKey, newIntakeNonce, newSecret, progressPct, publicApiBase, validatePayoutLabel, type ConnectStatus } from "./kiorly-connect.core";
 import { computeLabSteps } from "./kiorly-connect.logic";
 import { providerOnboarding } from "@kiorly/engines";
+import { guardedFetch } from "../common/outbound-breaker";
 
 /**
  * E09 provider policy advice for Lab Connect (ADR-109, OB-28): the shared @kiorly/engines providerOnboarding.adviceFor, given only the Lab's facts. Advice
@@ -125,7 +126,7 @@ export class MarketplaceConnectService {
     });
     const ts = Math.floor(Date.now() / 1000); const undo = () => this.prisma.integrationClient.updateMany({ where: { orgId: u.orgId, key: clientKey }, data: { active: false } });
     let res: Response;
-    try { res = await fetch(intakeUrl(host), { method: "POST", headers: intakeHeaders(code ?? intakeKey!, ts, body, code), body, signal: AbortSignal.timeout(8000) }); }
+    try { res = await guardedFetch("marketplace.connect", intakeUrl(host), { method: "POST", headers: intakeHeaders(code ?? intakeKey!, ts, body, code), body, signal: AbortSignal.timeout(8000) }); }
     catch { await undo(); throw err(ConflictException, "KIOREX_UNREACHABLE", "Kiorly could not be reached. Nothing was sent. Try again."); }
     if (!res.ok) { await undo(); throw err(ConflictException, res.status === 401 ? "ENROLMENT_CODE_REJECTED" : res.status === 429 ? "KIOREX_BUSY" : "KIOREX_REJECTED_REQUEST", res.status === 401 ? "Kiorly did not accept the enrolment code. Check it, or ask Kiorly for a new one" : "Kiorly did not accept the request", { status: res.status }); }
     const sent = (await res.json()) as { id: string; intakeKey?: string };
@@ -139,7 +140,7 @@ export class MarketplaceConnectService {
   async pull(orgId: string, d: Doc): Promise<void> {
     if (!d.request) return;
     try {
-      const res = await fetch(`${intakeUrl(marketplaceHost())}/${encodeURIComponent(d.request.id)}`, { headers: { "x-connection-token": deriveStatusToken(kek(), orgId) }, signal: AbortSignal.timeout(4000) });
+      const res = await guardedFetch("marketplace.connect", `${intakeUrl(marketplaceHost())}/${encodeURIComponent(d.request.id)}`, { headers: { "x-connection-token": deriveStatusToken(kek(), orgId) }, signal: AbortSignal.timeout(4000) });
       if (!res.ok) return;
       const s = (await res.json()) as { status: string };
       const map: Record<string, ConnectStatus | undefined> = { LIVE: "APPROVED", PAUSED: "PAUSED", REJECTED: "REJECTED", CHANGES_REQUESTED: "CHANGES_REQUESTED" };

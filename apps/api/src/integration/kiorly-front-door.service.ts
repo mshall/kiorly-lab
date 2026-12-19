@@ -6,6 +6,7 @@ import { marketplaceHost } from "./kiorly-connect.core";
 import { MarketplaceConnectService } from "./kiorly-connect.service";
 import { cleanPauseReason, listingPause, LISTING_ENTITY, LISTING_PAUSED_ACTION, LISTING_RESUMED_ACTION } from "./kiorly-listing-pause";
 import { cleanTalkToUs, frontDoorState, leadHeaders, leadSigningSecret, LeadInputError, newLeadNonce, type TalkToUsInput } from "./kiorly-front-door.core";
+import { guardedFetch } from "../common/outbound-breaker";
 
 const ENTITY = "KiorlyFrontDoor"; const MARK = "kiorex_front_door.mark";
 type Mark = "started" | "interest" | "lead";
@@ -77,7 +78,7 @@ export class MarketplaceFrontDoorService {
     if (!secret) throw err(ConflictException, "KIOREX_NOT_CONFIGURED", "Kiorly connection is not configured for this deployment");
     const body = JSON.stringify({ nonce: newLeadNonce(), kind: "LAB", orgRef: u.orgId, orgName: t.name, ...clean, locale: "en", market: t.marketCode, consent: true });
     let res: Response;
-    try { res = await fetch(`${marketplaceHost()}/api/v1/partners/v1/leads`, { method: "POST", headers: leadHeaders(secret, Math.floor(Date.now() / 1000), body), body, signal: AbortSignal.timeout(8000) }); }
+    try { res = await guardedFetch("marketplace.leads", `${marketplaceHost()}/api/v1/partners/v1/leads`, { method: "POST", headers: leadHeaders(secret, Math.floor(Date.now() / 1000), body), body, signal: AbortSignal.timeout(8000) }); }
     catch { throw err(ConflictException, "KIOREX_UNREACHABLE", "Kiorly could not be reached. Nothing was sent. Try again."); }
     if (!res.ok) throw err(ConflictException, res.status === 429 ? "KIOREX_BUSY" : "KIOREX_REJECTED_REQUEST", "Kiorly did not accept the request", { status: res.status });
     await this.mark(u.orgId, u.staffId, "lead");
@@ -87,7 +88,7 @@ export class MarketplaceFrontDoorService {
   private async sendFunnel(orgId: string, stage: "INTERESTED" | "STARTED"): Promise<boolean> {
     const secret = leadSigningSecret(); if (!secret) return false;
     const body = JSON.stringify({ nonce: newLeadNonce(), kind: "LAB", orgRef: orgId, stage });
-    try { const r = await fetch(`${marketplaceHost()}/api/v1/partners/v1/funnel`, { method: "POST", headers: leadHeaders(secret, Math.floor(Date.now() / 1000), body), body, signal: AbortSignal.timeout(4000) }); return r.ok; }
+    try { const r = await guardedFetch("marketplace.funnel", `${marketplaceHost()}/api/v1/partners/v1/funnel`, { method: "POST", headers: leadHeaders(secret, Math.floor(Date.now() / 1000), body), body, signal: AbortSignal.timeout(4000) }); return r.ok; }
     catch (e) { this.log.warn(`funnel marker not sent (${(e as Error).name})`); return false; }
   }
 }
