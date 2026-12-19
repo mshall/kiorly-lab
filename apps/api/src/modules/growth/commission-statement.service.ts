@@ -9,6 +9,7 @@ import { CommissionRateService, RATE_ROLES } from "./commission-rate.service";
 import { normalizeStatement, periodRange, type StatementView } from "./commission-statement";
 import { renderStatementHtml } from "./statement-html";
 import { kiorlyEnv } from "../../common/env-compat";
+import { guardedFetch } from "../../common/outbound-breaker";
 
 /**
  * COM-3: the settlement statement of one period, the same figures Kiorly finance sees for this organisation (read only). Kiorly pays providers by bank transfer only and never holds or pays cash; the Kiorly fee is netted at settlement.
@@ -44,7 +45,7 @@ export class CommissionStatementService {
     try {
       assertStatementUrl(url);
       // redirect "error": a redirect would carry the signed headers to another host, so it fails closed instead of being followed
-      const res = await fetch(url, { redirect: "error", headers: { ...statementWireHeaders(signed.headers as Record<string, string>), [QUERY_SIGNATURE_HEADER]: querySignature, "x-kiorly-org-ref": ref, accept }, signal: AbortSignal.timeout(8000) });
+      const res = await guardedFetch("marketplace.statement", url, { redirect: "error", headers: { ...statementWireHeaders(signed.headers as Record<string, string>), [QUERY_SIGNATURE_HEADER]: querySignature, "x-kiorly-org-ref": ref, accept }, signal: AbortSignal.timeout(8000) });
       if (!res.ok) throw new ServiceUnavailableException({ code: "STATEMENT_UNAVAILABLE", message: `Kiorly answered ${res.status}` });
       return res;
     } catch (e) {

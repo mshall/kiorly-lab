@@ -5,6 +5,7 @@ import { appConfig } from "../config/app-config";
 import { open } from "../common/secret-box";
 import { PrismaService } from "../prisma/prisma.service";
 import { kiorlyEnv } from "../common/env-compat";
+import { CircuitOpenError, guardedFetch } from "../common/outbound-breaker";
 
 export interface WebhookDelivery {
   /** Tenant of the event: selects the per-partner Kiorly URL, secret and client key (IntegrationClient KIOREX_BOOKING). */
@@ -19,6 +20,8 @@ export interface WebhookResult {
   ok: boolean;
   status: number;
   error?: string;
+  /** The marketplace circuit breaker is open: nothing was sent and the attempt must not be counted against the row's budget. */
+  deferred?: boolean;
 }
 
 /**
@@ -56,9 +59,10 @@ export class WebhookTransport {
     const headers = { ...signed.headers, "content-type": "application/json", "X-Kiorly-Event-Id": d.eventId };
     if (appConfig.kiorexMode() === "real") {
       try {
-        const res = await fetch(`${origin}${path}`, { method: "POST", headers, body, signal: AbortSignal.timeout(8000) });
+        const res = await guardedFetch("marketplace.outbox", `${origin}${path}`, { method: "POST", headers, body, signal: AbortSignal.timeout(8000) });
         return { ok: res.ok, status: res.status, error: res.ok ? undefined : `HTTP ${res.status}` };
       } catch (e) {
+        if (e instanceof CircuitOpenError) return { ok: false, status: 0, error: e.message, deferred: true };
         return { ok: false, status: 0, error: (e as Error).message };
       }
     }
@@ -109,9 +113,10 @@ export class WebhookTransport {
     const signed = signWebhook({ secret, body: d.body, eventType: d.eventType, eventId: d.eventId, clientKey: client?.key });
     if (appConfig.kiorexMode() === "real") {
       try {
-        const res = await fetch(url, { method: "POST", headers: signed.headers, body: d.body, signal: AbortSignal.timeout(8000) });
+        const res = await guardedFetch("marketplace.outbox", url, { method: "POST", headers: signed.headers, body: d.body, signal: AbortSignal.timeout(8000) });
         return { ok: res.ok, status: res.status, error: res.ok ? undefined : `HTTP ${res.status}` };
       } catch (e) {
+        if (e instanceof CircuitOpenError) return { ok: false, status: 0, error: e.message, deferred: true };
         return { ok: false, status: 0, error: (e as Error).message };
       }
     }
