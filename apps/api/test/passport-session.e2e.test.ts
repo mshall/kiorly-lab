@@ -29,7 +29,7 @@ describe("Passport web session + back-channel logout", () => {
       if (req.url === "/token") {
         const p = new URLSearchParams(Buffer.concat(chunks).toString());
         const claims = { phone_number: PHONE, phone_number_verified: true, client_id: "kiorly-lab-web", sid: nextSid };
-        return void res.end(JSON.stringify({ access_token: await sign(claims, "kiorex-api"), id_token: await sign({ ...claims, nonce: p.get("code_verifier")!.slice(0, 8) }, "kiorly-lab-web"), token_type: "Bearer" }));
+        return void res.end(JSON.stringify({ access_token: await sign(claims, "kiorly-api"), id_token: await sign({ ...claims, nonce: p.get("code_verifier")!.slice(0, 8) }, "kiorly-lab-web"), token_type: "Bearer" }));
       }
       res.statusCode = 404; res.end("{}");
     });
