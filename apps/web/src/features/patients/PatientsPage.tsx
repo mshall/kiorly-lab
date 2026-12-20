@@ -37,7 +37,7 @@ export function PatientsPage() {
       const registration = !regMode ? undefined : { mode: regMode, ...(regMode === "E_AUTHORIZED_REPRESENTATIVE" ? { representative: { name: guardianName, relationship: guardianRelation } } : {}), ...(regMode === "F_INTERNATIONAL" ? { travelDocument: { number: docNumber, issuingCountry: docCountry } } : {}), ...(regMode === "D_TEMPORARY_UNKNOWN" && approxAge ? { approxAgeYears: Number(approxAge) } : {}) };
       const draft = { ...Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== "")), ...(registration ? { registration } : {}) };
       if (!passportRef) return api<any>("/patients", { body: draft });
-      const r = await api<{ patientId: string }>("/patients/identity/passport/confirm", { body: { action: "CREATE", kiorexPatientRef: passportRef, draft } });
+      const r = await api<{ patientId: string }>("/patients/identity/passport/confirm", { body: { action: "CREATE", kiorlyPatientRef: passportRef, draft } });
       return { id: r.patientId };
     },
     onSuccess: (p) => { setOpen(false); setPassportRef(null); void qc.invalidateQueries({ queryKey: ["patient-registry"] }); nav(`/patients/${p.id}`); },

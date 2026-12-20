@@ -17,7 +17,7 @@ describe("Kiorly passport client (mock mode)", () => {
     assert.equal((await c.approval("org1", null, id)).kind, "PENDING");
     const g = await c.approval("org1", null, id);
     assert.equal(g.kind, "GRANTED");
-    if (g.kind === "GRANTED") { assert.deepEqual(g.grantedFields, ["name", "dob", "phone"]); assert.equal(g.fields.sex, undefined); assert.match(g.kiorexPatientRef, /^kxpr_/); }
+    if (g.kind === "GRANTED") { assert.deepEqual(g.grantedFields, ["name", "dob", "phone"]); assert.equal(g.fields.sex, undefined); assert.match(g.kiorlyPatientRef, /^kxpr_/); }
     assert.equal((await c.approval("org1", null, id)).kind, "ALREADY_DELIVERED");
   });
   it("partial grants release ONLY the granted fields and list the rest as not granted", async () => {
@@ -57,7 +57,7 @@ describe("Kiorly passport client (real mode)", () => {
     const h = seen.init!.headers as Record<string, string>; assert.equal(h["X-Kiorly-Client-Key"], "k1"); assert.ok(h["X-Kiorly-Signature"]); assert.ok(h["X-Kiorly-Nonce"]);
     assert.equal(h["X-Kiorly-Client-Secret"], undefined, "the client secret is never sent");
     assert.equal(JSON.parse(String(seen.init!.body)).providerProduct, "LAB");
-    const g = await new RealMarketplacePassportClient(fake(200, { status: "GRANTED", kiorexPatientRef: "kxpr_abcdefgh", grantedFields: ["name"], notGrantedFields: [], fields: { name: { en: "A B" } } })).approval("o", conn, "ap1");
+    const g = await new RealMarketplacePassportClient(fake(200, { status: "GRANTED", kiorlyPatientRef: "kxpr_abcdefgh", grantedFields: ["name"], notGrantedFields: [], fields: { name: { en: "A B" } } })).approval("o", conn, "ap1");
     assert.equal(g.kind, "GRANTED");
   });
   it("maps refusals and an unreachable Kiorly; no integration client is a closed error", async () => {

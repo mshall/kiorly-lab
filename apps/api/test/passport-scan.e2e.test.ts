@@ -30,14 +30,14 @@ describe("Passport scan (mock) + scored duplicates", () => {
 
   it("CREATE makes a patient with an MRN carrying the pseudonym; a second scan finds it as VERIFIED_EXISTING; a duplicate CREATE is refused", async () => {
     const r = await scan("approve", "p1");
-    const c = await confirm({ action: "CREATE", kiorexPatientRef: r.kiorexPatientRef, draft: { fullName: r.draft.fullName, phone: r.draft.phone, dateOfBirth: r.draft.dateOfBirth, sex: r.draft.sex } });
+    const c = await confirm({ action: "CREATE", kiorlyPatientRef: r.kiorlyPatientRef, draft: { fullName: r.draft.fullName, phone: r.draft.phone, dateOfBirth: r.draft.dateOfBirth, sex: r.draft.sex } });
     assert.equal(c.status, 201, JSON.stringify(c.body)); assert.match(c.body.mrn, /^MRN-\d{6}$/);
     const row = await t.prisma.patientRef.findUniqueOrThrow({ where: { id: c.body.patientId } });
-    assert.equal(row.kiorexPassportRef, r.kiorexPatientRef); assert.equal(row.orgId, lab.orgId);
+    assert.equal(row.kiorexPassportRef, r.kiorlyPatientRef); assert.equal(row.orgId, lab.orgId);
     const again = (await redeem(tok("granted", "p1"))).body;
     assert.equal(again.linkedPatientId, c.body.patientId); assert.equal(again.match.candidates[0].outcome, "VERIFIED_EXISTING");
     assert.ok(again.match.candidates[0].reasons.some((x: any) => x.attribute === "externalId" && x.result === "agree"));
-    const dup = await confirm({ action: "CREATE", kiorexPatientRef: r.kiorexPatientRef, draft: { fullName: "Someone Else" } });
+    const dup = await confirm({ action: "CREATE", kiorlyPatientRef: r.kiorlyPatientRef, draft: { fullName: "Someone Else" } });
     assert.equal(dup.status, 409); assert.equal(dup.body.code, "PASSPORT_REF_ALREADY_LINKED");
   });
 
@@ -46,10 +46,10 @@ describe("Passport scan (mock) + scored duplicates", () => {
     const r = (await redeem(tok("granted", "p3"))).body;
     assert.equal(r.linkedPatientId, null); assert.equal(r.match.candidates[0].id, existing.id);
     assert.equal((await t.prisma.patientRef.findUniqueOrThrow({ where: { id: existing.id } })).kiorexPassportRef, null, "never linked automatically");
-    const l = await confirm({ action: "LINK", kiorexPatientRef: r.kiorexPatientRef, patientId: existing.id });
+    const l = await confirm({ action: "LINK", kiorlyPatientRef: r.kiorlyPatientRef, patientId: existing.id });
     assert.equal(l.status, 201, JSON.stringify(l.body));
     const after = await t.prisma.patientRef.findUniqueOrThrow({ where: { id: existing.id } });
-    assert.equal(after.kiorexPassportRef, r.kiorexPatientRef); assert.equal(after.email, "keep@example.test");
+    assert.equal(after.kiorexPassportRef, r.kiorlyPatientRef); assert.equal(after.email, "keep@example.test");
     assert.equal(await t.prisma.patientRef.count({ where: { orgId: lab.orgId, fullName: "ليلى خالد فتحي" } }), 1);
   });
 
@@ -57,13 +57,13 @@ describe("Passport scan (mock) + scored duplicates", () => {
     const a = await scan("approve", "p2");
     const c1 = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: "Link Target One", phone: "+201077770001" } })).body;
     const c2 = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: "Link Target Two", phone: "+201077770002" } })).body;
-    assert.equal((await confirm({ action: "LINK", kiorexPatientRef: a.kiorexPatientRef, patientId: c1.id })).status, 201);
-    assert.equal((await confirm({ action: "LINK", kiorexPatientRef: a.kiorexPatientRef, patientId: c2.id })).body.code, "PASSPORT_REF_ALREADY_LINKED");
+    assert.equal((await confirm({ action: "LINK", kiorlyPatientRef: a.kiorlyPatientRef, patientId: c1.id })).status, 201);
+    assert.equal((await confirm({ action: "LINK", kiorlyPatientRef: a.kiorlyPatientRef, patientId: c2.id })).body.code, "PASSPORT_REF_ALREADY_LINKED");
     const b = await scan("approve", "p4");
-    assert.equal((await confirm({ action: "LINK", kiorexPatientRef: b.kiorexPatientRef, patientId: c1.id })).body.code, "PATIENT_LINKED_TO_OTHER_PASSPORT");
+    assert.equal((await confirm({ action: "LINK", kiorlyPatientRef: b.kiorlyPatientRef, patientId: c1.id })).body.code, "PATIENT_LINKED_TO_OTHER_PASSPORT");
     const foreign = (await call(t, "POST", "/patients", { token: other.tokens.RECEPTION, body: { fullName: "Other Org Person", phone: "+201077770003" } })).body;
-    assert.equal((await confirm({ action: "LINK", kiorexPatientRef: b.kiorexPatientRef, patientId: foreign.id })).status, 404);
-    assert.equal((await confirm({ action: "CREATE", kiorexPatientRef: "not-a-ref", draft: { fullName: "X Y" } })).status, 400);
+    assert.equal((await confirm({ action: "LINK", kiorlyPatientRef: b.kiorlyPatientRef, patientId: foreign.id })).status, 404);
+    assert.equal((await confirm({ action: "CREATE", kiorlyPatientRef: "not-a-ref", draft: { fullName: "X Y" } })).status, 400);
   });
 
   it("expired, invalid and replayed codes give closed codes; deny, expire and revoke end the request without data", async () => {
@@ -82,7 +82,7 @@ describe("Passport scan (mock) + scored duplicates", () => {
     const r = await redeem(tok("approve", "p5"));
     assert.equal((await poll(r.body.approvalId, other)).status, 404);
     const mine = await scan("approve", "p5"); const theirs = await scan("approve", "p5", other);
-    assert.notEqual(mine.kiorexPatientRef, theirs.kiorexPatientRef); assert.equal(theirs.match.candidates.length, 0);
+    assert.notEqual(mine.kiorlyPatientRef, theirs.kiorlyPatientRef); assert.equal(theirs.match.candidates.length, 0);
   });
 
   it("permissions and audit: a phlebotomist cannot scan; audit rows hold codes and counts only", async () => {
