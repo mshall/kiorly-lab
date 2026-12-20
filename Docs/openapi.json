@@ -4556,7 +4556,7 @@
                       "CREATE"
                     ]
                   },
-                  "kiorexPatientRef": {
+                  "kiorlyPatientRef": {
                     "type": "string",
                     "pattern": "^kxpr_[A-Za-z0-9_-]{8,64}$"
                   },
@@ -4710,7 +4710,7 @@
                 },
                 "required": [
                   "action",
-                  "kiorexPatientRef"
+                  "kiorlyPatientRef"
                 ],
                 "additionalProperties": false
               }

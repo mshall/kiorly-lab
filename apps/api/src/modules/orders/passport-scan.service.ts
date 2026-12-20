@@ -75,10 +75,10 @@ export class PassportScanService {
   private async present(u: AuthUser, r: PassportResult) {
     if (r.kind === "PENDING") return { status: "PENDING_PATIENT_APPROVAL" as const, approvalId: r.approvalId, pollAfterSeconds: r.pollAfterSeconds, expiresAt: r.expiresAt ?? null };
     if (r.kind !== "GRANTED") { await this.rec(u, "passport.scan_outcome", "scan", { outcome: r.kind }); return { status: r.kind }; }
-    const { match, linkedPatientId } = await this.matchFields(u.orgId, r.kiorexPatientRef, r.fields);
+    const { match, linkedPatientId } = await this.matchFields(u.orgId, r.kiorlyPatientRef, r.fields);
     await this.rec(u, "passport.scan_outcome", "scan", { outcome: "GRANTED", fields: r.grantedFields, candidates: match.candidates.length, linked: !!linkedPatientId });
     return {
-      status: "GRANTED" as const, kiorexPatientRef: r.kiorexPatientRef, subjectKind: r.subjectKind, contactIsGuardian: r.contactIsGuardian,
+      status: "GRANTED" as const, kiorlyPatientRef: r.kiorlyPatientRef, subjectKind: r.subjectKind, contactIsGuardian: r.contactIsGuardian,
       grantedFields: r.grantedFields, notGrantedFields: r.notGrantedFields, fields: r.fields, draft: draftFromFields(r.fields), linkedPatientId, match,
     };
   }
@@ -99,21 +99,21 @@ export class PassportScanService {
   }
 
   /** Staff decision after reviewing the candidates: LINK a patient or CREATE a new one. Never automatic, never a merge. */
-  async confirm(u: AuthUser, d: { action: "LINK" | "CREATE"; kiorexPatientRef: string; patientId?: string; draft?: PatientInput }) {
-    if (!PASSPORT_REF_RE.test(d.kiorexPatientRef)) throw new BadRequestException({ code: "PASSPORT_REF_INVALID", message: "kiorexPatientRef is not valid" });
-    const taken = await this.prisma.patientRef.findFirst({ where: { orgId: u.orgId, kiorexPassportRef: d.kiorexPatientRef }, select: { id: true } });
+  async confirm(u: AuthUser, d: { action: "LINK" | "CREATE"; kiorlyPatientRef: string; patientId?: string; draft?: PatientInput }) {
+    if (!PASSPORT_REF_RE.test(d.kiorlyPatientRef)) throw new BadRequestException({ code: "PASSPORT_REF_INVALID", message: "kiorlyPatientRef is not valid" });
+    const taken = await this.prisma.patientRef.findFirst({ where: { orgId: u.orgId, kiorexPassportRef: d.kiorlyPatientRef }, select: { id: true } });
     if (d.action === "LINK") {
       if (!d.patientId) throw new BadRequestException({ code: "PATIENT_REQUIRED", message: "patientId is required to link" });
       const p = await this.prisma.patientRef.findFirst({ where: { id: d.patientId, orgId: u.orgId, active: true, mergedIntoId: null } });
       if (!p) throw new NotFoundException({ code: "PATIENT_NOT_FOUND" });
       if (taken && taken.id !== p.id) throw new ConflictException({ code: "PASSPORT_REF_ALREADY_LINKED", message: "This Kiorly marketplace patient is already linked to another patient", patientId: taken.id });
-      if (p.kiorexPassportRef && p.kiorexPassportRef !== d.kiorexPatientRef) throw new ConflictException({ code: "PATIENT_LINKED_TO_OTHER_PASSPORT", message: "This patient is already linked to a different Kiorly marketplace patient" });
-      if (!p.kiorexPassportRef) { await this.prisma.patientRef.update({ where: { id: p.id }, data: { kiorexPassportRef: d.kiorexPatientRef } }); await this.rec(u, "patient.passport_link", p.id, { via: "passport" }); }
+      if (p.kiorexPassportRef && p.kiorexPassportRef !== d.kiorlyPatientRef) throw new ConflictException({ code: "PATIENT_LINKED_TO_OTHER_PASSPORT", message: "This patient is already linked to a different Kiorly marketplace patient" });
+      if (!p.kiorexPassportRef) { await this.prisma.patientRef.update({ where: { id: p.id }, data: { kiorexPassportRef: d.kiorlyPatientRef } }); await this.rec(u, "patient.passport_link", p.id, { via: "passport" }); }
       return { action: "LINK", patientId: p.id, mrn: p.mrn, alreadyLinked: !!p.kiorexPassportRef };
     }
     if (taken) throw new ConflictException({ code: "PASSPORT_REF_ALREADY_LINKED", message: "This Kiorly marketplace patient is already registered here: open the existing record", patientId: taken.id });
     if (!d.draft?.fullName) throw new BadRequestException({ code: "DRAFT_REQUIRED", message: "A name is required to create a patient" });
-    const created = await this.patients.createNew(u, d.draft, d.kiorexPatientRef);
+    const created = await this.patients.createNew(u, d.draft, d.kiorlyPatientRef);
     return { action: "CREATE", patientId: created.id, mrn: created.mrn };
   }
 }

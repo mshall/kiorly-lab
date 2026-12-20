@@ -84,7 +84,7 @@ export function NewOrderPage() {
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               <PassportScanPanel
-                onCreate={(d, ref) => { void api<{ patientId: string }>("/patients/identity/passport/confirm", { body: { action: "CREATE", kiorexPatientRef: ref, draft: { fullName: d.fullName, ...(d.phone ? { phone: d.phone } : {}), ...(d.dateOfBirth ? { dateOfBirth: d.dateOfBirth } : {}), ...(d.sex ? { sex: d.sex } : {}) } } }).then((r) => api<any>(`/patients/${r.patientId}`)).then((x) => { setExisting(x); setChecked([]); }).catch(() => setP({ ...p, ...draftToForm(d) })); }}
+                onCreate={(d, ref) => { void api<{ patientId: string }>("/patients/identity/passport/confirm", { body: { action: "CREATE", kiorlyPatientRef: ref, draft: { fullName: d.fullName, ...(d.phone ? { phone: d.phone } : {}), ...(d.dateOfBirth ? { dateOfBirth: d.dateOfBirth } : {}), ...(d.sex ? { sex: d.sex } : {}) } } }).then((r) => api<any>(`/patients/${r.patientId}`)).then((x) => { setExisting(x); setChecked([]); }).catch(() => setP({ ...p, ...draftToForm(d) })); }}
                 onLinked={(id) => { void api<any>(`/patients/${id}`).then((x) => { setExisting(x); setChecked([]); }); }}
               />
               <Field label={t("orders.fullName")} className="sm:col-span-2"><Input value={p.fullName} onChange={(e) => setP({ ...p, fullName: e.target.value })} /></Field>
