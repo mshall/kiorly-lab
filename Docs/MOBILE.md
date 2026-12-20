@@ -5,7 +5,7 @@ Everything below is real, tested code (`apps/api/test/mobile.e2e.test.ts`, `src/
 
 ## Auth (what the app signs in with)
 - **Local/dev (`AUTH_MODE=dev`, default):** `POST /auth/dev-login {orgSlug, email}` -> `{token, user:{id,displayName,role}}`. HS256 JWT, 12 h, `aud=kiorly-lab`, `iss=kiorly-lab-dev`, claims `staffId`, `amr:["pwd","mfa"]`. No password (dev only, refused in production). `GET /auth/dev/orgs` lists orgs for a picker. Used with `Authorization: Bearer <token>`.
-- **Production (`AUTH_MODE=oidc`):** Kiorly Passport RS256 access token (audience `kiorly-lab`, issuer `KIORLY_OIDC_ISSUER`, JWKS at `/jwks`), obtained by the app with OIDC authorization-code + PKCE (public client, redirect `kiorly://auth/callback`). The Lab API validates the token (ADR-012/013) and **always takes role and tenant from its own `StaffUser` row** (matched by `subject`), never from the token. Registering the `kiorly` public client in Passport is NEEDS_HUMAN (client config lives in kiorex-account).
+- **Production (`AUTH_MODE=oidc`):** Kiorly Passport RS256 access token (audience `kiorly-lab`, issuer `KIORLY_OIDC_ISSUER`, JWKS at `/jwks`), obtained by the app with OIDC authorization-code + PKCE (public client, redirect `kiorly://auth/callback`). The Lab API validates the token (ADR-012/013) and **always takes role and tenant from its own `StaffUser` row** (matched by `subject`), never from the token. Registering the `kiorly` public client in Passport is NEEDS_HUMAN (client config lives in kiorly-account).
 - Privileged roles (OWNER, LAB_DIRECTOR, AUTHORIZED_SIGNATORY) need an `mfa|otp|hwk|swk` amr claim when `FORCE_PRIVILEGED_MFA`/production.
 - The app must send `X-Kiorly-Client: kiorly/<version>` on every request, plus `X-Kiorly-Device: <device id>` and `X-Kiorly-Device-Token: <token>` after registration.
 
@@ -88,7 +88,7 @@ List + ack via `/mobile/alerts` (above; works on every plan). Web equivalents: `
 `GET /mobile/search?q=` (new) and for a full result set `GET /orders?search=`, `GET /patients?search=`, `GET /specimens?search=`.
 
 ## Registering the app with Passport (NEEDS_HUMAN)
-OIDC public client `kiorly` (legacy `kiorly-team` kept) (PKCE S256, redirect `kiorly://auth/callback`, audience `kiorly-lab`) in `kiorex-account/config/idp.json` (local, staging and production); locally the API runs dual (`AUTH_ACCEPT_PASSPORT=true`) so Passport tokens and dev-login both work. A Passport session ended elsewhere is refused by `sid` (back-channel logout, `PassportRevocation`).
+OIDC public client `kiorly` (legacy `kiorly-team` kept) (PKCE S256, redirect `kiorly://auth/callback`, audience `kiorly-lab`) in `kiorly-account/config/idp.json` (local, staging and production); locally the API runs dual (`AUTH_ACCEPT_PASSPORT=true`) so Passport tokens and dev-login both work. A Passport session ended elsewhere is refused by `sid` (back-channel logout, `PassportRevocation`).
 
 ## Release queue (`GET /release-queue`, `reports.read`)
 `{readyToSign, readyToRelease, signedNotReleased}`. `readyToSign` = VALIDATED orders that need a (new) report version: never signed, or carrying a corrected result validated AFTER the current version was signed (an amendment). `readyToRelease` = VALIDATED orders whose current version is signed, has no later amendment and is not released yet; the app must offer "Release", not "Sign" (a second `POST /orders/:id/reports` answers `409 NO_CHANGES_TO_REPORT`). `signedNotReleased` = every signed version without a release record. After release the order leaves all three.

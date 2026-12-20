@@ -1,5 +1,4 @@
 import { createRemoteJWKSet, decodeProtectedHeader, jwtVerify, type JWTPayload } from "jose";
-import { kiorlyEnv } from "../common/env-compat";
 
 /**
  * Kiorly Passport (OIDC) relying-party configuration for the Lab API.
@@ -13,7 +12,7 @@ import { kiorlyEnv } from "../common/env-compat";
 export interface PassportConfig {
   issuer: string;
   jwksUrl: string;
-  /** Accepted `aud` of Passport access tokens (Passport issues `kiorex-api`; a product audience is accepted too). */
+  /** Accepted `aud` of Passport access tokens (Passport issues `kiorly-api`; a product audience is accepted too). */
   audiences: string[];
   /** Accepted OAuth clients (`client_id` claim): the staff app and this product web client. */
   allowedClients: string[];
@@ -45,7 +44,7 @@ export function sessionIdleMinutes(v: string | undefined): number {
 }
 
 export function passportConfig(env: NodeJS.ProcessEnv = process.env): PassportConfig | null {
-  const issuer = (kiorlyEnv(env, "OIDC_ISSUER") ?? env.OIDC_ISSUER)?.trim().replace(/\/+$/, "");
+  const issuer = (env.KIORLY_OIDC_ISSUER ?? env.OIDC_ISSUER)?.trim().replace(/\/+$/, "");
   if (!issuer) return null;
   const prod = env.NODE_ENV === "production";
   const oidc = env.AUTH_MODE === "oidc" || env.AUTH_MODE === "both";
@@ -54,7 +53,7 @@ export function passportConfig(env: NodeJS.ProcessEnv = process.env): PassportCo
   return {
     issuer,
     jwksUrl: env.OIDC_JWKS_URL?.trim() || `${issuer}/jwks`,
-    audiences: list(kiorlyEnv(env, "OIDC_AUDIENCE"), ["kiorex-api", "kiorly-lab"]),
+    audiences: list(env.KIORLY_OIDC_AUDIENCE, ["kiorly-api", "kiorly-lab"]),
     allowedClients: list(env.OIDC_ALLOWED_CLIENTS, ["kiorly", "kiorly", webClientId]),
     webClientId,
     sessionMaxAgeSeconds: sessionMaxAge(env.OIDC_SESSION_MAX_AGE_SECONDS),
@@ -100,7 +99,7 @@ export async function verifyPassportAccessToken(token: string, cfg: PassportConf
   return p;
 }
 
-export const hasMfa = (c: PassportClaims) => c.acr === "urn:kiorex:acr:mfa" || (Array.isArray(c.amr) && c.amr.includes("mfa"));
+export const hasMfa = (c: PassportClaims) => c.acr === "urn:kiorly:acr:mfa" || (Array.isArray(c.amr) && c.amr.includes("mfa"));
 
 export async function verifyPassportIdToken(idToken: string, cfg: PassportConfig, nonce: string): Promise<PassportClaims> {
   const { payload } = await jwtVerify(idToken, jwks(cfg.jwksUrl), { algorithms: ["RS256"], issuer: cfg.issuer, audience: cfg.webClientId });

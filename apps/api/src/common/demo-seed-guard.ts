@@ -9,11 +9,10 @@
  * It FAILS CLOSED: any variable that says prod/production, an unknown environment name, an undeclared environment with NODE_ENV=production,
  * or a DATABASE_URL that looks like a production database all refuse. Never prints secrets (the banner shows the environment and DB name only).
  */
-import { legacyEnvKey } from "./env-compat";
 
 export type SeedEnv = Record<string, string | undefined>;
 
-const ENV_VARS = ["KIORLY_ENV", legacyEnvKey("ENV"), "ENV_TAG"] as const;
+const ENV_VARS = ["KIORLY_ENV", "ENV_TAG"] as const;
 const PROD_NAMES = new Set(["prod", "production", "prd", "live"]);
 const NON_PROD_NAMES = new Set(["dev", "development", "local", "test", "testing", "staging", "stage", "demo", "qa", "sandbox", "preview"]);
 

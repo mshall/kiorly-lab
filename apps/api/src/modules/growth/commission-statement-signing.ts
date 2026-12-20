@@ -1,8 +1,7 @@
 import { createHmac } from "node:crypto";
-import { kiorlyEnv } from "../../common/env-compat";
 
 /**
- * Query-string signature of the Kiorly partner settlement-statement route (LG-COM-19; spec `kiorex-platform/Docs/PARTNER_STATEMENT_CLIENT_CHANGES.md` section 2; pure, the same file ships in Pharmacy and Lab).
+ * Query-string signature of the Kiorly partner settlement-statement route (LG-COM-19; spec `kiorly-marketplace/Docs/PARTNER_STATEMENT_CLIENT_CHANGES.md` section 2; pure, the same file ships in Pharmacy and Lab).
  * The contract request HMAC covers method, path and body hash only; this second HMAC (`X-Kiorly-Query-Signature`) covers the query string, with the request's own timestamp and nonce so it cannot be moved to another request.
  * canonical = "kiorly-query-v1\n" + timestamp + "\n" + nonce + "\n" + METHOD + "\n" + path + "\n" + canonicalQuery; signature = base64url(HMAC-SHA256(secret, canonical)), the same secret that signs the request.
  */
@@ -26,7 +25,7 @@ export function signStatementQuery(secret: string, i: { timestamp: string; nonce
  * otherwise the registered client secret is used (the platform accepts both while `COMMISSION_STATEMENT_CLINIC_AUTH` is `either`, and Pharmacy/Lab partners always use their registered secret).
  */
 export function statementSigningSecret(registered: string, env: Record<string, string | undefined> = process.env): string {
-  const own = kiorlyEnv(env, "STATEMENT_ORG_SECRET")?.trim();
+  const own = env.KIORLY_STATEMENT_ORG_SECRET?.trim();
   return own && own.length >= 16 ? own : registered;
 }
 

@@ -8,7 +8,6 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { CommissionRateService, RATE_ROLES } from "./commission-rate.service";
 import { normalizeStatement, periodRange, type StatementView } from "./commission-statement";
 import { renderStatementHtml } from "./statement-html";
-import { kiorlyEnv } from "../../common/env-compat";
 
 /**
  * COM-3: the settlement statement of one period, the same figures Kiorly finance sees for this organisation (read only). Kiorly pays providers by bank transfer only and never holds or pays cash; the Kiorly fee is netted at settlement.
@@ -23,16 +22,16 @@ export class CommissionStatementService {
   private need(user: AuthUser) { if (!RATE_ROLES.has(user.role)) throw new ForbiddenException("The commission statement is visible to owners, lab directors, branch managers and finance"); }
 
   private async target(orgId: string): Promise<{ base: string; secret: string; clientKey: string } | null> {
-    const c = await this.prisma.integrationClient.findFirst({ where: { orgId, source: "KIOREX_BOOKING", active: true }, orderBy: { createdAt: "asc" } });
-    const secret = c?.webhookSecretEnc ? open(c.webhookSecretEnc) : appConfig.kiorexWebhookSecret();
-    const base = (c?.kiorexBaseUrl ?? kiorlyEnv(process.env, "API_BASE_URL") ?? new URL(appConfig.kiorexWebhookUrl()).origin)?.replace(/\/+$/, "").replace(/\/api\/v1$/, "");
+    const c = await this.prisma.integrationClient.findFirst({ where: { orgId, source: "KIORLY_BOOKING", active: true }, orderBy: { createdAt: "asc" } });
+    const secret = c?.webhookSecretEnc ? open(c.webhookSecretEnc) : appConfig.kiorlyWebhookSecret();
+    const base = (c?.kiorlyBaseUrl ?? process.env.KIORLY_API_BASE_URL ?? new URL(appConfig.kiorlyWebhookUrl()).origin)?.replace(/\/+$/, "").replace(/\/api\/v1$/, "");
     if (!c?.key || !secret || !base) return null;
     return { base, secret, clientKey: c.key };
   }
 
   private async fetchKiorly(orgId: string, tail: string, r: { from: Date; to: Date }, accept: string): Promise<Response> {
-    if (appConfig.kiorexMode() !== "real") throw new ServiceUnavailableException({ code: "STATEMENT_NOT_CONNECTED", message: "The Kiorly statement is not connected in this environment" });
-    const ref = await this.rates.kiorexOrgRef(orgId); const t = await this.target(orgId);
+    if (appConfig.kiorlyMode() !== "real") throw new ServiceUnavailableException({ code: "STATEMENT_NOT_CONNECTED", message: "The Kiorly statement is not connected in this environment" });
+    const ref = await this.rates.kiorlyOrgRef(orgId); const t = await this.target(orgId);
     if (!ref || !t) throw new ServiceUnavailableException({ code: "STATEMENT_NOT_CONNECTED", message: "The Kiorly statement is not connected yet" });
     const url = new URL(`${t.base}/api/v1/partner/commissions/settlement-statement${tail}`);
     url.searchParams.set("from", r.from.toISOString()); url.searchParams.set("to", r.to.toISOString());
@@ -54,16 +53,16 @@ export class CommissionStatementService {
     }
   }
 
-  async statement(user: AuthUser, period?: string): Promise<StatementView & { period: StatementView["period"] & { key: string }; feesSource: "KIOREX" | null }> {
+  async statement(user: AuthUser, period?: string): Promise<StatementView & { period: StatementView["period"] & { key: string }; feesSource: "KIORLY" | null }> {
     this.need(user);
     const r = periodRange(period); if (!r) throw new BadRequestException("period must be YYYY-MM");
-    const ref = (await this.rates.kiorexOrgRef(user.orgId)) ?? user.orgId;
+    const ref = (await this.rates.kiorlyOrgRef(user.orgId)) ?? user.orgId;
     const body = await (await this.fetchKiorly(user.orgId, "", r, "application/json")).json().catch(() => null);
     const v = normalizeStatement(body, { orgRef: ref, from: r.from, to: r.to });
     if (!v) throw new ServiceUnavailableException({ code: "STATEMENT_UNAVAILABLE", message: "Kiorly sent an unreadable statement" });
-    await this.prisma.auditLog.create({ data: { orgId: user.orgId, action: "kiorex.commission_statement.viewed", entityType: "KiorlyCommissionStatement", entityId: r.key, meta: { by: user.staffId } } as never }).catch(() => undefined);
+    await this.prisma.auditLog.create({ data: { orgId: user.orgId, action: "kiorly.commission_statement.viewed", entityType: "KiorlyCommissionStatement", entityId: r.key, meta: { by: user.staffId } } as never }).catch(() => undefined);
     // Lab keeps no marketplace fee ledger of its own: fees appear only when Kiorly sends the figure (never estimated here)
-    const feesSource: "KIOREX" | null = v.deductions.feesMinor === null ? null : "KIOREX";
+    const feesSource: "KIORLY" | null = v.deductions.feesMinor === null ? null : "KIORLY";
     return { ...v, orgRef: ref, period: { ...v.period, key: r.key }, feesSource };
   }
 
@@ -71,7 +70,7 @@ export class CommissionStatementService {
   async printHtml(user: AuthUser, period: string, o: { lang?: string; print?: boolean } = {}): Promise<string> {
     const s = await this.statement(user, period);
     const tenant = await this.prisma.tenant.findUnique({ where: { id: user.orgId }, select: { name: true } });
-    await this.prisma.auditLog.create({ data: { orgId: user.orgId, action: "kiorex.commission_statement.printed", entityType: "KiorlyCommissionStatement", entityId: s.period.key, meta: { by: user.staffId } } as never }).catch(() => undefined);
+    await this.prisma.auditLog.create({ data: { orgId: user.orgId, action: "kiorly.commission_statement.printed", entityType: "KiorlyCommissionStatement", entityId: s.period.key, meta: { by: user.staffId } } as never }).catch(() => undefined);
     return renderStatementHtml({ product: "LAB", lang: o.lang === "en" || o.lang === "fr" || o.lang === "es" ? "en" : "ar" /* financial: fr/es held, English source */, periodKey: s.period.key, organisation: tenant?.name ?? s.orgRef, statement: s, autoPrint: o.print });
   }
 
@@ -80,7 +79,7 @@ export class CommissionStatementService {
     const r = periodRange(period); if (!r) throw new BadRequestException("period must be YYYY-MM");
     const res = await this.fetchKiorly(user.orgId, "/export", r, "text/csv");
     const body = await res.text();
-    await this.prisma.auditLog.create({ data: { orgId: user.orgId, action: "kiorex.commission_statement.exported", entityType: "KiorlyCommissionStatement", entityId: r.key, meta: { by: user.staffId, rows: Math.max(0, body.split(/\r?\n/).filter(Boolean).length - 1) } } as never }).catch(() => undefined);
+    await this.prisma.auditLog.create({ data: { orgId: user.orgId, action: "kiorly.commission_statement.exported", entityType: "KiorlyCommissionStatement", entityId: r.key, meta: { by: user.staffId, rows: Math.max(0, body.split(/\r?\n/).filter(Boolean).length - 1) } } as never }).catch(() => undefined);
     return { filename: `settlement-${r.key}.csv`, body: body.startsWith("﻿") ? body : `﻿${body}` };
   }
 }

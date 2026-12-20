@@ -103,11 +103,11 @@ describe("report revocation: closed reason code, maker-checker, outbox; structur
     assert.equal(await t.prisma.outboxEvent.count({ where: { orgId: sa.orgId } }), 0);
   });
 
-  it("structured results: sent only through a consented KIOREX_VAULT release with the vault's consent reference; original value, unit, interval, method and verifyRef kept; replays collapse", async () => {
-    const f = await makeOrder(t, lab, ["GLU", "CBC"], { consentChannels: ["PRINTED", "KIOREX_VAULT"], vaultConsentToken: "ct_vault_synthetic_0001", patient: { ...PATIENT, fullName: "Vault Synthetic", phone: "+201000009905", externalId: "sub_vault_synth" } });
+  it("structured results: sent only through a consented KIORLY_VAULT release with the vault's consent reference; original value, unit, interval, method and verifyRef kept; replays collapse", async () => {
+    const f = await makeOrder(t, lab, ["GLU", "CBC"], { consentChannels: ["PRINTED", "KIORLY_VAULT"], vaultConsentToken: "ct_vault_synthetic_0001", patient: { ...PATIENT, fullName: "Vault Synthetic", phone: "+201000009905", externalId: "sub_vault_synth" } });
     const { reportId } = await releaseOrder(t, lab, f, { channels: ["PRINTED"] });
     assert.equal((await events(lab.orgId, "LabStructuredResultsShared")).filter((e) => e.aggregateId === reportId).length, 0, "no vault release, no values leave");
-    assert.equal((await call(t, "POST", `/reports/${reportId}/release`, { token: T().RECEPTION, body: { channels: ["KIOREX_VAULT"] } })).status, 201);
+    assert.equal((await call(t, "POST", `/reports/${reportId}/release`, { token: T().RECEPTION, body: { channels: ["KIORLY_VAULT"] } })).status, 201);
     const evs = (await events(lab.orgId, "LabStructuredResultsShared")).filter((e) => e.aggregateId === reportId);
     assert.equal(evs.length, 1);
     const v = validateEvent("LabStructuredResultsShared", evs[0]!.payload);
@@ -123,13 +123,13 @@ describe("report revocation: closed reason code, maker-checker, outbox; structur
     // the PHI-free LabResultReleased still carries no values
     assert.ok(!JSON.stringify((await events(lab.orgId, "LabResultReleased")).find((e) => e.aggregateId === reportId)!.payload).includes('"value"'));
     // releasing again changes nothing
-    await call(t, "POST", `/reports/${reportId}/release`, { token: T().RECEPTION, body: { channels: ["KIOREX_VAULT", "PRINTED"] } });
+    await call(t, "POST", `/reports/${reportId}/release`, { token: T().RECEPTION, body: { channels: ["KIORLY_VAULT", "PRINTED"] } });
     assert.equal((await events(lab.orgId, "LabStructuredResultsShared")).filter((e) => e.aggregateId === reportId).length, 1);
   });
 
   it("no vault consent reference, or no consent for the vault channel: nothing is shared and the reason is audited", async () => {
-    const f = await makeOrder(t, lab, ["GLU"], { consentChannels: ["PRINTED", "KIOREX_VAULT"], patient: { ...PATIENT, fullName: "Vault NoToken", phone: "+201000009906" } });
-    const { reportId } = await releaseOrder(t, lab, f, { channels: ["KIOREX_VAULT"] });
+    const f = await makeOrder(t, lab, ["GLU"], { consentChannels: ["PRINTED", "KIORLY_VAULT"], patient: { ...PATIENT, fullName: "Vault NoToken", phone: "+201000009906" } });
+    const { reportId } = await releaseOrder(t, lab, f, { channels: ["KIORLY_VAULT"] });
     assert.equal((await events(lab.orgId, "LabStructuredResultsShared")).filter((e) => e.aggregateId === reportId).length, 0);
     assert.ok(await t.prisma.auditLog.findFirst({ where: { orgId: lab.orgId, action: "report.structured_not_shared", entityId: reportId } }));
     // no consent for the vault: the release itself is refused (existing consent enforcement)

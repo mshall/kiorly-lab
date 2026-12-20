@@ -1,3 +1,4 @@
+import { BOOKINGS_FLAG_STORED_KEY, COMMS_INGRESS_FLAG_STORED_KEY } from "../common/contract-wire";
 /** Flag catalogue for Kiorly Lab (KX-08 §09). All ship ON; OFF => 403 FEATURE_DISABLED {key,scope}. */
 export type FlagClass = "Module" | "AI" | "Integration" | "Launch-locked";
 
@@ -14,10 +15,10 @@ export const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
   { key: "lab.module", cls: "Module", dependsOn: [], launchLocked: false, offBehaviour: "No new sign-ups; existing tenants read-only with export" },
   { key: "lab.analyzer_interfaces", cls: "Integration", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Manual entry with dual control" },
   { key: "lab.home_collection", cls: "Module", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Walk-in collection only" },
-  { key: "lab.kiorex_bookings", cls: "Module", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Not bookable from Kiorly" },
+  { key: BOOKINGS_FLAG_STORED_KEY, cls: "Module", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Not bookable from Kiorly" },
   // ADR-101 (contracts 1.28.0): launch-locked, so effectively OFF until Kiorly marks the gate satisfied. The Kiorly-owned ingress flag is listed because the Lab flag depends on it.
-  { key: "kiorex.comms_ingress", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "The hub refuses product requests; the Lab keeps its existing senders" },
-  { key: "lab.comms_via_hub", cls: "Launch-locked", dependsOn: ["kiorex.comms_ingress"], launchLocked: true, offBehaviour: "Lab sends through its existing messaging adapter (unchanged); critical-value escalation is local either way" },
+  { key: COMMS_INGRESS_FLAG_STORED_KEY, cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "The hub refuses product requests; the Lab keeps its existing senders" },
+  { key: "lab.comms_via_hub", cls: "Launch-locked", dependsOn: [COMMS_INGRESS_FLAG_STORED_KEY], launchLocked: true, offBehaviour: "Lab sends through its existing messaging adapter (unchanged); critical-value escalation is local either way" },
   // G-P1-07 (contracts 1.37.0): launch-locked until PDPL counsel and a consumer that acts on Lab merges.
   // Real analyzer integration (contracts 1.41.0): the Lab Device Gateway endpoints; launch-locked until per-model hardware validation at a pilot lab.
   { key: "lab.device_gateway", cls: "Launch-locked", dependsOn: ["lab.analyzer_interfaces"], launchLocked: true, offBehaviour: "Gateway endpoints answer 403 FEATURE_DISABLED; manual entry or the per-instrument bridge as today" },
@@ -76,5 +77,5 @@ export const ENTITLEMENT_KEYS = ["mobile_staff_app", "growth.provider_links"] as
  * Kiorly-named aliases of stored flag keys (additive; pattern of kiorly-marketplace PR #109). Per-organisation decisions, gates and the control-plane
  * snapshot stay keyed on the stored key; the alias resolves to it before evaluation, so the FEATURE_DISABLED body still reports the stored key.
  */
-export const FLAG_ALIASES: Readonly<Record<string, string>> = { "lab.kiorly_bookings": "lab.kiorex_bookings" };
+export const FLAG_ALIASES: Readonly<Record<string, string>> = { "lab.kiorly_bookings": BOOKINGS_FLAG_STORED_KEY, "kiorly.comms_ingress": COMMS_INGRESS_FLAG_STORED_KEY };
 export const resolveFlagKey = (key: string): string => FLAG_ALIASES[key] ?? key;

@@ -46,7 +46,7 @@
     "finance": "Finance",
     "analytics": "Analytics",
     "growth": "Growth & links",
-    "kiorexConnect": "Connect to Kiorly",
+    "kiorlyConnect": "Connect to Kiorly",
     "plan": "Plan and subscription",
     "intake": "Electronic orders",
     "criticalFallback": "Critical fallback",
@@ -233,7 +233,7 @@
     "sources": {
       "WALK_IN": "Walk-in",
       "KIORLY_CLINIC": "Kiorly Clinic",
-      "KIOREX_BOOKING": "Kiorly marketplace booking",
+      "KIORLY_BOOKING": "Kiorly marketplace booking",
       "REFERRING_DOCTOR": "Referring doctor",
       "KIORLY_NURSE": "Kiorly Nurse",
       "ELECTRONIC_LAB_ORDER": "Electronic lab order",
@@ -861,7 +861,7 @@
     "PRINTED": "Printed report",
     "PATIENT_LINK_OTP": "Patient link (OTP)",
     "KIORLY_CLINIC_IMPORT": "Kiorly Clinic import",
-    "KIOREX_VAULT": "Kiorly vault",
+    "KIORLY_VAULT": "Kiorly vault",
     "KIORLY_NURSE_IMPORT": "Kiorly Nurse import",
     "REFERRER_PORTAL": "Doctor portal",
     "LAB_NETWORK": "Sending laboratory (referral)"
@@ -2203,7 +2203,7 @@
     "english": "English",
     "arabic": "Arabic"
   },
-  "kiorexConnect": {
+  "kiorlyConnect": {
     "title": "Connect to Kiorly",
     "subtitle": "Kiorly Lab works fully on its own. When you are ready, finish these steps and ask Kiorly marketplace to register your lab so patients can book tests with you.",
     "policy": {
@@ -2229,7 +2229,7 @@
     "state": {
       "done": "Done",
       "action_needed": "Action needed",
-      "waiting_kiorex": "Waiting on Kiorly",
+      "waiting_kiorly": "Waiting on Kiorly",
       "blocked": "Blocked"
     },
     "step": {
@@ -2324,17 +2324,17 @@
     },
     "err": {
       "CONNECT_NOT_READY": "Finish every required step first",
-      "KIOREX_UNREACHABLE": "Kiorly could not be reached. Nothing was sent. Try again.",
+      "KIORLY_UNREACHABLE": "Kiorly could not be reached. Nothing was sent. Try again.",
       "ENROLMENT_CODE_REQUIRED": "Enter the enrolment code Kiorly gave you.",
       "ENROLMENT_CODE_INVALID": "That enrolment code is not valid. Copy it exactly as Kiorly gave it to you.",
       "ENROLMENT_CODE_REJECTED": "Kiorly did not accept the enrolment code. Check it, or ask Kiorly for a new one.",
-      "KIOREX_BUSY": "Kiorly is busy right now. Try again shortly.",
+      "KIORLY_BUSY": "Kiorly is busy right now. Try again shortly.",
       "PAYOUT_LOOKS_LIKE_ACCOUNT_NUMBER": "Enter a short label only. Bank details are never stored here",
       "PAYOUT_LABEL_INVALID": "Enter a short label (2 to 40 characters)",
       "TERMS_VERSION_MISMATCH": "The terms changed: reload the page"
     }
   },
-  "kiorexMarketing": {
+  "kiorlyMarketing": {
     "headline": "Reach more patients with Kiorly",
     "intro": "Your lab keeps working exactly as it does today. Kiorly is an optional way for patients to find you and book tests.",
     "benefitsTitle": "What you get",
@@ -2422,10 +2422,10 @@
       "CONSENT_REQUIRED": "Please agree to be contacted.",
       "CONTACT_REQUIRED": "Give a phone number or an e-mail.",
       "INVALID_FIELD": "Please check the highlighted field.",
-      "KIOREX_UNREACHABLE": "Kiorly could not be reached. Nothing was sent. Try again.",
-      "KIOREX_BUSY": "Too many requests. Try again in a few minutes.",
-      "KIOREX_REJECTED_REQUEST": "Kiorly could not accept the request. Try again later.",
-      "KIOREX_NOT_CONFIGURED": "This installation is not connected to Kiorly.",
+      "KIORLY_UNREACHABLE": "Kiorly could not be reached. Nothing was sent. Try again.",
+      "KIORLY_BUSY": "Too many requests. Try again in a few minutes.",
+      "KIORLY_REJECTED_REQUEST": "Kiorly could not accept the request. Try again later.",
+      "KIORLY_NOT_CONFIGURED": "This installation is not connected to Kiorly.",
       "generic": "Something went wrong. Nothing was sent."
     },
     "homeCard": {
@@ -2434,7 +2434,7 @@
       "open": "Learn more"
     }
   },
-  "kiorexDoor": {
+  "kiorlyDoor": {
     "state": {
       "NOT_CONNECTED": "Not connected",
       "IN_PROGRESS": "Connecting",
@@ -2530,7 +2530,7 @@
     "openTitle": "Open orders use these tests: {{count}}",
     "openBody": "They keep working. Their tests are archived, not deleted, so results can still be entered and released. Only new orders cannot use the archived tests until you add tests again.",
     "openAck": "I understand that open orders continue with the archived tests",
-    "kiorex": "Your lab is connected to Kiorly: patients will see no bookable tests until you add tests again.",
+    "kiorly": "Your lab is connected to Kiorly: patients will see no bookable tests until you add tests again.",
     "backupTitle": "Back up first (recommended)",
     "backupBody": "Download your current tests and prices as a CSV file. You can import it again later.",
     "backupTests": "Download backup CSV",

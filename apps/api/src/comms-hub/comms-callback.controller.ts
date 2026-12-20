@@ -15,7 +15,7 @@ import { CommsHubService } from "./comms-hub.service";
  * the existing CriticalDeliveryIssue scan runs at once. It is never treated as an acknowledgement.
  */
 @ApiTags("integration")
-@Controller("webhooks/kiorex/communications")
+@Controller("webhooks/kiorly/communications")
 export class CommsCallbackController {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,

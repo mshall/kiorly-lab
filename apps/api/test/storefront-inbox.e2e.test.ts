@@ -15,7 +15,7 @@ describe("white-label storefront and conversation inbox", () => {
 
   it("pure rules: slugs, booking references, the 24 hour service window, report links in chat", () => {
     for (const ok of ["nile-lab", "abc", "lab-2"]) assert.ok(validSlug(ok), ok);
-    for (const bad of ["ab", "Nile", "-lab", "lab-", "a--b", "admin", "kiorex", "has space", "x".repeat(41)]) assert.ok(!validSlug(bad), bad);
+    for (const bad of ["ab", "Nile", "-lab", "lab-", "a--b", "admin", "kiorly", "has space", "x".repeat(41)]) assert.ok(!validSlug(bad), bad);
     assert.match(newBookingRef(), /^SB-[A-HJ-NP-Z2-9]{10}$/);
     assert.equal(inServiceWindow(new Date(Date.now() - 23 * 3_600_000)), true); assert.equal(inServiceWindow(new Date(Date.now() - 25 * 3_600_000)), false); assert.equal(inServiceWindow(null), false);
     assert.ok(REPORT_LINK.test("here https://lab.example.test/r/abcdef123")); assert.ok(REPORT_LINK.test("http://x.test/verify/AbCd")); assert.ok(!REPORT_LINK.test("see you at 10 am"));

@@ -5,7 +5,7 @@ import type { flagGate } from "@kiorly/engines";
 export type FlagSnapshot = flagGate.FlagSnapshot;
 export type SnapshotFlag = flagGate.SnapshotFlag;
 
-/** Same scheme as the Kiorly marketplace HMAC (canonical string, base64url HMAC-SHA256). ASSUMPTION: header names to be confirmed against kiorex-contracts. */
+/** Same scheme as the Kiorly marketplace HMAC (canonical string, base64url HMAC-SHA256). ASSUMPTION: header names to be confirmed against kiorly-contracts. */
 export function signControlRequest(secret: string, input: { timestamp: string; nonce: string; method: string; path: string; body?: string }): string {
   const bodySha256 = createHash("sha256").update(input.body ?? "").digest("hex");
   const canonical = `${input.timestamp}\n${input.nonce}\n${input.method.toUpperCase()}\n${input.path}\n${bodySha256}`;

@@ -8,7 +8,7 @@ export interface RouteClass { id: string; title: string; match: (key: string) =>
 const WRITE = /^(POST|PUT|PATCH|DELETE) /;
 const CLINICAL = /^[A-Z]+ \/(orders|specimens|results|reports|qc|analyzers\/(?!ingest|gateway)|critical|collections|home-collections|samples|patients|electronic-orders)/;
 const BILLING = /^[A-Z]+ \/(invoices|payments|billing|finance|expenses|cash-closes|reconciliation|refunds|b2b-accounts|price-lists|statements|exports)/;
-const MACHINE = /^[A-Z]+ \/(integration\/v1|kiorex-connect|analyzers\/(ingest|gateway)|webhooks|feature-flags)/;
+const MACHINE = /^[A-Z]+ \/(integration\/v1|kiorly-connect|analyzers\/(ingest|gateway)|webhooks|feature-flags)/;
 const PUBLIC = /^[A-Z]+ \/public\//;
 const EXCLUDED = /^[A-Z]+ \/(health|ops)(\/|$)/;
 

@@ -24,7 +24,7 @@ export class ParticipationService {
     const t = await this.prisma.tenant.findUniqueOrThrow({ where: { id: orgId } });
     const f = await this.facility.orgState(orgId);
     const sw = effectiveSwitches(t);
-    const inFlight = await this.prisma.labOrder.count({ where: { orgId, source: "KIOREX_BOOKING", status: { notIn: ["CANCELLED", "RELEASED"] } } });
+    const inFlight = await this.prisma.labOrder.count({ where: { orgId, source: "KIORLY_BOOKING", status: { notIn: ["CANCELLED", "RELEASED"] } } });
     return { integrationMode: t.integrationMode, switches: sw, legacyDefault: !t.participationSetAt, facility: f, marketplaceBlockedByFacility: sw.marketplace && f.blocking, inFlightMarketplaceOrders: inFlight };
   }
 

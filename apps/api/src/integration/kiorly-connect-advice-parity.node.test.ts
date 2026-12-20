@@ -1,3 +1,4 @@
+import { OPERATING_MODE_MARKETPLACE, OPERATING_MODE_STANDALONE } from "../common/contract-wire";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { providerOnboarding } from "@kiorly/engines";
@@ -18,7 +19,7 @@ function formerLabProviderPolicy(input: {
 }) {
   const pack = providerOnboarding.EGYPT_POLICY_PACK_V1;
   const marketplaceIntent = ["REQUESTED", "CHANGES_REQUESTED", "APPROVED", "PAUSED", "LIVE"].includes(input.connectStatus.toUpperCase());
-  const operatingMode: providerOnboarding.OperatingMode = marketplaceIntent ? "KIOREX_MARKETPLACE" : "KIORLY_STANDALONE";
+  const operatingMode: providerOnboarding.OperatingMode = marketplaceIntent ? OPERATING_MODE_MARKETPLACE : OPERATING_MODE_STANDALONE;
   const organizationType: providerOnboarding.OrganizationType = "SINGLE_BRANCH";
   const req = providerOnboarding.requirementsFor(pack, { verticals: ["LAB"], organizationType, operatingMode });
   const draft = providerOnboarding.seedRequiredTasks(
@@ -83,7 +84,7 @@ describe("OB-28 parity: adviceFor gives the same Lab advice as the former adapte
     assert.equal(n, STATUSES.length * 2 * 2 * 3); // 108
   });
   it("the director licence is in the engine's Egypt pack for a lab (both sides), required", () => {
-    const req = providerOnboarding.requirementsFor(providerOnboarding.EGYPT_POLICY_PACK_V1, { verticals: ["LAB"], organizationType: "SINGLE_BRANCH", operatingMode: "KIOREX_MARKETPLACE" });
+    const req = providerOnboarding.requirementsFor(providerOnboarding.EGYPT_POLICY_PACK_V1, { verticals: ["LAB"], organizationType: "SINGLE_BRANCH", operatingMode: OPERATING_MODE_MARKETPLACE });
     assert.ok(req.credentials.some((c) => c.key === "lab_director_licence" && c.required));
   });
 });

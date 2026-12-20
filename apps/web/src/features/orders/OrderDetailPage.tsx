@@ -13,7 +13,7 @@ import { ErrorNote, PageHeader, ResultValue, StatusBadge } from "@/components/co
 import { SpecimenPanel } from "@/features/specimens/SpecimenPanel";
 import { OrderExtras } from "@/components/OrderExtras";
 
-const CHANNELS = ["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIOREX_VAULT", "REFERRER_PORTAL"];
+const CHANNELS = ["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_VAULT", "REFERRER_PORTAL"];
 
 export function OrderDetailPage() {
   const { id = "" } = useParams();

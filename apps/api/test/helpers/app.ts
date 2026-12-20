@@ -139,7 +139,7 @@ export interface OrderFixture {
 export async function makeOrder(t: TestApp, lab: Lab, testCodes: string[], extra: Record<string, unknown> = {}): Promise<OrderFixture> {
   const r = await call(t, "POST", "/orders", {
     token: lab.tokens.RECEPTION,
-    body: { patient: PATIENT, testCodes, identifiersChecked: ["dateOfBirth", "phone"], consentChannels: ["PRINTED", "PATIENT_LINK_OTP", "KIOREX_VAULT", "KIORLY_CLINIC_IMPORT"], referringDoctorName: "Dr Ref", referringDoctorPhone: "+201000000222", ...extra },
+    body: { patient: PATIENT, testCodes, identifiersChecked: ["dateOfBirth", "phone"], consentChannels: ["PRINTED", "PATIENT_LINK_OTP", "KIORLY_VAULT", "KIORLY_CLINIC_IMPORT"], referringDoctorName: "Dr Ref", referringDoctorPhone: "+201000000222", ...extra },
   });
   if (r.status !== 201) throw new Error(`order create failed: ${r.status} ${JSON.stringify(r.body)}`);
   return { orderId: r.body.id, order: r.body, specimens: r.body.specimens.map((s: any) => ({ id: s.id, barcode: s.barcode })) };

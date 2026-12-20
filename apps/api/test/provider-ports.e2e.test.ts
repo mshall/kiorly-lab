@@ -23,7 +23,7 @@ describe("provider ports in Lab (E32, E45, E47, E38)", () => {
   after(async () => { await t.close(); });
   afterEach(async () => { for (const s of SW) delete process.env[s]; svc().reset(); await t.prisma.providerSetting.deleteMany({ where: { orgId: { in: [lab.orgId, other.orgId] } } }); });
 
-  const licence = (name: string, content: string, token = T().OWNER) => call(t, "POST", "/kiorex-connect/licence", { token, body: { name, contentBase64: Buffer.from(content).toString("base64") } });
+  const licence = (name: string, content: string, token = T().OWNER) => call(t, "POST", "/kiorly-connect/licence", { token, body: { name, contentBase64: Buffer.from(content).toString("base64") } });
   const pull = (body: object, token = T().FINANCE) => call(t, "POST", "/reconciliation/feed/pull", { token, body });
 
   it("all switches OFF by default: status says so, the new routes answer FEATURE_DISABLED, and the old upload path is untouched (even an EICAR file is stored)", async () => {

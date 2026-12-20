@@ -77,7 +77,7 @@
    "en": "Your commission rate",
    "ar": "نسبة العمولة الخاصة بك",
    "keys": {
-    "clinic": "kiorexCom.rate.title",
+    "clinic": "kiorlyCom.rate.title",
     "lab": "growth.rate.title",
     "pharmacy": "growth.rate.title"
    }
@@ -86,7 +86,7 @@
    "en": "Rate not set",
    "ar": "النسبة غير مضبوطة",
    "keys": {
-    "clinic": "kiorexCom.rate.notSet",
+    "clinic": "kiorlyCom.rate.notSet",
     "lab": "growth.rate.notSet",
     "pharmacy": "growth.rate.notSet"
    }
@@ -95,7 +95,7 @@
    "en": "Rate in effect now",
    "ar": "النسبة السارية الآن",
    "keys": {
-    "clinic": "kiorexCom.rate.effective",
+    "clinic": "kiorlyCom.rate.effective",
     "lab": "growth.rate.effective",
     "pharmacy": "growth.rate.effective"
    }
@@ -104,7 +104,7 @@
    "en": "Starts later",
    "ar": "تبدأ لاحقا",
    "keys": {
-    "clinic": "kiorexCom.rate.upcoming",
+    "clinic": "kiorlyCom.rate.upcoming",
     "lab": "growth.rate.upcoming",
     "pharmacy": "growth.rate.upcoming"
    }
@@ -113,7 +113,7 @@
    "en": "Rate history",
    "ar": "سجل النسب",
    "keys": {
-    "clinic": "kiorexCom.rate.history",
+    "clinic": "kiorlyCom.rate.history",
     "lab": "growth.rate.history",
     "pharmacy": "growth.rate.history"
    }
@@ -122,7 +122,7 @@
    "en": "{{pct}} of the fee",
    "ar": "{{pct}} من الرسم",
    "keys": {
-    "clinic": "kiorexCom.rate.percentOf",
+    "clinic": "kiorlyCom.rate.percentOf",
     "lab": "growth.rate.percentOf",
     "pharmacy": "growth.rate.percentOf"
    }
@@ -131,7 +131,7 @@
    "en": "{{amount}} per charge",
    "ar": "{{amount}} لكل رسم",
    "keys": {
-    "clinic": "kiorexCom.rate.flatPer",
+    "clinic": "kiorlyCom.rate.flatPer",
     "lab": "growth.rate.flatPer",
     "pharmacy": "growth.rate.flatPer"
    }
@@ -140,7 +140,7 @@
    "en": "min",
    "ar": "حد أدنى",
    "keys": {
-    "clinic": "kiorexCom.rate.min",
+    "clinic": "kiorlyCom.rate.min",
     "lab": "growth.rate.min",
     "pharmacy": "growth.rate.min"
    }
@@ -149,7 +149,7 @@
    "en": "max",
    "ar": "حد أقصى",
    "keys": {
-    "clinic": "kiorexCom.rate.max",
+    "clinic": "kiorlyCom.rate.max",
     "lab": "growth.rate.max",
     "pharmacy": "growth.rate.max"
    }
@@ -158,7 +158,7 @@
    "en": "Effective from",
    "ar": "تسري من",
    "keys": {
-    "clinic": "kiorexCom.rate.colFrom",
+    "clinic": "kiorlyCom.rate.colFrom",
     "lab": "growth.rate.colFrom",
     "pharmacy": "growth.rate.colFrom"
    }
@@ -167,7 +167,7 @@
    "en": "Applies to",
    "ar": "تنطبق على",
    "keys": {
-    "clinic": "kiorexCom.rate.colScope",
+    "clinic": "kiorlyCom.rate.colScope",
     "lab": "growth.rate.colScope",
     "pharmacy": "growth.rate.colScope"
    }
@@ -176,7 +176,7 @@
    "en": "Rate",
    "ar": "النسبة",
    "keys": {
-    "clinic": "kiorexCom.rate.colRate",
+    "clinic": "kiorlyCom.rate.colRate",
     "lab": "growth.rate.colRate",
     "pharmacy": "growth.rate.colRate"
    }
@@ -185,7 +185,7 @@
    "en": "Reason",
    "ar": "السبب",
    "keys": {
-    "clinic": "kiorexCom.rate.colReason",
+    "clinic": "kiorlyCom.rate.colReason",
     "lab": "growth.rate.colReason",
     "pharmacy": "growth.rate.colReason"
    }
@@ -194,7 +194,7 @@
    "en": "Back to the default",
    "ar": "العودة إلى الافتراضي",
    "keys": {
-    "clinic": "kiorexCom.rate.backToDefault",
+    "clinic": "kiorlyCom.rate.backToDefault",
     "lab": "growth.rate.backToDefault",
     "pharmacy": "growth.rate.backToDefault"
    }
@@ -203,7 +203,7 @@
    "en": "Yes",
    "ar": "نعم",
    "keys": {
-    "clinic": "kiorexCom.params.yes",
+    "clinic": "kiorlyCom.params.yes",
     "lab": "growth.rate.yes",
     "pharmacy": "growth.rate.yes"
    }
@@ -212,7 +212,7 @@
    "en": "No",
    "ar": "لا",
    "keys": {
-    "clinic": "kiorexCom.params.no",
+    "clinic": "kiorlyCom.params.no",
     "lab": "growth.rate.no",
     "pharmacy": "growth.rate.no"
    }
@@ -221,7 +221,7 @@
    "en": "Funds-flow review by Kiorly",
    "ar": "مراجعة كيورلي لتدفق الأموال",
    "keys": {
-    "clinic": "kiorexCom.counsel.label",
+    "clinic": "kiorlyCom.counsel.label",
     "lab": "growth.rate.counselLabel",
     "pharmacy": "growth.rate.counselLabel"
    }
@@ -230,7 +230,7 @@
    "en": "Not reviewed yet",
    "ar": "لم تتم المراجعة بعد",
    "keys": {
-    "clinic": "kiorexCom.counsel.status.NOT_REVIEWED",
+    "clinic": "kiorlyCom.counsel.status.NOT_REVIEWED",
     "lab": "growth.rate.counselNOT_REVIEWED",
     "pharmacy": "growth.rate.counselNOT_REVIEWED"
    }
@@ -239,7 +239,7 @@
    "en": "Approved with conditions",
    "ar": "معتمدة بشروط",
    "keys": {
-    "clinic": "kiorexCom.counsel.status.APPROVED_WITH_CONDITIONS",
+    "clinic": "kiorlyCom.counsel.status.APPROVED_WITH_CONDITIONS",
     "lab": "growth.rate.counselAPPROVED_WITH_CONDITIONS",
     "pharmacy": "growth.rate.counselAPPROVED_WITH_CONDITIONS"
    }
@@ -248,7 +248,7 @@
    "en": "Approved",
    "ar": "معتمدة",
    "keys": {
-    "clinic": "kiorexCom.counsel.status.APPROVED",
+    "clinic": "kiorlyCom.counsel.status.APPROVED",
     "lab": "growth.rate.counselAPPROVED",
     "pharmacy": "growth.rate.counselAPPROVED"
    }
@@ -257,7 +257,7 @@
    "en": "Not approved",
    "ar": "غير معتمدة",
    "keys": {
-    "clinic": "kiorexCom.counsel.status.REJECTED",
+    "clinic": "kiorlyCom.counsel.status.REJECTED",
     "lab": "growth.rate.counselREJECTED",
     "pharmacy": "growth.rate.counselREJECTED"
    }
@@ -266,7 +266,7 @@
    "en": "Rate disclosure",
    "ar": "الإفصاح عن النسبة",
    "keys": {
-    "clinic": "kiorexCom.disclosure.rateDisclosure",
+    "clinic": "kiorlyCom.disclosure.rateDisclosure",
     "lab": "growth.rate.discRateDisclosure",
     "pharmacy": "growth.rate.discRateDisclosure"
    }
@@ -275,7 +275,7 @@
    "en": "Commission terms summary",
    "ar": "ملخص شروط العمولة",
    "keys": {
-    "clinic": "kiorexCom.disclosure.termsSummary",
+    "clinic": "kiorlyCom.disclosure.termsSummary",
     "lab": "growth.rate.discTermsSummary",
     "pharmacy": "growth.rate.discTermsSummary"
    }
@@ -284,7 +284,7 @@
    "en": "Collection timeline set by Kiorly",
    "ar": "الجدول الزمني للتحصيل كما حددته كيورلي",
    "keys": {
-    "clinic": "kiorexCom.params.title",
+    "clinic": "kiorlyCom.params.title",
     "lab": "growth.rate.paramsTitle",
     "pharmacy": "growth.rate.paramsTitle"
    }
@@ -293,7 +293,7 @@
    "en": "Retry on days",
    "ar": "إعادة المحاولة في الأيام",
    "keys": {
-    "clinic": "kiorexCom.params.retryDays",
+    "clinic": "kiorlyCom.params.retryDays",
     "lab": "growth.rate.pRetryDays",
     "pharmacy": "growth.rate.pRetryDays"
    }
@@ -302,7 +302,7 @@
    "en": "Reminders (days from the due date, negative = before)",
    "ar": "التذكيرات (أيام من تاريخ الاستحقاق، السالب = قبله)",
    "keys": {
-    "clinic": "kiorexCom.params.reminderDays",
+    "clinic": "kiorlyCom.params.reminderDays",
     "lab": "growth.rate.pReminderDays",
     "pharmacy": "growth.rate.pReminderDays"
    }
@@ -311,7 +311,7 @@
    "en": "Charge a saved payment method",
    "ar": "الخصم من وسيلة دفع محفوظة",
    "keys": {
-    "clinic": "kiorexCom.params.savedMethodChargeAllowed",
+    "clinic": "kiorlyCom.params.savedMethodChargeAllowed",
     "lab": "growth.rate.pSavedMethodChargeAllowed",
     "pharmacy": "growth.rate.pSavedMethodChargeAllowed"
    }
@@ -320,7 +320,7 @@
    "en": "Settlement statement",
    "ar": "كشف التسوية",
    "keys": {
-    "clinic": "kiorexCom.stmt.title",
+    "clinic": "kiorlyCom.stmt.title",
     "lab": "growth.stmt.title",
     "pharmacy": "growth.stmt.title"
    }
@@ -329,7 +329,7 @@
    "en": "Reconciliation",
    "ar": "المطابقة",
    "keys": {
-    "clinic": "kiorexCom.stmt.reconciliation",
+    "clinic": "kiorlyCom.stmt.reconciliation",
     "lab": "growth.stmt.reconciliation",
     "pharmacy": "growth.stmt.reconciliation"
    }
@@ -338,7 +338,7 @@
    "en": "Matched",
    "ar": "مطابق",
    "keys": {
-    "clinic": "kiorexCom.stmt.recon.MATCHED",
+    "clinic": "kiorlyCom.stmt.recon.MATCHED",
     "lab": "growth.stmt.reconMATCHED",
     "pharmacy": "growth.stmt.reconMATCHED"
    }
@@ -347,7 +347,7 @@
    "en": "Unmatched",
    "ar": "غير مطابق",
    "keys": {
-    "clinic": "kiorexCom.stmt.recon.UNMATCHED",
+    "clinic": "kiorlyCom.stmt.recon.UNMATCHED",
     "lab": "growth.stmt.reconUNMATCHED",
     "pharmacy": "growth.stmt.reconUNMATCHED"
    }
@@ -356,7 +356,7 @@
    "en": "Disputed",
    "ar": "محل اعتراض",
    "keys": {
-    "clinic": "kiorexCom.stmt.recon.DISPUTED",
+    "clinic": "kiorlyCom.stmt.recon.DISPUTED",
     "lab": "growth.stmt.reconDISPUTED",
     "pharmacy": "growth.stmt.reconDISPUTED"
    }
@@ -365,7 +365,7 @@
    "en": "No payout in this month",
    "ar": "لا توجد مدفوعات في هذا الشهر",
    "keys": {
-    "clinic": "kiorexCom.stmt.recon.NO_PAYOUT",
+    "clinic": "kiorlyCom.stmt.recon.NO_PAYOUT",
     "lab": "growth.stmt.reconNO_PAYOUT",
     "pharmacy": "growth.stmt.reconNO_PAYOUT"
    }
@@ -374,7 +374,7 @@
    "en": "Online collections",
    "ar": "التحصيلات الإلكترونية",
    "keys": {
-    "clinic": "kiorexCom.stmt.cards.online",
+    "clinic": "kiorlyCom.stmt.cards.online",
     "lab": "growth.stmt.cOnline",
     "pharmacy": "growth.stmt.cOnline"
    }
@@ -383,7 +383,7 @@
    "en": "Cash-visit commission accrued",
    "ar": "عمولة الزيارات النقدية المستحقة",
    "keys": {
-    "clinic": "kiorexCom.stmt.cards.cashAccrued",
+    "clinic": "kiorlyCom.stmt.cards.cashAccrued",
     "lab": "growth.stmt.cCashAccrued",
     "pharmacy": "growth.stmt.cCashAccrued"
    }
@@ -392,7 +392,7 @@
    "en": "Cash-visit commission netted",
    "ar": "عمولة الزيارات النقدية المخصومة",
    "keys": {
-    "clinic": "kiorexCom.stmt.cards.cashNetted",
+    "clinic": "kiorlyCom.stmt.cards.cashNetted",
     "lab": "growth.stmt.cCashNetted",
     "pharmacy": "growth.stmt.cCashNetted"
    }
@@ -401,7 +401,7 @@
    "en": "Cash-visit commission still open",
    "ar": "عمولة الزيارات النقدية المتبقية",
    "keys": {
-    "clinic": "kiorexCom.stmt.cards.cashOpen",
+    "clinic": "kiorlyCom.stmt.cards.cashOpen",
     "lab": "growth.stmt.cCashOpen",
     "pharmacy": "growth.stmt.cCashOpen"
    }
@@ -410,7 +410,7 @@
    "en": "Of which cash at the visit: accrued",
    "ar": "منها نقد عند الزيارة: مستحقة",
    "keys": {
-    "clinic": "kiorexCom.stmt.cards.cashOnlyAccrued",
+    "clinic": "kiorlyCom.stmt.cards.cashOnlyAccrued",
     "lab": "growth.stmt.cCashOnlyAccrued",
     "pharmacy": "growth.stmt.cCashOnlyAccrued"
    }
@@ -419,7 +419,7 @@
    "en": "Of which cash transfer: accrued",
    "ar": "منها تحويل نقدي: مستحقة",
    "keys": {
-    "clinic": "kiorexCom.stmt.cards.cashTransferAccrued",
+    "clinic": "kiorlyCom.stmt.cards.cashTransferAccrued",
     "lab": "growth.stmt.cCashTransferAccrued",
     "pharmacy": "growth.stmt.cCashTransferAccrued"
    }
@@ -428,7 +428,7 @@
    "en": "Of which cash transfer: netted",
    "ar": "منها تحويل نقدي: مخصومة",
    "keys": {
-    "clinic": "kiorexCom.stmt.cards.cashTransferNetted",
+    "clinic": "kiorlyCom.stmt.cards.cashTransferNetted",
     "lab": "growth.stmt.cCashTransferNetted",
     "pharmacy": "growth.stmt.cCashTransferNetted"
    }
@@ -437,7 +437,7 @@
    "en": "Visits with payment method not reported (exception)",
    "ar": "زيارات لم تُبلَّغ طريقة دفعها (استثناء)",
    "keys": {
-    "clinic": "kiorexCom.stmt.cards.unknownTender",
+    "clinic": "kiorlyCom.stmt.cards.unknownTender",
     "lab": "growth.stmt.cUnknownTender",
     "pharmacy": "growth.stmt.cUnknownTender"
    }
@@ -446,7 +446,7 @@
    "en": "Deduction: commission",
    "ar": "خصم: العمولة",
    "keys": {
-    "clinic": "kiorexCom.stmt.cards.dedCommission",
+    "clinic": "kiorlyCom.stmt.cards.dedCommission",
     "lab": "growth.stmt.cDedCommission",
     "pharmacy": "growth.stmt.cDedCommission"
    }
@@ -455,7 +455,7 @@
    "en": "Deduction: fees",
    "ar": "خصم: الرسوم",
    "keys": {
-    "clinic": "kiorexCom.stmt.cards.dedFees",
+    "clinic": "kiorlyCom.stmt.cards.dedFees",
     "lab": "growth.stmt.cDedFees",
     "pharmacy": "growth.stmt.cDedFees"
    }
@@ -464,7 +464,7 @@
    "en": "Deduction: refunds",
    "ar": "خصم: المبالغ المستردة",
    "keys": {
-    "clinic": "kiorexCom.stmt.cards.dedRefunds",
+    "clinic": "kiorlyCom.stmt.cards.dedRefunds",
     "lab": "growth.stmt.cDedRefunds",
     "pharmacy": "growth.stmt.cDedRefunds"
    }
@@ -473,7 +473,7 @@
    "en": "Deduction: chargebacks",
    "ar": "خصم: المطالبات المرتدة",
    "keys": {
-    "clinic": "kiorexCom.stmt.cards.dedChargebacks",
+    "clinic": "kiorlyCom.stmt.cards.dedChargebacks",
     "lab": "growth.stmt.cDedChargebacks",
     "pharmacy": "growth.stmt.cDedChargebacks"
    }
@@ -482,7 +482,7 @@
    "en": "Net payable",
    "ar": "صافي المستحق",
    "keys": {
-    "clinic": "kiorexCom.stmt.cards.net",
+    "clinic": "kiorlyCom.stmt.cards.net",
     "lab": "growth.stmt.cNet",
     "pharmacy": "growth.stmt.cNet"
    }
@@ -491,7 +491,7 @@
    "en": "Paid by bank transfer",
    "ar": "المدفوع بتحويل بنكي",
    "keys": {
-    "clinic": "kiorexCom.stmt.cards.paid",
+    "clinic": "kiorlyCom.stmt.cards.paid",
     "lab": "growth.stmt.cPaid",
     "pharmacy": "growth.stmt.cPaid"
    }
@@ -500,7 +500,7 @@
    "en": "Payouts",
    "ar": "المدفوعات",
    "keys": {
-    "clinic": "kiorexCom.stmt.payouts",
+    "clinic": "kiorlyCom.stmt.payouts",
     "lab": "growth.stmt.payouts",
     "pharmacy": "growth.stmt.payouts"
    }
@@ -509,7 +509,7 @@
    "en": "No payout in this month.",
    "ar": "لا توجد مدفوعات في هذا الشهر.",
    "keys": {
-    "clinic": "kiorexCom.stmt.noPayouts",
+    "clinic": "kiorlyCom.stmt.noPayouts",
     "lab": "growth.stmt.noPayouts",
     "pharmacy": "growth.stmt.noPayouts"
    }
@@ -518,7 +518,7 @@
    "en": "Bank reference",
    "ar": "مرجع البنك",
    "keys": {
-    "clinic": "kiorexCom.stmt.bankRef",
+    "clinic": "kiorlyCom.stmt.bankRef",
     "lab": "growth.stmt.colBank",
     "pharmacy": "growth.stmt.colBank"
    }
@@ -527,7 +527,7 @@
    "en": "The Kiorly statement is not available right now. Nothing has changed in your account; try again later.",
    "ar": "كشف كيورلي غير متاح حاليًا. لم يتغير شيء في حسابك؛ حاول لاحقًا.",
    "keys": {
-    "clinic": "kiorexCom.stmt.unavailable",
+    "clinic": "kiorlyCom.stmt.unavailable",
     "lab": "growth.stmt.unavailable",
     "pharmacy": "growth.stmt.unavailable"
    }
@@ -536,7 +536,7 @@
    "en": "Export CSV",
    "ar": "تصدير CSV",
    "keys": {
-    "clinic": "kiorexCom.export",
+    "clinic": "kiorlyCom.export",
     "lab": "growth.stmt.export",
     "pharmacy": "growth.stmt.export"
    }
@@ -545,7 +545,7 @@
    "en": "Print or save as PDF",
    "ar": "طباعة أو حفظ PDF",
    "keys": {
-    "clinic": "kiorexCom.stmt.print",
+    "clinic": "kiorlyCom.stmt.print",
     "lab": "growth.stmt.print",
     "pharmacy": "growth.stmt.print"
    }

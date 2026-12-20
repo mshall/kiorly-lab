@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PASSPORT_ERROR_CODES, draftToForm, extractToken, pollDelayMs } from "./kiorly-passport-scan";
 
-describe("kiorex passport scan helpers", () => {
+describe("kiorly passport scan helpers", () => {
   it("accepts only token-shaped text", () => {
     assert.equal(extractToken("  kxhp1.mock.approve.p1_ab12  "), "kxhp1.mock.approve.p1_ab12");
     assert.equal(extractToken('"kxhp1.abcd.efgh"'), "kxhp1.abcd.efgh");

@@ -25,11 +25,11 @@ import { returnReferralResults } from "../lab-network/network.service";
 import { resolveRevokePolicy } from "./revoke-policy";
 import { attest, attestationMatches, formatShortCode, isVerificationRef, newShortCode, newVerificationRef, normalizeShortCode, sameSha256, type AttestationInput, type VerificationStatus } from "./report-verification";
 
-/** Contract enum (kiorex-contracts LabResultReleased.channels) for each internal release channel. */
-export const CONTRACT_CHANNEL: Record<ReleaseChannel, "PATIENT_LINK" | "KIOREX_VAULT" | "KIORLY_CLINIC" | "PRINTED" | null> = {
+/** Contract enum (kiorly-contracts LabResultReleased.channels) for each internal release channel. */
+export const CONTRACT_CHANNEL: Record<ReleaseChannel, "PATIENT_LINK" | "KIORLY_VAULT" | "KIORLY_CLINIC" | "PRINTED" | null> = {
   PRINTED: "PRINTED", PATIENT_LINK_OTP: "PATIENT_LINK", KIORLY_CLINIC_IMPORT: "KIORLY_CLINIC",
   /** Kiorly Nurse is an edition of Kiorly Clinic (ADR-031): the contract channel stays KIORLY_CLINIC. */
-  KIORLY_NURSE_IMPORT: "KIORLY_CLINIC", KIOREX_VAULT: "KIOREX_VAULT",
+  KIORLY_NURSE_IMPORT: "KIORLY_CLINIC", KIORLY_VAULT: "KIORLY_VAULT",
   /** Local-only channel (doctor portal): not part of the Kiorly contract, never in the outbox event. */
   REFERRER_PORTAL: null,
   /** Lab Network: results go to the sending laboratory through the referral, not through a Kiorly contract channel. */
@@ -202,8 +202,8 @@ export class ReportsService {
         },
         tx,
       );
-      // 3b) ADR-080: structured results travel ONLY to a consenting vault: the order consents to KIOREX_VAULT, a released vault record exists and the vault issued a consent reference
-      if (allChannels.includes("KIOREX_VAULT") && rv.order.consentShareChannels.includes("KIOREX_VAULT")) {
+      // 3b) ADR-080: structured results travel ONLY to a consenting vault: the order consents to KIORLY_VAULT, a released vault record exists and the vault issued a consent reference
+      if (allChannels.includes("KIORLY_VAULT") && rv.order.consentShareChannels.includes("KIORLY_VAULT")) {
         if (rv.order.vaultConsentToken) await this.enqueueStructured(tx, u.orgId, rv, now);
         else await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "report.structured_not_shared", entityType: "ReportVersion", entityId: rv.id, meta: { reason: "NO_VAULT_CONSENT_TOKEN" } }, tx);
       }
@@ -247,7 +247,7 @@ export class ReportsService {
       tx.specimen.findMany({ where: { orderId: rv.orderId, collectedAt: { not: null } }, select: { collectedAt: true }, orderBy: { collectedAt: "asc" }, take: 1 }),
     ]);
     if (!rows.length) return;
-    // contracts 1.18.0: no consent evidence, no event. The release path already requires the KIOREX_VAULT channel and the vault's consent reference; the capture time is the evidence's anchor.
+    // contracts 1.18.0: no consent evidence, no event. The release path already requires the KIORLY_VAULT channel and the vault's consent reference; the capture time is the evidence's anchor.
     // the clinic's consent token is the release record of its import channel (opaque id; the record carries the consent reference); the vault's is the vault-issued token
     const consentToken = clinic ? clinic.consentRef : rv.order.vaultConsentToken;
     if (!rv.order.consentCapturedAt || !consentToken) { await this.audit.record({ orgId, actorId: null, action: "report.structured_not_shared", entityType: "ReportVersion", entityId: rv.id, meta: { reason: "NO_CONSENT_EVIDENCE", ...(clinic ? { channel: clinic.channel } : {}) } }, tx); return; }
@@ -262,7 +262,7 @@ export class ReportsService {
         ...(r.instrument ? { method: (r.instrument.model ?? r.instrument.name).slice(0, 120) } : {}),
       };
     });
-    const scope = clinic ? clinic.channel : "KIOREX_VAULT";
+    const scope = clinic ? clinic.channel : "KIORLY_VAULT";
     const event = {
       orgId, type: "LabStructuredResultsShared" as const, aggregateType: "LabReport", aggregateId: rv.id, eventId: clinic ? `evt_labstructc_${rv.id}` : `evt_labstruct_${rv.id}`,
       data: {
@@ -555,10 +555,10 @@ export class ReportsService {
    * was placed by THIS client when the order names one (another partner of the same lab gets 404, the same answer as an unknown id); the version was released on the client's channel;
    * the order STILL carries that channel's consent (a withdrawal after release stops later fetches: 403 CONSENT_REQUIRED); and the version is not revoked (410).
    */
-  async integrationPdf(orgId: string, reportId: string, channel: "KIOREX_VAULT" | "KIORLY_CLINIC_IMPORT" | "KIORLY_NURSE_IMPORT", db: Db = this.prisma, clientId?: string): Promise<Buffer> {
+  async integrationPdf(orgId: string, reportId: string, channel: "KIORLY_VAULT" | "KIORLY_CLINIC_IMPORT" | "KIORLY_NURSE_IMPORT", db: Db = this.prisma, clientId?: string): Promise<Buffer> {
     const rv = await db.reportVersion.findFirst({ where: { id: reportId, orgId }, include: { order: { select: { sourceClientId: true, consentShareChannels: true } }, verification: { select: { revokedAt: true } } } });
     if (!rv) throw new NotFoundException({ code: "REPORT_NOT_FOUND" });
-    if (clientId && channel !== "KIOREX_VAULT" && rv.order.sourceClientId && rv.order.sourceClientId !== clientId) throw new NotFoundException({ code: "REPORT_NOT_FOUND" }); // the vault is governed by its own channel consent
+    if (clientId && channel !== "KIORLY_VAULT" && rv.order.sourceClientId && rv.order.sourceClientId !== clientId) throw new NotFoundException({ code: "REPORT_NOT_FOUND" }); // the vault is governed by its own channel consent
     if (!(await db.releaseRecord.findFirst({ where: { reportVersionId: reportId, channel } }))) throw new ForbiddenException({ code: "CONSENT_REQUIRED" });
     if (!rv.order.consentShareChannels.includes(channel)) throw new ForbiddenException({ code: "CONSENT_REQUIRED" });
     if (rv.verification?.revokedAt) throw new HttpException({ code: "REPORT_REVOKED" }, 410);

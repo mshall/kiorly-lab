@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { legacyReasons, scorePair, scoredDuplicateClusters, type ScoredRow } from "./duplicates-scored";
 
-const p = (id: string, fullName: string, d: string | null, phone: string | null, nid: string | null = null, sex: string | null = null, ref: string | null = null): ScoredRow => ({ id, fullName, dateOfBirth: d ? new Date(d) : null, phone, nationalIdHash: nid, sex, kiorexPassportRef: ref });
+const p = (id: string, fullName: string, d: string | null, phone: string | null, nid: string | null = null, sex: string | null = null, ref: string | null = null): ScoredRow => ({ id, fullName, dateOfBirth: d ? new Date(d) : null, phone, nationalIdHash: nid, sex, kiorlyPassportRef: ref });
 
 describe("scored duplicate detection (engine matcher)", () => {
   it("an equal national-id hash is a certain match; two different hashes are never proposed", () => {

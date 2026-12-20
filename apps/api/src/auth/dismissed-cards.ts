@@ -1,4 +1,4 @@
-/** Per-user dismissed home cards (server side). Keys are short slugs such as "kiorex-home"; the list is small, unique and ordered by first dismissal. */
+/** Per-user dismissed home cards (server side). Keys are short slugs such as "kiorly-home"; the list is small, unique and ordered by first dismissal. */
 export const MAX_DISMISSED = 50;
 const KEY = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,63}$/;
 

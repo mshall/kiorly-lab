@@ -87,7 +87,7 @@ export class PatientsService {
         data: {
           orgId: u.orgId, mrn, fullName: p.fullName, dateOfBirth: p.dateOfBirth ? new Date(p.dateOfBirth) : null, sex: p.sex ?? "UNKNOWN", phone: p.phone, externalId: p.externalId,
           email: p.email, address: p.address, city: p.city, nationality: p.nationality, bloodGroup: p.bloodGroup, notes: p.notes, conditions: p.conditions ?? [], ...registration,
-          nationalIdHash: nid ? hashNationalId(nid) : null, nationalIdLast4: nid ? nid.slice(-4) : null, preferredLocale: p.preferredLocale ?? "ar", kiorexPassportRef: passportRef,
+          nationalIdHash: nid ? hashNationalId(nid) : null, nationalIdLast4: nid ? nid.slice(-4) : null, preferredLocale: p.preferredLocale ?? "ar", kiorlyPassportRef: passportRef,
         },
       });
       await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "patient.passport_create", entityType: "PatientRef", entityId: created.id, meta: { via: "passport", reusableExisting: !!r.patient } }, tx);

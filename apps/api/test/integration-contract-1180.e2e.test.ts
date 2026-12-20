@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { validateEvent } from "@kiorly/contracts";
 import { type Lab, type TestApp, PATIENT, bootApp, call, makeLab, makeOrder, releaseOrder, toProcessing } from "./helpers/app";
 import { post } from "./helpers/hmac";
+import { toWire } from "../src/common/contract-wire";
 
 const FUTURE = new Date(Date.now() + 400 * 86_400_000).toISOString();
 const events = (t: TestApp, orgId: string, type: string) => t.prisma.outboxEvent.findMany({ where: { orgId, type }, orderBy: { occurredAt: "asc" } });
@@ -15,13 +16,13 @@ describe("integration contract 1.18.0 (Lab side)", () => {
   before(async () => {
     t = await bootApp(); lab = await makeLab(t);
     clinic = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_CLINIC" } })).body;
-    kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIOREX_BOOKING" } })).body;
+    kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_BOOKING" } })).body;
   });
   after(async () => { await t.close(); });
 
   const prescriber = { id: "dr_1", name: "Dr Issuer Synthetic", licenceNo: "SYN-LIC-1", licenceVerified: true, profession: "PHYSICIAN" };
   const issued = (id: string, version: number, over: Record<string, unknown> = {}, tests: unknown[] = [{ code: "GLU", nameEn: "Fasting glucose" }]) => ({
-    eventId: `evt_${randomUUID()}`, type: "LabOrderIssued", aggregateType: "LabOrderDocument", aggregateId: id, target: "KIOREX", occurredAt: new Date().toISOString(),
+    eventId: `evt_${randomUUID()}`, type: "LabOrderIssued", aggregateType: "LabOrderDocument", aggregateId: id, target: "KIORLY", occurredAt: new Date().toISOString(),
     data: { labOrderId: version === 1 ? id : `${id}:v${version}`, issuerKind: "KIORLY_CLINIC", encounterId: "enc_1", clinicId: "clinic_1", patientRef: `pat_${id}`, version, priority: "ROUTINE", collectionType: "LAB_VISIT", tests, issuedAt: new Date().toISOString(), validUntil: new Date(Date.now() + 20 * 86_400_000).toISOString(), digestSha256: (id.replace(/\W/g, "").padEnd(8, "a") + version).padEnd(64, "c").slice(0, 64).replace(/[^a-f0-9]/g, "d"), trustLevel: "PLATFORM_ATTESTED", prescriber, consentToken: "ct_synthetic", ...over },
   });
   const sendIssued = (e: ReturnType<typeof issued>, c = clinic) => post(t, c, "/integration/v1/lab-order-events", e);
@@ -64,7 +65,7 @@ describe("integration contract 1.18.0 (Lab side)", () => {
     await bad("ref_version", { ...e1.data, version: 2 }, "ELECTRONIC_ORDER_VERSION_MISMATCH", 409);
     await bad("ref_tests", e1.data, "TESTS_NOT_ORDERED", 422, { testCodes: ["TSH"] });
     const e2 = issued("lo_i3", 1); await sendIssued(e2);
-    await post(t, clinic, "/integration/v1/lab-order-events", { eventId: "evt_c3", type: "LabOrderCancelled", aggregateType: "LabOrderDocument", aggregateId: "lo_i3", target: "KIOREX", occurredAt: new Date().toISOString(), data: { labOrderId: "lo_i3", clinicId: "clinic_1", patientRef: e2.data.patientRef, version: 1, reasonCode: "ISSUED_IN_ERROR", cancelledAt: new Date().toISOString() } });
+    await post(t, clinic, "/integration/v1/lab-order-events", { eventId: "evt_c3", type: "LabOrderCancelled", aggregateType: "LabOrderDocument", aggregateId: "lo_i3", target: "KIORLY", occurredAt: new Date().toISOString(), data: { labOrderId: "lo_i3", clinicId: "clinic_1", patientRef: e2.data.patientRef, version: 1, reasonCode: "ISSUED_IN_ERROR", cancelledAt: new Date().toISOString() } });
     await bad("ref_cancel", e2.data, "ELECTRONIC_ORDER_CANCELLED", 409);
     const e4 = issued("lo_i4", 1); await sendIssued(e4); const e4b = issued("lo_i4", 2, { patientRef: e4.data.patientRef }); await sendIssued(e4b);
     await bad("ref_super", e4.data, "ELECTRONIC_ORDER_SUPERSEDED", 409);
@@ -104,30 +105,30 @@ describe("integration contract 1.18.0 (Lab side)", () => {
   });
 
   it("structured results: sent only with consent evidence; carry performingLab, method and a UCUM unit where known; no capture time or no vault token means no event", async () => {
-    const f = await makeOrder(t, lab, ["GLU", "CBC"], { consentChannels: ["PRINTED", "KIOREX_VAULT"], vaultConsentToken: "ct_vault_synthetic_1800", patient: { ...PATIENT, fullName: "Evidence Synthetic", phone: "+201000007704", externalId: "sub_ev_1" } });
-    const { reportId } = await releaseOrder(t, lab, f, { channels: ["KIOREX_VAULT"] });
+    const f = await makeOrder(t, lab, ["GLU", "CBC"], { consentChannels: ["PRINTED", "KIORLY_VAULT"], vaultConsentToken: "ct_vault_synthetic_1800", patient: { ...PATIENT, fullName: "Evidence Synthetic", phone: "+201000007704", externalId: "sub_ev_1" } });
+    const { reportId } = await releaseOrder(t, lab, f, { channels: ["KIORLY_VAULT"] });
     const ev = (await events(t, lab.orgId, "LabStructuredResultsShared")).find((e) => e.aggregateId === reportId);
     assert.ok(ev, "event sent");
     assert.equal(validateEvent("LabStructuredResultsShared", ev!.payload).valid, true);
     const d = (ev!.payload as any).data;
-    assert.equal(d.consentEvidence.channel, "KIOREX_VAULT"); assert.deepEqual(d.consentEvidence.scope, ["KIOREX_VAULT"]); assert.ok(Date.parse(d.consentEvidence.capturedAt) <= Date.now());
+    assert.equal(d.consentEvidence.channel, toWire("KIORLY_VAULT")); assert.deepEqual(d.consentEvidence.scope, [toWire("KIORLY_VAULT")]); assert.ok(Date.parse(d.consentEvidence.capturedAt) <= Date.now());
     assert.ok(d.performingLab.labId && d.performingLab.name);
     const glu = d.items.find((i: any) => /gluc/i.test(i.analyteName));
     assert.ok(glu.method, "method kept"); assert.equal(typeof glu.ucumUnit, "string"); assert.ok(glu.unit);
     // evidence missing: the release does not send values
-    const g = await makeOrder(t, lab, ["GLU"], { consentChannels: ["PRINTED", "KIOREX_VAULT"], vaultConsentToken: "ct_vault_synthetic_1801", patient: { ...PATIENT, fullName: "NoEvidence Synthetic", phone: "+201000007705", externalId: "sub_ev_2" } });
+    const g = await makeOrder(t, lab, ["GLU"], { consentChannels: ["PRINTED", "KIORLY_VAULT"], vaultConsentToken: "ct_vault_synthetic_1801", patient: { ...PATIENT, fullName: "NoEvidence Synthetic", phone: "+201000007705", externalId: "sub_ev_2" } });
     await t.prisma.labOrder.update({ where: { id: g.orderId }, data: { consentCapturedAt: null } });
-    const r2 = await releaseOrder(t, lab, g, { channels: ["KIOREX_VAULT"] });
+    const r2 = await releaseOrder(t, lab, g, { channels: ["KIORLY_VAULT"] });
     assert.equal((await events(t, lab.orgId, "LabStructuredResultsShared")).filter((e) => e.aggregateId === r2.reportId).length, 0);
     assert.ok(await t.prisma.auditLog.findFirst({ where: { orgId: lab.orgId, action: "report.structured_not_shared", entityId: r2.reportId } }));
   });
 
   it("a Kiorly marketplace booking that carries the vault consent reference is stored with it, so structured results can flow; other clients and a missing vault channel are refused", async () => {
-    const base = (ref: string, over: Record<string, unknown> = {}) => order(ref, null, { consentChannels: ["KIOREX_VAULT"], vaultConsentToken: "kxlo1.vault_consent_ref_01", patient: { fullName: "Vault Booking Synthetic", dateOfBirth: "1990-02-02", sex: "F", phone: "+201000007711", externalId: "sub_vb_1" }, ...over });
+    const base = (ref: string, over: Record<string, unknown> = {}) => order(ref, null, { consentChannels: ["KIORLY_VAULT"], vaultConsentToken: "kxlo1.vault_consent_ref_01", patient: { fullName: "Vault Booking Synthetic", dateOfBirth: "1990-02-02", sex: "F", phone: "+201000007711", externalId: "sub_vb_1" }, ...over });
     const r = await post(t, kx, "/integration/v1/orders", base("ref_vault_1"));
     assert.equal(r.status, 200, JSON.stringify(r.body));
     const lo = await t.prisma.labOrder.findUniqueOrThrow({ where: { id: r.body.orderId } });
-    assert.deepEqual([lo.vaultConsentToken, lo.consentShareChannels, Boolean(lo.consentCapturedAt)], ["kxlo1.vault_consent_ref_01", ["KIOREX_VAULT"], true]);
+    assert.deepEqual([lo.vaultConsentToken, lo.consentShareChannels, Boolean(lo.consentCapturedAt)], ["kxlo1.vault_consent_ref_01", ["KIORLY_VAULT"], true]);
     assert.equal((await post(t, kx, "/integration/v1/orders", base("ref_vault_2", { consentChannels: ["PRINTED"] }))).status, 400);
     assert.equal((await post(t, clinic, "/integration/v1/orders", base("ref_vault_3"))).status, 400, "only a Kiorly marketplace booking can carry the vault reference");
     assert.equal((await post(t, kx, "/integration/v1/orders", base("ref_vault_4", { vaultConsentToken: "short" }))).status, 400);
@@ -190,7 +191,7 @@ describe("integration contract 1.18.0 (Lab side)", () => {
     const r = await call(t, "POST", "/results", { token: T().TECHNOLOGIST, body: { orderItemId: item.id, analyteId: test.analytes[0].analyteId, instrumentId: lab.instruments.bench, value: 650 } });
     assert.equal(r.status, 201, JSON.stringify(r.body));
     const alert = await t.prisma.criticalAlert.findFirstOrThrow({ where: { orgId: lab.orgId, resultId: r.body.id } });
-    const ack = (over: Record<string, unknown> = {}, id = "evt_ack_1") => ({ eventId: id, type: "LabCriticalAcknowledged", aggregateType: "CriticalAlert", aggregateId: alert.id, target: "KIOREX", occurredAt: new Date().toISOString(), data: { alertId: alert.id, orderId: acc.body.orderId, labOrderId: "lo_c1", clinicId: "clinic_1", acknowledgedBy: { id: "dr_1", role: "DOCTOR" }, acknowledgedAt: new Date().toISOString(), channel: "CLINIC_UI", ...over } });
+    const ack = (over: Record<string, unknown> = {}, id = "evt_ack_1") => ({ eventId: id, type: "LabCriticalAcknowledged", aggregateType: "CriticalAlert", aggregateId: alert.id, target: "KIORLY", occurredAt: new Date().toISOString(), data: { alertId: alert.id, orderId: acc.body.orderId, labOrderId: "lo_c1", clinicId: "clinic_1", acknowledgedBy: { id: "dr_1", role: "DOCTOR" }, acknowledgedAt: new Date().toISOString(), channel: "CLINIC_UI", ...over } });
     const P = "/integration/v1/critical-acknowledgements";
     // fail safe first: nothing that does not match acknowledges the alert
     assert.equal((await post(t, clinic, P, ack({ orderId: "someone-elses-order", labOrderId: undefined }))).status, 404);
@@ -200,7 +201,7 @@ describe("integration contract 1.18.0 (Lab side)", () => {
     assert.equal((await post(t, clinic, P, ack({ channel: "SMOKE" }))).status, 400);
     assert.equal((await t.prisma.criticalAlert.findUniqueOrThrow({ where: { id: alert.id } })).status, "OPEN");
     const other = await makeLab(t);
-    const otherKx = (await call(t, "POST", "/integration-clients", { token: other.tokens.OWNER, body: { source: "KIOREX_BOOKING" } })).body;
+    const otherKx = (await call(t, "POST", "/integration-clients", { token: other.tokens.OWNER, body: { source: "KIORLY_BOOKING" } })).body;
     assert.equal((await post(t, otherKx, P, ack())).status, 404, "another organisation cannot acknowledge this alert");
     const ok = await post(t, kx, P, ack());
     assert.equal(ok.status, 200, JSON.stringify(ok.body)); assert.deepEqual([ok.body.acknowledged, ok.body.duplicate], [true, false]);

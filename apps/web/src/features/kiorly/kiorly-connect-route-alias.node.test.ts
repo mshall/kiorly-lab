@@ -6,22 +6,19 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-describe("V4-P0-BRAND connect route aliases (lab)", () => {
-  it("dual-mounts /kiorly-connect and keeps /kiorex-connect", () => {
+describe("connect routes (lab)", () => {
+  it("mounts /kiorly-connect and /kiorly-connect/steps", () => {
     const app = readFileSync(join(here, "../../app/App.tsx"), "utf8");
     assert.match(app, /path="kiorly-connect"/);
     assert.match(app, /path="kiorly-connect\/steps"/);
-    assert.match(app, /path="kiorex-connect"/);
-    assert.match(app, /path="kiorex-connect\/steps"/);
   });
-  it("UI links prefer /kiorly-connect while API wire stays /kiorex-connect", () => {
+  it("UI links and the API wire use /kiorly-connect", () => {
     const door = readFileSync(join(here, "KiorlyFrontDoor.tsx"), "utf8");
     assert.match(door, /const PAGE = "\/kiorly-connect"/);
-    assert.match(door, /const API = "\/kiorex-connect"/);
+    assert.match(door, /const API = "\/kiorly-connect"/);
     assert.doesNotMatch(door, /api(?:<[^>]+>)?\(`\$\{PAGE\}/);
     const wizard = readFileSync(join(here, "KiorlyConnectPage.tsx"), "utf8");
-    assert.match(wizard, /api<Connect>\("\/kiorex-connect"\)/);
-    assert.doesNotMatch(wizard, /\/kiorly-connect/);
+    assert.match(wizard, /api<Connect>\("\/kiorly-connect"\)/);
     const shell = readFileSync(join(here, "../../components/AppShell.tsx"), "utf8");
     assert.match(shell, /to: "\/kiorly-connect"/);
     const growth = readFileSync(join(here, "../growth/GrowthPage.tsx"), "utf8");

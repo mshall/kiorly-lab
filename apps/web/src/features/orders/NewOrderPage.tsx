@@ -11,7 +11,7 @@ import { today } from "@/lib/format";
 import { Badge, Button, Card, CardTitle, Field, Input, Select, Spinner, Textarea } from "@/components/ui";
 import { ErrorNote, PageHeader } from "@/components/common";
 
-const CHANNELS = ["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIOREX_VAULT", "REFERRER_PORTAL"];
+const CHANNELS = ["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_VAULT", "REFERRER_PORTAL"];
 const IDS = ["dateOfBirth", "phone", "nationalId"];
 
 /** KLORD02/03 walk-in & referring-doctor order: two identifiers, consent per channel, tests/packages, optional home collection. */

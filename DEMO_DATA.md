@@ -46,13 +46,13 @@ Every tenant has one login per role: `<role>@<slug>.test`, no password. All 27 w
 | `chain-lab` | Delta Diagnostics Group (synthetic) | CHAIN = ENTERPRISE | same 9 at `@chain-lab.test` | small: a pending phlebotomy order, an in-lab specimen, an awaiting-sign-off order, one escalated critical HB |
 | `basic-lab` | Starter Lab (synthetic) | LITE = BASIC | same 9 at `@basic-lab.test` | web works; Kiorly shows the upgrade screen + safety-alert inbox |
 
-Dev HMAC partner clients (DEV ONLY, for the Kiorly / Clinic links): `kl_dev_kiorex`, `kl_dev_clinic`, `kl_dev_nurse` (secrets in the seed / `INTEGRATION.md`).
+Dev HMAC partner clients (DEV ONLY, for the Kiorly / Clinic links): `kl_dev_kiorly`, `kl_dev_clinic`, `kl_dev_nurse` (secrets in the seed / `INTEGRATION.md`).
 
 ## 4. What data exists (snapshot 21 Nov 2026, tenant `demo-lab`) and where to click
 
 | Data | Detail | Where to click |
 |---|---|---|
-| Orders (248) | RELEASED 92, AWAITING_COLLECTION 75, CANCELLED 40, IN_LAB 14, AWAITING_VALIDATION 11, COLLECTED 8, VALIDATED 7, PARTIALLY_RESULTED 1. Sources: WALK_IN, KIOREX_BOOKING, KIORLY_NURSE (the base seed plus the demo seed create roughly 40-50; the rest are test leftovers) | Orders (`/orders`), Worklist, Validation, Release |
+| Orders (248) | RELEASED 92, AWAITING_COLLECTION 75, CANCELLED 40, IN_LAB 14, AWAITING_VALIDATION 11, COLLECTED 8, VALIDATED 7, PARTIALLY_RESULTED 1. Sources: WALK_IN, KIORLY_BOOKING, KIORLY_NURSE (the base seed plus the demo seed create roughly 40-50; the rest are test leftovers) | Orders (`/orders`), Worklist, Validation, Release |
 | **Critical values** | one alert is deliberately **OPEN** (not escalated): potassium K 6.9 mmol/L on the order whose referring doctor is `DEMO-OPEN-ALERT-001 (Dr Tamer Shawky, DEMO)` (its ack deadline is a year out so the scheduler never escalates it; `db:seed:demo` re-creates or re-opens it idempotently). The older demo alerts are ESCALATED (level 2, the ack deadline has passed) or, where a test acknowledged them, ACKNOWLEDGED: haemoglobin x3 (HB 5.9 g/dL), potassium (K 6.8 mmol/L), a **positive blood culture** (S. aureus, MRSA screen) ; chain-lab has an escalated HB; basic-lab one more (shown in the app inbox) | Critical (`/critical`) |
 | **QC** | 1,580 PASS runs on two analyzers (+ a manual bench); **1 FAIL** (TSH, rule `1_3s`, z = 3.6, level DEMO-L1) (QC_FAILURE alert, severity HIGH); a QC block is cleared by a signatory/supervisor (`qc.clear_block`) | QC (`/qc`) |
 | **TAT breaches** | STAT x3 and URGENT x1 turnaround breaches (alerts) | Dashboard, Kiorly Lab -> TAT |
@@ -79,7 +79,7 @@ Dev HMAC partner clients (DEV ONLY, for the Kiorly / Clinic links): `kl_dev_kior
 
 **L6. Nurse sample to Lab (KNLAB01).** 1) In Kiorly Clinic (../clinics-management/DEMO_DATA.md C10) record a sample for Hoda or Nabila. 2) In Lab: Accessioning -> receive; enter results; validate; release. *Expected:* the clinic nurse sees the status, custody and secure link come back. Refusals: Rana (consent revoked) and Nourhan (never asked) are refused at the clinic with `LAB_HANDOFF_NO_CONSENT`; `nl4` shows the lab-side refusal `SAMPLE_UNMATCHED`.
 
-**L7. Kiorly lab booking.** 1) Kiorly patient web as Omar (`+201000001007`) -> Lab bookings (../kiorex-platform/DEMO_DATA.md K7): `kx_lb_demo_4` is COLLECTED. 2) Lab: Orders (source Kiorly booking): the order for `kx_lb_demo_4` -> enter results, validate, release. *Expected:* Omar's booking becomes RESULT_RELEASED and the result appears in his vault. Dalia (`…1008`) and Tarek (`…1009`) already have released results.
+**L7. Kiorly lab booking.** 1) Kiorly patient web as Omar (`+201000001007`) -> Lab bookings (../kiorly-marketplace/DEMO_DATA.md K7): `kx_lb_demo_4` is COLLECTED. 2) Lab: Orders (source Kiorly booking): the order for `kx_lb_demo_4` -> enter results, validate, release. *Expected:* Omar's booking becomes RESULT_RELEASED and the result appears in his vault. Dalia (`…1008`) and Tarek (`…1009`) already have released results.
 
 **L8. Edition walkthrough.** `director@chain-lab.test` shows the small chain tenant; `director@basic-lab.test` shows the same web app but the Kiorly app is limited to the safety inbox (see ../kiorly/DEMO_DATA.md).
 

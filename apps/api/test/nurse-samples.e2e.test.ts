@@ -2,6 +2,7 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { validateEnvelope, validateEvent } from "@kiorly/contracts";
 import type { LabOrderPlacedData } from "@kiorly/contracts";
+import { toWire } from "../src/common/contract-wire";
 import { type Lab, type TestApp, NORMAL, bootApp, call, enterAndTechValidate, makeLab, qcPass } from "./helpers/app";
 import { type Client, post } from "./helpers/hmac";
 import { readFileSync } from "node:fs";
@@ -10,7 +11,7 @@ import { labOrderPlacedToInbound, NurseHandoffError } from "../src/integration/n
 import { InboundOrder } from "../src/integration/integration.controller";
 
 /**
- * KNLAB01 / KLORD05 end to end: Kiorly Nurse visit -> LabOrderPlaced (kiorex-contracts 1.6.0) -> Kiorly relay -> Kiorly Lab inbound order
+ * KNLAB01 / KLORD05 end to end: Kiorly Nurse visit -> LabOrderPlaced (kiorly-contracts 1.6.0) -> Kiorly relay -> Kiorly Lab inbound order
  * (existing integration endpoints) -> chain of custody from the nurse's collection time -> receipt by scan -> results -> release on the
  * Kiorly Nurse import channel (KLCRIT02) -> nurse fetches the report. Also KLORD02 (source) and KLCRIT02 (channel) additions.
  */
@@ -24,7 +25,7 @@ describe("KNLAB01 nurse-collected samples (KLORD05, KLORD02, KLCRIT02)", () => {
     t = await bootApp();
     lab = await makeLab(t);
     nurse = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIORLY_NURSE" } })).body;
-    kx = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIOREX_BOOKING" } })).body;
+    kx = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIORLY_BOOKING" } })).body;
   });
   after(async () => t.close());
 
@@ -45,7 +46,7 @@ describe("KNLAB01 nurse-collected samples (KLORD05, KLORD02, KLCRIT02)", () => {
         samples: over.samples ?? [{ label: `NSV${n}A`, specimenType: "Whole blood", container: "EDTA (lavender)" }, { label: `NSV${n}B`, specimenType: "Serum", container: "Serum gel (yellow)" }],
       },
     };
-    const envelope = { eventId: `evt_${orderId}`, type: "LabOrderPlaced", aggregateType: "LabOrder", aggregateId: orderId, target: "KIOREX", occurredAt: new Date().toISOString(), data };
+    const envelope = { eventId: `evt_${orderId}`, type: "LabOrderPlaced", aggregateType: "LabOrder", aggregateId: orderId, target: "KIORLY", occurredAt: new Date().toISOString(), data };
     // the schema (rightly) demands >= 2 identifier kinds and a valid tube label: the negative cases below break exactly those rules on purpose
     if (!over.identifiers && !over.samples) assert.equal(validateEvent("LabOrderPlaced", envelope).valid, true, "the source event is contract-valid");
     const body = labOrderPlacedToInbound(data);
@@ -73,7 +74,7 @@ describe("KNLAB01 nurse-collected samples (KLORD05, KLORD02, KLCRIT02)", () => {
     const validate = ajv.compile({ ...defs.InboundLabOrder, $defs: defs });
     for (const vault of [false, true]) {
       const body = handoff().body;
-      const withVault = { ...body, consentChannels: vault ? ["KIORLY_NURSE_IMPORT", "KIOREX_VAULT"] : body.consentChannels };
+      const withVault = { ...body, consentChannels: (vault ? ["KIORLY_NURSE_IMPORT", "KIORLY_VAULT"] : body.consentChannels).map((c: string) => toWire(c)) };
       assert.equal(validate(withVault), true, JSON.stringify(validate.errors));
       assert.equal(InboundOrder.safeParse(withVault).success, true, "the lab's own validator accepts what the contract accepts");
     }

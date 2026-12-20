@@ -20,7 +20,7 @@ describe("closure flow: Clinic order to Lab release, correction, revocation and 
   let otherClinic: { id: string; key: string; secret: string };
   const SECRET = "synthetic-clinic-issued-secret-0002";
   const clinicSink = consumer("clinic", () => SECRET);
-  const marketplaceSink = consumer("kiorex", () => kx.webhookSecret);
+  const marketplaceSink = consumer("kiorly", () => kx.webhookSecret);
   const saved: Record<string, string | undefined> = {};
   const T = () => lab.tokens;
   const drain = async (n = 6) => { for (let i = 0; i < n; i++) await t.outbox.dispatchDue(new Date(Date.now() + 3_600_000 * (i + 1)), 500); };
@@ -28,7 +28,7 @@ describe("closure flow: Clinic order to Lab release, correction, revocation and 
   const state: { eoEventId: string; orderId: string; specimens: { id: string; barcode: string }[]; v1: string; v2: string; alertId: string; invoiceId: string } = { eoEventId: "", orderId: "", specimens: [], v1: "", v2: "", alertId: "", invoiceId: "" };
   const LO = `lo_close_${randomUUID().slice(0, 8)}`;
   const issued = () => ({
-    eventId: `evt_${randomUUID()}`, type: "LabOrderIssued", aggregateType: "LabOrderDocument", aggregateId: LO, target: "KIOREX", occurredAt: new Date().toISOString(),
+    eventId: `evt_${randomUUID()}`, type: "LabOrderIssued", aggregateType: "LabOrderDocument", aggregateId: LO, target: "KIORLY", occurredAt: new Date().toISOString(),
     data: { labOrderId: LO, issuerKind: "KIORLY_CLINIC", encounterId: "enc_close", clinicId: "clinic_close", patientRef: `sub_${LO}`, version: 1, priority: "ROUTINE", collectionType: "LAB_VISIT", tests: [{ code: "CBC", nameEn: "Complete blood count" }, { code: "GLU", nameEn: "Fasting glucose" }], issuedAt: new Date(Date.now() - 60_000).toISOString(), digestSha256: "c".repeat(64), trustLevel: "PLATFORM_ATTESTED", prescriber: { id: "dr_close", name: "Dr Synthetic Close", licenceNo: "SYN-LIC-9", licenceVerified: true, profession: "PHYSICIAN", specialty: "Internal medicine" }, consentToken: "ct_synthetic_close" },
   });
   const placeOrder = () => post(t, clinic, "/integration/v1/orders", { sourceRef: `cl_${LO}`, patient: { ...PATIENT, fullName: "Closure Flow Synthetic", phone: "+201000005501", externalId: `sub_${LO}` }, identifiersChecked: ["dateOfBirth", "phone"], consentChannels: ["KIORLY_CLINIC_IMPORT", "PRINTED"], referringDoctor: { name: "Dr Synthetic Close", ref: "dr_close", phone: "+201000005502" }, electronicOrder: { labOrderId: LO, version: 1, digestSha256: "c".repeat(64) } });
@@ -37,7 +37,7 @@ describe("closure flow: Clinic order to Lab release, correction, revocation and 
     for (const k of ["KIORLY_MODE", "LAB_CLINIC_EVENTS"]) saved[k] = process.env[k];
     process.env.KIORLY_MODE = "real"; process.env.LAB_CLINIC_EVENTS = "on";
     t = await bootApp(); lab = await makeLab(t); other = await makeLab(t);
-    kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIOREX_BOOKING", kiorexBaseUrl: await marketplaceSink.listen() } })).body;
+    kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_BOOKING", kiorlyBaseUrl: await marketplaceSink.listen() } })).body;
     clinic = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_CLINIC" } })).body;
     otherClinic = (await call(t, "POST", "/integration-clients", { token: other.tokens.OWNER, body: { source: "KIORLY_CLINIC" } })).body;
     const url = `${await clinicSink.listen()}/marketplace/v1/lab-order-documents/events`;
@@ -111,7 +111,7 @@ describe("closure flow: Clinic order to Lab release, correction, revocation and 
     const esc = ofOrder("LabCriticalEscalated");
     assert.ok(esc.length >= 1, "escalation reached the ordering clinic");
     assert.ok(esc.every((x) => validateEvent(x.type, x.envelope).valid && !/650|value/.test(JSON.stringify(x.data))));
-    const ack = { eventId: `evt_ack_${randomUUID()}`, type: "LabCriticalAcknowledged", aggregateType: "CriticalAlert", aggregateId: alert.id, target: "KIOREX", occurredAt: new Date().toISOString(), data: { alertId: alert.id, orderId: state.orderId, labOrderId: LO, clinicId: "clinic_close", acknowledgedBy: { id: "dr_close", role: "DOCTOR" }, acknowledgedAt: new Date().toISOString(), channel: "CLINIC_UI" } };
+    const ack = { eventId: `evt_ack_${randomUUID()}`, type: "LabCriticalAcknowledged", aggregateType: "CriticalAlert", aggregateId: alert.id, target: "KIORLY", occurredAt: new Date().toISOString(), data: { alertId: alert.id, orderId: state.orderId, labOrderId: LO, clinicId: "clinic_close", acknowledgedBy: { id: "dr_close", role: "DOCTOR" }, acknowledgedAt: new Date().toISOString(), channel: "CLINIC_UI" } };
     const a1 = await post(t, clinic, "/integration/v1/critical-acknowledgements", ack);
     assert.equal(a1.status, 200, JSON.stringify(a1.body)); assert.deepEqual([a1.body.acknowledged, a1.body.duplicate], [true, false]);
     const a2 = await post(t, clinic, "/integration/v1/critical-acknowledgements", ack);

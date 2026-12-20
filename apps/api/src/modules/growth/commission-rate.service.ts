@@ -27,20 +27,20 @@ export class CommissionRateService {
     if (problems.length) throw new BadRequestException({ code: "INVALID_RATE_VIEW", problems });
     const v = body as { orgRef: string; product: string; version: string; history: CommissionRateHistoryRow[]; mode?: string | null };
     // `orgRef` is Kiorly's own reference to this organisation (its partner registration id); the signed client key, not this field, addresses the organisation, so a view is only ever stored for the organisation that signed.
-    const have = await this.prisma.kiorexCommissionRateView.findUnique({ where: { orgId } });
+    const have = await this.prisma.kiorlyCommissionRateView.findUnique({ where: { orgId } });
     if (have && have.version >= BigInt(v.version)) return { applied: false };
     // COM-3 (additive, optional): the disclosure texts, the counsel STATUS only (never reviewer, document or conditions) and Kiorly's own reference (needed to read the settlement statement); anything else Kiorly adds is ignored
     const disclosure = parseDisclosure((body as Record<string, unknown>).disclosure); const counsel = parseCounselStatus((body as Record<string, unknown>).counsel);
     const data = { product: v.product, version: BigInt(v.version), view: { history: v.history, mode: v.mode ?? null, orgRef: v.orgRef.slice(0, 64), disclosure, counsel: counsel ? { status: counsel.status } : null } as never };
-    if (have) await this.prisma.kiorexCommissionRateView.update({ where: { orgId }, data });
-    else await this.prisma.kiorexCommissionRateView.create({ data: { orgId, ...data } });
-    await this.prisma.auditLog.create({ data: { orgId, action: "kiorex.commission_rate.received", entityType: "KiorexCommissionRateView", entityId: orgId, meta: { version: v.version, rows: v.history.length } } as never });
+    if (have) await this.prisma.kiorlyCommissionRateView.update({ where: { orgId }, data });
+    else await this.prisma.kiorlyCommissionRateView.create({ data: { orgId, ...data } });
+    await this.prisma.auditLog.create({ data: { orgId, action: "kiorly.commission_rate.received", entityType: "KiorlyCommissionRateView", entityId: orgId, meta: { version: v.version, rows: v.history.length } } as never });
     return { applied: true };
   }
 
   /** Kiorly's own reference to this organisation, as reported with the rate view (the statement is addressed with it). */
-  async kiorexOrgRef(orgId: string): Promise<string | null> {
-    const row = await this.prisma.kiorexCommissionRateView.findUnique({ where: { orgId }, select: { view: true } });
+  async kiorlyOrgRef(orgId: string): Promise<string | null> {
+    const row = await this.prisma.kiorlyCommissionRateView.findUnique({ where: { orgId }, select: { view: true } });
     const ref = (row?.view as { orgRef?: unknown } | null)?.orgRef;
     return typeof ref === "string" && ref ? ref : null;
   }
@@ -51,7 +51,7 @@ export class CommissionRateService {
   }
 
   async view(orgId: string, now = new Date()): Promise<CommissionRateCard> {
-    const row = await this.prisma.kiorexCommissionRateView.findUnique({ where: { orgId } });
+    const row = await this.prisma.kiorlyCommissionRateView.findUnique({ where: { orgId } });
     const stored = (row?.view ?? null) as { history?: CommissionRateHistoryRow[]; disclosure?: unknown; counsel?: unknown } | null;
     const disclosure = parseDisclosure(stored?.disclosure); const counsel = parseCounselStatus(stored?.counsel);
     const history = (stored?.history ?? []).slice().sort((a, b) => new Date(b.effectiveFrom).getTime() - new Date(a.effectiveFrom).getTime() || b.version - a.version);

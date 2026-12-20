@@ -199,7 +199,7 @@ describe("analysis: analyzer bridge (simulated ASTM/HL7), dual control, auto-ver
     assert.equal(no.status, 409);
     assert.equal(no.body.code, "CONSENT_REQUIRED");
     await call(t, "PUT", `/orders/${f.orderId}/consent`, { token: lab.tokens.RECEPTION, body: { channels: ["PRINTED"] } });
-    assert.equal((await call(t, "POST", `/reports/${rep.id}/release`, { token: lab.tokens.RECEPTION, body: { channels: ["KIOREX_VAULT"] } })).body.code, "CONSENT_REQUIRED");
+    assert.equal((await call(t, "POST", `/reports/${rep.id}/release`, { token: lab.tokens.RECEPTION, body: { channels: ["KIORLY_VAULT"] } })).body.code, "CONSENT_REQUIRED");
     assert.equal((await call(t, "POST", `/reports/${rep.id}/release`, { token: lab.tokens.RECEPTION, body: { channels: ["PRINTED"] } })).status, 201);
     // the patient link refuses without a PATIENT_LINK_OTP release
     const link = await t.prisma.reportShareLink.findFirstOrThrow({ where: { reportVersionId: rep.id } });

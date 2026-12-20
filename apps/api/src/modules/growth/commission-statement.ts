@@ -10,7 +10,7 @@ export type StatementPayout = { payoutRef: string; paidAt: string | null; cashMi
 export type TenderKindFigures = { accruedMinor: number; nettedMinor: number; openMinor: number; charges: number };
 export type CashBreakdown = { cash: TenderKindFigures; cashTransfer: TenderKindFigures & { byDetail: Record<string, number>; unspecifiedDetail: number } };
 export type StatementView = {
-  source: "KIOREX";
+  source: "KIORLY";
   orgRef: string; period: { from: string; to: string }; currency: string; payoutMethod: "BANK_TRANSFER";
   onlineCollectionsMinor: number; cashVisitCommissionAccruedMinor: number; cashVisitCommissionNettedMinor: number; cashVisitCommissionOpenMinor: number; cashVisitCharges: number;
   /** the kind of each cash-type visit, as Kiorly finance sees it; null when Kiorly sent no split */
@@ -56,7 +56,7 @@ export function normalizeStatement(raw: unknown, fallback: { orgRef: string; fro
   }).filter((x) => x.payoutRef);
   const rec = String(o.reconciliation);
   return {
-    source: "KIOREX", orgRef: str(o.orgRef, 64) ?? fallback.orgRef, period: { from: isoOrNull(p.from) ?? fallback.from.toISOString(), to: isoOrNull(p.to) ?? fallback.to.toISOString() }, currency: (str(o.currency, 3) ?? "EGP").toUpperCase(), payoutMethod: "BANK_TRANSFER",
+    source: "KIORLY", orgRef: str(o.orgRef, 64) ?? fallback.orgRef, period: { from: isoOrNull(p.from) ?? fallback.from.toISOString(), to: isoOrNull(p.to) ?? fallback.to.toISOString() }, currency: (str(o.currency, 3) ?? "EGP").toUpperCase(), payoutMethod: "BANK_TRANSFER",
     onlineCollectionsMinor: int(o.onlineCollectionsMinor), cashVisitCommissionAccruedMinor: int(o.cashVisitCommissionAccruedMinor), cashVisitCommissionNettedMinor: int(o.cashVisitCommissionNettedMinor),
     cashVisitCommissionOpenMinor: int(o.cashVisitCommissionOpenMinor, Math.max(0, int(o.cashVisitCommissionAccruedMinor) - int(o.cashVisitCommissionNettedMinor))), cashVisitCharges: int(o.cashVisitCharges),
     cashBreakdown: cashBreakdownOf(o.cashBreakdown),

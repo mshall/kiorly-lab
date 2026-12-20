@@ -117,8 +117,8 @@ describe("M9 admin & analytics: roles matrix, settings, lab hours, audit viewer,
   });
 
   it("standalone mode: integration endpoints refuse, no outbox events are produced, the lab keeps working; integrated mode behaves as before", async () => {
-    const kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIOREX_BOOKING" } })).body;
-    const body = { sourceRef: "kx_mode_1", patient: { fullName: "Mode Pt", phone: "+201000009902", dateOfBirth: "1988-03-03", externalId: "sub_mode", sex: "M" }, testCodes: ["CBC"], consentChannels: ["KIOREX_VAULT"] };
+    const kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_BOOKING" } })).body;
+    const body = { sourceRef: "kx_mode_1", patient: { fullName: "Mode Pt", phone: "+201000009902", dateOfBirth: "1988-03-03", externalId: "sub_mode", sex: "M" }, testCodes: ["CBC"], consentChannels: ["KIORLY_VAULT"] };
     assert.equal((await post(t, kx, "/integration/v1/orders", body)).status, 200, "integrated: accepted");
     const before = await t.prisma.outboxEvent.count({ where: { orgId: lab.orgId } });
     assert.ok(before >= 1);

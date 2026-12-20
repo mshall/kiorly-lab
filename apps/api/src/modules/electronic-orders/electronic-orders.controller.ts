@@ -1,3 +1,4 @@
+import { fromWire } from "../../common/contract-wire";
 import { Body, Controller, Get, Inject, Param, Post, Query } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import { CurrentUser, Perm } from "../../auth/decorators";
@@ -9,7 +10,7 @@ import { LOCALES } from "../../common/locale";
 const Accept = z.object({
   patient: z.object({ fullName: z.string().min(2), dateOfBirth: z.string().optional(), sex: z.enum(["M", "F", "OTHER", "UNKNOWN"]).optional(), phone: z.string().optional(), preferredLocale: z.enum(LOCALES).optional() }).strict(),
   identifiersChecked: z.array(z.string()).min(2), labId: z.string().optional(), testMap: z.record(z.string(), z.string()).optional(), confirmNotDuplicate: z.boolean().optional(),
-  consentChannels: z.array(z.enum(["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIOREX_VAULT"])).optional(), vaultConsentToken: z.string().min(8).max(512).optional(),
+  consentChannels: z.array(z.preprocess((v) => (typeof v === "string" ? fromWire(v) : v), z.enum(["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_VAULT"]))).optional(), vaultConsentToken: z.string().min(8).max(512).optional(),
 }).strict();
 const Reflex = z.object({ testCode: z.string().min(1).max(64), reason: z.string().min(10).max(300), patientInformedOfCharge: z.boolean() }).strict();
 

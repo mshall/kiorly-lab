@@ -1,5 +1,4 @@
 import { effectiveTags } from "./link-tags";
-import { kiorlyEnv } from "../../common/env-compat";
 
 /**
  * URL building for partner provider links (GRW-P4-B1, adapted from the Clinic `link-urls.ts`). Everything is derived from configuration and server-side
@@ -28,7 +27,7 @@ export function shortUrl(code: string, env: Env = process.env): string {
 }
 
 export function marketplaceWebBase(env: Env = process.env): string {
-  return trim(kiorlyEnv(env, "PATIENT_WEB_URL")?.trim() || "http://localhost:5180");
+  return trim(env.KIORLY_PATIENT_WEB_URL?.trim() || "http://localhost:5180");
 }
 
 /** Path of the Kiorly brand page of a product (PH: `/pharmacy`, LB: `/lab`; the ordering landing). */
@@ -54,7 +53,7 @@ export function marketplaceLandingUrl(t: LandingTarget, env: Env = process.env):
 
 export function allowedRedirectHosts(env: Env = process.env): Set<string> {
   const hosts = new Set<string>();
-  for (const raw of [marketplaceWebBase(env), kiorlyEnv(env, "ALLOWED_REDIRECT_HOSTS")]) {
+  for (const raw of [marketplaceWebBase(env), env.KIORLY_ALLOWED_REDIRECT_HOSTS]) {
     for (const part of String(raw ?? "").split(",")) {
       const v = part.trim();
       if (!v) continue;

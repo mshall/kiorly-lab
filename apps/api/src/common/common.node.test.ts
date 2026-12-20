@@ -67,7 +67,7 @@ describe("identity & consent (KLORD03)", () => {
   });
   it("consent is per channel and absence means no", () => {
     assert.equal(channelConsented(["PRINTED"], "PRINTED"), true);
-    assert.equal(channelConsented(["PRINTED"], "KIOREX_VAULT"), false);
+    assert.equal(channelConsented(["PRINTED"], "KIORLY_VAULT"), false);
     assert.equal(channelConsented([], "PRINTED"), false);
   });
   it("national id hash is stable and not the raw id", () => {

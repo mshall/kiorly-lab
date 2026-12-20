@@ -20,7 +20,7 @@ const SET = { orgRef: REF, history: [{ version: 1, scope: "DEFAULT", kind: "RATE
 const UNSET = { ...SET, disclosure: { rateDisclosure: { en: "", ar: "" }, termsSummary: { en: "", ar: "" }, showOverrideReason: false, wordingSet: false }, counsel: { status: "NOT_REVIEWED" } };
 
 let db: pg.Client; let fake: Server; let orgId = "";
-const writeView = async (view: object) => { await db.query('DELETE FROM "KiorexCommissionRateView" WHERE "orgId"=$1', [orgId]); await db.query('INSERT INTO "KiorexCommissionRateView" (id,"orgId",product,version,view,"updatedAt") VALUES ($1,$2,$3,$4,$5,now())', [`com3fx${Date.now()}`, orgId, "LAB", Date.now(), JSON.stringify(view)]); };
+const writeView = async (view: object) => { await db.query('DELETE FROM "KiorlyCommissionRateView" WHERE "orgId"=$1', [orgId]); await db.query('INSERT INTO "KiorlyCommissionRateView" (id,"orgId",product,version,view,"updatedAt") VALUES ($1,$2,$3,$4,$5,now())', [`com3fx${Date.now()}`, orgId, "LAB", Date.now(), JSON.stringify(view)]); };
 test.beforeAll(async () => {
   db = new pg.Client({ connectionString: DB.replace(/\?.*$/, "") }); await db.connect();
   orgId = (await db.query('SELECT "orgId" FROM "StaffUser" WHERE email=$1', [OWNER])).rows[0].orgId as string;
@@ -28,7 +28,7 @@ test.beforeAll(async () => {
   fake = createServer((req, res) => { const csv = (req.url ?? "").includes("/export"); res.setHeader("content-type", csv ? "text/csv" : "application/json"); res.end(csv ? "item,amount,deducted,bankReference,status\r\nnetPayable,80.00,,,\r\n" : JSON.stringify(statement)); });
   await new Promise<void>((r) => fake.listen(5763, "127.0.0.1", r));
 });
-test.afterAll(async () => { await db?.query('DELETE FROM "KiorexCommissionRateView" WHERE "orgId"=$1', [orgId]); await db?.end(); await new Promise((r) => fake?.close(r)); });
+test.afterAll(async () => { await db?.query('DELETE FROM "KiorlyCommissionRateView" WHERE "orgId"=$1', [orgId]); await db?.end(); await new Promise((r) => fake?.close(r)); });
 const axe = async (page: Page, scope: string) => { await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity)); await page.waitForTimeout(300); const r = await new AxeBuilder({ page }).include(scope).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze(); expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]); };
 const SIZES: [number, number][] = [[320, 900], [640, 450], [1440, 1000], [2560, 1300]];
 

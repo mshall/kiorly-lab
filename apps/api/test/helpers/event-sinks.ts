@@ -3,12 +3,12 @@ import type { AddressInfo } from "node:net";
 import { verifyKiorlyRequest, verifyWebhook } from "@kiorly/contracts";
 
 /**
- * G-P0-01 consumer fixtures (synthetic, local HTTP only). `clinic` verifies the Kiorly request signature the Clinic's marketplace guard checks; `kiorex`
+ * G-P0-01 consumer fixtures (synthetic, local HTTP only). `clinic` verifies the Kiorly request signature the Clinic's marketplace guard checks; `kiorly`
  * verifies the partner webhook signature. Each applies an event id once (at-least-once delivery, consumer de-dup) and keeps the newest report version per order.
  */
 export interface Received { eventId: string; type: string; data: any; target?: string; envelope: any }
 /** Consumer fixture: verifies the signature like the real receiver, applies each event id once, keeps the newest report version per order. */
-export function consumer(kind: "clinic" | "kiorex", secret: () => string) {
+export function consumer(kind: "clinic" | "kiorly", secret: () => string) {
   const applied: Received[] = [];
   const seen = new Set<string>();
   const state = new Map<string, { reportId: string; version: number; superseded: string[]; revoked: string[]; values?: { reportId: string; version: number; items: any[] } }>();

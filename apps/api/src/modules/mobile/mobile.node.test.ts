@@ -15,7 +15,7 @@ describe("Kiorly: entitlement plumbing", () => {
   it("editions map to plans and the flag is registered", () => {
     assert.deepEqual(PLAN_OF_EDITION, { LITE: "BASIC", PRO: "PRO", CHAIN: "ENTERPRISE" });
     assert.ok(ENTITLEMENT_KEYS.includes("mobile_staff_app"));
-    assert.equal(isKnownFlagKey("mobile_staff_app"), false, "kept out of the contract-pinned catalogue until kiorex-contracts adds it");
+    assert.equal(isKnownFlagKey("mobile_staff_app"), false, "kept out of the contract-pinned catalogue until kiorly-contracts adds it");
   });
   it("every push template is bilingual", () => {
     for (const [id, t] of Object.entries(MOBILE_TEMPLATES)) for (const f of ["title", "titleAr", "body", "bodyAr"] as const) assert.ok(t[f].length > 3, `${id}.${f}`);

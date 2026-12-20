@@ -14,7 +14,7 @@ live/{staging,prod}/frankfurt/kiorly-lab/    backend.tf main.tf variables.tf out
 `modules/` is a verbatim copy of the Kiorly Clinic skeleton (KX-22). Fix a module in `clinics-management` first, then re-copy.
 
 ## State
-S3 (`kiorex-tofu-state-<env>-euc1`, native `use_lockfile`) + OpenTofu client-side KMS encryption (`alias/kiorex-tofu-state`)
+S3 (`kiorly-tofu-state-<env>-euc1`, native `use_lockfile`) + OpenTofu client-side KMS encryption (`alias/kiorly-tofu-state`)
 for state **and plan** files. One state per product / environment / cell. Backend config cannot use variables, so the
 bucket names are literal in each `backend.tf`.
 
@@ -24,7 +24,7 @@ roles already trust this repo). Run it there first; nothing to bootstrap here.
 
 ## 2. Plan (local, same as CI)
 ```sh
-export AWS_PROFILE=aws-kiorex-profile      # eu-central-1
+export AWS_PROFILE=aws-kiorly-profile      # eu-central-1
 cd infra/tofu/live/staging/frankfurt/kiorly-lab
 tofu init
 tofu fmt -check -recursive && tofu validate

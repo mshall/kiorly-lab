@@ -74,9 +74,9 @@ data "aws_route53_zone" "this" {
 # ---------------------------------------------------------------------------------------------------------
 locals {
   # ADR-040 front door: shared signing secret for "Talk to us" leads. Same value in Kiorly (verifier) and in every product (signer).
-  is_kiorex_platform = var.product == "kiorex-platform"
-  lead_secret_name   = "/${var.product}/${var.env}/${local.is_kiorex_platform ? "partner-lead-signing" : "kiorex-lead-signing"}"
-  lead_secret_env    = local.is_kiorex_platform ? "PARTNER_LEAD_SIGNING_SECRET" : "KIORLY_LEAD_SIGNING_SECRET"
+  is_kiorly_platform = var.product == "kiorly-marketplace"
+  lead_secret_name   = "/${var.product}/${var.env}/${local.is_kiorly_platform ? "partner-lead-signing" : "kiorly-lead-signing"}"
+  lead_secret_env    = local.is_kiorly_platform ? "PARTNER_LEAD_SIGNING_SECRET" : "KIORLY_LEAD_SIGNING_SECRET"
   lead_secret_inject = var.lead_signing_secret && var.lead_signing_secret_inject
 }
 
