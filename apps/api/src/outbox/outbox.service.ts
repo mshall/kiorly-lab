@@ -2,7 +2,6 @@ import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import type { Prisma } from "../generated/prisma/client";
 import { validateEvent } from "@kiorly/contracts";
 import { randomUUID } from "node:crypto";
-import { toWire } from "../common/contract-wire";
 import { appConfig } from "../config/app-config";
 import { PrismaService } from "../prisma/prisma.service";
 import type { Db } from "../common/db";
@@ -57,7 +56,7 @@ export class OutboxService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   static buildEnvelope(id: string, e: EnqueueInput, occurredAt: Date, target = "KIORLY") {
-    return { eventId: id, type: e.type, aggregateType: e.aggregateType, aggregateId: e.aggregateId, target, occurredAt: occurredAt.toISOString(), data: toWire(e.data) };
+    return { eventId: id, type: e.type, aggregateType: e.aggregateType, aggregateId: e.aggregateId, target, occurredAt: occurredAt.toISOString(), data: e.data };
   }
 
   /** `order:<labOrderId>` for every event about one laboratory order; null for events without an order (they keep their order of arrival). */

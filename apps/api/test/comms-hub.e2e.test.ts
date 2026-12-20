@@ -1,4 +1,3 @@
-import { COMMS_INGRESS_FLAG_STORED_KEY } from "../src/common/contract-wire";
 import { CONTROL_PLANE_PRODUCT_KEY_HEADER } from "@kiorly/contracts";
 const PK = CONTROL_PLANE_PRODUCT_KEY_HEADER.toLowerCase();
 import { after, before, beforeEach, describe, it } from "node:test";
@@ -27,7 +26,7 @@ describe("ADR-101 Lab communications via the Kiorly hub", () => {
   let srv: Server;
   const saved: Record<string, string | undefined> = {};
   const ENV = ["KIORLY_COMMS_URL", "KIORLY_COMMS_PRODUCT_KEY", "KIORLY_COMMS_REQUEST_SECRET", "KIORLY_COMMS_CALLBACK_SECRETS"];
-  const flagsOn = () => t.flags.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: [{ key: COMMS_INGRESS_FLAG_STORED_KEY, launchLocked: true, gateSatisfied: true }, { key: "lab.comms_via_hub", launchLocked: true, gateSatisfied: true }] } as never);
+  const flagsOn = () => t.flags.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: [{ key: "kiorly.comms_ingress", launchLocked: true, gateSatisfied: true }, { key: "lab.comms_via_hub", launchLocked: true, gateSatisfied: true }] } as never);
   const setMode = (m: string | null) => m === null ? t.prisma.configEntry.deleteMany({ where: { orgId: lab.orgId, key: "comms_hub.mode" } }) : t.prisma.configEntry.upsert({ where: { orgId_key_level_scope: { orgId: lab.orgId, key: "comms_hub.mode", level: "org", scope: lab.orgId } }, create: { orgId: lab.orgId, key: "comms_hub.mode", level: "org", scope: lab.orgId, value: m }, update: { value: m } });
   const hub = () => t.app.get(CommsHubService);
   const callback = (ev: object, secret = CB, ts = Math.floor(Date.now() / 1000)) => {

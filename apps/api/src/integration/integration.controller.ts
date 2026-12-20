@@ -1,4 +1,3 @@
-import { fromWire } from "../common/contract-wire";
 import { listingPause } from "./kiorly-listing-pause";
 import { BadRequestException, ConflictException, Controller, UnprocessableEntityException, Get, Header, HttpCode, Inject, NotFoundException, Param, Post, Query, Req, StreamableFile } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
@@ -26,7 +25,7 @@ export const InboundOrder = z.object({
   priority: z.enum(["ROUTINE", "URGENT", "STAT"]).optional(),
   referringDoctor: z.object({ name: z.string().optional(), ref: z.string().optional(), phone: z.string().optional() }).strict().optional(),
   collection: z.object({ type: z.enum(["IN_LAB", "HOME"]), address: z.string().optional(), districtId: z.string().optional(), windowStart: z.string().optional(), windowEnd: z.string().optional(), geo: z.object({ lat: z.number(), lng: z.number() }).optional(), contactPhone: z.string().optional() }).strict().optional(),
-  consentChannels: z.array(z.preprocess((v) => (typeof v === "string" ? fromWire(v) : v), z.enum(["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT", "KIORLY_VAULT"]))).optional(),
+  consentChannels: z.array(z.preprocess((v) => (typeof v === "string" ? v : v), z.enum(["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT", "KIORLY_VAULT"]))).optional(),
   /** KLORD05 (contracts 1.6.0): kinds of the two identifiers the nurse verified at collection (e.g. DATE_OF_BIRTH + PHONE). Required with `nurseCollection`. */
   identifiersChecked: z.array(z.string()).optional(),
   /** KLORD05 / KNLAB01 (ratified in contracts 1.6.0, schema `NurseCollection`): a sample the nurse already collected. Accepted only from a KIORLY_NURSE client. */

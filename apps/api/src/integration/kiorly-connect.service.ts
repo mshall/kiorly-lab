@@ -1,5 +1,4 @@
 import { withPreviousSpelling } from "../common/contract-wire";
-import { OPERATING_MODE_MARKETPLACE, OPERATING_MODE_STANDALONE } from "../common/contract-wire";
 import { Inject, Injectable } from "@nestjs/common";
 import { UploadScanService } from "../provider-ports/upload-scan.service";
 import { ConflictException, BadRequestException } from "@nestjs/common";
@@ -19,7 +18,7 @@ import { providerOnboarding } from "@kiorly/engines";
 export function labConnectAdvice(i: { marketCode?: string | null; connectStatus: string; agreementsSigned?: boolean; licenceDocument?: boolean }) {
   const marketplace = ["REQUESTED", "CHANGES_REQUESTED", "APPROVED", "PAUSED", "LIVE"].includes(i.connectStatus.toUpperCase());
   return providerOnboarding.adviceFor({
-    verticals: ["LAB"], market: i.marketCode ?? "EG", organizationType: "SINGLE_BRANCH", operatingMode: marketplace ? OPERATING_MODE_MARKETPLACE : "KIORLY_STANDALONE",
+    verticals: ["LAB"], market: i.marketCode ?? "EG", organizationType: "SINGLE_BRANCH", operatingMode: marketplace ? "KIORLY_MARKETPLACE" : "KIORLY_STANDALONE",
     status: "CONFIGURATION_IN_PROGRESS",
     verification: {
       verificationMode: "FIXTURE", tasks: i.licenceDocument ? { lab_licence: "SUBMITTED", moh_facility: "SUBMITTED" } : {}, agreementsSigned: !!i.agreementsSigned,

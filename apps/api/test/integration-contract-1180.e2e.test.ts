@@ -4,7 +4,6 @@ import { randomUUID } from "node:crypto";
 import { validateEvent } from "@kiorly/contracts";
 import { type Lab, type TestApp, PATIENT, bootApp, call, makeLab, makeOrder, releaseOrder, toProcessing } from "./helpers/app";
 import { post } from "./helpers/hmac";
-import { toWire } from "../src/common/contract-wire";
 
 const FUTURE = new Date(Date.now() + 400 * 86_400_000).toISOString();
 const events = (t: TestApp, orgId: string, type: string) => t.prisma.outboxEvent.findMany({ where: { orgId, type }, orderBy: { occurredAt: "asc" } });
@@ -111,7 +110,7 @@ describe("integration contract 1.18.0 (Lab side)", () => {
     assert.ok(ev, "event sent");
     assert.equal(validateEvent("LabStructuredResultsShared", ev!.payload).valid, true);
     const d = (ev!.payload as any).data;
-    assert.equal(d.consentEvidence.channel, toWire("KIORLY_VAULT")); assert.deepEqual(d.consentEvidence.scope, [toWire("KIORLY_VAULT")]); assert.ok(Date.parse(d.consentEvidence.capturedAt) <= Date.now());
+    assert.equal(d.consentEvidence.channel, "KIORLY_VAULT"); assert.deepEqual(d.consentEvidence.scope, ["KIORLY_VAULT"]); assert.ok(Date.parse(d.consentEvidence.capturedAt) <= Date.now());
     assert.ok(d.performingLab.labId && d.performingLab.name);
     const glu = d.items.find((i: any) => /gluc/i.test(i.analyteName));
     assert.ok(glu.method, "method kept"); assert.equal(typeof glu.ucumUnit, "string"); assert.ok(glu.unit);

@@ -1,4 +1,3 @@
-import { REFERENCE_FEED_CONTRACT } from "../src/common/contract-wire";
 import { CONTROL_PLANE_PRODUCT_KEY_HEADER } from "@kiorly/contracts";
 const PK = CONTROL_PLANE_PRODUCT_KEY_HEADER.toLowerCase();
 import { createServer, type Server } from "node:http";
@@ -23,7 +22,7 @@ export class FakeFeed {
       const all = this.items.filter((i) => i.snapshotSeq > since && i.itemKey > after).sort((a, b) => (a.itemKey < b.itemKey ? -1 : 1));
       const page = all.slice(0, limit);
       const body = {
-        contract: REFERENCE_FEED_CONTRACT, kind: this.kind, since, snapshotSeq: this.seq, items: page, nextAfter: all.length > limit ? page[page.length - 1]!.itemKey : null, generatedAt: new Date().toISOString(),
+        contract: "kiorly.reference-feed.v1" as const, kind: this.kind, since, snapshotSeq: this.seq, items: page, nextAfter: all.length > limit ? page[page.length - 1]!.itemKey : null, generatedAt: new Date().toISOString(),
         catalogue: { kind: this.kind, name: this.kind === "DRUG_EG" ? "Registered medicines (TEST)" : "Laboratory tests (TEST)", nameAr: null, licenceCode: "TEST_FIXTURE" as const, attributionText: this.kind === "LAB_LOINC" ? "This material contains content from LOINC (http://loinc.org). TEST COPY" : "Source: TEST fixture, not the national list", exportAllowed: false, snapshotSeq: this.seq, asOf: "2026-11-01", sourceName: "TEST feed", sourceVersion: this.kind === "LAB_LOINC" ? "TEST 0.0" : null, itemCount: this.items.filter((i) => i.status === "ACTIVE").length },
       };
       const signed = signReferenceFeedPage(this.wrongSecret ? "another-secret-another-secret-1" : h[PK] ? this.secret : this.clientSecret, body);

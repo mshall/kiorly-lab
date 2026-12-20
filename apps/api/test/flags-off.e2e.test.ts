@@ -1,4 +1,3 @@
-import { BOOKINGS_FLAG_STORED_KEY } from "../src/common/contract-wire";
 import { after, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -92,8 +91,8 @@ describe("OFF contract tests (LB-OFF01..04): OFF => 403 FEATURE_DISABLED {key,sc
     const { post } = await import("./helpers/hmac");
     const body = { sourceRef: "kx_book_1", patient: { fullName: "Kiorly marketplace Patient", phone: "+201000000444", sex: "F", dateOfBirth: "1992-02-02" }, testCodes: ["GLU"] };
     assert.equal((await post(t, kx, "/integration/v1/orders", body)).status, 200);
-    t.flags.setSnapshot(snapshot([off(BOOKINGS_FLAG_STORED_KEY, { org: lab.orgId })]));
-    FORBIDDEN(await post(t, kx, "/integration/v1/orders", { ...body, sourceRef: "kx_book_2" }), BOOKINGS_FLAG_STORED_KEY, "org");
+    t.flags.setSnapshot(snapshot([off("lab.kiorly_bookings", { org: lab.orgId })]));
+    FORBIDDEN(await post(t, kx, "/integration/v1/orders", { ...body, sourceRef: "kx_book_2" }), "lab.kiorly_bookings", "org");
     assert.equal((await post(t, cl, "/integration/v1/orders", { ...body, sourceRef: "clinic_ord_1" })).status, 200, "clinic handoff is not governed by this flag");
     const replay = await post(t, kx, "/integration/v1/orders", body);
     assert.equal(replay.body.created, false, "existing booking is honoured (replay returns it)");

@@ -1,5 +1,4 @@
 import { CONTROL_PLANE_PRODUCT_KEY_HEADER } from "@kiorly/contracts";
-import { BOOKINGS_FLAG_STORED_KEY, COMMS_INGRESS_FLAG_STORED_KEY } from "../common/contract-wire";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { FeatureFlagsService } from "./feature-flags.service";
@@ -15,7 +14,7 @@ describe("feature flag evaluator (stub)", () => {
     const s = new FeatureFlagsService();
     for (const f of FLAG_DEFINITIONS) assert.equal(s.isEnabled(f.key), !f.launchLocked, f.key);
     assert.deepEqual(s.evaluate("lab.comms_via_hub"), { key: "lab.comms_via_hub", enabled: false, scope: "dependency" }, "OFF through its launch-locked dependency");
-    s.setSnapshot(snap([{ key: COMMS_INGRESS_FLAG_STORED_KEY, launchLocked: true, gateSatisfied: true }, { key: "lab.comms_via_hub", launchLocked: true, gateSatisfied: true }]));
+    s.setSnapshot(snap([{ key: "kiorly.comms_ingress", launchLocked: true, gateSatisfied: true }, { key: "lab.comms_via_hub", launchLocked: true, gateSatisfied: true }]));
     assert.equal(s.isEnabled("lab.comms_via_hub"), true, "only with both gates satisfied");
   });
 
@@ -94,10 +93,10 @@ describe("feature flag evaluator (stub)", () => {
 describe("Kiorly flag aliases", () => {
   it("lab.kiorly_bookings resolves to the stored key and reports it", () => {
     const s = new FeatureFlagsService();
-    s.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: [{ key: BOOKINGS_FLAG_STORED_KEY, values: { orgs: { o1: "OFF" } } }] as never });
+    s.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: [{ key: "lab.kiorly_bookings", values: { orgs: { o1: "OFF" } } }] as never });
     const d = s.evaluate("lab.kiorly_bookings", { orgId: "o1" });
     assert.equal(d.enabled, false);
-    assert.equal(d.key, BOOKINGS_FLAG_STORED_KEY, "the OFF body keeps the stored key");
+    assert.equal(d.key, "lab.kiorly_bookings", "the OFF body keeps the stored key");
     assert.equal(s.isEnabled("lab.kiorly_bookings", { orgId: "o2" }), true);
   });
 });
