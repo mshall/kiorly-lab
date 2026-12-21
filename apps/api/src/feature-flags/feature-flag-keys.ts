@@ -8,28 +8,31 @@ export interface FlagDefinition {
   /** ADR-024: effective only with gate evidence (ADR-101 added the first launch-locked Lab flag, lab.comms_via_hub). */
   launchLocked: boolean;
   offBehaviour: string;
+  /** SP-5: new product flags ship enabled by default, with owner metadata. */
+  defaultEnabled: boolean;
+  owner: string;
 }
 
 export const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
-  { key: "lab.module", cls: "Module", dependsOn: [], launchLocked: false, offBehaviour: "No new sign-ups; existing tenants read-only with export" },
-  { key: "lab.analyzer_interfaces", cls: "Integration", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Manual entry with dual control" },
-  { key: "lab.home_collection", cls: "Module", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Walk-in collection only" },
-  { key: "lab.kiorex_bookings", cls: "Module", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Not bookable from Kiorly" },
+  { key: "lab.module", cls: "Module", dependsOn: [], launchLocked: false, offBehaviour: "No new sign-ups; existing tenants read-only with export" , defaultEnabled: true, owner: "lab" },
+  { key: "lab.analyzer_interfaces", cls: "Integration", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Manual entry with dual control" , defaultEnabled: true, owner: "lab" },
+  { key: "lab.home_collection", cls: "Module", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Walk-in collection only" , defaultEnabled: true, owner: "lab" },
+  { key: "lab.kiorex_bookings", cls: "Module", dependsOn: ["lab.module"], launchLocked: false, offBehaviour: "Not bookable from Kiorly" , defaultEnabled: true, owner: "lab" },
   // ADR-101 (contracts 1.28.0): launch-locked, so effectively OFF until Kiorly marks the gate satisfied. The Kiorly-owned ingress flag is listed because the Lab flag depends on it.
-  { key: "kiorex.comms_ingress", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "The hub refuses product requests; the Lab keeps its existing senders" },
-  { key: "lab.comms_via_hub", cls: "Launch-locked", dependsOn: ["kiorex.comms_ingress"], launchLocked: true, offBehaviour: "Lab sends through its existing messaging adapter (unchanged); critical-value escalation is local either way" },
+  { key: "kiorex.comms_ingress", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "The hub refuses product requests; the Lab keeps its existing senders" , defaultEnabled: true, owner: "lab" },
+  { key: "lab.comms_via_hub", cls: "Launch-locked", dependsOn: ["kiorex.comms_ingress"], launchLocked: true, offBehaviour: "Lab sends through its existing messaging adapter (unchanged); critical-value escalation is local either way" , defaultEnabled: true, owner: "lab" },
   // G-P1-07 (contracts 1.37.0): launch-locked until PDPL counsel and a consumer that acts on Lab merges.
   // Real analyzer integration (contracts 1.41.0): the Lab Device Gateway endpoints; launch-locked until per-model hardware validation at a pilot lab.
-  { key: "lab.device_gateway", cls: "Launch-locked", dependsOn: ["lab.analyzer_interfaces"], launchLocked: true, offBehaviour: "Gateway endpoints answer 403 FEATURE_DISABLED; manual entry or the per-instrument bridge as today" },
+  { key: "lab.device_gateway", cls: "Launch-locked", dependsOn: ["lab.analyzer_interfaces"], launchLocked: true, offBehaviour: "Gateway endpoints answer 403 FEATURE_DISABLED; manual entry or the per-instrument bridge as today" , defaultEnabled: true, owner: "lab" },
   // Supplier order link (contracts 1.45.0): launch-locked until the hub template renders the link and the public page host is set.
-  { key: "lab.supplier_order_link", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Purchase orders are marked sent as today; no link is issued and the public order page answers FEATURE_DISABLED" },
-  { key: "lab.kiorly_pay", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "No new payment goes through Kiorly Pay; mock mode works as today and real mode refuses new pay links and renewal charges (KIORLY_PAY_DISABLED); Kiorly Pay history stays serviceable" },
+  { key: "lab.supplier_order_link", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Purchase orders are marked sent as today; no link is issued and the public order page answers FEATURE_DISABLED" , defaultEnabled: true, owner: "lab" },
+  { key: "lab.kiorly_pay", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "No new payment goes through Kiorly Pay; mock mode works as today and real mode refuses new pay links and renewal charges (KIORLY_PAY_DISABLED); Kiorly Pay history stays serviceable" , defaultEnabled: true, owner: "lab" },
   // OB-27 / OB-28 (contracts 1.75.0): staff credential register (gates the regulated acts) and its events; launch-locked, OFF.
-  { key: "lab.credential_register", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Staff credentials are not recorded or checked; report release, sign-off and result validation work exactly as before" },
-  { key: "lab.credential_events", cls: "Launch-locked", dependsOn: ["lab.credential_register"], launchLocked: true, offBehaviour: "No credential events leave the Lab" },
-  { key: "lab.identity_events", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "The Lab registry merges patients as today and publishes nothing about it" },
+  { key: "lab.credential_register", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Staff credentials are not recorded or checked; report release, sign-off and result validation work exactly as before" , defaultEnabled: true, owner: "lab" },
+  { key: "lab.credential_events", cls: "Launch-locked", dependsOn: ["lab.credential_register"], launchLocked: true, offBehaviour: "No credential events leave the Lab" , defaultEnabled: true, owner: "lab" },
+  { key: "lab.identity_events", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "The Lab registry merges patients as today and publishes nothing about it" , defaultEnabled: true, owner: "lab" },
   /** Contracts 1.88.0 catalogue entry; the Lab does not emit ResultReviewed yet, so nothing is gated by it. */
-  { key: "lab.continuity_events", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "No ResultReviewed event is sent by the Lab" },
+  { key: "lab.continuity_events", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "No ResultReviewed event is sent by the Lab" , defaultEnabled: true, owner: "lab" },
 ];
 
 /**
@@ -39,17 +42,17 @@ export const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
  * Docs/NEEDS_HUMAN.md, E34).
  */
 export const PENDING_CATALOGUE_FLAGS: readonly FlagDefinition[] = [
-  { key: "lab.financial_intelligence", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Shared Financial Intelligence and Action Center routes answer 403 FEATURE_DISABLED; the daily detector job does nothing" },
-  { key: "lab.reagent_reorder_drafts", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "The reorder-draft route answers 403 FEATURE_DISABLED; stock, purchase orders and reorder levels work as today" },
-  { key: "lab.quality_findings", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "The Control Tower omits quality findings (qualityFindings.enabled is false); QC, calibration and quality records work as today" },
-  { key: "lab.insurance_claims", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Insurance routes answer 403 FEATURE_DISABLED; B2B and insurance accounts (coverage percent, payer settlements) work as today" },
+  { key: "lab.financial_intelligence", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Shared Financial Intelligence and Action Center routes answer 403 FEATURE_DISABLED; the daily detector job does nothing" , defaultEnabled: true, owner: "lab" },
+  { key: "lab.reagent_reorder_drafts", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "The reorder-draft route answers 403 FEATURE_DISABLED; stock, purchase orders and reorder levels work as today" , defaultEnabled: true, owner: "lab" },
+  { key: "lab.quality_findings", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "The Control Tower omits quality findings (qualityFindings.enabled is false); QC, calibration and quality records work as today" , defaultEnabled: true, owner: "lab" },
+  { key: "lab.insurance_claims", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "Insurance routes answer 403 FEATURE_DISABLED; B2B and insurance accounts (coverage percent, payer settlements) work as today" , defaultEnabled: true, owner: "lab" },
   /** ADR-110 Final Closure: evaluate-only marketplace acquisition scaffold; launch-locked OFF; never sends. */
-  { key: "lab.marketplace_acquisition", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "No Kiorly marketplace invitation eligibility evaluate after local patient create; registration never blocked" },
+  { key: "lab.marketplace_acquisition", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "No Kiorly marketplace invitation eligibility evaluate after local patient create; registration never blocked" , defaultEnabled: true, owner: "lab" },
   /** PASSPORT_SCALE_01 ps-09: branded public page /p/:slug. Not yet in the shared catalogue; launch-locked, OFF until the control plane marks the gate satisfied (never by migration). */
-  { key: "lab.passport_portal", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "The staff routes answer 403 FEATURE_DISABLED and every public page answers the same 404 as an unknown slug; storefront and booking work as today" },
+  { key: "lab.passport_portal", cls: "Launch-locked", dependsOn: ["lab.module"], launchLocked: true, offBehaviour: "The staff routes answer 403 FEATURE_DISABLED and every public page answers the same 404 as an unknown slug; storefront and booking work as today" , defaultEnabled: true, owner: "lab" },
   /** KIORLY_I18N_FR_ES (contracts 1.91.0 catalogue rows platform.i18n_fr / platform.i18n_es): MACHINE_DRAFT languages, Launch-locked, default OFF. TODO(contracts): move into FLAG_DEFINITIONS once the vendored contracts package is 1.91.0. */
-  { key: "platform.i18n_fr", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "French is not offered in the language menu and no French wording is served; Arabic and English work as today" },
-  { key: "platform.i18n_es", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "Spanish is not offered in the language menu and no Spanish wording is served; Arabic and English work as today" },
+  { key: "platform.i18n_fr", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "French is not offered in the language menu and no French wording is served; Arabic and English work as today" , defaultEnabled: true, owner: "lab" },
+  { key: "platform.i18n_es", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "Spanish is not offered in the language menu and no Spanish wording is served; Arabic and English work as today" , defaultEnabled: true, owner: "lab" },
 ];
 export const EVALUATED_FLAG_DEFINITIONS: readonly FlagDefinition[] = [...FLAG_DEFINITIONS, ...PENDING_CATALOGUE_FLAGS];
 
