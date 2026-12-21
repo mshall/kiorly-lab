@@ -2,7 +2,6 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { validateEnvelope, validateEvent } from "@kiorly/contracts";
 import type { LabOrderPlacedData } from "@kiorly/contracts";
-import { toWire } from "../src/common/contract-wire";
 import { type Lab, type TestApp, NORMAL, bootApp, call, enterAndTechValidate, makeLab, qcPass } from "./helpers/app";
 import { type Client, post } from "./helpers/hmac";
 import { readFileSync } from "node:fs";
@@ -74,7 +73,7 @@ describe("KNLAB01 nurse-collected samples (KLORD05, KLORD02, KLCRIT02)", () => {
     const validate = ajv.compile({ ...defs.InboundLabOrder, $defs: defs });
     for (const vault of [false, true]) {
       const body = handoff().body;
-      const withVault = { ...body, consentChannels: (vault ? ["KIORLY_NURSE_IMPORT", "KIORLY_VAULT"] : body.consentChannels).map((c: string) => toWire(c)) };
+      const withVault = { ...body, consentChannels: (vault ? ["KIORLY_NURSE_IMPORT", "KIORLY_VAULT"] : body.consentChannels).map((c: string) => c) };
       assert.equal(validate(withVault), true, JSON.stringify(validate.errors));
       assert.equal(InboundOrder.safeParse(withVault).success, true, "the lab's own validator accepts what the contract accepts");
     }

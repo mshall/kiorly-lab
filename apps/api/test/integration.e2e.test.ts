@@ -1,4 +1,3 @@
-import { BOOKINGS_FLAG_STORED_KEY } from "../src/common/contract-wire";
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -192,11 +191,11 @@ describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC
 
   it("lab.kiorly_bookings OFF: catalogue and orders answer 403 FEATURE_DISABLED {key,scope}; existing orders stay readable", async () => {
     const flags = t.flags;
-    flags.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), signature: "x", flags: [{ key: BOOKINGS_FLAG_STORED_KEY, class: "Module", scopes: ["global", "market", "org"], dependsOn: [], launchLocked: false, gateSatisfied: true, values: { global: "OFF", markets: {}, orgs: {} } }] } as never);
+    flags.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), signature: "x", flags: [{ key: "lab.kiorly_bookings", class: "Module", scopes: ["global", "market", "org"], dependsOn: [], launchLocked: false, gateSatisfied: true, values: { global: "OFF", markets: {}, orgs: {} } }] } as never);
     try {
       for (const r of [await post(t, kx, "/integration/v1/tests", undefined, { method: "GET" }), await post(t, kx, "/integration/v1/orders", booking("kx_off_1"))]) {
         assert.equal(r.status, 403, JSON.stringify(r.body));
-        assert.deepEqual({ code: r.body.code, key: r.body.key }, { code: "FEATURE_DISABLED", key: BOOKINGS_FLAG_STORED_KEY });
+        assert.deepEqual({ code: r.body.code, key: r.body.key }, { code: "FEATURE_DISABLED", key: "lab.kiorly_bookings" });
       }
       assert.equal((await post(t, kx, "/integration/v1/orders/kx_ref_2", undefined, { method: "GET" })).status, 200, "OFF never hides data");
     } finally { flags.setSnapshot(null); }

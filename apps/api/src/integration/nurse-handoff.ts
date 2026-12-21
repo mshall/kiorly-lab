@@ -1,4 +1,3 @@
-import { toWire } from "../common/contract-wire";
 import type { LabOrderPlacedData } from "@kiorly/contracts";
 
 /**
@@ -35,7 +34,7 @@ export function labOrderPlacedToInbound(data: LabOrderPlacedData, opts: NurseHan
     testCodes: data.items.map((i) => i.code as string),
     priority: opts.priority ?? "ROUTINE",
     ...(data.orderingClinicianId || data.prescriberName ? { referringDoctor: { ...(data.prescriberName ? { name: data.prescriberName } : {}), ...(data.orderingClinicianId ? { ref: data.orderingClinicianId } : {}) } } : {}),
-    consentChannels: toWire(opts.vault ? ["KIORLY_NURSE_IMPORT", "KIORLY_VAULT"] : ["KIORLY_NURSE_IMPORT"]),
+    consentChannels: opts.vault ? ["KIORLY_NURSE_IMPORT", "KIORLY_VAULT"] : ["KIORLY_NURSE_IMPORT"],
     identifiersChecked: data.identifiersChecked ?? [],
     nurseCollection: {
       visitRef: c.visitRef, collectorRef: c.collectorRef, ...(c.collectorName ? { collectorName: c.collectorName } : {}), collectedAt: c.collectedAt,
