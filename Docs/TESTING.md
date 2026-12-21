@@ -15,16 +15,16 @@ How to run, seed and test. Synthetic data index: TEST_DATA.md.
 _Former file: `Docs/TESTING.md`_
 
 > **DEV ONLY / synthetic.** All names, phones, e-mails, passwords, OTPs and TOTP seeds below are fake values for the local stack; they are refused when `NODE_ENV=production`; the web app shows no test-user panel or demo hints in any build. Providers are mocked (dev inbox / logs, PSP `sandbox-fake`, video `mock`). No tax-authority integration.
-> This guide is the repo's slice of the workspace guide `TESTING.md` (parent folder `kiorex-v2/`, not part of this repository). Facts verified against the seeds and dev databases on 23 Nov 2026.
+> This guide is the repo's slice of the workspace guide `TESTING.md` (parent folder `kiorly-v2/`, not part of this repository). Facts verified against the seeds and dev databases on 23 Nov 2026.
 
 ### Run the stack and seed it
 
 ```bash
-# from the workspace root (kiorex-v2/): Postgres :5433 + the five APIs (Passport :4400, Kiorly :3010, Kiorly :4000, Pharmacy :3100, Lab :3200)
+# from the workspace root (kiorly-v2/): Postgres :5433 + the five APIs (Passport :4400, Kiorly :3010, Kiorly :4000, Pharmacy :3100, Lab :3200)
 e2e/scripts/up.sh --build --seed      # first time; later just e2e/scripts/up.sh (stop: e2e/scripts/down.sh)
 scripts/seed-all.sh                   # idempotent demo data in dependency order (--reset re-creates demo rows only)
 ```
-One service only: `e2e/scripts/up.sh --restart --only=passport|kiorly|kiorex|pharmacy|lab > /tmp/up.log 2>&1`. Never touch ports 3000 / 5173 / 5175. Tests you run change data (a cancel stays cancelled): re-seed for the starting state.
+One service only: `e2e/scripts/up.sh --restart --only=passport|kiorly|kiorly|pharmacy|lab > /tmp/up.log 2>&1`. Never touch ports 3000 / 5173 / 5175. Tests you run change data (a cancel stays cancelled): re-seed for the starting state.
 
 ```bash
 cd kiorly-lab

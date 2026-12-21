@@ -12,7 +12,7 @@ export type DupOutcome = "VERIFIED_EXISTING" | "POSSIBLE_MATCH" | "CONFLICT" | "
  * Pairs are compared inside blocks (national id, phone, date of birth) so the cost stays near linear on a large registry.
  */
 export interface ScoredRow {
-  id: string; fullName: string; dateOfBirth: Date | null; phone: string | null; nationalIdHash: string | null; sex?: string | null; kiorexPassportRef?: string | null; externalId?: string | null;
+  id: string; fullName: string; dateOfBirth: Date | null; phone: string | null; nationalIdHash: string | null; sex?: string | null; kiorlyPassportRef?: string | null; externalId?: string | null;
 }
 export interface ScoredPair { aId: string; bId: string; score: number; outcome: DupOutcome; reasons: Array<{ attribute: string; result: string }> }
 export interface ScoredCluster<T extends ScoredRow> { members: T[]; score: number; outcome: DupOutcome; reasons: string[]; pairs: ScoredPair[] }
@@ -27,7 +27,7 @@ export function toRecord(r: ScoredRow): PatientRecord {
   return {
     id: r.id, ...(r.fullName ? (hasArabicLetters(r.fullName) ? { nameAr: r.fullName } : { nameEn: r.fullName }) : {}),
     ...(phone?.valid && phone.e164 ? { mobileE164: phone.e164 } : {}), ...(r.dateOfBirth ? { dob: iso(r.dateOfBirth) } : {}), ...(sexOf(r.sex) ? { sex: sexOf(r.sex) } : {}),
-    ...(r.kiorexPassportRef ? { externalIds: [{ system: "kiorex-passport", value: r.kiorexPassportRef }] } : {}),
+    ...(r.kiorlyPassportRef ? { externalIds: [{ system: "kiorly-passport", value: r.kiorlyPassportRef }] } : {}),
   };
 }
 

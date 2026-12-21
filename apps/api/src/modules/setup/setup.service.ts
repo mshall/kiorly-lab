@@ -26,7 +26,7 @@ export class SetupService {
 
   async snapshot(orgId: string): Promise<SetupSnapshot> {
     const [tenant, labs, tests, signatories, others, orders, released] = await Promise.all([
-      this.prisma.tenant.findUniqueOrThrow({ where: { id: orgId }, select: { safetyContactPhone: true, safetyContactName: true, kiorexIntakeKeyEnc: true } }),
+      this.prisma.tenant.findUniqueOrThrow({ where: { id: orgId }, select: { safetyContactPhone: true, safetyContactName: true, kiorlyIntakeKeyEnc: true } }),
       this.prisma.lab.findMany({ where: { orgId }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, code: true, licenceNo: true, address: true, coverageDistricts: true } }),
       this.prisma.testDefinition.count({ where: { orgId, archivedAt: null } }),
       this.prisma.staffUser.count({ where: { orgId, active: true, role: { in: ["AUTHORIZED_SIGNATORY", "LAB_DIRECTOR"] }, signatoryLicenceNo: { not: null } } }),
@@ -37,7 +37,7 @@ export class SetupService {
     return {
       labs: labs.map((l) => ({ id: l.id, name: l.name, code: l.code, licenceNo: l.licenceNo, address: l.address, coverageDistricts: l.coverageDistricts.length })),
       testCount: tests, signatoryLicensed: signatories > 0, otherStaff: others, safetyContact: Boolean(tenant.safetyContactName && tenant.safetyContactPhone),
-      orderCount: orders, releasedReports: released, connected: Boolean(tenant.kiorexIntakeKeyEnc),
+      orderCount: orders, releasedReports: released, connected: Boolean(tenant.kiorlyIntakeKeyEnc),
     };
   }
 

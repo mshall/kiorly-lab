@@ -7,7 +7,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  */
 export const SIGNATURE_HEADER = "x-kiorly-provider-signature";
 /** Legacy spelling still accepted inbound (vendor relays configured before the rename). */
-export const LEGACY_SIGNATURE_HEADER = "x-kiorex-signature";
+export const LEGACY_SIGNATURE_HEADER = "x-kiorly-signature";
 export const SIGNATURE_TOLERANCE_SEC = 300;
 
 export function signWebhook(secret: string, rawBody: string, nowSec = Math.floor(Date.now() / 1000)): string {

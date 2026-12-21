@@ -11,7 +11,7 @@ type Envelope = { eventId: string; type: string; data: Record<string, any> };
 const SYSTEM = "system:kiorly-pay";
 
 /**
- * Signed Kiorly Pay product callbacks (Kiorly Pay WS5; contract events of @kiorly/contracts 1.46+, delivered by kiorex-platform WS2 with signWebhook
+ * Signed Kiorly Pay product callbacks (Kiorly Pay WS5; contract events of @kiorly/contracts 1.46+, delivered by kiorly-marketplace WS2 with signWebhook
  * and the Lab's callback secret). The ONLY source of payment and refund status for payments made through Kiorly Pay: verify the raw body ->
  * validate the contract event -> check the merchant reference -> dedupe on eventId -> apply. Ids, states and integer minor amounts only.
  *

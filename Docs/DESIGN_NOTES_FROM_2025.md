@@ -1,6 +1,6 @@
 # Design notes harvested from the 2025 prototype (lab-service)
 
-**Status:** design input only (ADR-026, KX-22 §08). Source: `_legacy/kiorex-backend/services/lab-service` (read-only). **No code was copied**; these are the *ideas* worth keeping and the mistakes to avoid. The v2 model lives in `apps/api/prisma/schema.prisma` (DRAFT).
+**Status:** design input only (ADR-026, KX-22 §08). Source: `_legacy/kiorly-backend/services/lab-service` (read-only). **No code was copied**; these are the *ideas* worth keeping and the mistakes to avoid. The v2 model lives in `apps/api/prisma/schema.prisma` (DRAFT).
 
 ## What the 2025 model looked like
 

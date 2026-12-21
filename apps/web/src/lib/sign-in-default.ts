@@ -23,7 +23,7 @@ export function resolveInitialMethod(i: { passportOffered: boolean; remembered: 
 }
 
 /** Hostname labels that name a product or environment, never an organisation. */
-const RESERVED = new Set(["www", "app", "api", "nurse", "lab", "pharmacy", "clinic", "kiorly", "kiorex", "home", "account", "staging", "dev", "test", "localhost"]);
+const RESERVED = new Set(["www", "app", "api", "nurse", "lab", "pharmacy", "clinic", "kiorly", "kiorly", "home", "account", "staging", "dev", "test", "localhost"]);
 
 /** Organisation hint before login: `?org=` wins, then the first label of a tenant subdomain (`nile.lab.kiorly.link`), then the org remembered on this browser. */
 export function orgHintFrom(i: { search: string; hostname: string; remembered: string | null }): string | null {

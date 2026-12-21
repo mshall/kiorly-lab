@@ -49,7 +49,7 @@ Prices/fees/VAT/refund policy; legal, clinical or consent wording; marking a lau
 | Discovery | before build (M14 lab product lead hire; Q6–Q7 2028) | 15 labs, 2 chains; schema freeze (LB-D02) |
 | Build MVP | M15 → M18 | Requirement steps in order; stop-ship suite |
 | Pilot | **M19** | 8 labs; zero QC stop-ships |
-| GA | **M21** | Kiorly lab bookings + home collection follow (launch-locked flag kiorex.lab_bookings) |
+| GA | **M21** | Kiorly lab bookings + home collection follow (launch-locked flag kiorly.lab_bookings) |
 
 Dates are derived from KX-18 and must be confirmed by the founder; this plan never commits dates externally.
 
@@ -70,7 +70,7 @@ A switch that can disable these is itself a hazard. CI rejects flag keys on safe
 | `safety.lab.tenant_isolation` | Tenant isolation and authorization | KX-08 §09 |
 | `safety.lab.privileged_mfa` | Privileged MFA on production | KX-08 §09 |
 
-Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.module`, `lab.analyzer_interfaces`, `lab.home_collection`, `lab.kiorex_bookings`.
+Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.module`, `lab.analyzer_interfaces`, `lab.home_collection`, `lab.kiorly_bookings`.
 
 ## 4. Step index
 
@@ -111,7 +111,7 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
 | LB-OFF01 | Code | OFF contract test for lab.module | LB-F10 |
 | LB-OFF02 | Code | OFF contract test for lab.analyzer_interfaces | LB-F10 |
 | LB-OFF03 | Code | OFF contract test for lab.home_collection | LB-F10 |
-| LB-OFF04 | Code | OFF contract test for lab.kiorex_bookings | LB-F10 |
+| LB-OFF04 | Code | OFF contract test for lab.kiorly_bookings | LB-F10 |
 | LB-SS01 (safety) | Code | Stop-ship: result released without QC pass or signature (QC violation injection) | KLQC02, KLQC04, KLCRIT02 |
 | LB-SS02 (safety) | Code | Stop-ship: critical value not acknowledged and not escalated (timer test) | KLCRIT01 |
 | LB-SS03 (safety) | Code | Stop-ship: mislabelled sample processed (label mismatch scan test) | KLSPC02, KLSPC03 |
@@ -143,7 +143,7 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
 - [x] **KLORD02** — Order sources: walk-in, Kiorly Clinic order (CL06), Kiorly booking, referring doctor, Kiorly Nurse visit (KLORD05). — *walk-in, Kiorly Clinic handoff, Kiorly booking, referring doctor; idempotent (tests `integration`); **Rev 2.3:** `KIORLY_NURSE` source (tests `nurse-samples`)*
 - [x] **KLORD03** — Patient identification with two identifiers; consent for result sharing. — *two identifiers + per-channel consent (tests `safety-stop-ship`, `analysis`)*
 - [x] **KLORD04** — Home collection: slot booking inside coverage zones, address, phlebotomist assignment, travel buffers, route, on-my-way/arrived/finished geostamps, label photo — using @kiorly/field-visit; phlebotomists get the safety timer, SOS and unsafe-abort (never switchable). — *slots with capacity, assignment, route, label photo, offline PWA (tests `home-collection`); **Rev 2.3:** `@kiorly/field-visit` 0.1.0 (vendored tarball) lifecycle, coverage `OUT_OF_COVERAGE`, 30/30 buffers + daily cap (`canBook`), address masking (BR52), safety timer/SOS/unsafe-abort BR61 (tests `home-safety`, `Docs/PRODUCT_AREAS.md`)*
-- [x] **KLORD05** — Nurse-collected samples: a Kiorly Nurse visit records a lab order and sample collection; the lab accessions it with chain of custody starting at the nurse's collection time (consent required). Also KNLAB01. — *`POST /integration/v1/orders` with `nurseCollection` from a `KIORLY_NURSE` client, mapped from `LabOrderPlaced` (kiorex-contracts 1.6.0, ratified fields); custody from collection time, label-scan receipt, nurse custody view (tests `nurse-samples`, `Docs/PRODUCT_AREAS.md`)*
+- [x] **KLORD05** — Nurse-collected samples: a Kiorly Nurse visit records a lab order and sample collection; the lab accessions it with chain of custody starting at the nurse's collection time (consent required). Also KNLAB01. — *`POST /integration/v1/orders` with `nurseCollection` from a `KIORLY_NURSE` client, mapped from `LabOrderPlaced` (kiorly-contracts 1.6.0, ratified fields); custody from collection time, label-scan receipt, nurse custody view (tests `nurse-samples`, `Docs/PRODUCT_AREAS.md`)*
 - [x] **KLSPC01** — Accession number unique per lab; duplicates rejected. — *per-lab daily sequence + DB unique (LB-SS04)*
 - [x] **KLSPC02** — Barcode labels per container; aliquots linked to parent. — *Code 128 labels + ZPL, aliquots (unit + e2e)*
 - [x] **KLSPC03** — Chain of custody append-only: collected → transported (time, temperature) → received → processed →... — *append-only custody (DB trigger) with time/temperature*
@@ -162,7 +162,7 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
 - [x] **LB-OFF01** — OFF contract test for lab.module — *`flags-off.e2e.test.ts`*
 - [x] **LB-OFF02** — OFF contract test for lab.analyzer_interfaces — *`flags-off.e2e.test.ts`*
 - [x] **LB-OFF03** — OFF contract test for lab.home_collection — *`flags-off.e2e.test.ts`*
-- [x] **LB-OFF04** — OFF contract test for lab.kiorex_bookings — *`flags-off.e2e.test.ts`*
+- [x] **LB-OFF04** — OFF contract test for lab.kiorly_bookings — *`flags-off.e2e.test.ts`*
 - [x] **LB-SS01** — Stop-ship: result released without QC pass or signature (QC violation injection) — *`safety-stop-ship.e2e.test.ts`*
 - [x] **LB-SS02** — Stop-ship: critical value not acknowledged and not escalated (timer test) — *`safety-stop-ship.e2e.test.ts`*
 - [x] **LB-SS03** — Stop-ship: mislabelled sample processed (label mismatch scan test) — *`safety-stop-ship.e2e.test.ts`*
@@ -275,7 +275,7 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
 - **Type:** Code
 - **Depends on:** LB-F08
 - **Acceptance criteria (each needs a test):**
-  - LabResultReleased and the inbound order shapes validate against kiorex-contracts schemas in contract tests.
+  - LabResultReleased and the inbound order shapes validate against kiorly-contracts schemas in contract tests.
 
 ### Step KLORD01 — Test catalogue: code, name AR/EN, specimen type, container, volume, fasting/prep instructions, TAT, price.
 
@@ -520,12 +520,12 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
 - **Acceptance criteria (each needs a test):**
   - With lab.home_collection OFF: Walk-in collection only. Responses are 403 FEATURE_DISABLED {key,scope}; no data is hidden; export still works.
 
-### Step LB-OFF04 — OFF contract test for lab.kiorex_bookings
+### Step LB-OFF04 — OFF contract test for lab.kiorly_bookings
 
 - **Type:** Code
 - **Depends on:** LB-F10
 - **Acceptance criteria (each needs a test):**
-  - With lab.kiorex_bookings OFF: Not bookable from Kiorly. Responses are 403 FEATURE_DISABLED {key,scope}; no data is hidden; export still works.
+  - With lab.kiorly_bookings OFF: Not bookable from Kiorly. Responses are 403 FEATURE_DISABLED {key,scope}; no data is hidden; export still works.
 
 ### Step LB-SS01 — Stop-ship: result released without QC pass or signature (QC violation injection)
 
@@ -568,7 +568,7 @@ Flags that DO exist (ship ON; OFF => 403 FEATURE_DISABLED {key,scope}): `lab.mod
 - **Depends on:** LB-D01
 - **Needs human:** NH-LB-014
 - **Acceptance criteria (each needs a test):**
-  - Memo on lab software, result release/sharing, home collection and online test bookings filed; Kiorly-side launch-locked flag kiorex.lab_bookings gate evidence recorded by a human.
+  - Memo on lab software, result release/sharing, home collection and online test bookings filed; Kiorly-side launch-locked flag kiorly.lab_bookings gate evidence recorded by a human.
 
 ### Step LB-H02 — Pathologist sign-off: hazard log (KX-16)
 

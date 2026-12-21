@@ -15,7 +15,7 @@ const AccDecision = z.object({ accreditationId: z.string(), action: z.enum(["VER
 @Controller("integration/v1/facility")
 export class CompliancePlatformController {
   constructor(@Inject(IntegrationAuthService) private readonly auth: IntegrationAuthService, @Inject(FacilityService) private readonly facility: FacilityService, @Inject(ParticipationService) private readonly participation: ParticipationService) {}
-  private async platform(req: AuthedRequest) { const c = await this.auth.authenticate(req); if (c.source !== "KIOREX_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" }); return c; }
+  private async platform(req: AuthedRequest) { const c = await this.auth.authenticate(req); if (c.source !== "KIORLY_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" }); return c; }
   @Public() @Get() async status(@Req() req: AuthedRequest) { const c = await this.platform(req); return { facilities: await this.facility.get(c.orgId), participation: (await this.participation.get(c.orgId)).switches }; }
   @Public() @Post("decision") @HttpCode(200) async decide(@Req() req: AuthedRequest & { body: unknown }) { const c = await this.platform(req); return this.facility.decide(c.orgId, Decision.parse(req.body)); }
   @Public() @Post("accreditation-decision") @HttpCode(200) async accreditation(@Req() req: AuthedRequest & { body: unknown }) { const c = await this.platform(req); return this.facility.decideAccreditation(c.orgId, AccDecision.parse(req.body)); }

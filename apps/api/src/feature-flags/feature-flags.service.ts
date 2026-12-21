@@ -6,7 +6,6 @@ import { ENTITLEMENT_KEYS, EVALUATED_FLAG_DEFINITIONS, FLAG_DEFINITIONS, resolve
 import { signControlPlaneRequest, verifySnapshot } from "@kiorly/contracts";
 import type { FlagSnapshot } from "./flag-snapshot";
 import { SAFETY_CONTROL_IDS } from "./safety-controls";
-import { kiorlyEnv } from "../common/env-compat";
 
 export type FlagContext = flagGate.FlagContext;
 
@@ -80,14 +79,14 @@ export class FeatureFlagsService implements OnModuleInit, OnModuleDestroy {
 
   /** Poll once with If-None-Match. Failures keep the last good snapshot. */
   async refresh(fetchImpl: typeof fetch = fetch): Promise<"updated" | "not-modified" | "failed"> {
-    const base = kiorlyEnv(process.env, "FLAGS_URL");
-    const key = kiorlyEnv(process.env, "PRODUCT_KEY");
-    const secret = kiorlyEnv(process.env, "PRODUCT_SECRET");
+    const base = process.env.KIORLY_FLAGS_URL;
+    const key = process.env.KIORLY_PRODUCT_KEY;
+    const secret = process.env.KIORLY_PRODUCT_SECRET;
     if (!base || !key || !secret) return "failed";
     try {
       const url = new URL(base);
       url.searchParams.set("product", "kiorly-lab");
-      // Contract scheme (kiorex-contracts signControlPlaneRequest): timestamp in epoch MILLISECONDS, signed path WITHOUT the query string.
+      // Contract scheme (kiorly-contracts signControlPlaneRequest): timestamp in epoch MILLISECONDS, signed path WITHOUT the query string.
       const headers: Record<string, string> = { ...signControlPlaneRequest({ productKey: key, productSecret: secret, method: "GET", path: url.pathname }).headers };
       if (this.etag) headers["if-none-match"] = this.etag;
       const res = await fetchImpl(url, { headers });

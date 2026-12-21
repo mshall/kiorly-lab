@@ -6,7 +6,7 @@ import type { Db } from "../common/db";
  * rest of the app uses for plans/entitlements, price book and ledger; the local implementation (local-kernel.ts) is swapped
  * for the published package by changing the providers in kernel.module.ts. Never copy kernel code into the domain modules.
  */
-export type Capability = "analyzer_interfaces" | "home_collection" | "referral_labs" | "multi_branch" | "kiorex_bookings";
+export type Capability = "analyzer_interfaces" | "home_collection" | "referral_labs" | "multi_branch" | "kiorly_bookings";
 
 export interface EntitlementsPort {
   edition(orgId: string): Promise<Edition>;

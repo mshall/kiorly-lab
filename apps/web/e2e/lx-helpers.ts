@@ -25,7 +25,7 @@ export async function seedLab(request: APIRequestContext, tag: string, edition =
     lab.tok[key] = (await post(request, "/auth/dev-login", null, { orgSlug: slug, email: `${key}@${slug}.test` })).token;
   }
   await put(request, "/settings", lab.tok.owner!, { integrationMode: "INTEGRATED" });
-  lab.client = await post(request, "/integration-clients", lab.tok.owner!, { source: "KIOREX_BOOKING" });
+  lab.client = await post(request, "/integration-clients", lab.tok.owner!, { source: "KIORLY_BOOKING" });
   return lab;
 }
 

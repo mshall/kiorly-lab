@@ -21,7 +21,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorly and the o
   let kx: { id: string; key: string; secret: string; webhookSecret: string };
   const CLINIC_CALLBACK_SECRET = "synthetic-clinic-issued-secret-0001";
   const clinicSink = consumer("clinic", () => CLINIC_CALLBACK_SECRET);
-  const kiorexSink = consumer("kiorex", () => kx.webhookSecret);
+  const kiorlySink = consumer("kiorly", () => kx.webhookSecret);
   const saved: Record<string, string | undefined> = {};
   const T = () => lab.tokens;
 
@@ -33,8 +33,8 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorly and the o
     lab = await makeLab(t);
     other = await makeLab(t);
     const clinicUrl = await clinicSink.listen();
-    const marketplaceUrl = await kiorexSink.listen();
-    kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIOREX_BOOKING", kiorexBaseUrl: marketplaceUrl } })).body;
+    const marketplaceUrl = await kiorlySink.listen();
+    kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_BOOKING", kiorlyBaseUrl: marketplaceUrl } })).body;
     clinic = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_CLINIC" } })).body;
     clinicB = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_CLINIC" } })).body;
     const cb = await call(t, "PUT", `/integration-clients/${clinic.id}/callback`, { token: T().OWNER, body: { callbackUrl: `${clinicUrl}/marketplace/v1/lab-order-documents/events`, callbackKey: "kc_synthetic_lab_client", callbackSecret: CLINIC_CALLBACK_SECRET } });
@@ -51,10 +51,10 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorly and the o
   });
   after(async () => {
     for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
-    clinicSink.server.close(); kiorexSink.server.close();
+    clinicSink.server.close(); kiorlySink.server.close();
     await t.close();
   });
-  beforeEach(() => { clinicSink.reset(); kiorexSink.reset(); });
+  beforeEach(() => { clinicSink.reset(); kiorlySink.reset(); });
 
   const drain = async (rounds = 6) => { for (let i = 0; i < rounds; i++) await t.outbox.dispatchDue(new Date(Date.now() + 3_600_000 * (i + 1))); };
   const clinicOrder = async (ref: string, consentChannels = ["KIORLY_CLINIC_IMPORT", "PRINTED"], c = clinic) => {
@@ -101,7 +101,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorly and the o
     clinicSink.failNext(2);
     await drain(8);
     const ofType = (s: Received[], type: string) => s.filter((e) => e.type === type && e.data.orderId === f.orderId);
-    for (const [name, sink] of [["clinic", clinicSink], ["kiorex", kiorexSink]] as const) {
+    for (const [name, sink] of [["clinic", clinicSink], ["kiorly", kiorlySink]] as const) {
       const rel = ofType(sink.applied, "LabResultReleased");
       assert.deepEqual(rel.map((e) => e.data.reportVersion), [1, 2], `${name}: one release per version, v1 first`);
       const corr = ofType(sink.applied, "LabReportCorrected");
@@ -120,12 +120,12 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorly and the o
     assert.ok(clinicSink.applied.every((e) => e.target === "KIORLY_CLINIC"));
     // the Clinic places events by its own order id first (labOrderId, Clinic 49f89028): every direct copy carries it, so a correction needs no prior status event
     for (const e of clinicSink.applied.filter((x) => x.data.orderId === f.orderId)) assert.equal(e.data.labOrderId, "g01_corr_1", `${e.type} carries the Clinic's order id`);
-    assert.ok(kiorexSink.applied.filter((x) => x.data.orderId === f.orderId && x.type !== "LabOrderStatusChanged").every((x) => x.data.labOrderId === undefined), "the Kiorly copy is unchanged (the relay adds it)");
-    assert.ok(kiorexSink.applied.every((e) => e.target === "KIOREX"));
+    assert.ok(kiorlySink.applied.filter((x) => x.data.orderId === f.orderId && x.type !== "LabOrderStatusChanged").every((x) => x.data.labOrderId === undefined), "the Kiorly copy is unchanged (the relay adds it)");
+    assert.ok(kiorlySink.applied.every((e) => e.target === "KIORLY"));
     // the same logical event id reaches both consumers
     const CLINIC_TYPES = ["LabOrderStatusChanged", "LabResultReleased", "LabReportCorrected", "LabReportRevoked", "LabCriticalEscalated"];
     const ids = (s: Received[]) => s.filter((e) => e.data.orderId === f.orderId && CLINIC_TYPES.includes(e.type)).map((e) => e.eventId).sort();
-    assert.deepEqual(ids(clinicSink.applied), ids(kiorexSink.applied));
+    assert.deepEqual(ids(clinicSink.applied), ids(kiorlySink.applied));
     // a second full drain delivers nothing new
     const before = clinicSink.requests;
     await drain(3);
@@ -155,7 +155,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorly and the o
     // the relay order of events per order: release v2, then its values, then the correction notice
     const seq = clinicSink.applied.filter((e) => e.data.orderId === f.orderId && e.data.reportVersion === 2).map((e) => e.type);
     assert.deepEqual(seq, ["LabResultReleased", "LabStructuredResultsShared", "LabReportCorrected"]);
-    assert.equal(kiorexSink.applied.filter((e) => e.type === "LabStructuredResultsShared" && e.data.orderId === f.orderId).length, 0, "no vault consent: Kiorly receives no values");
+    assert.equal(kiorlySink.applied.filter((e) => e.type === "LabStructuredResultsShared" && e.data.orderId === f.orderId).length, 0, "no vault consent: Kiorly receives no values");
     // idempotent: a repeated release of the same version adds no second structured row
     await call(t, "POST", `/reports/${v2}/release`, { token: T().RECEPTION, body: { channels: ["KIORLY_CLINIC_IMPORT"] } });
     assert.equal(await t.prisma.outboxEvent.count({ where: { orgId: lab.orgId, type: "LabStructuredResultsShared", orderingKey: `order:${f.orderId}` } }), 2);
@@ -211,7 +211,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorly and the o
     await call(t, "PUT", "/settings", { token: T().OWNER, body: { reportRevokeApproval: null } });
     assert.equal(r.body.status, "REVOKED", JSON.stringify(r.body));
     await drain(4);
-    for (const sink of [clinicSink, kiorexSink]) {
+    for (const sink of [clinicSink, kiorlySink]) {
       const rv = sink.applied.filter((e) => e.type === "LabReportRevoked" && e.data.orderId === f.orderId);
       assert.equal(rv.length, 1);
       assert.equal(rv[0]!.data.reasonCode, "WRONG_PATIENT");
@@ -254,7 +254,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorly and the o
     await call(t, "PUT", "/settings", { token: T().OWNER, body: { reportRevokeApproval: null } });
     await drain(3);
     assert.equal(clinicSink.applied.filter((e) => e.data.orderId === f.orderId && e.type === "LabReportRevoked").length, 0, "no notice about a report the clinic never got");
-    assert.ok(kiorexSink.applied.some((e) => e.data.orderId === f.orderId && e.type === "LabReportRevoked"), "Kiorly still gets it");
+    assert.ok(kiorlySink.applied.some((e) => e.data.orderId === f.orderId && e.type === "LabReportRevoked"), "Kiorly still gets it");
   });
 
   it("an order released without the clinic channel is not sent to the clinic at all", async () => {
@@ -305,12 +305,12 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorly and the o
   });
 
   it("an order held by a dead letter does not starve the others: 60 waiting rows behind it, a new event of another order is still sent in the next sweep", async () => {
-    const dead = await t.prisma.outboxEvent.create({ data: { orgId: other.orgId, type: "LabOrderStatusChanged", aggregateType: "LabOrder", aggregateId: "g01-starve", payload: {}, status: "FAILED", orderingKey: "order:g01-starve", target: "KIOREX", deadLetteredAt: new Date() } });
-    for (let i = 0; i < 60; i++) await t.prisma.outboxEvent.create({ data: { orgId: other.orgId, type: "LabOrderStatusChanged", aggregateType: "LabOrder", aggregateId: "g01-starve", payload: {}, status: "PENDING", orderingKey: "order:g01-starve", target: "KIOREX", nextAttemptAt: new Date(0) } });
+    const dead = await t.prisma.outboxEvent.create({ data: { orgId: other.orgId, type: "LabOrderStatusChanged", aggregateType: "LabOrder", aggregateId: "g01-starve", payload: {}, status: "FAILED", orderingKey: "order:g01-starve", target: "KIORLY", deadLetteredAt: new Date() } });
+    for (let i = 0; i < 60; i++) await t.prisma.outboxEvent.create({ data: { orgId: other.orgId, type: "LabOrderStatusChanged", aggregateType: "LabOrder", aggregateId: "g01-starve", payload: {}, status: "PENDING", orderingKey: "order:g01-starve", target: "KIORLY", nextAttemptAt: new Date(0) } });
     const f = await releasedOrder("g01_starve_1");
     await t.outbox.dispatchDue(new Date(Date.now() + 3_600_000), 50);
     await t.outbox.dispatchDue(new Date(Date.now() + 7_200_000), 50);
-    assert.ok(kiorexSink.applied.some((e) => e.data.orderId === f.orderId), "the other order's events were sent");
+    assert.ok(kiorlySink.applied.some((e) => e.data.orderId === f.orderId), "the other order's events were sent");
     assert.equal(await t.prisma.outboxEvent.count({ where: { orderingKey: "order:g01-starve", status: "PENDING", attempts: { gt: 0 } } }), 0, "the held rows were not attempted");
     await t.prisma.outboxEvent.deleteMany({ where: { orderingKey: "order:g01-starve" } });
     void dead;
@@ -321,7 +321,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorly and the o
     try {
       const f = await releasedOrder("g01_off_1");
       assert.equal(await t.prisma.outboxEvent.count({ where: { orgId: lab.orgId, target: { startsWith: "CLINIC:" }, orderingKey: `order:${f.orderId}` } }), 0);
-      assert.ok(await t.prisma.outboxEvent.count({ where: { orgId: lab.orgId, target: "KIOREX", orderingKey: `order:${f.orderId}` } }) > 0);
+      assert.ok(await t.prisma.outboxEvent.count({ where: { orgId: lab.orgId, target: "KIORLY", orderingKey: `order:${f.orderId}` } }) > 0);
     } finally { process.env.LAB_CLINIC_EVENTS = "on"; }
   });
 

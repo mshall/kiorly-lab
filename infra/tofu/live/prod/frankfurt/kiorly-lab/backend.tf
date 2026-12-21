@@ -9,7 +9,7 @@ terraform {
   }
 
   backend "s3" {
-    bucket       = "kiorex-tofu-state-prod-euc1" # created by bootstrap/
+    bucket       = "kiorly-tofu-state-prod-euc1" # created by bootstrap/
     key          = "prod/frankfurt/kiorly-lab/terraform.tfstate"
     region       = "eu-central-1" # same region as the cell
     encrypt      = true           # SSE-KMS on the bucket
@@ -19,7 +19,7 @@ terraform {
   # OpenTofu client-side state + plan encryption (KMS). State describes health-data infrastructure.
   encryption {
     key_provider "aws_kms" "state" {
-      kms_key_id = "alias/kiorex-tofu-state"
+      kms_key_id = "alias/kiorly-tofu-state"
       region     = "eu-central-1"
       key_spec   = "AES_256"
     }

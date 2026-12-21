@@ -65,7 +65,7 @@ variables {
 run "off_by_default_creates_nothing" {
   command = plan
   assert {
-    condition     = length(module.secrets.named_placeholder_secret_arns) == 0 || !contains(keys(module.secrets.named_placeholder_secret_arns), "/kiorly-lab/staging/kiorex-lead-signing")
+    condition     = length(module.secrets.named_placeholder_secret_arns) == 0 || !contains(keys(module.secrets.named_placeholder_secret_arns), "/kiorly-lab/staging/kiorly-lead-signing")
     error_message = "the lead signing container must not exist unless lead_signing_secret = true"
   }
 }
@@ -76,7 +76,7 @@ run "container_only_is_empty_and_not_wired" {
     lead_signing_secret = true
   }
   assert {
-    condition     = contains(keys(module.secrets.named_placeholder_secret_arns), "/kiorly-lab/staging/kiorex-lead-signing")
+    condition     = contains(keys(module.secrets.named_placeholder_secret_arns), "/kiorly-lab/staging/kiorly-lead-signing")
     error_message = "the empty explicit-name container must be planned (30-day recovery is fixed in modules/aws/secrets)"
   }
   assert {

@@ -107,7 +107,7 @@
   "F4-consent-vault": [
    {
     "file": "apps/api/test/report-revocation.e2e.test.ts",
-    "title": "structured results: sent only through a consented KIOREX_VAULT release"
+    "title": "structured results: sent only through a consented KIORLY_VAULT release"
    },
    {
     "file": "apps/api/test/report-revocation.e2e.test.ts",

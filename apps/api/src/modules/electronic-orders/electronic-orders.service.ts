@@ -197,7 +197,7 @@ export class ElectronicOrdersService implements OnModuleInit {
     const current = await tx.labOrder.findUniqueOrThrow({ where: { id: labOrderId }, select: { sourceClientId: true } });
     const lo = await tx.labOrder.update({ where: { id: labOrderId }, data: { electronicOrderId: electronicId, ...(!current.sourceClientId && issuerClientId ? { sourceClientId: issuerClientId } : {}) } });
     // the issuer learns the lab's order id at once (it resolves later results through it); the same event id as the normal status change of that status, so it is sent once
-    const source = lo.source === "ELECTRONIC_LAB_ORDER" ? { source: eo.issuerKind === "KIORLY_CLINIC" ? ("KIORLY_CLINIC" as const) : ("KIOREX_BOOKING" as const) } : eventSource(lo.source);
+    const source = lo.source === "ELECTRONIC_LAB_ORDER" ? { source: eo.issuerKind === "KIORLY_CLINIC" ? ("KIORLY_CLINIC" as const) : ("KIORLY_BOOKING" as const) } : eventSource(lo.source);
     if (lo.status !== "DRAFT") await this.outbox.enqueue({ orgId, type: "LabOrderStatusChanged", aggregateType: "LabOrder", aggregateId: lo.id, data: { orderId: lo.id, orderNumber: lo.orderNumber, ...source, sourceRef: lo.sourceRef, labOrderId: eo.labOrderId, previousStatus: "DRAFT", nextStatus: lo.status }, eventId: `evt_ordst_${lo.id}_${lo.status}` }, tx);
     await this.audit.record({ orgId, actorId: null, action: "electronic_order.accepted", entityType: "ElectronicLabOrder", entityId: electronicId, meta: { labOrderId, via } }, tx);
   }
@@ -220,7 +220,7 @@ export class ElectronicOrdersService implements OnModuleInit {
   }
 
   /** Staff accept an AVAILABLE order for the patient at the desk. Identity (two identifiers) is verified by the normal order rules; only the ordered tests are created. */
-  async accept(u: AuthUser, id: string, b: { patient: { fullName: string; dateOfBirth?: string; sex?: "M" | "F" | "OTHER" | "UNKNOWN"; phone?: string; preferredLocale?: Locale }; identifiersChecked: string[]; labId?: string; testMap?: Record<string, string>; confirmNotDuplicate?: boolean; consentChannels?: ("PRINTED" | "PATIENT_LINK_OTP" | "KIORLY_CLINIC_IMPORT" | "KIOREX_VAULT")[]; vaultConsentToken?: string }) {
+  async accept(u: AuthUser, id: string, b: { patient: { fullName: string; dateOfBirth?: string; sex?: "M" | "F" | "OTHER" | "UNKNOWN"; phone?: string; preferredLocale?: Locale }; identifiersChecked: string[]; labId?: string; testMap?: Record<string, string>; confirmNotDuplicate?: boolean; consentChannels?: ("PRINTED" | "PATIENT_LINK_OTP" | "KIORLY_CLINIC_IMPORT" | "KIORLY_VAULT")[]; vaultConsentToken?: string }) {
     const o = await this.prisma.electronicLabOrder.findFirst({ where: { id, orgId: u.orgId } });
     if (!o) throw new NotFoundException({ code: "ELECTRONIC_ORDER_NOT_FOUND" });
     const eff = this.expire(o);

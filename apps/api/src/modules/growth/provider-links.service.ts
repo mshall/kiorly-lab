@@ -31,7 +31,7 @@ export const GROWTH_ERROR = {
   LINK_REVOKED: "GROWTH_LINK_REVOKED",
   FORBIDDEN: "GROWTH_FORBIDDEN",
   SCOPE_FORBIDDEN: "GROWTH_SCOPE_FORBIDDEN",
-  NOT_CONNECTED: "KIOREX_NOT_CONNECTED",
+  NOT_CONNECTED: "KIORLY_NOT_CONNECTED",
 } as const;
 
 export interface CreateLinkBody { ownerScope?: string; channelKind?: string; label?: string; labId?: string; tags?: unknown }
@@ -63,7 +63,7 @@ export class ProviderLinksService {
     return user.orgId;
   }
 
-  /** Every Growth route needs a Kiorly-connected lab (links hand off to Kiorly): 403 KIOREX_NOT_CONNECTED otherwise. */
+  /** Every Growth route needs a Kiorly-connected lab (links hand off to Kiorly): 403 KIORLY_NOT_CONNECTED otherwise. */
   async assertConnected(orgId: string): Promise<void> {
     if (!(await isMarketplaceConnected(this.prisma, orgId))) throw forbidden(GROWTH_ERROR.NOT_CONNECTED, "Connect this lab to Kiorly to use Growth links");
   }

@@ -1,6 +1,5 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import type { ConnectStatus } from "./kiorly-connect.core";
-import { kiorlyEnv } from "../common/env-compat";
 
 /**
  * The state-aware Kiorly tab (ADR-040 front door). Pure helpers, unit tested without a database.
@@ -49,7 +48,7 @@ export function cleanTalkToUs(i: TalkToUsInput): TalkToUsClean {
 
 /** Lead and funnel requests are signed like the intake: sha256=HMAC(sha256hex(secret), "<ts>.<rawBody>"). Dev default only outside production. */
 export function leadSigningSecret(env: Record<string, string | undefined> = process.env): string | null {
-  const s = kiorlyEnv(env, "LEAD_SIGNING_SECRET")?.trim() || (env.NODE_ENV === "production" ? "" : "kiorex-dev-lead-signing-secret");
+  const s = env.KIORLY_LEAD_SIGNING_SECRET?.trim() || (env.NODE_ENV === "production" ? "" : "kiorly-dev-lead-signing-secret");
   return s || null;
 }
 export function leadHeaders(secret: string, ts: number, body: string): Record<string, string> {

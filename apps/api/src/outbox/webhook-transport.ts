@@ -4,15 +4,14 @@ import { Inject } from "@nestjs/common";
 import { appConfig } from "../config/app-config";
 import { open } from "../common/secret-box";
 import { PrismaService } from "../prisma/prisma.service";
-import { kiorlyEnv } from "../common/env-compat";
 
 export interface WebhookDelivery {
-  /** Tenant of the event: selects the per-partner Kiorly URL, secret and client key (IntegrationClient KIOREX_BOOKING). */
+  /** Tenant of the event: selects the per-partner Kiorly URL, secret and client key (IntegrationClient KIORLY_BOOKING). */
   orgId?: string;
   body: string;
   eventId: string;
   eventType: string;
-  /** Outbox target: KIOREX (default) or `CLINIC:<integrationClientId>` (G-P0-01, the ordering clinic's signed callback). */
+  /** Outbox target: KIORLY (default) or `CLINIC:<integrationClientId>` (G-P0-01, the ordering clinic's signed callback). */
   target?: string;
 }
 export interface WebhookResult {
@@ -23,7 +22,7 @@ export interface WebhookResult {
 
 /**
  * Kiorly webhook transport (KIORLY_MODE=mock|real). Both sign with the contract HMAC scheme (X-Kiorly-* headers).
- * Target resolution (kiorex-contracts 1.4.0): the tenant's KIOREX_BOOKING IntegrationClient gives `${kiorexBaseUrl}/api/v1/webhooks/lab`, the
+ * Target resolution (kiorly-contracts 1.4.0): the tenant's KIORLY_BOOKING IntegrationClient gives `${kiorlyBaseUrl}/api/v1/webhooks/lab`, the
  * per-partner webhook secret and the X-Kiorly-Client-Key header; env values are the single-tenant fallback.
  */
 @Injectable()
@@ -34,11 +33,11 @@ export class WebhookTransport {
   readonly received = new Map<string, { type: string; body: string }>();
   failNext = 0;
 
-  /** Where the product-key (control plane) calls of this tenant go: the tenant's Kiorly base (its KIOREX_BOOKING client), else the origin of KIORLY_FLAGS_URL. */
-  private async kiorexOrigin(orgId?: string): Promise<string | null> {
-    const client = orgId ? await this.prisma.integrationClient.findFirst({ where: { orgId, source: "KIOREX_BOOKING", active: true }, orderBy: { createdAt: "asc" } }) : null;
-    if (client?.kiorexBaseUrl) return client.kiorexBaseUrl.replace(/\/+$/, "");
-    try { return kiorlyEnv(process.env, "FLAGS_URL") ? new URL(kiorlyEnv(process.env, "FLAGS_URL")!).origin : null; } catch { return null; }
+  /** Where the product-key (control plane) calls of this tenant go: the tenant's Kiorly base (its KIORLY_BOOKING client), else the origin of KIORLY_FLAGS_URL. */
+  private async kiorlyOrigin(orgId?: string): Promise<string | null> {
+    const client = orgId ? await this.prisma.integrationClient.findFirst({ where: { orgId, source: "KIORLY_BOOKING", active: true }, orderBy: { createdAt: "asc" } }) : null;
+    if (client?.kiorlyBaseUrl) return client.kiorlyBaseUrl.replace(/\/+$/, "");
+    try { return process.env.KIORLY_FLAGS_URL ? new URL(process.env.KIORLY_FLAGS_URL!).origin : null; } catch { return null; }
   }
 
   /**
@@ -46,15 +45,15 @@ export class WebhookTransport {
    * Without a product key the delivery fails and is retried; it is never dropped silently. Only the event data travels (verification facts, no documents).
    */
   private async deliverFacility(d: WebhookDelivery): Promise<WebhookResult> {
-    const key = kiorlyEnv(process.env, "PRODUCT_KEY"), secret = kiorlyEnv(process.env, "PRODUCT_SECRET");
+    const key = process.env.KIORLY_PRODUCT_KEY, secret = process.env.KIORLY_PRODUCT_SECRET;
     if (!key || !secret) return { ok: false, status: 0, error: "KIORLY_PRODUCT_KEY / KIORLY_PRODUCT_SECRET not configured" };
-    const origin = await this.kiorexOrigin(d.orgId);
+    const origin = await this.kiorlyOrigin(d.orgId);
     if (!origin) return { ok: false, status: 0, error: "Kiorly base URL not configured" };
     const body = JSON.stringify((JSON.parse(d.body) as { data: unknown }).data);
     const path = "/api/v1/lab/facility-records";
     const signed = signControlPlaneRequest({ productKey: key, productSecret: secret, method: "POST", path, body });
     const headers = { ...signed.headers, "content-type": "application/json", "X-Kiorly-Event-Id": d.eventId };
-    if (appConfig.kiorexMode() === "real") {
+    if (appConfig.kiorlyMode() === "real") {
       try {
         const res = await fetch(`${origin}${path}`, { method: "POST", headers, body, signal: AbortSignal.timeout(8000) });
         return { ok: res.ok, status: res.status, error: res.ok ? undefined : `HTTP ${res.status}` };
@@ -84,7 +83,7 @@ export class WebhookTransport {
     const secret = open(c.callbackSecretEnc);
     const signed = signKiorlyRequest({ clientKey: c.callbackKey, clientSecret: secret, method: "POST", path: url.pathname, body: d.body });
     const headers: Record<string, string> = { ...signed.headers, "content-type": "application/json", "X-Kiorly-Event-Id": d.eventId };
-    if (appConfig.kiorexMode() === "real") {
+    if (appConfig.kiorlyMode() === "real") {
       try {
         const res = await fetch(url, { method: "POST", headers, body: d.body, signal: AbortSignal.timeout(8000), redirect: "error" });
         return { ok: res.ok, status: res.status, error: res.ok ? undefined : `HTTP ${res.status}` };
@@ -103,11 +102,11 @@ export class WebhookTransport {
   async deliver(d: WebhookDelivery): Promise<WebhookResult> {
     if (d.target?.startsWith("CLINIC:")) return this.deliverClinic(d, d.target.slice("CLINIC:".length));
     if (d.eventType === "LabFacilityRecordUpdated") return this.deliverFacility(d);
-    const client = d.orgId ? await this.prisma.integrationClient.findFirst({ where: { orgId: d.orgId, source: "KIOREX_BOOKING", active: true }, orderBy: { createdAt: "asc" } }) : null;
-    const secret = client?.webhookSecretEnc ? open(client.webhookSecretEnc) : appConfig.kiorexWebhookSecret();
-    const url = client?.kiorexBaseUrl ? `${client.kiorexBaseUrl.replace(/\/+$/, "")}${PARTNER_WEBHOOK_PATH.lab}` : appConfig.kiorexWebhookUrl();
+    const client = d.orgId ? await this.prisma.integrationClient.findFirst({ where: { orgId: d.orgId, source: "KIORLY_BOOKING", active: true }, orderBy: { createdAt: "asc" } }) : null;
+    const secret = client?.webhookSecretEnc ? open(client.webhookSecretEnc) : appConfig.kiorlyWebhookSecret();
+    const url = client?.kiorlyBaseUrl ? `${client.kiorlyBaseUrl.replace(/\/+$/, "")}${PARTNER_WEBHOOK_PATH.lab}` : appConfig.kiorlyWebhookUrl();
     const signed = signWebhook({ secret, body: d.body, eventType: d.eventType, eventId: d.eventId, clientKey: client?.key });
-    if (appConfig.kiorexMode() === "real") {
+    if (appConfig.kiorlyMode() === "real") {
       try {
         const res = await fetch(url, { method: "POST", headers: signed.headers, body: d.body, signal: AbortSignal.timeout(8000) });
         return { ok: res.ok, status: res.status, error: res.ok ? undefined : `HTTP ${res.status}` };

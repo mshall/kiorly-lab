@@ -8,7 +8,7 @@ import { post } from "./helpers/hmac";
 /** L-P0-6: money and clinical state are separate. Payment never marks a test performed; standalone and walk-in orders never produce anything Kiorly could commission. */
 describe("payment vs clinical state separation, commission eligibility", () => {
   let t: TestApp, lab: Lab, kx: { key: string; secret: string };
-  before(async () => { t = await bootApp(); lab = await makeLab(t); kx = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIOREX_BOOKING" } })).body; });
+  before(async () => { t = await bootApp(); lab = await makeLab(t); kx = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIORLY_BOOKING" } })).body; });
   after(async () => { await t.close(); });
   const snapshot = async (orderId: string) => ({
     order: (await t.prisma.labOrder.findUniqueOrThrow({ where: { id: orderId } })).status,
@@ -37,7 +37,7 @@ describe("payment vs clinical state separation, commission eligibility", () => {
   });
 
   it("a Kiorly marketplace booking: the payment event is emitted, the order is not advanced by it, and no commission figure is computed or sent by the Lab", async () => {
-    const a = await post(t, kx, "/integration/v1/orders", { sourceRef: "sep_kx_1", patient: { fullName: "Separation Booking", phone: "+201000007801", dateOfBirth: "1990-01-01", externalId: "sub_sep_1", sex: "F" }, testCodes: ["GLU"], consentChannels: ["KIOREX_VAULT"] });
+    const a = await post(t, kx, "/integration/v1/orders", { sourceRef: "sep_kx_1", patient: { fullName: "Separation Booking", phone: "+201000007801", dateOfBirth: "1990-01-01", externalId: "sub_sep_1", sex: "F" }, testCodes: ["GLU"], consentChannels: ["KIORLY_VAULT"] });
     assert.equal(a.status, 200, JSON.stringify(a.body));
     const before = await snapshot(a.body.orderId);
     await payInFull(a.body.orderId, "sep-kx-1");
@@ -47,7 +47,7 @@ describe("payment vs clinical state separation, commission eligibility", () => {
     assert.equal(paid.length, 1);
     assert.ok(!evs.some((e) => e.type === "LabOrderStatusChanged" && (e.payload as any).data.orderId === a.body.orderId), "payment did not change the order status");
     const text = JSON.stringify(evs.map((e) => e.payload));
-    assert.ok(!/commission|feeMinor|kiorexFee|rateBps/i.test(text), "Lab never computes or sends a commission");
+    assert.ok(!/commission|feeMinor|kiorlyFee|rateBps/i.test(text), "Lab never computes or sends a commission");
   });
 
   it("walk-in and standalone orders emit nothing for Kiorly on invoice or payment: nothing exists that could accrue commission", async () => {

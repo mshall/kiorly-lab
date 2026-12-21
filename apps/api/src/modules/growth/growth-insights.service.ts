@@ -21,7 +21,7 @@ export class GrowthInsightsService {
     const days = Math.min(growthLimitsFor(t.edition).trendDays, Math.max(7, Math.round(q.days ?? 30)));
     const since = utcDay(new Date(Date.now() - (days - 1) * 86_400_000));
     const scoped = user.labIds.length > 0;
-    const orderWhere = { orgId, source: "KIOREX_BOOKING" as const, createdAt: { gte: since }, ...(scoped ? { labId: { in: user.labIds } } : {}) };
+    const orderWhere = { orgId, source: "KIORLY_BOOKING" as const, createdAt: { gte: since }, ...(scoped ? { labId: { in: user.labIds } } : {}) };
     const linkWhere = { orgId, date: { gte: since }, ...(scoped ? { link: { OR: [{ ownerScope: "ORG" as const }, { branchRef: { in: user.labIds } }] } } : {}) };
     const [byStatus, daily] = await Promise.all([
       this.prisma.labOrder.groupBy({ by: ["status"], where: orderWhere, _count: { _all: true } }),
@@ -47,7 +47,7 @@ export class GrowthInsightsService {
       this.prisma.lab.count({ where: { orgId, ...(scoped ? { id: { in: user.labIds } } : {}) } }),
       listingPause(this.prisma, orgId),
       this.prisma.providerReferralLinkDaily.groupBy({ by: ["linkId"], where: { orgId, date: { gte: utcDay(since30) } }, _sum: { visits: true } }),
-      this.prisma.labOrder.groupBy({ by: ["status"], where: { orgId, source: "KIOREX_BOOKING", createdAt: { gte: since30 }, ...(scoped ? { labId: { in: user.labIds } } : {}) }, _count: { _all: true } }),
+      this.prisma.labOrder.groupBy({ by: ["status"], where: { orgId, source: "KIORLY_BOOKING", createdAt: { gte: since30 }, ...(scoped ? { labId: { in: user.labIds } } : {}) }, _count: { _all: true } }),
     ]);
     const visited = new Set(visits.filter((v) => (v._sum.visits ?? 0) > 0).map((v) => v.linkId));
     const total = byStatus.reduce((a, r) => a + r._count._all, 0);
@@ -57,7 +57,7 @@ export class GrowthInsightsService {
       hasDeskLink: active.some((l) => l.ownerScope === "DESK"),
       branchesNotListed: paused.paused ? labs : 0, // a lab has no per-site listing switch: a paused Kiorly listing means no site is offered
       unusedLinks: active.filter((l) => l.createdAt < stale && !visited.has(l.id)).length,
-      kiorexOrders30d: total,
+      kiorlyOrders30d: total,
       rejectedOrCancelled30d: bad,
     });
     return { items, guardrail: "Recommendations never suggest extra tests, price pressure on patients or review tactics, and never use what a patient was tested for." };

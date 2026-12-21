@@ -19,7 +19,7 @@ export class ElectronicOrdersIntakeController {
   @Public() @Post() @HttpCode(200)
   async intake(@Req() req: AuthedRequest & { body: any }) {
     const c = await this.auth.authenticate(req);
-    if (c.source !== "KIORLY_CLINIC" && c.source !== "KIOREX_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
+    if (c.source !== "KIORLY_CLINIC" && c.source !== "KIORLY_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
     const clientRef = `${c.source}:${c.id}`;
     // E46: OFF by default (LAB_INBOX_ELECTRONIC_ORDERS=on turns on retry, dead-letter and replay for this intake)
     return appConfig.inboxElectronicOrders() ? this.svc.receiveViaInbox(c.orgId, clientRef, req.body) : this.svc.receive(c.orgId, clientRef, req.body);
@@ -34,7 +34,7 @@ export class CriticalAcknowledgementIntakeController {
   @Public() @Post() @HttpCode(200)
   async intake(@Req() req: AuthedRequest & { body: any }) {
     const c = await this.auth.authenticate(req);
-    if (c.source !== "KIORLY_CLINIC" && c.source !== "KIOREX_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
+    if (c.source !== "KIORLY_CLINIC" && c.source !== "KIORLY_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
     return this.critical.acknowledgeFromIssuer(c.orgId, req.body);
   }
 }
@@ -47,7 +47,7 @@ export class ResultDeliveryIntakeController {
   @Public() @Post() @HttpCode(200)
   async intake(@Req() req: AuthedRequest & { body: any }) {
     const c = await this.auth.authenticate(req);
-    if (c.source !== "KIOREX_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
+    if (c.source !== "KIORLY_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
     return this.svc.receive(c.orgId, req.body);
   }
 }

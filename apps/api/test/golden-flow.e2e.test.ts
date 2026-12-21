@@ -56,7 +56,7 @@ describe("golden flow: order -> accession -> custody -> QC -> results -> validat
     assert.equal(pdf.raw.subarray(0, 5).toString(), "%PDF-");
 
     // release with consent-checked channels
-    const rel = await call(t, "POST", `/reports/${signed.body.id}/release`, { token: lab.tokens.RECEPTION, body: { channels: ["PATIENT_LINK_OTP", "KIOREX_VAULT"] } });
+    const rel = await call(t, "POST", `/reports/${signed.body.id}/release`, { token: lab.tokens.RECEPTION, body: { channels: ["PATIENT_LINK_OTP", "KIORLY_VAULT"] } });
     assert.equal(rel.status, 201, JSON.stringify(rel.body));
     assert.match(rel.body.secureLink, /\/r\/[A-Za-z0-9_-]{20,}$/);
     const order = await call(t, "GET", `/orders/${f.orderId}`, { token: lab.tokens.TECHNOLOGIST });
@@ -74,7 +74,7 @@ describe("golden flow: order -> accession -> custody -> QC -> results -> validat
     const received = t.outbox.transport.received.get(ev.id);
     assert.ok(received, "mock Kiorly receiver accepted the event");
     assert.equal(verifyWebhook({ secret: "kx_dev_webhook_secret", body: received.body, timestamp: String(Math.floor(Date.now() / 1000)), signature: `sha256=${(await import("node:crypto")).createHmac("sha256", "kx_dev_webhook_secret").update(`${Math.floor(Date.now() / 1000)}.${received.body}`).digest("hex")}` }).ok, true);
-    assert.equal(JSON.parse(received.body).target, "KIOREX");
+    assert.equal(JSON.parse(received.body).target, "KIORLY");
 
     // patient secure link: OTP gated (KLCRIT02), notification carries no raw values (KLCRIT03)
     const token = rel.body.secureLink.split("/r/")[1];
@@ -96,6 +96,6 @@ describe("golden flow: order -> accession -> custody -> QC -> results -> validat
 
     // KIORLY_CLINIC_IMPORT was consented but not requested, so the clinic cannot fetch it; vault can (checked in integration tests)
     const releases = await t.prisma.releaseRecord.findMany({ where: { reportVersionId: signed.body.id } });
-    assert.deepEqual(releases.map((r) => r.channel).sort(), ["KIOREX_VAULT", "PATIENT_LINK_OTP"]);
+    assert.deepEqual(releases.map((r) => r.channel).sort(), ["KIORLY_VAULT", "PATIENT_LINK_OTP"]);
   });
 });

@@ -11,9 +11,9 @@ const Talk = z.object({ contactName: z.string().max(120), contactRole: z.string(
 const Pause = z.object({ reason: z.string().max(200).optional() }).strict();
 
 /** State-aware front door of the Connect to Kiorly nav item (ADR-040). Owner / director only (settings.manage, like the wizard). */
-@ApiTags("kiorex-connect")
+@ApiTags("kiorly-connect")
 @ApiBearerAuth()
-@Controller("kiorex-connect/front-door")
+@Controller("kiorly-connect/front-door")
 export class KiorlyFrontDoorController {
   constructor(@Inject(MarketplaceFrontDoorService) private readonly svc: MarketplaceFrontDoorService) {}
   @Get() @Perm("settings.manage") get(@CurrentUser() u: AuthUser) { return this.svc.get(u.orgId); }

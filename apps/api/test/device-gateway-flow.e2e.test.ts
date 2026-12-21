@@ -23,7 +23,7 @@ describe("Lab Device Gateway: order -> analyzer -> result -> validation -> relea
   const SECRET = "synthetic-clinic-secret-dgw-0001";
   const clinicSink = consumer("clinic", () => SECRET);
   let kx: { webhookSecret: string };
-  const kiorexSink = consumer("kiorex", () => kx.webhookSecret);
+  const kiorlySink = consumer("kiorly", () => kx.webhookSecret);
   let clinic: { id: string; key: string; secret: string };
   const T = () => lab.tokens;
 
@@ -32,13 +32,13 @@ describe("Lab Device Gateway: order -> analyzer -> result -> validation -> relea
     process.env.KIORLY_MODE = "real"; process.env.LAB_CLINIC_EVENTS = "on";
     t = await bootApp(); lab = await makeLab(t);
     deviceGatewayOn(t);
-    kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIOREX_BOOKING", kiorexBaseUrl: await kiorexSink.listen() } })).body;
+    kx = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_BOOKING", kiorlyBaseUrl: await kiorlySink.listen() } })).body;
     clinic = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_CLINIC" } })).body;
     assert.equal((await call(t, "PUT", `/integration-clients/${clinic.id}/callback`, { token: T().OWNER, body: { callbackUrl: `${await clinicSink.listen()}/marketplace/v1/lab-order-documents/events`, callbackKey: "kc_synthetic_dgw", callbackSecret: SECRET } })).status, 200);
   });
   after(async () => {
     for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
-    clinicSink.server.close(); kiorexSink.server.close();
+    clinicSink.server.close(); kiorlySink.server.close();
     t.flags.setSnapshot(null); await t.close();
   });
 
@@ -108,12 +108,12 @@ describe("Lab Device Gateway: order -> analyzer -> result -> validation -> relea
     assert.equal((await call(t, "POST", `/reports/${rep.body.id}/release`, { token: T().RECEPTION, body: { channels: ["KIORLY_CLINIC_IMPORT"] } })).status, 201);
     const ofA = (s: typeof clinicSink, type: string) => s.applied.filter((e) => e.type === type && e.data.orderId === A.orderId);
     // the app's own dispatcher may be delivering the same rows in parallel: drive the outbox until both consumers have them (bounded)
-    for (let i = 0, end = Date.now() + 10_000; Date.now() < end && !(ofA(clinicSink, "LabStructuredResultsShared").length && ofA(kiorexSink, "LabResultReleased").length); i++) {
+    for (let i = 0, end = Date.now() + 10_000; Date.now() < end && !(ofA(clinicSink, "LabStructuredResultsShared").length && ofA(kiorlySink, "LabResultReleased").length); i++) {
       await t.outbox.dispatchDue(new Date(Date.now() + 3_600_000 * (i + 1)));
       await new Promise((r) => setTimeout(r, 50));
     }
     assert.equal(ofA(clinicSink, "LabResultReleased").length, 1);
-    assert.equal(ofA(kiorexSink, "LabResultReleased").length, 1);
+    assert.equal(ofA(kiorlySink, "LabResultReleased").length, 1);
     const st = ofA(clinicSink, "LabStructuredResultsShared")[0]!;
     assert.equal(validateEvent(st.type, st.envelope).valid, true);
     assert.deepEqual(st.data.items.map((x: any) => [x.testCode, x.value]), [["GLU", 92]], "the analyzer's value, unrounded, reaches the ordering doctor");

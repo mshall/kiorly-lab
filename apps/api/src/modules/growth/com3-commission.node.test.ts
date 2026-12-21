@@ -34,7 +34,7 @@ describe("COM-3 lab: settlement statement shape", () => {
   });
   it("normalizes the Kiorly shape: bank transfer only, fees can be present, unknown fields dropped, sparse input safe", () => {
     const v = normalizeStatement({ orgRef: "pr_1", currency: "egp", onlineCollectionsMinor: 9000, cashVisitCommissionAccruedMinor: 0, deductions: { commissionMinor: 900, feesMinor: 100, refundsMinor: 0, chargebacksMinor: 0 }, netPayableMinor: 8000, paidByBankTransferMinor: 8000, payouts: [{ payoutRef: "po1", paidAt: "2026-12-04T00:00:00Z", cashMinor: 8000, commissionDeductedMinor: 900, bankReference: "po1", reconciliation: "MATCHED" }], reconciliation: "MATCHED", extra: 1 }, { orgRef: "pr_1", from, to })!;
-    assert.deepEqual([v.currency, v.payoutMethod, v.deductions.feesMinor, v.netPayableMinor, v.reconciliation, v.payouts[0]?.reconciliation, v.source], ["EGP", "BANK_TRANSFER", 100, 8000, "MATCHED", "MATCHED", "KIOREX"]);
+    assert.deepEqual([v.currency, v.payoutMethod, v.deductions.feesMinor, v.netPayableMinor, v.reconciliation, v.payouts[0]?.reconciliation, v.source], ["EGP", "BANK_TRANSFER", 100, 8000, "MATCHED", "MATCHED", "KIORLY"]);
     assert.equal("extra" in (v as object), false);
     const s = normalizeStatement({ netPayableMinor: 1 }, { orgRef: "pr_1", from, to })!;
     assert.deepEqual([s.payouts, s.reconciliation, s.deductions.feesMinor], [[], "UNMATCHED", null]);

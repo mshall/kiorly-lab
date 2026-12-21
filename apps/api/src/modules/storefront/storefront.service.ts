@@ -8,7 +8,7 @@ import { assertOrderPolicy, PolicyViolation } from "../compliance";
 import { OrdersService } from "../orders/orders.service";
 import { D } from "../../common/db";
 
-export const RESERVED_SLUGS = ["admin", "api", "www", "kiorex", "kiorly", "login", "verify", "public", "static", "assets", "health", "docs"];
+export const RESERVED_SLUGS = ["admin", "api", "www", "kiorly", "kiorly", "login", "verify", "public", "static", "assets", "health", "docs"];
 export const validSlug = (s: string) => /^[a-z0-9](?:[a-z0-9-]{1,38})[a-z0-9]$/.test(s) && !s.includes("--") && !RESERVED_SLUGS.includes(s);
 const REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export const newBookingRef = () => "SB-" + Array.from(randomBytes(10), (b) => REF_ALPHABET[b % REF_ALPHABET.length]).join("");

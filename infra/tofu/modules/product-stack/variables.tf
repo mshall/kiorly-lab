@@ -1,6 +1,6 @@
 # --- Identity of the stack ---------------------------------------------------------------------------
 variable "product" {
-  description = "Product id: kiorly-clinic | kiorex-platform | kiorex-account | kiorly-pharmacy | kiorly-lab."
+  description = "Product id: kiorly-clinic | kiorly-marketplace | kiorly-account | kiorly-pharmacy | kiorly-lab."
   type        = string
 }
 
@@ -228,7 +228,7 @@ variable "generated_secrets" {
 }
 
 variable "lead_signing_secret" {
-  description = "ADR-040 front door: create the EMPTY Secrets Manager container for the partner-lead signing secret (kiorex-platform: /kiorex-platform/<env>/partner-lead-signing = PARTNER_LEAD_SIGNING_SECRET; products: /<product>/<env>/kiorex-lead-signing = KIORLY_LEAD_SIGNING_SECRET). The value is written ONLY by kiorex-platform scripts/setup-partner-lead-secret.sh, never by OpenTofu."
+  description = "ADR-040 front door: create the EMPTY Secrets Manager container for the partner-lead signing secret (kiorly-marketplace: /kiorly-marketplace/<env>/partner-lead-signing = PARTNER_LEAD_SIGNING_SECRET; products: /<product>/<env>/kiorly-lead-signing = KIORLY_LEAD_SIGNING_SECRET). The value is written ONLY by kiorly-marketplace scripts/setup-partner-lead-secret.sh, never by OpenTofu."
   type        = bool
   default     = false
 }

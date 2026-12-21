@@ -1,3 +1,4 @@
+import { BOOKINGS_FLAG_STORED_KEY } from "../src/common/contract-wire";
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -16,7 +17,7 @@ describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC
   before(async () => {
     t = await bootApp();
     lab = await makeLab(t);
-    kx = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIOREX_BOOKING" } })).body;
+    kx = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIORLY_BOOKING" } })).body;
     clinic = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIORLY_CLINIC" } })).body;
   });
   after(async () => t.close());
@@ -25,7 +26,7 @@ describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC
     sourceRef: ref,
     patient: { fullName: "Hassan Booking", phone: "+201000000555", dateOfBirth: "1988-03-03", externalId: "sub_01JF3Z0001", sex: "M" },
     testCodes: ["CBC"],
-    consentChannels: ["KIOREX_VAULT"],
+    consentChannels: ["KIORLY_VAULT"],
     ...extra,
   });
 
@@ -40,12 +41,12 @@ describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC
     assert.equal(b.body.orderId, a.body.orderId, "idempotent on (org, source, sourceRef)");
     assert.equal(await t.prisma.labOrder.count({ where: { orgId: lab.orgId, sourceRef: "kx_ref_1" } }), 1);
     const o = await call(t, "GET", `/orders/${a.body.orderId}`, { token: lab.tokens.RECEPTION });
-    assert.equal(o.body.source, "KIOREX_BOOKING");
+    assert.equal(o.body.source, "KIORLY_BOOKING");
     assert.equal(o.body.identityVerified, false, "identity is verified at collection");
     assert.equal(o.body.homeCollection.status, "SCHEDULED");
     const ev = await t.prisma.outboxEvent.findMany({ where: { orgId: lab.orgId, type: "LabOrderCreated", aggregateId: a.body.orderId } });
     assert.equal(ev.length, 1);
-    assert.equal(validateEvent("LabOrderCreated", ev[0].payload).valid, true, "LabOrderCreated is a draft contract since kiorex-contracts 1.3.0 (NH-LB-025)");
+    assert.equal(validateEvent("LabOrderCreated", ev[0].payload).valid, true, "LabOrderCreated is a draft contract since kiorly-contracts 1.3.0 (NH-LB-025)");
   });
 
   it("status events flow to Kiorly as the order progresses (outbox, deduplicated eventIds)", async () => {
@@ -107,7 +108,7 @@ describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC
     const rep = await call(t, "POST", `/orders/${f.orderId}/reports`, { token: lab.tokens.AUTHORIZED_SIGNATORY });
     const path = `/integration/v1/reports/${rep.body.id}/pdf`;
     assert.equal((await post(t, kx, path, undefined, { method: "GET" })).status, 403, "not released on the vault channel yet");
-    await call(t, "POST", `/reports/${rep.body.id}/release`, { token: lab.tokens.RECEPTION, body: { channels: ["KIOREX_VAULT"] } });
+    await call(t, "POST", `/reports/${rep.body.id}/release`, { token: lab.tokens.RECEPTION, body: { channels: ["KIORLY_VAULT"] } });
     const ok = await post(t, kx, path, undefined, { method: "GET" });
     assert.equal(ok.status, 200);
     assert.equal(ok.raw.subarray(0, 4).toString(), "%PDF");
@@ -118,7 +119,7 @@ describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC
     await t.outbox.dispatchDue(new Date(Date.now() + 600_000), 500); // drain anything pending from earlier tests
     t.outbox.transport.received.clear();
     const eventId = `evt_retry_${Date.now()}`;
-    const id = await t.app.get((await import("../src/outbox/outbox.service")).OutboxService).enqueue({ orgId: lab.orgId, type: "LabOrderCreated", aggregateType: "LabOrder", aggregateId: "agg1", data: { orderId: "agg1", orderNumber: "LAB-T-1", source: "KIOREX_BOOKING", sourceRef: "bk_agg1", labId: lab.labId }, eventId });
+    const id = await t.app.get((await import("../src/outbox/outbox.service")).OutboxService).enqueue({ orgId: lab.orgId, type: "LabOrderCreated", aggregateType: "LabOrder", aggregateId: "agg1", data: { orderId: "agg1", orderNumber: "LAB-T-1", source: "KIORLY_BOOKING", sourceRef: "bk_agg1", labId: lab.labId }, eventId });
     t.outbox.transport.failNext = 1;
     const first = await t.outbox.dispatchDue(new Date(Date.now() + 1000));
     assert.equal(first.failed >= 1, true);
@@ -131,7 +132,7 @@ describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC
     assert.equal((await t.prisma.outboxEvent.findUniqueOrThrow({ where: { id } })).status, "SENT");
     assert.equal(t.outbox.transport.received.size >= 1, true);
     // enqueue with the same eventId collapses
-    const again = await t.app.get((await import("../src/outbox/outbox.service")).OutboxService).enqueue({ orgId: lab.orgId, type: "LabOrderCreated", aggregateType: "LabOrder", aggregateId: "agg1", data: { orderId: "agg1", orderNumber: "LAB-T-1", source: "KIOREX_BOOKING", sourceRef: "bk_agg1", labId: lab.labId }, eventId });
+    const again = await t.app.get((await import("../src/outbox/outbox.service")).OutboxService).enqueue({ orgId: lab.orgId, type: "LabOrderCreated", aggregateType: "LabOrder", aggregateId: "agg1", data: { orderId: "agg1", orderNumber: "LAB-T-1", source: "KIORLY_BOOKING", sourceRef: "bk_agg1", labId: lab.labId }, eventId });
     assert.equal(again, id);
     assert.equal(await t.prisma.outboxEvent.count({ where: { id } }), 1);
   });
@@ -189,13 +190,13 @@ describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC
     assert.equal(walkin.body.slots.some((x: { startsAt: string }) => x.startsAt === s0.startsAt), true, "walk-in has no capacity limit");
   });
 
-  it("lab.kiorex_bookings OFF: catalogue and orders answer 403 FEATURE_DISABLED {key,scope}; existing orders stay readable", async () => {
+  it("lab.kiorly_bookings OFF: catalogue and orders answer 403 FEATURE_DISABLED {key,scope}; existing orders stay readable", async () => {
     const flags = t.flags;
-    flags.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), signature: "x", flags: [{ key: "lab.kiorex_bookings", class: "Module", scopes: ["global", "market", "org"], dependsOn: [], launchLocked: false, gateSatisfied: true, values: { global: "OFF", markets: {}, orgs: {} } }] } as never);
+    flags.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), signature: "x", flags: [{ key: BOOKINGS_FLAG_STORED_KEY, class: "Module", scopes: ["global", "market", "org"], dependsOn: [], launchLocked: false, gateSatisfied: true, values: { global: "OFF", markets: {}, orgs: {} } }] } as never);
     try {
       for (const r of [await post(t, kx, "/integration/v1/tests", undefined, { method: "GET" }), await post(t, kx, "/integration/v1/orders", booking("kx_off_1"))]) {
         assert.equal(r.status, 403, JSON.stringify(r.body));
-        assert.deepEqual({ code: r.body.code, key: r.body.key }, { code: "FEATURE_DISABLED", key: "lab.kiorex_bookings" });
+        assert.deepEqual({ code: r.body.code, key: r.body.key }, { code: "FEATURE_DISABLED", key: BOOKINGS_FLAG_STORED_KEY });
       }
       assert.equal((await post(t, kx, "/integration/v1/orders/kx_ref_2", undefined, { method: "GET" })).status, 200, "OFF never hides data");
     } finally { flags.setSnapshot(null); }
@@ -208,12 +209,12 @@ describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC
     const prev = process.env.KIORLY_MODE;
     try {
       process.env.KIORLY_MODE = "real";
-      const made = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIOREX_BOOKING", kiorexBaseUrl: `http://127.0.0.1:${(srv.address() as { port: number }).port}` } })).body;
-      await t.prisma.integrationClient.updateMany({ where: { orgId: lab.orgId, source: "KIOREX_BOOKING", id: { not: made.id } }, data: { active: false } });
+      const made = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIORLY_BOOKING", kiorlyBaseUrl: `http://127.0.0.1:${(srv.address() as { port: number }).port}` } })).body;
+      await t.prisma.integrationClient.updateMany({ where: { orgId: lab.orgId, source: "KIORLY_BOOKING", id: { not: made.id } }, data: { active: false } });
       await t.outbox.dispatchDue(new Date(Date.now() + 600_000), 500);
       seen.length = 0;
       const { OutboxService } = await import("../src/outbox/outbox.service");
-      await t.app.get(OutboxService).enqueue({ orgId: lab.orgId, type: "LabOrderCreated", aggregateType: "LabOrder", aggregateId: "agg_real", data: { orderId: "agg_real", orderNumber: "LAB-T-2", source: "KIOREX_BOOKING", sourceRef: "bk_agg_real", labId: lab.labId }, eventId: `evt_real_${Date.now()}` });
+      await t.app.get(OutboxService).enqueue({ orgId: lab.orgId, type: "LabOrderCreated", aggregateType: "LabOrder", aggregateId: "agg_real", data: { orderId: "agg_real", orderNumber: "LAB-T-2", source: "KIORLY_BOOKING", sourceRef: "bk_agg_real", labId: lab.labId }, eventId: `evt_real_${Date.now()}` });
       const r = await t.outbox.dispatchDue(new Date(Date.now() + 1000), 500);
       assert.equal(r.sent >= 1, true, JSON.stringify(r));
       const hit = seen.find((x) => x.body.includes("agg_real"))!;
@@ -236,10 +237,10 @@ describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC
 
   it("flag.changed webhook: HMAC verified, refreshes immediately; snapshot persists in FlagSnapshotCache across restarts", async () => {
     const body = JSON.stringify({ type: "flag.changed", product: "kiorly-lab" });
-    const bad = await call(t, "POST", "/feature-flags/kiorex/changed", { rawBody: body, headers: { "x-kiorly-timestamp": String(Math.floor(Date.now() / 1000)), "x-kiorly-signature": "sha256=deadbeef" } });
+    const bad = await call(t, "POST", "/feature-flags/kiorly/changed", { rawBody: body, headers: { "x-kiorly-timestamp": String(Math.floor(Date.now() / 1000)), "x-kiorly-signature": "sha256=deadbeef" } });
     assert.equal(bad.status, 401);
     const signed = signWebhook({ secret: process.env.KIORLY_FLAGS_WEBHOOK_SECRET ?? process.env.KIORLY_PRODUCT_SECRET ?? "ff_dev_secret_change_me", body });
-    const ok = await call(t, "POST", "/feature-flags/kiorex/changed", { rawBody: body, headers: signed.headers });
+    const ok = await call(t, "POST", "/feature-flags/kiorly/changed", { rawBody: body, headers: signed.headers });
     assert.equal(ok.status, 202);
     // persistence: write a snapshot via refresh, then a fresh service instance restores it
     process.env.KIORLY_FLAGS_URL = "http://localhost:4000/api/v1/control/v1/flags/snapshot";
@@ -257,7 +258,7 @@ describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC
   });
 });
 
-describe("contract conformance (kiorex-contracts)", () => {
+describe("contract conformance (kiorly-contracts)", () => {
   it("LabResultReleased validates against every shipped example and rejects mutations", () => {
     const pkg = dirname(require.resolve("@kiorly/contracts/package.json"));
     const dir = join(pkg, "events", "examples");

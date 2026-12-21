@@ -225,7 +225,7 @@ From `apps/api/src/kernel-adapter/local-kernel.ts` (KX-07 §02). Pricing is not 
 
 | Capability | Lite | Pro | Chain |
 |---|:-:|:-:|:-:|
-| Kiorly bookings (`kiorex_bookings`) | :white_check_mark: | :white_check_mark: | :white_check_mark: |
+| Kiorly bookings (`kiorly_bookings`) | :white_check_mark: | :white_check_mark: | :white_check_mark: |
 | Analyzer interfaces (`analyzer_interfaces`) | | :white_check_mark: | :white_check_mark: |
 | Home collection (`home_collection`) | | :white_check_mark: | :white_check_mark: |
 | Referral labs (`referral_labs`) | | :white_check_mark: | :white_check_mark: |
@@ -234,7 +234,7 @@ From `apps/api/src/kernel-adapter/local-kernel.ts` (KX-07 §02). Pricing is not 
 <details>
 <summary><b>Feature flags and safety controls</b></summary>
 
-Flags `lab.module`, `lab.analyzer_interfaces`, `lab.home_collection`, `lab.kiorex_bookings` are evaluated locally from the Kiorly snapshot (cached in `FlagSnapshotCache`, polled every 30 s with `If-None-Match`, refreshed by the signed `flag.changed` webhook). OFF answers `403 FEATURE_DISABLED {key, scope}` and never hides data. The Kiorly-side `kiorex.lab_bookings` is launch-locked behind counsel and pathologist gate evidence (NH-LB-014, NH-LB-015) that only a human records.
+Flags `lab.module`, `lab.analyzer_interfaces`, `lab.home_collection`, `lab.kiorly_bookings` are evaluated locally from the Kiorly snapshot (cached in `FlagSnapshotCache`, polled every 30 s with `If-None-Match`, refreshed by the signed `flag.changed` webhook). OFF answers `403 FEATURE_DISABLED {key, scope}` and never hides data. The Kiorly-side `kiorly.lab_bookings` is launch-locked behind counsel and pathologist gate evidence (NH-LB-014, NH-LB-015) that only a human records.
 
 **Safety controls are never flags** (ADR-025): QC blocks, authorised release, critical-value escalation, accession uniqueness, chain of custody, label match, consent, audit, tenant isolation, privileged MFA. See [Docs/ADR_REFERENCE.md](ADR_REFERENCE.md); `flags-off.e2e.test.ts` proves all four flags and the never-flag rule.
 </details>
@@ -271,7 +271,7 @@ npm run dev                         # API :3200 + web :5193
 | Web | http://localhost:5193 | proxies `/api` |
 | Database | `127.0.0.1:5433` | `kiorly_lab` (tests use `kiorly_lab_test`) |
 
-Sign in at the web URL with dev auth as the **Demo Diagnostics (synthetic)** lab; users, roles and the dev HMAC partner clients (`kl_dev_kiorex`, `kl_dev_clinic`, `kl_dev_nurse`) are listed in [Docs/TEST_DATA.md](TEST_DATA.md). The seed also leaves an open QC block, a critical haemoglobin alert and a home-collection route for today. Seeds need `DEMO_SEED_ALLOWED=true` and a non-production environment. If another process owns a port, run beside it with `PORT=3201` and `LAB_WEB_PORT=5192 LAB_API_ORIGIN=http://127.0.0.1:3201`.
+Sign in at the web URL with dev auth as the **Demo Diagnostics (synthetic)** lab; users, roles and the dev HMAC partner clients (`kl_dev_kiorly`, `kl_dev_clinic`, `kl_dev_nurse`) are listed in [Docs/TEST_DATA.md](TEST_DATA.md). The seed also leaves an open QC block, a critical haemoglobin alert and a home-collection route for today. Seeds need `DEMO_SEED_ALLOWED=true` and a non-production environment. If another process owns a port, run beside it with `PORT=3201` and `LAB_WEB_PORT=5192 LAB_API_ORIGIN=http://127.0.0.1:3201`.
 
 ## Tests
 
@@ -401,4 +401,4 @@ Kiorly Lab: the Unified Laboratory Engine (device registry, policy layer, Lab Ne
 
 Run and test: see the sections above; start from `_docs/lab/LAB_STATUS.md`.
 
-Labels: **BUILT** (code and tests pushed), **FIXTURE_TESTED** (local mocks or fixtures only), **SIMULATED** (built-in simulator), **OFF** (flag or mode keeps it disabled), **UNVERIFIED** (needs a human, vendor, regulator or counsel). This service runs on kx-test only (1 Dec 2026); there is no pilot or production deployment. Diagram atlas (system, eRx, Lab, Radiology, provider config, identity, environments): `kiorex-v2/_docs/handbook/02_Architecture_and_Diagrams.md`. Handoff and remaining work: `kiorex-v2/_docs/LLM_HANDOFF.md` (section 12 and later). Go-live checklist: `kiorex-v2/_docs/LAUNCH_PREPARATION_GUIDE.md`.
+Labels: **BUILT** (code and tests pushed), **FIXTURE_TESTED** (local mocks or fixtures only), **SIMULATED** (built-in simulator), **OFF** (flag or mode keeps it disabled), **UNVERIFIED** (needs a human, vendor, regulator or counsel). This service runs on kx-test only (1 Dec 2026); there is no pilot or production deployment. Diagram atlas (system, eRx, Lab, Radiology, provider config, identity, environments): `kiorly-v2/_docs/handbook/02_Architecture_and_Diagrams.md`. Handoff and remaining work: `kiorly-v2/_docs/LLM_HANDOFF.md` (section 12 and later). Go-live checklist: `kiorly-v2/_docs/LAUNCH_PREPARATION_GUIDE.md`.

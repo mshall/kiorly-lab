@@ -8,7 +8,7 @@ describe("Kiorly marketplace commission rate view (lab)", () => {
   let t: TestApp, f: Lab, other: Lab, kx: { key: string; secret: string };
   before(async () => {
     t = await bootApp(); f = await makeLab(t); other = await makeLab(t);
-    kx = (await call(t, "POST", "/integration-clients", { token: f.tokens.OWNER, body: { source: "KIOREX_BOOKING" } })).body;
+    kx = (await call(t, "POST", "/integration-clients", { token: f.tokens.OWNER, body: { source: "KIORLY_BOOKING" } })).body;
   });
   after(async () => { await t.close(); });
   const spec = (o: object = {}) => ({ feeType: "PERCENT", percentBps: 800, flatMinor: null, minMinor: null, maxMinor: null, mode: null, ...o });

@@ -33,7 +33,7 @@ describe("Passport scan (mock) + scored duplicates", () => {
     const c = await confirm({ action: "CREATE", kiorlyPatientRef: r.kiorlyPatientRef, draft: { fullName: r.draft.fullName, phone: r.draft.phone, dateOfBirth: r.draft.dateOfBirth, sex: r.draft.sex } });
     assert.equal(c.status, 201, JSON.stringify(c.body)); assert.match(c.body.mrn, /^MRN-\d{6}$/);
     const row = await t.prisma.patientRef.findUniqueOrThrow({ where: { id: c.body.patientId } });
-    assert.equal(row.kiorexPassportRef, r.kiorlyPatientRef); assert.equal(row.orgId, lab.orgId);
+    assert.equal(row.kiorlyPassportRef, r.kiorlyPatientRef); assert.equal(row.orgId, lab.orgId);
     const again = (await redeem(tok("granted", "p1"))).body;
     assert.equal(again.linkedPatientId, c.body.patientId); assert.equal(again.match.candidates[0].outcome, "VERIFIED_EXISTING");
     assert.ok(again.match.candidates[0].reasons.some((x: any) => x.attribute === "externalId" && x.result === "agree"));
@@ -45,11 +45,11 @@ describe("Passport scan (mock) + scored duplicates", () => {
     const existing = (await call(t, "POST", "/patients", { token: lab.tokens.RECEPTION, body: { fullName: "ليلى خالد فتحي", phone: "01000000103", dateOfBirth: "2001-03-09", sex: "F", email: "keep@example.test" } })).body;
     const r = (await redeem(tok("granted", "p3"))).body;
     assert.equal(r.linkedPatientId, null); assert.equal(r.match.candidates[0].id, existing.id);
-    assert.equal((await t.prisma.patientRef.findUniqueOrThrow({ where: { id: existing.id } })).kiorexPassportRef, null, "never linked automatically");
+    assert.equal((await t.prisma.patientRef.findUniqueOrThrow({ where: { id: existing.id } })).kiorlyPassportRef, null, "never linked automatically");
     const l = await confirm({ action: "LINK", kiorlyPatientRef: r.kiorlyPatientRef, patientId: existing.id });
     assert.equal(l.status, 201, JSON.stringify(l.body));
     const after = await t.prisma.patientRef.findUniqueOrThrow({ where: { id: existing.id } });
-    assert.equal(after.kiorexPassportRef, r.kiorlyPatientRef); assert.equal(after.email, "keep@example.test");
+    assert.equal(after.kiorlyPassportRef, r.kiorlyPatientRef); assert.equal(after.email, "keep@example.test");
     assert.equal(await t.prisma.patientRef.count({ where: { orgId: lab.orgId, fullName: "ليلى خالد فتحي" } }), 1);
   });
 

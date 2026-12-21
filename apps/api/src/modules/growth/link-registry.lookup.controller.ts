@@ -8,16 +8,16 @@ import { ProviderLinksService } from "./provider-links.service";
 /**
  * Signed lookup and reconciliation feed for the Kiorly link registry (copy of the Clinic 1.11.0 contract, `product` LAB added; machine API, request HMAC through
  * the existing IntegrationAuthService). The client key binds exactly ONE organisation, so a Kiorly client can only ever read the links of the organisation it
- * is registered for; only the KIOREX_BOOKING client reads the registry.
+ * is registered for; only the KIORLY_BOOKING client reads the registry.
  */
-@ApiTags("kiorex-links")
+@ApiTags("kiorly-links")
 @Controller("integration/v1/referral-links")
 export class LinkRegistryLookupController {
   constructor(@Inject(IntegrationAuthService) private readonly auth: IntegrationAuthService, @Inject(ProviderLinksService) private readonly links: ProviderLinksService) {}
 
   private async org(req: AuthedRequest): Promise<string> {
     const client = await this.auth.authenticate(req);
-    if (client.source !== "KIOREX_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
+    if (client.source !== "KIORLY_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
     return client.orgId;
   }
 

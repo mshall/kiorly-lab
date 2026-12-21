@@ -11,7 +11,7 @@ describe("E46 inbound inbox and dead-letter on the electronic-order intake", () 
   const PATH = "/integration/v1/lab-order-events";
   const prescriber = { id: "dr_1", name: "Dr Issuer Synthetic", licenceNo: "SYN-LIC-1", licenceVerified: true, profession: "PHYSICIAN", specialty: "Internal medicine" };
   const issued = (id: string, version = 1, over: Record<string, unknown> = {}) => ({
-    eventId: `evt_${randomUUID()}`, type: "LabOrderIssued", aggregateType: "LabOrderDocument", aggregateId: id, target: "KIOREX", occurredAt: new Date().toISOString(),
+    eventId: `evt_${randomUUID()}`, type: "LabOrderIssued", aggregateType: "LabOrderDocument", aggregateId: id, target: "KIORLY", occurredAt: new Date().toISOString(),
     data: { labOrderId: version === 1 ? id : `${id}:v${version}`, issuerKind: "KIORLY_CLINIC", encounterId: "enc_1", clinicId: "clinic_1", patientRef: `sub_${id}`, version, priority: "ROUTINE", collectionType: "LAB_VISIT", tests: [{ code: "GLU", nameEn: "Fasting glucose" }], issuedAt: new Date(Date.now() - 60_000).toISOString(), digestSha256: ("d" + version).repeat(32).slice(0, 64), trustLevel: "PLATFORM_ATTESTED", prescriber, consentToken: "ct_synthetic_001", ...over },
   });
   const send = (e: unknown) => post(t, clinicA, PATH, e);

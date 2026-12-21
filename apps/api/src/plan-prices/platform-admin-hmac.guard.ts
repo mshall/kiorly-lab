@@ -1,7 +1,6 @@
 import { CanActivate, ExecutionContext, HttpException, Injectable } from "@nestjs/common";
 import { verifyKiorlyRequest, KIORLY_HEADERS } from "@kiorly/contracts";
 import { timingSafeEqual } from "node:crypto";
-import { kiorlyEnv } from "../common/env-compat";
 
 /**
  * Kiorly PLATFORM -> product machine auth for the plan price routes (not tenant-bound, unlike the marketplace client). Same request scheme as the marketplace
@@ -10,7 +9,7 @@ import { kiorlyEnv } from "../common/env-compat";
  * Nonces are single use inside the skew window.
  */
 export function readPlansAdminCredential(env: NodeJS.ProcessEnv = process.env): { key: string; secret: string } | null {
-  const key = kiorlyEnv(env, "PLANS_ADMIN_CLIENT_KEY")?.trim(), secret = kiorlyEnv(env, "PLANS_ADMIN_CLIENT_SECRET")?.trim();
+  const key = env.KIORLY_PLANS_ADMIN_CLIENT_KEY?.trim(), secret = env.KIORLY_PLANS_ADMIN_CLIENT_SECRET?.trim();
   if (!key || !secret || key.length < 8 || secret.length < 24) return null;
   return { key, secret };
 }

@@ -131,7 +131,7 @@ test("Lab journey: fresh lab created on the onboarding page, every step opens it
   // 7-8 first report needs the full bench pipeline (golden-flow); here only the screen is checked. Connect to Kiorly opens for the owner.
   await openStep(page, "first_report", /\/release/);
   await page.getByTestId("setup-bar-back").click();
-  await openStep(page, "connect_kiorex", /\/kiorly-connect/);
+  await openStep(page, "connect_kiorly", /\/kiorly-connect/);
   await page.getByTestId("setup-bar-back").click();
   await expect(checklist(page)).toBeVisible();
   expect(await pct(page)).toBeGreaterThanOrEqual(75);
@@ -181,7 +181,7 @@ test("Lab role-restricted: reception sees who can do owner steps, never a dead c
   await expect(row(page, "lab_licence").getByTestId("setup-cta-disabled")).toBeDisabled();
   await expect(row(page, "lab_licence").getByTestId("setup-ask-owner")).toContainText("Ask the owner");
   await expect(row(page, "lab_licence").getByTestId("setup-ask-owner")).toContainText("Owner");
-  await expect(row(page, "connect_kiorex")).toHaveCount(0);
+  await expect(row(page, "connect_kiorly")).toHaveCount(0);
   await expect(row(page, "first_order").getByTestId("setup-cta")).toBeEnabled();
   expect((await request.patch(`${API}/setup/steps/safety_contact`, { headers: auth(rec), data: { action: "skip" } })).status()).toBe(403);
   expect((await request.patch(`${API}/setup/steps/first_order`, { headers: auth(org.token), data: { action: "complete" } })).status()).toBe(400);
@@ -279,7 +279,7 @@ test("Lab first report through the real browser: bench pipeline, then Sign + Rel
 
   // the owner finishes the other steps through the API so that "first report" is the last one; the signatory then does it from the checklist
   expect((await request.put(`${API}/labs/${labId}`, { headers: auth(owner), data: { licenceNo: "MOH-QS-9001", address: "9 Corniche, Cairo" } })).ok()).toBeTruthy();
-  for (const [key, entityId] of [["lab_coverage", labId], ["safety_contact", undefined], ["connect_kiorex", undefined]] as const) {
+  for (const [key, entityId] of [["lab_coverage", labId], ["safety_contact", undefined], ["connect_kiorly", undefined]] as const) {
     const r = await request.patch(`${API}/setup/steps/${key}`, { headers: auth(owner), data: { action: "skip", ...(entityId ? { entityId } : {}) } });
     expect(r.ok(), `${key}: ${await r.text()}`).toBeTruthy();
   }

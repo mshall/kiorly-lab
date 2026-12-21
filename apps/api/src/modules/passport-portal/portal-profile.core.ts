@@ -2,7 +2,7 @@
 import { validSlug } from "../storefront/storefront.service";
 
 /** The Clinic reserved words, in addition to the Storefront list that already guards the one slug store. */
-export const PORTAL_RESERVED_SLUGS = new Set(["admin", "api", "app", "www", "passport", "kiorly", "kiorex", "login", "portal", "static", "assets", "health", "status", "help", "support", "billing", "pay", "marketplace"]);
+export const PORTAL_RESERVED_SLUGS = new Set(["admin", "api", "app", "www", "passport", "kiorly", "kiorly", "login", "portal", "static", "assets", "health", "status", "help", "support", "billing", "pay", "marketplace"]);
 
 export function validateSlug(slug: string): { ok: true } | { ok: false; reason: "FORMAT" | "RESERVED" | "DOUBLE_HYPHEN" } {
   if (slug.includes("--")) return { ok: false, reason: "DOUBLE_HYPHEN" };

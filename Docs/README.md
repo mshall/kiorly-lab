@@ -34,7 +34,7 @@ Kiorly Lab is a **complete laboratory information system on its own**: registry,
 | External traffic | none: integration requests get `403 INTEGRATION_DISABLED`, no outbox rows are written, mock providers only | HMAC partners + outbox webhooks (see `OPERATIONS.md`) |
 | Safety controls | identical in both modes (QC block, medical validation, critical escalation, label match, consent, audit) and never switchable |
 
-Local work never depends on the mode. Flags (`lab.module`, `lab.analyzer_interfaces`, `lab.home_collection`, `lab.kiorex_bookings`) still apply as before.
+Local work never depends on the mode. Flags (`lab.module`, `lab.analyzer_interfaces`, `lab.home_collection`, `lab.kiorly_bookings`) still apply as before.
 
 ## What the LIS covers (see FEATURE_MATRIX.md for files and tests)
 Patients and referrers (`/patient-registry`, `/patients/:id/profile|history|trends|merge|consents`, `/referrers`, doctor portal `/portal/:token`) · reception (`/appointments`, `/queue/*`, `PUT /orders/:id`, ICD hints, labels with Code 128 + QR) · pre-analytics (`/storage/*`, `/recollections`, `/manifests`, `/couriers`) · analytics (calculated tests, semi-quantitative/text results, reruns and dilution, condition-specific ranges, delta window/absolute, section/instrument worklists, microbiology, histopathology, amendment timeline) · quality (`/qc/lots`, `/calibrations`, `/eqa`, `/maintenance/*`, `/ncrs`, `/documents`) · inventory (`/inventory/*`) · reporting (`/report-templates`, `/reports/:id/deliver`, `/public/verify/:id`, cumulative PDF) · finance (contracts, discounts, partial refunds, `/finance/*`, `/expenses`, exports CSV/PDF) · admin (9 roles, `/analytics/reports` with 22 reports, catalogue CSV import, units, audit filters).

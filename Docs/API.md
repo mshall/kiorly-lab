@@ -16,7 +16,7 @@ JSON `{statusCode?, code, ...}`. Notable codes: `FEATURE_DISABLED {key,scope}` (
 `Idempotency-Key` is required on payments (`POST /invoices/:id/payments`, unique per tenant) and home-collection confirmation (offline queue replay). External orders are idempotent on `(org, source, sourceRef)`.
 
 ## Outbox events (HMAC webhook to Kiorly)
-Body `{eventId,type,aggregateType,aggregateId,target:"KIOREX",occurredAt,data}`, headers `X-Kiorly-Event`, `-Event-Id`, `-Timestamp` (s), `-Signature: sha256=hex(HMAC(secret, "<ts>.<body>"))`. At-least-once with backoff; receivers de-duplicate on `eventId`.
+Body `{eventId,type,aggregateType,aggregateId,target:"KIORLY",occurredAt,data}`, headers `X-Kiorly-Event`, `-Event-Id`, `-Timestamp` (s), `-Signature: sha256=hex(HMAC(secret, "<ts>.<body>"))`. At-least-once with backoff; receivers de-duplicate on `eventId`.
 
 | Type | Contract | Notes |
 |---|---|---|
@@ -64,7 +64,7 @@ Calculated tests use a safe expression language (no `eval`): `+ - * / ^`, compar
 ## Growth: provider links (GRW-P4-B1, see [GROWTH.md](./GROWTH.md))
 | Area | Endpoints | Notes |
 |---|---|---|
-| Web | `GET /growth/access|links|summary|performance|recommendations`, `POST /growth/links`, `PATCH /growth/links/:id`, `GET /growth/links/:id/qr.svg|qr.png|poster` | role matrix, 403 `KIOREX_NOT_CONNECTED`, flag `growth.provider_links` on create, QR and print; counts only |
+| Web | `GET /growth/access|links|summary|performance|recommendations`, `POST /growth/links`, `PATCH /growth/links/:id`, `GET /growth/links/:id/qr.svg|qr.png|poster` | role matrix, 403 `KIORLY_NOT_CONNECTED`, flag `growth.provider_links` on create, QR and print; counts only |
 | Staff app | `GET /mobile/growth`, `GET|POST /mobile/growth/links`, `PATCH /mobile/growth/links/:id`, `GET /mobile/growth/qr?linkId=` | plan gate `mobile_staff_app` first; pause and resume only (revoke is web only) |
 | Public | `GET /public/links/q/:code` | 302 to the Kiorly lab page with the signed touch `lt`; no cookies, no visitor data; destination from configuration only |
 | Kiorly machine | `GET /integration/v1/referral-links[/:code]` | signed lookup and reconciliation feed of the link registry, one organisation per client key |

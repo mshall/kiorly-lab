@@ -8,7 +8,7 @@ import { FeatureFlagsService } from "../feature-flags/feature-flags.service";
 
 /** flag.changed push from the Kiorly control plane (HMAC webhook scheme, INTEGRATION.md): verified, then the snapshot is refreshed immediately. */
 @ApiTags("feature-flags")
-@Controller("feature-flags/kiorex")
+@Controller("feature-flags/kiorly")
 export class FlagWebhookController {
   constructor(@Inject(FeatureFlagsService) private readonly flags: FeatureFlagsService) {}
 

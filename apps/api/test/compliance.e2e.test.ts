@@ -8,11 +8,11 @@ const FUTURE = new Date(Date.now() + 400 * 86_400_000).toISOString();
 describe("compliance: facility verification, policy rules, participation switches, mode transitions", () => {
   let t: TestApp, lab: Lab, platform: { key: string; secret: string };
   const T = () => lab.tokens;
-  before(async () => { t = await bootApp(); lab = await makeLab(t); platform = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIOREX_BOOKING" } })).body; });
+  before(async () => { t = await bootApp(); lab = await makeLab(t); platform = (await call(t, "POST", "/integration-clients", { token: T().OWNER, body: { source: "KIORLY_BOOKING" } })).body; });
   after(async () => { await t.close(); });
   const decide = (b: object, c = platform) => post(t, c, "/integration/v1/facility/decision", b);
   const evidence = { licenceAuthority: "Ministry of Health (synthetic)", licenceNo: "MOH-SYN-001", licenceExpiresAt: FUTURE, directorName: "Dr Director Synthetic", directorLicenceNo: "DIR-001", licenceEvidenceRef: "sha256:" + "a".repeat(64) };
-  const booking = (ref: string) => ({ sourceRef: ref, patient: { fullName: "Mode Patient", phone: "+201000002201", dateOfBirth: "1990-01-01", externalId: "sub_mode_1", sex: "F" }, testCodes: ["GLU"], consentChannels: ["KIOREX_VAULT"] });
+  const booking = (ref: string) => ({ sourceRef: ref, patient: { fullName: "Mode Patient", phone: "+201000002201", dateOfBirth: "1990-01-01", externalId: "sub_mode_1", sex: "F" }, testCodes: ["GLU"], consentChannels: ["KIORLY_VAULT"] });
   const status = () => call(t, "GET", "/facility", { token: T().OWNER }).then((r) => r.body.find((x: any) => x.labId == null));
 
   it("nothing shows verified without evidence and two reviewers: incomplete evidence cannot be submitted, a submitter cannot review, one reviewer is not enough", async () => {

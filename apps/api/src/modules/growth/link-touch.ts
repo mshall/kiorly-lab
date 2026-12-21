@@ -1,6 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { normalizeLinkCode } from "./link-code";
-import { kiorlyEnv } from "../../common/env-compat";
 
 /**
  * Signed link-touch token `lt` (ARCH 4.2 and 6.4 rule 1; a COPY of the Clinic `link-touch.ts`, GRW-P4-B1): carries only `{org, link code, ts}`, no patient data, no visitor key.
@@ -24,7 +23,7 @@ export interface LinkTouchClaims {
 }
 
 export function linkTouchSecret(env: NodeJS.ProcessEnv = process.env): string | null {
-  const explicit = env.LINK_TOUCH_SIGNING_SECRET?.trim() || kiorlyEnv(env, "OUTBOX_WEBHOOK_SECRET")?.trim();
+  const explicit = env.LINK_TOUCH_SIGNING_SECRET?.trim() || env.KIORLY_OUTBOX_WEBHOOK_SECRET?.trim();
   if (explicit) return explicit;
   return env.NODE_ENV === "production" ? null : DEV_FALLBACK;
 }

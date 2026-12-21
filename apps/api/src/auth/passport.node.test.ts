@@ -11,7 +11,7 @@ const env = { ...process.env };
 afterEach(() => { process.env = { ...env }; resetDiscoveryCache(); });
 
 let server: http.Server; let issuer = ""; let priv: CryptoKey; let jwk: JWK; let lastTokenBody = "";
-const claimsFor = (over: Record<string, unknown> = {}) => ({ phone_number: "+201000002005", phone_number_verified: true, client_id: "kiorly-lab-web", sid: "sid-1", acr: "urn:kiorex:acr:basic", ...over });
+const claimsFor = (over: Record<string, unknown> = {}) => ({ phone_number: "+201000002005", phone_number_verified: true, client_id: "kiorly-lab-web", sid: "sid-1", acr: "urn:kiorly:acr:basic", ...over });
 const sign = (claims: Record<string, unknown>, aud: string, over: { iss?: string; sub?: string } = {}) =>
   new SignJWT(claims).setProtectedHeader({ alg: "RS256", kid: "k1" }).setIssuer(over.iss ?? issuer).setAudience(aud).setSubject(over.sub ?? "SUB-1").setIssuedAt().setExpirationTime("10m").sign(priv);
 
@@ -60,7 +60,7 @@ describe("TokenService with Passport", () => {
     const v = new TokenService();
     const ok = await v.verify(await sign(claimsFor({ client_id: "kiorly" }), "kiorly-api"));
     assert.equal(ok.passport, true); assert.equal(ok.sub, "SUB-1"); assert.equal(ok.mfa, false);
-    assert.equal((await v.verify(await sign(claimsFor({ acr: "urn:kiorex:acr:mfa" }), "kiorly-api"))).mfa, true);
+    assert.equal((await v.verify(await sign(claimsFor({ acr: "urn:kiorly:acr:mfa" }), "kiorly-api"))).mfa, true);
     await assert.rejects(v.verify(await sign(claimsFor({ client_id: "kiorly-web" }), "kiorly-api")));
     await assert.rejects(v.verify(await sign(claimsFor(), "someone-else")));
     await assert.rejects(v.verify(await sign(claimsFor(), "kiorly-api", { iss: "http://evil" })));

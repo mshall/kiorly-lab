@@ -100,7 +100,7 @@ export class CriticalService implements OnModuleInit, OnModuleDestroy {
    * (404) and escalation continues. The event carries no values; the acknowledging doctor's id, channel and time are recorded as the acknowledger. Replays change nothing.
    */
   async acknowledgeFromIssuer(orgId: string, env: { eventId?: string; type?: string; data?: Record<string, any> }) {
-    const v = validateEvent("LabCriticalAcknowledged", { aggregateType: "CriticalAlert", aggregateId: String(env.data?.alertId ?? ""), target: "KIOREX", occurredAt: new Date().toISOString(), eventId: "x", ...env, type: "LabCriticalAcknowledged" });
+    const v = validateEvent("LabCriticalAcknowledged", { aggregateType: "CriticalAlert", aggregateId: String(env.data?.alertId ?? ""), target: "KIORLY", occurredAt: new Date().toISOString(), eventId: "x", ...env, type: "LabCriticalAcknowledged" });
     if (!v.valid) throw new BadRequestException({ code: "EVENT_CONTRACT_VIOLATION", errors: v.errors });
     const d = env.data!;
     if (!d.orderId && !d.labOrderId) throw new BadRequestException({ code: "ORDER_REFERENCE_REQUIRED", message: "the acknowledgement must name the order it is about" });

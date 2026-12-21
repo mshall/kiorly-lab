@@ -15,7 +15,7 @@ export class CommissionRateInboundController {
   @ApiOperation({ summary: "HMAC: Kiorly reports the lab's commission rate view; idempotent, newest version wins" })
   async receive(@Req() req: AuthedRequest, @Body() body: Record<string, unknown>) {
     const client = await this.auth.authenticate(req);
-    if (client.source !== "KIOREX_BOOKING") return { applied: false, ignored: true };
+    if (client.source !== "KIORLY_BOOKING") return { applied: false, ignored: true };
     return this.rates.ingest(client.orgId, body);
   }
 }

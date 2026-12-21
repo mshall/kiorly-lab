@@ -8,15 +8,15 @@ export interface LinkCountTotals { visits: number; orders: number; completed: nu
 
 const rate = (n: number, d: number): number | null => (d > 0 ? Math.round((n / d) * 1000) / 1000 : null);
 
-export function buildPerformance(kiorex: MarketplaceOrderCounts, links: LinkCountTotals) {
-  const linkOrders = Math.min(links.orders, kiorex.total || links.orders);
+export function buildPerformance(kiorly: MarketplaceOrderCounts, links: LinkCountTotals) {
+  const linkOrders = Math.min(links.orders, kiorly.total || links.orders);
   const linkCompleted = Math.min(links.completed, linkOrders);
-  const market = { orders: Math.max(0, kiorex.total - linkOrders), completed: Math.max(0, kiorex.completed - linkCompleted) };
+  const market = { orders: Math.max(0, kiorly.total - linkOrders), completed: Math.max(0, kiorly.completed - linkCompleted) };
   return {
     providerOriginated: { orders: linkOrders, completed: linkCompleted, completionRate: rate(linkCompleted, linkOrders) },
     marketplaceOriginated: { orders: market.orders, completed: market.completed, completionRate: rate(market.completed, market.orders) },
     links: { visits: links.visits, orders: links.orders, completed: links.completed, visitToOrder: rate(links.orders, links.visits), orderToCompleted: rate(links.completed, links.orders) },
-    kiorex: { orders: kiorex.total, completed: kiorex.completed, rejectedOrCancelled: kiorex.rejectedOrCancelled },
+    kiorly: { orders: kiorly.total, completed: kiorly.completed, rejectedOrCancelled: kiorly.rejectedOrCancelled },
     acquisitionPending: links.orders === 0,
   };
 }
