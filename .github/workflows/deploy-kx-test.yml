@@ -98,6 +98,7 @@ jobs:
       - name: Build web and sync CDN
         env:
           VITE_KIORLY_HOME_URL: https://app.test.kiorly.com
+          VITE_MY_WEBSITE_URL: https://test.kiorly.com/pro/my-website
         run: |
           set -euo pipefail
           npm ci --no-audit --no-fund
