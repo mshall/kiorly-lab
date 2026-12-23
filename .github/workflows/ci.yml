@@ -73,14 +73,14 @@ jobs:
         run: npx kiorly-pay-compat --package apps/api/package.json --require ^2.0.0
       - name: Lint (web)
         run: npm run lint
-      - name: Tests (api unit + e2e incl. stop-ship and OFF contract suites; web locale + i18n coverage)
-        run: npm test
-      - name: Docs hub check
-        run: npm run docs:check
       - name: OpenAPI document is current (contract drift)
         run: |
           npm run openapi -w api
           git diff --exit-code -- Docs/openapi.json
+      - name: Tests (api unit + e2e incl. stop-ship and OFF contract suites; web locale + i18n coverage)
+        run: npm test
+      - name: Docs hub check
+        run: npm run docs:check
       - name: OpenAPI document is valid (Redocly lint, structure and references)
         run: npx --yes @redocly/cli@2.2.0 lint Docs/openapi.json --config .redocly.yaml
       - name: Build
