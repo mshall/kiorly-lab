@@ -22,7 +22,7 @@ ENV VITE_KIORLY_HOME_URL=$VITE_KIORLY_HOME_URL VITE_MY_WEBSITE_URL=$VITE_MY_WEBS
 RUN npm run build -w web
 
 # nginx-unprivileged: same entrypoint/templating, runs as uid 101, already listens on 8080 (no root, no privileged port).
-FROM nginxinc/nginx-unprivileged:1.29-alpine AS web
+FROM nginxinc/nginx-unprivileged:1.30-alpine AS web
 USER root
 COPY --from=build /repo/apps/web/dist /usr/share/nginx/html
 COPY apps/web/nginx.conf.template /etc/nginx/templates/default.conf.template
