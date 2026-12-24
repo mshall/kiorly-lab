@@ -13,6 +13,9 @@ import { CustodyService } from "./custody.service";
 import { ACTION_EVENT, SCAN_REQUIRED, type SpecimenAction, nextSpecimenStatus } from "./specimen-state";
 import { missingForCollection } from "../orders/patient-identity.contract";
 
+/** Closed reasons for an authorised label reprint (S08). */
+export const LABEL_REPRINT_REASONS = ["LABEL_UNREADABLE", "LABEL_DAMAGED", "WRONG_LABEL_PRINTED", "PRINTER_FAULT", "ADDITIONAL_CONTAINER"] as const;
+
 export interface TransitionInput {
   scannedBarcode?: string;
   temperatureC?: number;
@@ -176,11 +179,28 @@ export class SpecimensService {
     return Promise.all(ids.map((i) => this.label(orgId, i.id)));
   }
 
+  /** First print of a label. A repeat print is a reprint: it needs an authorised person and a closed reason (S08 authorised reprints), see `reprintLabel`. */
   async markPrinted(u: AuthUser, id: string) {
     const label = await this.label(u.orgId, id);
     await this.prisma.$transaction(async (tx) => {
-      await tx.specimen.update({ where: { id }, data: { labelsPrinted: { increment: 1 } } });
+      // atomic: only the first print wins, a concurrent second print gets the same refusal as a later one
+      const first = await tx.specimen.updateMany({ where: { id, orgId: u.orgId, labelsPrinted: 0 }, data: { labelsPrinted: 1 } });
+      if (first.count === 0) throw new ConflictException({ code: "REPRINT_REQUIRES_AUTHORISATION", message: "this label was already printed: a reprint needs an authorised person and a reason (POST /specimens/:id/label/reprint)" });
       await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "specimen.label_print", entityType: "Specimen", entityId: id }, tx);
+    });
+    return label;
+  }
+
+  /** S08 authorised reprint: the route needs `specimens.exception`; the reason is a closed code; every reprint is audited (who, why, when) and counted. */
+  async reprintLabel(u: AuthUser, id: string, reason: (typeof LABEL_REPRINT_REASONS)[number]) {
+    const label = await this.label(u.orgId, id);
+    await this.prisma.$transaction(async (tx) => {
+      const sp = await tx.specimen.findFirst({ where: { id, orgId: u.orgId }, select: { labelsPrinted: true, status: true } });
+      if (!sp) throw new NotFoundException({ code: "SPECIMEN_NOT_FOUND" });
+      if (sp.labelsPrinted === 0) throw new ConflictException({ code: "NOT_PRINTED_YET", message: "print the label first; a reprint only follows a print" });
+      if (sp.status === "REJECTED" || sp.status === "DISPOSED") throw new ConflictException({ code: "SPECIMEN_CLOSED", status: sp.status });
+      await tx.specimen.update({ where: { id }, data: { labelsPrinted: { increment: 1 } } });
+      await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "specimen.label_reprint", entityType: "Specimen", entityId: id, meta: { reason, authorisedBy: u.staffId } }, tx);
     });
     return label;
   }
