@@ -5033,3 +5033,55 @@ model PassportPortalProfile {
   createdAt            DateTime             @default(now())
   updatedAt            DateTime             @updatedAt
 }
+
+// ----------------------------------------------------------- G01 S08: report corrections --------
+/// Correction status of a corrected report version (S08 "record correction status"): derived from the recipients below, persisted so it can be read and audited.
+enum ReportCorrectionStatus {
+  PENDING_RELEASE
+  RELEASED_PARTIAL
+  COMPLETE
+}
+
+enum ReportCorrectionRecipientStatus {
+  PENDING
+  NOTIFIED
+  FAILED
+}
+
+/// One row per corrected report version (version > 1). The superseded versions and their signed PDFs are never changed (S08 "preserve original report").
+model ReportCorrection {
+  id                  String                 @id @default(cuid())
+  orgId               String
+  orderId             String
+  correctedVersionId  String                 @unique
+  correctedVersion    Int
+  supersededVersionId String
+  reason              String?
+  status              ReportCorrectionStatus @default(PENDING_RELEASE)
+  openedBy            String
+  openedAt            DateTime               @default(now())
+  releasedAt          DateTime?
+  completedAt         DateTime?
+
+  recipients ReportCorrectionRecipient[]
+
+  @@index([orgId, orderId])
+  @@index([orgId, status])
+}
+
+/// Who had received an earlier version and must now receive the corrected one. No contact data: a recipient is a kind and a channel.
+model ReportCorrectionRecipient {
+  id            String                          @id @default(cuid())
+  orgId         String
+  correctionId  String
+  /// RELEASE_CHANNEL (a release channel used for an earlier version) | PATIENT | REFERRER | REFERRING_DOCTOR
+  recipientType String
+  channel       String
+  status        ReportCorrectionRecipientStatus @default(PENDING)
+  notifiedAt    DateTime?
+
+  correction ReportCorrection @relation(fields: [correctionId], references: [id], onDelete: Cascade)
+
+  @@unique([correctionId, recipientType, channel])
+  @@index([orgId, status])
+}
