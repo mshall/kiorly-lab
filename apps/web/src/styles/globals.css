@@ -8,10 +8,16 @@
 @import '../brand/cards/paper.css' layer(base);
 
 @import 'tailwindcss';
+@import '@kiorly/ui-components/styles.css' layer(components);
 @import '../brand/cards/cards.css' layer(components);
 @import '../brand/cards/shell.css' layer(components);
 
 @config '../../tailwind.config.js';
+
+/* Guide viewer (@kiorly/ui-components/guides): Tailwind's preflight resets list-style, which hides the step numbers of the numbered steps. */
+@layer components {
+  .kui-guides__steps { list-style: decimal; }
+}
 
 /*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,

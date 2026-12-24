@@ -2,7 +2,7 @@ import { usePageTitle } from "@/lib/page-title";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Boxes, Cpu, FileJson, Scale, ShoppingCart, FileX2, Gauge, Inbox, Landmark, Layers, MessagesSquare, Network, PhoneCall, Store, Tags, ClipboardCheck, Megaphone, Activity, AlertTriangle, BadgeCheck, BarChart3, BookOpen, BriefcaseMedical, Bug, ClipboardList, CreditCard, FileCheck2, FlaskConical, LayoutDashboard, EllipsisVertical, ArrowLeftRight, LineChart, Link2, LogOut, Menu, Microscope, Package, RadioTower, ScanBarcode, Settings, ShieldCheck, Smartphone, Snowflake, Ticket, Users, Wallet, Globe } from "lucide-react";
+import { LifeBuoy, Boxes, Cpu, FileJson, Scale, ShoppingCart, FileX2, Gauge, Inbox, Landmark, Layers, MessagesSquare, Network, PhoneCall, Store, Tags, ClipboardCheck, Megaphone, Activity, AlertTriangle, BadgeCheck, BarChart3, BookOpen, BriefcaseMedical, Bug, ClipboardList, CreditCard, FileCheck2, FlaskConical, LayoutDashboard, EllipsisVertical, ArrowLeftRight, LineChart, Link2, LogOut, Menu, Microscope, Package, RadioTower, ScanBarcode, Settings, ShieldCheck, Smartphone, Snowflake, Ticket, Users, Wallet, Globe } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { SetupBar, SetupChecklist } from "@/setup/setup-core";
@@ -12,6 +12,7 @@ import { applyTenantDefault, setLang } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import "@/features/my-website/my-website-strings";
 import "@/features/topbar/topbar-strings";
+import "@/features/help/help-strings";
 import { Badge, Button } from "@/components/ui";
 import { routeDenied, type GuardedNavItem } from "@/lib/route-access";
 import { moduleNavVisible } from "@/features/lx/chain-pure";
@@ -140,6 +141,7 @@ export function AppShell() {
           {can("collection.perform") ? (
             <NavLink to="/phleb" className="flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"><Smartphone className="h-4 w-4" /><span data-kx-hide>{t("nav.phleb")}</span></NavLink>
           ) : null}
+          <NavLink to="/help" data-testid="nav-help" title={rail.collapsed ? t("help.nav") : undefined} onClick={() => setOpen(false)} className={({ isActive }) => cn("flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors", isActive ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}><LifeBuoy aria-hidden className="h-4 w-4" /><span data-kx-hide>{t("help.nav")}</span></NavLink>
         </nav>
         <p className="mt-6 text-xs text-muted-foreground" data-kx-hide>{t("shell.safetyNote")}</p>
       </aside>
