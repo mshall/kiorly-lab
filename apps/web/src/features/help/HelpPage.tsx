@@ -22,11 +22,11 @@ export function HelpPage() {
           labels={{
             search: t("help.search"),
             draft: t("help.draft"),
+            draftSource: t("help.draftSource"),
             fallback: t("help.fallback"),
             needsFeature: t("help.needsFeature"),
             open: t("help.open"),
             results: (count) => t("help.results", { count }),
-            appliesWhen: t("help.appliesWhen"),
             empty: t("help.empty"),
           }}
           renderLink={(href, text) => <Link to={href}>{text}</Link>}
