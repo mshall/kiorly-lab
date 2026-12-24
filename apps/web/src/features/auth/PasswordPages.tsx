@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { TEXT_LINK_CLASS } from "@/lib/hit-area";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "@/lib/api";
@@ -11,7 +12,7 @@ function Frame({ title, children }: { title: string; children: React.ReactNode }
     <main id="main" className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center gap-5 px-4 py-10">
       <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
       {children}
-      <p className="text-center"><Link to="/login" className="text-sm font-medium text-primary underline-offset-4 hover:underline">{t("auth.back")}</Link></p>
+      <p className="text-center"><Link to="/login" className={TEXT_LINK_CLASS}>{t("auth.back")}</Link></p>
     </main>
   );
 }

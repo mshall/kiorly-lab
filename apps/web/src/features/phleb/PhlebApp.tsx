@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, CheckCircle2, CloudOff, LogOut, Siren, MapPin, Phone, RefreshCw, ScanBarcode, ShieldAlert } from "lucide-react";
 import { api, getToken, newKey } from "@/lib/api";
+import { HIT_AREA_24 } from "@/lib/hit-area";
 import { useAuth } from "@/lib/auth";
 import { setLang } from "@/lib/i18n";
 import { type QueuedCall, clearFailed, enqueue, flushQueue, listQueue } from "@/lib/offline";
@@ -130,8 +131,9 @@ export function PhlebApp() {
     try { await fn(); setSafetyMsg({ tone: "ok", text: okText }); void route.refetch(); } catch (e: any) { setSafetyMsg({ tone: "bad", text: t(`errors.${e?.code}`, { defaultValue: t("errors.generic", { code: e?.code ?? "UNKNOWN" }) }) }); }
   };
   const imOk = (h: any) => act(() => api(`/home-collections/${h.id}/safety/answer`, { method: "POST", body: {} }), t("phleb.imOk"));
+  // SOS is confirmed in an accessible dialog (focus trap, Escape, translated labels), not a native confirm (W234 F22). Cancel is the first focus so a stray key press cannot raise a false alarm.
+  const [sosFor, setSosFor] = useState<any>(null);
   const sos = async (h: any) => {
-    if (!window.confirm(t("phleb.sosConfirm"))) return;
     const g = await locate();
     try {
       const r = await api<any>(`/home-collections/${h.id}/sos`, { body: g ?? { lat: 0, lng: 0 } });
@@ -221,15 +223,24 @@ export function PhlebApp() {
                 ) : <p className="flex items-center gap-2 text-xs font-medium text-[hsl(var(--danger-text))]"><span className="kx-pulse-dot" aria-hidden="true" /><ShieldAlert aria-hidden="true" className="h-3.5 w-3.5" />{t("phleb.safetyActive")}</p>}
                 <div className="grid grid-cols-3 gap-2">
                   <Button variant="secondary" className="h-16 flex-col gap-0.5 px-1 text-xs" onClick={() => void imOk(h)}><CheckCircle2 aria-hidden="true" className="size-5" />{t("phleb.imOk")}</Button>
-                  <Button variant="destructive" className="h-16 flex-col gap-0.5 px-1 text-sm font-bold dark:bg-[#c92a2a]" onClick={() => void sos(h)}><Siren aria-hidden="true" className="size-5" />{t("phleb.sos")}</Button>
-                  <Button variant="outline" className="h-16 flex-col gap-0.5 px-1 text-xs" onClick={() => { setUnsafe(h); setReason(UNSAFE_REASONS[0]); }}><LogOut aria-hidden="true" className="size-5 rtl:rotate-180" />{t("phleb.leaveUnsafe")}</Button>
+                  <Button variant="destructive" className="h-16 flex-col gap-0.5 px-1 text-sm font-bold dark:bg-[#c92a2a]" onClick={() => setSosFor(h)} data-testid="sos-open"><Siren aria-hidden="true" className="size-5" />{t("phleb.sos")}</Button>
+                  <Button variant="outline" className="h-16 flex-col gap-0.5 whitespace-normal px-1 text-center text-xs leading-tight" onClick={() => { setUnsafe(h); setReason(UNSAFE_REASONS[0]); }}><LogOut aria-hidden="true" className="size-5 rtl:rotate-180" />{t("phleb.leaveUnsafe")}</Button>
                 </div>
-                <p className="text-xs text-[hsl(var(--danger-text))]">{t("phleb.emergency")} · <a className="underline" href="tel:123">123</a> · <a className="underline" href="tel:122">122</a></p>
+                <p className="text-xs text-[hsl(var(--danger-text))]">{t("phleb.emergency")} · <a className={`${HIT_AREA_24} px-1 underline`} href="tel:123"><bdi dir="ltr">123</bdi></a> · <a className={`${HIT_AREA_24} px-1 underline`} href="tel:122"><bdi dir="ltr">122</bdi></a></p>
               </div>
             ) : null}
           </Card>
         ))}
       </main>
+      <Modal open={Boolean(sosFor)} onClose={() => setSosFor(null)} title={t("phleb.sos")}>
+        <div className="space-y-4" data-testid="sos-confirm">
+          <p role="alert" className="text-sm">{t("phleb.sosConfirm")}</p>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="outline" className="h-12 sm:h-10" onClick={() => setSosFor(null)} data-testid="sos-cancel">{t("common.cancel")}</Button>
+            <Button variant="destructive" className="h-12 sm:h-10" onClick={() => { const h = sosFor; setSosFor(null); void sos(h); }} data-testid="sos-send"><Siren aria-hidden="true" className="size-4" />{t("phleb.sos")}</Button>
+          </div>
+        </div>
+      </Modal>
       <Modal open={Boolean(unsafe)} onClose={() => setUnsafe(null)} title={t("phleb.leaveUnsafe")}>
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">{t("phleb.unsafeNote")}</p>
