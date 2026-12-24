@@ -6027,6 +6027,25 @@
         ]
       }
     },
+    "/api/v1/traceability/reconciliation": {
+      "get": {
+        "operationId": "SpecimensController_reconcile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "specimens"
+        ]
+      }
+    },
     "/api/v1/specimens": {
       "get": {
         "operationId": "SpecimensController_list",
@@ -6281,6 +6300,34 @@
         ]
       }
     },
+    "/api/v1/specimens/lookup/{accession}": {
+      "get": {
+        "operationId": "SpecimensController_accessionLookup",
+        "parameters": [
+          {
+            "name": "accession",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "specimens"
+        ]
+      }
+    },
     "/api/v1/specimens/{id}": {
       "get": {
         "operationId": "SpecimensController_get",
@@ -6406,6 +6453,60 @@
             }
           }
         ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "specimens"
+        ]
+      }
+    },
+    "/api/v1/specimens/{id}/label/reprint": {
+      "post": {
+        "operationId": "SpecimensController_reprint",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "LABEL_UNREADABLE",
+                      "LABEL_DAMAGED",
+                      "WRONG_LABEL_PRINTED",
+                      "PRINTER_FAULT",
+                      "ADDITIONAL_CONTAINER"
+                    ]
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": ""

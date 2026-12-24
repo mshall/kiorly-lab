@@ -4,7 +4,8 @@ import { CurrentUser, Perm } from "../../auth/decorators";
 import type { AuthUser } from "../../auth/auth.types";
 import { ZBody, z } from "../../common/zod";
 import { SpecimenExceptionService } from "./specimen-exception.service";
-import { SpecimensService } from "./specimens.service";
+import { AccessionLookupService } from "./accession-lookup.service";
+import { LABEL_REPRINT_REASONS, SpecimensService } from "./specimens.service";
 import { TraceabilityReconciliationService } from "./traceability-reconciliation.service";
 
 const Transit = z.object({ scannedBarcode: z.string().optional(), temperatureC: z.number().min(-90).max(60).optional(), location: z.string().max(120).optional(), note: z.string().max(500).optional() }).strict();
@@ -13,6 +14,7 @@ const Aliquot = z.object({ count: z.number().int().min(1).max(20), volumeMl: z.n
 const REASONS = ["LABEL_UNREADABLE", "LABEL_DAMAGED", "WRONG_LABEL_PRINTED", "DUPLICATE_ACCESSION", "PRE_PRINTED_LABEL_SWAP", "OTHER"] as const;
 const Relabel = z.object({ newBarcode: z.string().min(3).max(40), reason: z.enum(REASONS), note: z.string().min(10).max(300), witnessId: z.string() }).strict();
 const Reassign = z.object({ toOrderId: z.string(), reason: z.enum(REASONS), note: z.string().min(10).max(300), witnessId: z.string() }).strict();
+const Reprint = z.object({ reason: z.enum(LABEL_REPRINT_REASONS) }).strict();
 const Scan = z.object({ barcode: z.string().min(1) }).strict();
 const Accession = z.object({ accessionNumber: z.string().optional() }).strict();
 
@@ -21,7 +23,7 @@ const Accession = z.object({ accessionNumber: z.string().optional() }).strict();
 @ApiBearerAuth()
 @Controller()
 export class SpecimensController {
-  constructor(@Inject(SpecimensService) private readonly svc: SpecimensService, @Inject(SpecimenExceptionService) private readonly exceptions: SpecimenExceptionService, @Inject(TraceabilityReconciliationService) private readonly reconciliation: TraceabilityReconciliationService) {}
+  constructor(@Inject(SpecimensService) private readonly svc: SpecimensService, @Inject(SpecimenExceptionService) private readonly exceptions: SpecimenExceptionService, @Inject(AccessionLookupService) private readonly lookup: AccessionLookupService, @Inject(TraceabilityReconciliationService) private readonly reconciliation: TraceabilityReconciliationService) {}
 
   /** G01 S08: exact count reconciliation of the traceability chain for an order-creation window (default: today). */
   @Get("traceability/reconciliation") @Perm("dashboard.read") reconcile(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) {
@@ -37,11 +39,15 @@ export class SpecimensController {
   @Post("specimens/:id/exception/relabel") @Perm("specimens.exception") @ZBody(Relabel) relabel(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Relabel>) { return this.exceptions.relabel(u, id, b); }
   @Post("specimens/:id/exception/reassign") @Perm("specimens.exception") @ZBody(Reassign) reassign(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Reassign>) { return this.exceptions.reassign(u, id, b); }
   @Get("specimens/:id/exceptions") @Perm("specimens.read") exceptionList(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.exceptions.list(u.orgId, id); }
+  /** S08 lookup by a permitted accession: location, handlers, timestamps, delay reasons, label prints, versions, signatory, delivery status, turnaround clocks. */
+  @Get("specimens/lookup/:accession") @Perm("specimens.read") accessionLookup(@CurrentUser() u: AuthUser, @Param("accession") accession: string) { return this.lookup.lookup(u, accession); }
   @Get("specimens/:id") @Perm("specimens.read") get(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.svc.get(u.orgId, id); }
   @Get("specimens/:id/custody") @Perm("specimens.read") custody(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.svc.custodyChain(u.orgId, id); }
   @Get("specimens/:id/label") @Perm("specimens.read") label(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.svc.label(u.orgId, id); }
   @Get("orders/:orderId/labels") @Perm("specimens.read") orderLabels(@CurrentUser() u: AuthUser, @Param("orderId") orderId: string) { return this.svc.orderLabels(u.orgId, orderId); }
   @Post("specimens/:id/label/print") @Perm("specimens.label") print(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.svc.markPrinted(u, id); }
+
+  @Post("specimens/:id/label/reprint") @Perm("specimens.exception") @ZBody(Reprint) reprint(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Reprint>) { return this.svc.reprintLabel(u, id, b.reason); }
 
   @Post("orders/:orderId/accession") @Perm("specimens.label") @ZBody(Accession) accession(@CurrentUser() u: AuthUser, @Param("orderId") orderId: string, @Body() b: z.infer<typeof Accession>) { return this.svc.accessionOrder(u, orderId, b.accessionNumber); }
 
