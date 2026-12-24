@@ -161,6 +161,12 @@ jobs:
       - name: Kiorly tab (front door, connect state)
         run: KIORLY_TAB_BASE_URL=http://localhost:5193 npx playwright test -c playwright.kiorly-tab.config.ts
         working-directory: apps/web
+      - name: Staff screens audit, subset (W234 F05; WCAG 2.2 AA axe, 24 px targets, focus, overflow, clinical orientation, SOS dialog) on a private database and ports, no new job
+        run: |
+          PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'create database lab_lx_e2e'
+          DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:5433/lab_lx_e2e?schema=public' npm run db:deploy -w api
+          UX_LANGS=en,ar UX_THEMES=light UX_WIDTHS=360,1280 npx playwright test -c playwright.lx.config.ts lx-ux-audit lx-clinical-orientation lx-phleb-sos
+        working-directory: apps/web
       - name: Checkout script integrity (Kiorly Pay threat 5) - production build in a real browser, strict CSP, injected scripts blocked
         run: npx vite build && node scripts/check-csp.mjs && npx playwright test -c playwright.csp.config.ts
         working-directory: apps/web

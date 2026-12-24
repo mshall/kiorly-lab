@@ -44,8 +44,11 @@ export function ResultValue({ value, unit, flag }: { value: ReactNode; unit?: st
   const abn = !!flag && flag !== "NORMAL";
   return (
     <span className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
-      <span className={crit ? "text-lg font-extrabold tabular-nums text-[hsl(var(--danger-text))]" : abn ? "text-base font-bold tabular-nums text-[hsl(var(--warning))]" : "text-base font-semibold tabular-nums"}>{value}</span>
-      {unit ? <span className="text-xs text-muted-foreground">{unit}</span> : null}
+      {/* Clinical orientation: the number and its unit are ONE left-to-right group in every language ("92 mg/dL", never "mg/dL 92"); only the flag badge follows the page direction. */}
+      <bdi dir="ltr" data-testid="result-value-unit" className="inline-flex items-baseline gap-x-1.5">
+        <span data-testid="result-value" className={crit ? "text-lg font-extrabold tabular-nums text-[hsl(var(--danger-text))]" : abn ? "text-base font-bold tabular-nums text-[hsl(var(--warning))]" : "text-base font-semibold tabular-nums"}>{value}</span>
+        {unit ? <span data-testid="result-unit" className="text-xs text-muted-foreground">{unit}</span> : null}
+      </bdi>
       <FlagBadge flag={flag} />
     </span>
   );

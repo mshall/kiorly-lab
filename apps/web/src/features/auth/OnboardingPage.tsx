@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TEXT_LINK_CLASS } from "@/lib/hit-area";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -71,7 +72,7 @@ export function OnboardingPage() {
         </Surface>
         <p className="text-xs text-muted-foreground">{t("onboarding.syntheticNote")}</p>
         <ErrorNote error={m.error} />
-        <div className="flex flex-wrap items-center gap-4"><Button type="submit" size="lg" disabled={m.isPending}>{t("onboarding.create")}</Button><Link to="/login" className="text-sm font-medium text-primary underline-offset-4 hover:underline">{t("auth.back")}</Link></div>
+        <div className="flex flex-wrap items-center gap-4"><Button type="submit" size="lg" disabled={m.isPending}>{t("onboarding.create")}</Button><Link to="/login" className={TEXT_LINK_CLASS}>{t("auth.back")}</Link></div>
       </form>
     </main>
   );
