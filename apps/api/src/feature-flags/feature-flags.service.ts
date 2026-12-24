@@ -32,6 +32,8 @@ export class FeatureFlagsService implements OnModuleInit, OnModuleDestroy {
   private timer: NodeJS.Timeout | null = null;
   /** AH-C4 G3: bodies (fetched or persisted) rejected for a missing or invalid signature since boot. */
   rejectedSnapshots = 0;
+  /** V20.2 s11: validly signed snapshots refused because their version was lower than the applied one (anti-rollback). */
+  rejectedRollback = 0;
   /** AH-C4 G4: when the current snapshot was last confirmed by the origin (fetch, 304, push, or the persisted row). Null = never. */
   private fetchedAt: Date | null = null;
   /** LKG bookkeeping (flag-lkg.ts): how the last refresh went and the poll back-off. */
@@ -169,7 +171,7 @@ export class FeatureFlagsService implements OnModuleInit, OnModuleDestroy {
     const base = this.maxStaleMs();
     const ext = parseGateSatisfiedMaxStaleMs(process.env.KIORLY_FLAGS_GATE_SATISFIED_MAX_STALE_MS, base);
     const age = this.ageMs(now);
-    return { version: this.snapshot?.version ?? null, cacheState: this.cacheState(now), ageSeconds: age == null ? null : Math.floor(age / 1000), maxStaleSeconds: base == null ? null : Math.floor(base / 1000), gateSatisfiedMaxStaleSeconds: ext == null ? null : Math.floor(ext / 1000), rejectedSnapshots: this.rejectedSnapshots };
+    return { version: this.snapshot?.version ?? null, cacheState: this.cacheState(now), ageSeconds: age == null ? null : Math.floor(age / 1000), maxStaleSeconds: base == null ? null : Math.floor(base / 1000), gateSatisfiedMaxStaleSeconds: ext == null ? null : Math.floor(ext / 1000), rejectedSnapshots: this.rejectedSnapshots, rejectedRollback: this.rejectedRollback };
   }
 
   /**
@@ -233,6 +235,18 @@ export class FeatureFlagsService implements OnModuleInit, OnModuleDestroy {
       if (!verifySnapshot(secret, body as never)) {
         this.rejectedSnapshots++;
         throw new Error(body.signature ? "snapshot signature invalid" : "snapshot unsigned");
+      }
+      // V20.2 s11 anti-rollback (same rule as Clinic, Radiology, Dental and provider-services): a validly signed snapshot with a LOWER version than the applied one is
+      // refused, so an older copy can never lift a restriction; equal is idempotent. A deliberate reset of the origin's version counter needs the operator override
+      // KIORLY_FLAGS_ACCEPT_VERSION_RESET=kiorly-lab (logged).
+      const incoming = Number(body.version);
+      const applied = this.snapshot ? Number(this.snapshot.version) : null;
+      if (applied !== null && Number.isFinite(applied) && (!Number.isFinite(incoming) || incoming < applied)) {
+        if (process.env.KIORLY_FLAGS_ACCEPT_VERSION_RESET !== "kiorly-lab" || !Number.isFinite(incoming)) {
+          this.rejectedRollback++;
+          throw new Error(`snapshot version ${String(body.version)} is lower than the applied ${applied}: refused (anti-rollback)`);
+        }
+        this.log.warn(`flag snapshot version reset accepted by operator override (from ${applied} to ${incoming})`);
       }
       this.snapshot = body;
       this.etag = res.headers.get("etag");
