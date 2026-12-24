@@ -47,6 +47,10 @@ describe("Lab KFB guides", () => {
     assert.ok(guidesForRole(guides, "AUTHORIZED_SIGNATORY").some((g) => g.personas.includes("approver")));
     assert.deepEqual(personasForRole("TECHNOLOGIST"), ["technician"]);
   });
+  it("step conditions stay hidden: no appliesWhen label and no condition dictionary are passed, so raw permission codes never show", () => {
+    const src = readFileSync(path.join(import.meta.dirname, "HelpPage.tsx"), "utf8");
+    assert.doesNotMatch(src, /appliesWhen|conditions\s*:/);
+  });
   it("maps the UI language to a guide locale", () => {
     assert.equal(toGuideLocale("ar-EG"), "ar");
     assert.equal(toGuideLocale("fr"), "fr");
