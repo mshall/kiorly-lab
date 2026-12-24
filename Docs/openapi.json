@@ -6027,6 +6027,25 @@
         ]
       }
     },
+    "/api/v1/traceability/reconciliation": {
+      "get": {
+        "operationId": "SpecimensController_reconcile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "specimens"
+        ]
+      }
+    },
     "/api/v1/specimens": {
       "get": {
         "operationId": "SpecimensController_list",
