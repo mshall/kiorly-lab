@@ -7,6 +7,7 @@ import { PgRateLimiter, type RawSql } from "../../common/pg-rate-limit";
 import { ZBody, z } from "../../common/zod";
 import { PrismaService } from "../../prisma/prisma.service";
 import { DeliveryService } from "./delivery.service";
+import { ReportCorrectionsService } from "./report-corrections.service";
 import { ReportsService } from "./reports.service";
 import { TemplatesService } from "./templates.service";
 
@@ -29,6 +30,7 @@ export class ReleaseController {
     @Inject(TemplatesService) private readonly templates: TemplatesService,
     @Inject(DeliveryService) private readonly delivery: DeliveryService,
     @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(ReportCorrectionsService) private readonly corrections: ReportCorrectionsService,
   ) {}
 
   private limiter?: PgRateLimiter;
@@ -63,6 +65,8 @@ export class ReleaseController {
   @ApiBearerAuth() @Post("report-revocations/:id/approve") @Perm("reports.sign") approveRevocation(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.reports.approveRevocation(u, id); }
   @ApiBearerAuth() @Post("report-revocations/:id/decline") @Perm("reports.sign") @ZBody(Decline) declineRevocation(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: z.infer<typeof Decline>) { return this.reports.declineRevocation(u, id, b.note); }
 
+  /** G01 S08: correction records of an order: affected recipients and correction status per corrected version. */
+  @ApiBearerAuth() @Get("orders/:orderId/corrections") @Perm("reports.read") corrections_(@CurrentUser() u: AuthUser, @Param("orderId") orderId: string) { return this.corrections.forOrder(u, orderId); }
   @ApiBearerAuth() @Get("release-queue") @Perm("reports.read") queue(@CurrentUser() u: AuthUser) { return this.reports.releaseQueue(u.orgId); }
   @ApiBearerAuth() @Get("orders/:orderId/report-readiness") @Perm("reports.read") async readiness(@CurrentUser() u: AuthUser, @Param("orderId") id: string) { const r = await this.reports.readiness(u.orgId, id); return { ready: r.ready, blockers: r.blockers }; }
   @ApiBearerAuth() @Get("orders/:orderId/reports") @Perm("reports.read") list(@CurrentUser() u: AuthUser, @Param("orderId") id: string) { return this.reports.listForOrder(u.orgId, id); }

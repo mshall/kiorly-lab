@@ -8971,6 +8971,34 @@
         ]
       }
     },
+    "/api/v1/orders/{orderId}/corrections": {
+      "get": {
+        "operationId": "ReleaseController_corrections_",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "release"
+        ]
+      }
+    },
     "/api/v1/release-queue": {
       "get": {
         "operationId": "ReleaseController_queue",

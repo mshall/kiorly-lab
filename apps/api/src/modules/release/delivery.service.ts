@@ -1,4 +1,4 @@
-import { ConflictException, Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
+import { ConflictException, Inject, Injectable, NotFoundException, Optional, UnprocessableEntityException } from "@nestjs/common";
 import { createHash, randomBytes } from "node:crypto";
 import type { NotificationChannel } from "../../generated/prisma/client";
 import type { AuthUser } from "../../auth/auth.types";
@@ -7,6 +7,7 @@ import { MessagingAdapter } from "../../adapters/messaging.adapter";
 import { appConfig } from "../../config/app-config";
 import { channelConsented } from "../../common/identity";
 import { PrismaService } from "../../prisma/prisma.service";
+import { ReportCorrectionsService } from "./report-corrections.service";
 
 const DELIVERABLE: NotificationChannel[] = ["EMAIL", "WHATSAPP", "SMS"];
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -26,6 +27,7 @@ export class DeliveryService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(MessagingAdapter) private readonly messaging: MessagingAdapter,
+    @Optional() @Inject(ReportCorrectionsService) private readonly corrections?: ReportCorrectionsService,
   ) {}
 
   /** New share link (plaintext token is only known now). Valid for the configured TTL. */
@@ -68,6 +70,7 @@ export class DeliveryService {
       const row = await this.prisma.reportDelivery.create({ data: { orgId: u.orgId, reportVersionId: rv.id, orderId: rv.orderId, recipientType: b.recipient, channel: ch, recipientMasked: maskRecipient(to), status, notificationId, error, trigger, createdBy: u.staffId } });
       out.push({ id: row.id, channel: ch, status, recipient: row.recipientMasked });
     }
+    await this.corrections?.sync(this.prisma, u.orgId, rv.id, u.staffId); // G01 S08: a delivery of a corrected version updates its recipients and status
     await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "report.deliver", entityType: "ReportVersion", entityId: rv.id, meta: { recipient: b.recipient, channels: b.channels, trigger, sent: out.filter((x) => x.status === "SENT").length } });
     return out;
   }
