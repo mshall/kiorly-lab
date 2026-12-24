@@ -68,10 +68,10 @@ describe("AH-C4 G3 pharmacy snapshot signature", () => {
     }
   });
 
-  it("without a configured secret the persisted copy cannot be checked and is kept (unchanged)", async () => {
+  it("D-PHA-1 (accepted): without a configured secret the persisted copy cannot be checked and is ignored (starts cold; it used to be kept unverified)", async () => {
     delete process.env.KIORLY_PRODUCT_SECRET;
     const s = new FeatureFlagsService(withPrisma({ body: body(11), etag: null }));
     await s.loadPersisted();
-    assert.equal(s.getSnapshotVersion(), 11);
+    assert.equal(s.getSnapshotVersion(), null);
   });
 });

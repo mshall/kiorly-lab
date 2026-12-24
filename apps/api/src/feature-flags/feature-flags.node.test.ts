@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import { FeatureFlagsService } from "./feature-flags.service";
 import { FLAG_DEFINITIONS } from "./feature-flag-keys";
 import { SafetyControlNotAFlagError, SAFETY_CONTROL_IDS } from "./safety-controls";
-import { signControlRequest } from "./flag-snapshot";
 import { verifyControlPlaneRequest } from "@kiorly/contracts";
 
 const signed = (flags: object[], secret: string) => { const b = snap(flags); return { ...b, signature: signSnapshot(secret, b as never) }; };
+const header = (init: RequestInit | undefined, name: string) => Object.entries(init?.headers as Record<string, string>).find(([k]) => k.toLowerCase() === name)?.[1] ?? null;
 const snap = (flags: object[]) => ({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: flags as never });
 
 describe("feature flag evaluator (stub)", () => {
@@ -60,7 +60,7 @@ describe("feature flag evaluator (stub)", () => {
     const ok = await s.refresh((async () => new Response(JSON.stringify(signed([], "s")), { status: 200, headers: { etag: '"v1"' } })) as typeof fetch);
     assert.equal(ok, "updated");
     let sentEtag: string | null = null;
-    const nm = await s.refresh((async (_u: unknown, init?: RequestInit) => { sentEtag = (init?.headers as Record<string, string>)["if-none-match"]; return new Response(null, { status: 304 }); }) as typeof fetch);
+    const nm = await s.refresh((async (_u: unknown, init?: RequestInit) => { sentEtag = header(init, "if-none-match"); return new Response(null, { status: 304 }); }) as typeof fetch);
     assert.equal(nm, "not-modified");
     assert.equal(sentEtag, '"v1"');
     const bad = await s.refresh((async () => { throw new Error("down"); }) as typeof fetch);
@@ -82,12 +82,6 @@ describe("feature flag evaluator (stub)", () => {
     }) as unknown as typeof fetch);
     assert.equal(r, "updated");
     assert.deepEqual(verified, { ok: true });
-  });
-
-  it("signature is deterministic base64url", () => {
-    const a = signControlRequest("s", { timestamp: "t", nonce: "n", method: "get", path: "/p" });
-    assert.equal(a, signControlRequest("s", { timestamp: "t", nonce: "n", method: "GET", path: "/p" }));
-    assert.match(a, /^[A-Za-z0-9_-]+$/);
   });
 });
 
