@@ -1,4 +1,4 @@
-import { CONTROL_PLANE_PRODUCT_KEY_HEADER } from "@kiorly/contracts";
+import { CONTROL_PLANE_PRODUCT_KEY_HEADER, signSnapshot } from "@kiorly/contracts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { FeatureFlagsService } from "./feature-flags.service";
@@ -7,6 +7,7 @@ import { SafetyControlNotAFlagError, SAFETY_CONTROL_IDS } from "./safety-control
 import { signControlRequest } from "./flag-snapshot";
 import { verifyControlPlaneRequest } from "@kiorly/contracts";
 
+const signed = (flags: object[], secret: string) => { const b = snap(flags); return { ...b, signature: signSnapshot(secret, b as never) }; };
 const snap = (flags: object[]) => ({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: flags as never });
 
 describe("feature flag evaluator (stub)", () => {
@@ -56,7 +57,7 @@ describe("feature flag evaluator (stub)", () => {
     process.env.KIORLY_PRODUCT_KEY = "k";
     process.env.KIORLY_PRODUCT_SECRET = "s";
     const s = new FeatureFlagsService();
-    const ok = await s.refresh((async () => new Response(JSON.stringify(snap([])), { status: 200, headers: { etag: '"v1"' } })) as typeof fetch);
+    const ok = await s.refresh((async () => new Response(JSON.stringify(signed([], "s")), { status: 200, headers: { etag: '"v1"' } })) as typeof fetch);
     assert.equal(ok, "updated");
     let sentEtag: string | null = null;
     const nm = await s.refresh((async (_u: unknown, init?: RequestInit) => { sentEtag = (init?.headers as Record<string, string>)["if-none-match"]; return new Response(null, { status: 304 }); }) as typeof fetch);
@@ -77,7 +78,7 @@ describe("feature flag evaluator (stub)", () => {
       verified = verifyControlPlaneRequest({ headers: init?.headers as Record<string, string>, method: "GET", path: u.pathname, body: "", secret: "ff_dev_secret_change_me" });
       assert.equal((init?.headers as Record<string, string>)[CONTROL_PLANE_PRODUCT_KEY_HEADER], "ff_kiorly-lab_dev");
       assert.equal(u.searchParams.get("product"), "kiorly-lab");
-      return new Response(JSON.stringify(snap([])), { status: 200, headers: { etag: '"v1"' } });
+      return new Response(JSON.stringify(signed([], "ff_dev_secret_change_me")), { status: 200, headers: { etag: '"v1"' } });
     }) as unknown as typeof fetch);
     assert.equal(r, "updated");
     assert.deepEqual(verified, { ok: true });
