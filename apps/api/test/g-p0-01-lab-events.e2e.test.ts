@@ -266,15 +266,17 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorly and the o
     assert.equal(await t.prisma.outboxEvent.count({ where: { orgId: lab.orgId, type: "LabResultReleased", target: { startsWith: "CLINIC:" }, orderingKey: `order:${f.orderId}` } }), 0);
   });
 
-  it("dead letter after the attempt budget holds the order's later events; replay is scoped to the organisation, needs ops.inbox.replay and a reason, is audited, then delivers in order once", async () => {
+  it("dead letter after the horizon (F-03: wall-clock, set to 5 min here) holds the order's later events; replay is scoped to the organisation, needs ops.inbox.replay and a reason, is audited, then delivers in order once", async () => {
     const f = await releasedOrder("g01_dlq_1");
     clinicSink.setAlwaysFail(true);
-    await drain(12);
+    const horizon = process.env.OUTBOX_DEAD_AFTER_MS;
+    process.env.OUTBOX_DEAD_AFTER_MS = "300000"; // F-03: a row is a dead letter once older than the horizon, not after N attempts (drain steps the clock by hours)
+    try { await drain(12); } finally { if (horizon === undefined) delete process.env.OUTBOX_DEAD_AFTER_MS; else process.env.OUTBOX_DEAD_AFTER_MS = horizon; }
     const dead = await call(t, "GET", "/ops/outbox/dead-letters", { token: T().OWNER });
     assert.equal(dead.status, 200);
     const mine = dead.body.filter((d: any) => d.orderingKey === `order:${f.orderId}` && d.target.startsWith("CLINIC:"));
     assert.ok(mine.length >= 1, JSON.stringify(dead.body));
-    for (const d of mine) { assert.ok(d.deadLetteredAt); assert.equal(d.attempts, 10); assert.ok(!("payload" in d), "the operator list shows no payload"); }
+    for (const d of mine) { assert.ok(d.deadLetteredAt); assert.ok(d.attempts >= 1); assert.ok(!("payload" in d), "the operator list shows no payload"); }
     // the release itself never got an attempt: it waits behind the dead head of its order
     const rel = await t.prisma.outboxEvent.findFirstOrThrow({ where: { orgId: lab.orgId, type: "LabResultReleased", target: { startsWith: "CLINIC:" }, orderingKey: `order:${f.orderId}` } });
     assert.deepEqual([rel.status, rel.attempts], ["PENDING", 0]);
