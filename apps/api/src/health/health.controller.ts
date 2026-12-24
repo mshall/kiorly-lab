@@ -5,6 +5,8 @@ import { PrismaService } from "../prisma/prisma.service";
 import { hasInternalHealthAccess } from "../common/internal-access";
 import { providerStatus } from "../providers/provider-env";
 import { leadSigningStatus } from "../providers/lead-signing-status";
+import { readLkgStatus } from "../feature-flags/flag-lkg";
+import { breakerStatus } from "../common/outbound-breaker";
 
 type HealthReq = { headers?: Record<string, string | string[] | undefined>; socket?: { remoteAddress?: string } };
 
@@ -36,7 +38,7 @@ export class HealthController {
       await this.prisma.$queryRaw`SELECT 1`;
       // KX-PT-L2: the public answer says only that the process is ready; provider modes, vendors and the lead-signing state go to internal callers
       if (!hasInternalHealthAccess(req)) return { status: "ok", database: "ok" };
-      return { status: "ok", database: "ok", providers: providerStatus(), leadSigning: leadSigningStatus() };
+      return { status: "ok", database: "ok", providers: providerStatus(), leadSigning: leadSigningStatus(), flagCache: readLkgStatus(), marketplaceBreakers: breakerStatus() };
     } catch {
       throw new ServiceUnavailableException({ status: "degraded", database: "unavailable" });
     }

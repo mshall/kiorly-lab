@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { KIORLY_HEADERS, REFERENCE_FEED_DEFAULT_PAGE, REFERENCE_FEED_PATH, normaliseSearchText, signControlPlaneRequest, signKiorlyRequest, validateReferenceFeedPage, verifyReferenceFeedPage, type ReferenceFeedItem, type ReferenceFeedPage } from "@kiorly/contracts";
 import { PrismaService } from "../../../prisma/prisma.service";
+import { guardedFetch } from "../../../common/outbound-breaker";
 
 export const KIND = "LAB_LOINC" as const;
 const MAX_PAGES = 400;
@@ -44,7 +45,7 @@ export async function fetchSnapshot(conn: FeedConn, since: number, fetchImpl: ty
     const url = new URL(`${conn.baseUrl}/${KIND}/snapshot`);
     url.searchParams.set("since", String(since)); url.searchParams.set("limit", String(REFERENCE_FEED_DEFAULT_PAGE)); if (after) url.searchParams.set("after", after);
     const headers = feedHeaders(conn, url.pathname);
-    const res = await fetchImpl(url, { headers, signal: AbortSignal.timeout(30_000) });
+    const res = await guardedFetch("marketplace.reference-feed", url, { headers, signal: AbortSignal.timeout(30_000) }, fetchImpl);
     if (!res.ok) throw new Error(`feed HTTP ${res.status}`);
     const page = (await res.json()) as ReferenceFeedPage;
     const problems = validateReferenceFeedPage(page);

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { validateEvent } from "@kiorly/contracts";
 import { type Lab, type TestApp, NORMAL, bootApp, call, enterAndTechValidate, makeLab, qcPass, toProcessing } from "./helpers/app";
 import { post } from "./helpers/hmac";
+import { resetBreakers } from "../src/common/outbound-breaker";
 import { type Received, consumer } from "./helpers/event-sinks";
 
 /**
@@ -56,7 +57,7 @@ describe("G-P0-01 Lab report events: outbox, signed delivery to Kiorly and the o
   });
   beforeEach(() => { clinicSink.reset(); kiorlySink.reset(); });
 
-  const drain = async (rounds = 6) => { for (let i = 0; i < rounds; i++) await t.outbox.dispatchDue(new Date(Date.now() + 3_600_000 * (i + 1))); };
+  const drain = async (rounds = 6) => { for (let i = 0; i < rounds; i++) { resetBreakers(); /* sweeps run back to back on a simulated clock: no real cool-down passes */ await t.outbox.dispatchDue(new Date(Date.now() + 3_600_000 * (i + 1))); } };
   const clinicOrder = async (ref: string, consentChannels = ["KIORLY_CLINIC_IMPORT", "PRINTED"], c = clinic) => {
     const r = await post(t, c, "/integration/v1/orders", { sourceRef: ref, patient: { fullName: "Synthetic Patient G01", phone: "+201000004401", sex: "F", dateOfBirth: "1980-01-01", externalId: `pat_${ref}` }, testCodes: ["GLU"], identifiersChecked: ["dateOfBirth", "phone"], consentChannels, referringDoctor: { name: "Dr Synthetic", ref: "doc_g01", phone: "+201000004402" } });
     assert.equal(r.status, 200, JSON.stringify(r.body));

@@ -28,6 +28,15 @@ export function parseMaxStaleMs(raw: string | undefined): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
+/**
+ * The base bound as the service applies it: an explicit KIORLY_FLAGS_MAX_STALE_MS wins (0 or invalid = no bound); when it is unset the product's
+ * last-known-good default applies (24 h while polling is on, `defaultMs`; null otherwise). Without a control plane (`applies` false) there is no bound.
+ */
+export function resolveMaxStaleMs(raw: string | undefined, defaultMs: number | null, applies = true): number | null {
+  if (!applies) return null;
+  return raw?.trim() ? parseMaxStaleMs(raw) : defaultMs;
+}
+
 /** Extended bound for already-satisfied launch-locked flags, or null (no extension) unless it is strictly above the base bound. */
 export function parseGateSatisfiedMaxStaleMs(raw: string | undefined, base: number | null): number | null {
   const v = raw?.trim();
