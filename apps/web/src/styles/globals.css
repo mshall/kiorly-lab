@@ -3,7 +3,7 @@
 @import '@fontsource/ibm-plex-sans-arabic/arabic-500.css' layer(base);
 @import '@fontsource/ibm-plex-sans-arabic/arabic-600.css' layer(base);
 @import '@fontsource/ibm-plex-sans-arabic/arabic-700.css' layer(base);
-@import '../brand/tokens.css' layer(base);
+@import '@kiorly/ui-components/tokens.css' layer(base);
 @import '../brand/brand-bridge.css' layer(base);
 @import '../brand/cards/paper.css' layer(base);
 
