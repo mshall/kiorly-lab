@@ -5,6 +5,7 @@ import { validateEvent } from "@kiorly/contracts";
 import { type Lab, type TestApp, PATIENT, bootApp, call, makeLab, qcPass, toProcessing } from "./helpers/app";
 import { post } from "./helpers/hmac";
 import { consumer } from "./helpers/event-sinks";
+import { resetBreakers } from "../src/common/outbound-breaker";
 
 /**
  * Lab closure flow (2 Dec 2026), one chained scenario on a private database with synthetic data, real HTTP consumer fixtures for the ordering Clinic and Kiorly:
@@ -23,7 +24,7 @@ describe("closure flow: Clinic order to Lab release, correction, revocation and 
   const marketplaceSink = consumer("kiorly", () => kx.webhookSecret);
   const saved: Record<string, string | undefined> = {};
   const T = () => lab.tokens;
-  const drain = async (n = 6) => { for (let i = 0; i < n; i++) await t.outbox.dispatchDue(new Date(Date.now() + 3_600_000 * (i + 1)), 500); };
+  const drain = async (n = 6) => { for (let i = 0; i < n; i++) { resetBreakers(); /* sweeps run back to back on a simulated clock: no real cool-down passes */ await t.outbox.dispatchDue(new Date(Date.now() + 3_600_000 * (i + 1)), 500); } };
   const ofOrder = (type: string) => clinicSink.applied.filter((e) => e.type === type && e.data.orderId === state.orderId);
   const state: { eoEventId: string; orderId: string; specimens: { id: string; barcode: string }[]; v1: string; v2: string; alertId: string; invoiceId: string } = { eoEventId: "", orderId: "", specimens: [], v1: "", v2: "", alertId: "", invoiceId: "" };
   const LO = `lo_close_${randomUUID().slice(0, 8)}`;

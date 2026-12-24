@@ -101,6 +101,12 @@ export class OutboxDispatcher implements OnModuleInit, OnModuleDestroy {
         continue;
       }
       const res = await this.transport.deliver({ orgId: r.orgId, body: JSON.stringify(r.payload), eventId: r.eventId ?? r.id, eventType: r.type, target: r.target });
+      if (res.deferred) {
+        // marketplace circuit open: not an attempt, the row keeps its budget and is looked at again after the breaker's cool-down
+        await this.prisma.outboxEvent.update({ where: { id: r.id }, data: { nextAttemptAt: new Date(now.getTime() + 30_000), lastError: "marketplace unavailable (circuit open)" } });
+        this.breaker.release(bkey); // the receiver was never called: free the probe slot of the per-receiver breaker
+        continue;
+      }
       if (res.ok) {
         await this.prisma.outboxEvent.update({ where: { id: r.id }, data: { status: "SENT", sentAt: new Date(), attempts: { increment: 1 }, lastError: null } });
         sent++;
