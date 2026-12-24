@@ -1,10 +1,11 @@
-import { Body, Controller, Get, Header, Inject, Param, Post, Query } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Get, Header, Inject, Param, Post, Query } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import { CurrentUser, Perm } from "../../auth/decorators";
 import type { AuthUser } from "../../auth/auth.types";
 import { ZBody, z } from "../../common/zod";
 import { SpecimenExceptionService } from "./specimen-exception.service";
 import { SpecimensService } from "./specimens.service";
+import { TraceabilityReconciliationService } from "./traceability-reconciliation.service";
 
 const Transit = z.object({ scannedBarcode: z.string().optional(), temperatureC: z.number().min(-90).max(60).optional(), location: z.string().max(120).optional(), note: z.string().max(500).optional() }).strict();
 const Reject = z.object({ reason: z.enum(["HAEMOLYSED", "INSUFFICIENT_VOLUME", "MISLABELLED", "WRONG_CONTAINER", "CLOTTED", "OTHER", "LIPAEMIC", "LEAKED", "UNLABELLED", "TEMPERATURE_EXCURSION", "STABILITY_EXCEEDED"]), note: z.string().max(500).optional() }).strict();
@@ -20,8 +21,15 @@ const Accession = z.object({ accessionNumber: z.string().optional() }).strict();
 @ApiBearerAuth()
 @Controller()
 export class SpecimensController {
-  constructor(@Inject(SpecimensService) private readonly svc: SpecimensService, @Inject(SpecimenExceptionService) private readonly exceptions: SpecimenExceptionService) {}
+  constructor(@Inject(SpecimensService) private readonly svc: SpecimensService, @Inject(SpecimenExceptionService) private readonly exceptions: SpecimenExceptionService, @Inject(TraceabilityReconciliationService) private readonly reconciliation: TraceabilityReconciliationService) {}
 
+  /** G01 S08: exact count reconciliation of the traceability chain for an order-creation window (default: today). */
+  @Get("traceability/reconciliation") @Perm("dashboard.read") reconcile(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) {
+    const to = q.to ? new Date(q.to) : new Date(Date.now() + 60_000);
+    const from = q.from ? new Date(q.from) : new Date(to.getTime() - 86_400_000);
+    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || from >= to) throw new BadRequestException({ code: "WINDOW_INVALID" });
+    return this.reconciliation.run(u, from, to);
+  }
   @Get("specimens") @Perm("specimens.read") list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) { return this.svc.list(u, q); }
   @Post("specimens/scan") @Perm("specimens.read") @ZBody(Scan) scan(@CurrentUser() u: AuthUser, @Body() b: z.infer<typeof Scan>) { return this.svc.byBarcode(u.orgId, b.barcode); }
   // ADR-084 exception path (authorised, witnessed, audited) and the global specimen id
