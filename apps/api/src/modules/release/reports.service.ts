@@ -18,6 +18,7 @@ import { qcBlockers } from "../analysis-qc";
 import { renderReportPdf, type ReportModel } from "./report-pdf";
 import { DeliveryService } from "./delivery.service";
 import { TemplatesService } from "./templates.service";
+import { ReportCorrectionsService } from "./report-corrections.service";
 import { creditLinkOnce } from "../growth";
 import { INACTIVE_RESULT_STATUSES } from "../../common/result-status";
 import { ConsentService } from "../consent/consent.service";
@@ -50,6 +51,7 @@ export class ReportsService {
     @Inject(MessagingAdapter) private readonly messaging: MessagingAdapter,
     @Inject(TemplatesService) private readonly templates: TemplatesService,
     @Inject(DeliveryService) private readonly delivery: DeliveryService,
+    @Inject(ReportCorrectionsService) private readonly corrections: ReportCorrectionsService,
     @Optional() @Inject(ConsentService) private readonly consent?: ConsentService,
     @Optional() @Inject(CredentialsService) private readonly credentials?: CredentialsService,
   ) {}
@@ -110,6 +112,7 @@ export class ReportsService {
       const input: AttestationInput = { reportId: row.id, orgId: u.orgId, orderId, version, contentHash: row.contentHash, signedAt: row.signedAt };
       const ver = await tx.reportVerification.create({ data: { orgId: u.orgId, reportVersionId: row.id, ref, shortCode, assurance: k ? "PLATFORM_ATTESTED" : "HASH_ONLY", attestation: k ? attest(input, k.key) : null, attestationKid: k ? k.kid : null } });
       await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "report.sign", entityType: "ReportVersion", entityId: row.id, meta: { version, corrected: Boolean(prev), assurance: ver.assurance } }, tx);
+      await this.corrections.sync(tx, u.orgId, row.id, u.staffId); // G01 S08: a version above 1 opens a correction record with its affected recipients
       return { ...row, verification: { ref, shortCode: formatShortCode(shortCode), assurance: ver.assurance, url: `${appConfig.publicBaseUrl()}/verify/${ref}` } };
     });
   }
@@ -227,6 +230,7 @@ export class ReportsService {
       if (rv.version > 1 && rv.order.referringDoctorPhone) {
         await this.messaging.send({ orgId: u.orgId, channel: "WHATSAPP", purpose: "REPORT_CORRECTED", recipientRef: rv.order.referringDoctorPhone, templateId: "TODO_NEEDS_HUMAN_REPORT_CORRECTED", params: { orderNumber: rv.order.orderNumber ?? rv.orderId }, relatedType: "ReportVersion", relatedId: rv.id }, tx);
       }
+      await this.corrections.sync(tx, u.orgId, rv.id, u.staffId); // G01 S08: release moves the correction to RELEASED_PARTIAL or COMPLETE
       return { reportId: rv.id, version: rv.version, channels: [...new Set(allChannels)], secureLink, newlyReleased: recs.map((r) => r.channel) };
     });
     void tenant;
