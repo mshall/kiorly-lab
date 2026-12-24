@@ -29,7 +29,7 @@
     "typecheck:gateway": "npm run typecheck -w gateway"
   },
   "devDependencies": {
-    "concurrently": "^10.0.7"
+    "concurrently": "^10.1.0"
   },
   "overrides": {
     "@prisma/config": {
