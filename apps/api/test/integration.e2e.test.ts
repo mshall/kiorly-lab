@@ -6,7 +6,7 @@ import { signWebhook, signKiorlyRequest, validateEnvelope, validateEvent } from 
 import { type Lab, type TestApp, NORMAL, bootApp, call, enterAndTechValidate, makeLab, makeOrder, qcPass, toProcessing } from "./helpers/app";
 import { post } from "./helpers/hmac";
 import { createServer } from "node:http";
-import { verifyWebhook } from "@kiorly/contracts";
+import { verifyWebhook, signSnapshot } from "@kiorly/contracts";
 
 describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC), outbox, flag webhook, contracts", () => {
   let t: TestApp;
@@ -245,7 +245,8 @@ describe("integration: Kiorly marketplace bookings + Kiorly Clinic handoff (HMAC
     process.env.KIORLY_FLAGS_URL = "http://localhost:4000/api/v1/control/v1/flags/snapshot";
     process.env.KIORLY_PRODUCT_KEY = "k";
     process.env.KIORLY_PRODUCT_SECRET = "s";
-    const snap = { product: "kiorly-lab", version: 42, generatedAt: new Date().toISOString(), flags: [{ key: "lab.home_collection", values: { global: "OFF" } }] };
+    const unsigned = { product: "kiorly-lab", version: 42, generatedAt: new Date().toISOString(), flags: [{ key: "lab.home_collection", values: { global: "OFF" } }] };
+    const snap = { ...unsigned, signature: signSnapshot("s", unsigned as never) }; // AH-C4 G3: only a signed snapshot is accepted and persisted
     assert.equal(await t.flags.refresh((async () => new Response(JSON.stringify(snap), { status: 200, headers: { etag: '"v42"' } })) as typeof fetch), "updated");
     const { FeatureFlagsService } = await import("../src/feature-flags/feature-flags.service");
     const fresh = new FeatureFlagsService(t.prisma);
