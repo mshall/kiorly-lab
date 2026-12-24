@@ -2,7 +2,7 @@
 // FROZEN-v1 (engineering freeze, migration 0002_freeze_v1). Discovery-dependent
 // items use NEEDS_HUMAN defaults (Docs/NEEDS_HUMAN.md); a human still has to
 // approve the freeze (NH-LB-023). Designed from KX-07 (Kiorly Lab PRD) + KX-09
-// events. Change only via new named migrations, never edit an applied one. 2025 kiorex-backend lab-service entities were used as DESIGN
+// events. Change only via new named migrations, never edit an applied one. 2025 kiorly-backend lab-service entities were used as DESIGN
 // NOTES only (Docs/DESIGN_NOTES_FROM_2025.md); no code copied (ADR-026).
 //
 // Conventions
@@ -72,7 +72,7 @@ enum Sex {
 enum OrderSource {
   WALK_IN
   KIORLY_CLINIC
-  KIOREX_BOOKING
+  KIORLY_BOOKING
   REFERRING_DOCTOR
   /// KLORD02/KLORD05: sample collected by a Kiorly Nurse visit (Nurse is an edition of Kiorly Clinic, ADR-031).
   KIORLY_NURSE
@@ -231,7 +231,7 @@ enum ReleaseChannel {
   KIORLY_CLINIC_IMPORT
   /// KLCRIT02: Kiorly Nurse import (for nurse-ordered samples).
   KIORLY_NURSE_IMPORT
-  KIOREX_VAULT
+  KIORLY_VAULT
   /// Standalone: the referring doctor's portal (needs patient consent like every channel).
   REFERRER_PORTAL
 }
@@ -369,7 +369,7 @@ model Tenant {
   /// Preselected sign-in method (both stay offered). null = automatic: PASSPORT when the org is linked to Kiorly, else PASSWORD.
   defaultSignInMethod       SignInMethod?
   /// Kiorly Connect: the intake key Kiorly issued once (AES-GCM sealed with the integration KEK). Signs later connection requests. Never in the audit snapshot, never returned by the API.
-  kiorexIntakeKeyEnc        String?
+  kiorlyIntakeKeyEnc        String?
   /// QC coverage window for a result (hours). NEEDS_HUMAN (NH-LB-005): pathologist to confirm.
   qcValidityHours           Int             @default(24)
   /// HVSAF: organisation safety contact for phlebotomist alerts (safety control, never a flag). Required before a collector can leave.
@@ -397,7 +397,7 @@ model Tenant {
 
   labs  Lab[]
   staff StaffUser[]
-  kiorexCommissionRateView KiorexCommissionRateView?
+  kiorlyCommissionRateView KiorlyCommissionRateView?
 }
 
 /// A lab site (branch). Accession numbers are unique per Lab.
@@ -455,7 +455,7 @@ model StaffUser {
   lockedUntil        DateTime?
   passwordChangedAt  DateTime?
   lastLoginAt        DateTime?
-  /// Home cards this user dismissed (e.g. "kiorex-home"); per user, server-side.
+  /// Home cards this user dismissed (e.g. "kiorly-home"); per user, server-side.
   dismissedCards     Json      @default("[]")
   createdAt          DateTime  @default(now())
 
@@ -698,8 +698,8 @@ model PatientRef {
   phone           String?
   nationalIdHash  String?
   nationalIdLast4 String?
-  /// Kiorly Digital Health Passport: the per-provider pseudonymous kiorexPatientRef (kxpr_...) of the person this patient was linked to by a patient-approved scan. Never a name, phone or id. Separate from `externalId` (Kiorly/Kiorly order identity).
-  kiorexPassportRef String?
+  /// Kiorly Digital Health Passport: the per-provider pseudonymous kiorlyPatientRef (kxpr_...) of the person this patient was linked to by a patient-approved scan. Never a name, phone or id. Separate from `externalId` (Kiorly/Kiorly order identity).
+  kiorlyPassportRef String?
   preferredLocale String    @default("ar")
   createdAt       DateTime  @default(now())
   /// Standalone patient registry (no Kiorly Clinic needed): lab medical record number, contact + clinical context.
@@ -722,7 +722,7 @@ model PatientRef {
   consents PatientConsent[]
 
   @@unique([orgId, mrn])
-  @@unique([orgId, kiorexPassportRef])
+  @@unique([orgId, kiorlyPassportRef])
   @@index([orgId, phone])
   @@index([orgId, externalId])
   @@index([orgId, nationalIdHash])
@@ -1254,7 +1254,7 @@ model OutboxEvent {
   payload       Json
   status        OutboxStatus @default(PENDING)
   attempts      Int          @default(0)
-  target        String       @default("KIOREX")
+  target        String       @default("KIORLY")
   nextAttemptAt DateTime     @default(now())
   lastError     String?
   occurredAt    DateTime     @default(now())
@@ -1278,7 +1278,7 @@ model OutboxEvent {
 }
 
 /// COM-2: the lab's commission rate as Kiorly reports it (default for labs, this lab's own rate, history). Read-only here: Kiorly super admins set it (maker-checker). One row per tenant, newest `version` wins.
-model KiorexCommissionRateView {
+model KiorlyCommissionRateView {
   id         String   @id @default(cuid())
   orgId      String   @unique
   product    String
@@ -1649,12 +1649,12 @@ model IntegrationClient {
   orgId            String
   key              String   @unique
   secretEnc        String
-  /// KIOREX_BOOKING | KIORLY_CLINIC | KIORLY_NURSE
+  /// KIORLY_BOOKING | KIORLY_CLINIC | KIORLY_NURSE
   source           String
   active           Boolean  @default(true)
   createdAt        DateTime @default(now())
-  /// KIOREX_BOOKING only: Kiorly API base (e.g. http://localhost:4000); outbox events go to `${base}/api/v1/webhooks/lab`.
-  kiorexBaseUrl    String?
+  /// KIORLY_BOOKING only: Kiorly API base (e.g. http://localhost:4000); outbox events go to `${base}/api/v1/webhooks/lab`.
+  kiorlyBaseUrl    String?
   /// Per-partner webhook signing secret (AES-GCM sealed). Kiorly verifies it via X-Kiorly-Client-Key.
   webhookSecretEnc String?
   /// G-P0-01 (KIORLY_CLINIC / KIORLY_NURSE only, opt-in with LAB_CLINIC_EVENTS=on): where the ordering clinic receives lab events (its signed

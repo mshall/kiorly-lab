@@ -80,7 +80,7 @@ function ResetForm({ onClose }: { onClose: () => void }) {
         </div>
       ) : null}
 
-      {s.kiorexConnected ? <p className="rounded-lg bg-muted p-3 text-sm" data-testid="reset-kiorex">{t("catReset.kiorex")}</p> : null}
+      {s.kiorlyConnected ? <p className="rounded-lg bg-muted p-3 text-sm" data-testid="reset-kiorly">{t("catReset.kiorly")}</p> : null}
 
       <section className="rounded-xl border border-border p-3.5" aria-labelledby={`${inputId}-bk`}>
         <h3 id={`${inputId}-bk`} className="text-sm font-semibold">{t("catReset.backupTitle")}</h3>

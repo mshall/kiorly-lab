@@ -9,12 +9,12 @@ import { SubscriptionService } from "../src/subscription/subscription.service";
 
 /**
  * Kiorly Pay WS5: the Lab as a thin client of the Kiorly product payment API, end to end on a private synthetic database, against an in-process fake of
- * the API (the real one is kiorex-platform WS2; no provider, no network). Status comes only from signed product callbacks.
+ * the API (the real one is kiorly-marketplace WS2; no provider, no network). Status comes only from signed product callbacks.
  */
 const RUN = Date.now().toString(36);
 const SECRET = "kp_callback_secret_test";
 const SAAS = "kiorly-saas-tenant";
-const ENV: Record<string, string> = { PAYMENT_MODE: "real", BILLING_MODE: "real", KIORLY_PAY_API_URL: "https://api.kiorex.example", KIORLY_PAY_PRODUCT_KEY: "kiorly-lab", KIORLY_PAY_PRODUCT_SECRET: "kp_product_secret_test", KIORLY_PAY_CALLBACK_SECRET: SECRET, KIORLY_PAY_SAAS_ORG_ID: SAAS, PUBLIC_BASE_URL: "https://lab.example" };
+const ENV: Record<string, string> = { PAYMENT_MODE: "real", BILLING_MODE: "real", KIORLY_PAY_API_URL: "https://api.kiorly.example", KIORLY_PAY_PRODUCT_KEY: "kiorly-lab", KIORLY_PAY_PRODUCT_SECRET: "kp_product_secret_test", KIORLY_PAY_CALLBACK_SECRET: SECRET, KIORLY_PAY_SAAS_ORG_ID: SAAS, PUBLIC_BASE_URL: "https://lab.example" };
 const DAY = 86_400_000;
 let apiSeq = 0;
 
@@ -29,7 +29,7 @@ function fakeApi() {
     if (down) return { status: 503, text: async () => JSON.stringify({ code: "UNAVAILABLE" }) };
     const id = `${RUN}_${++apiSeq}`; // unique across tests, like the platform's ids
     let out: unknown = { code: "NOT_FOUND" }; let status = 404;
-    if (path === "/payment-intents") { status = 201; out = { id: `pay_${id}`, status: "REQUIRES_ACTION", amount: body.amount, refundedMinor: 0, captureMode: "AUTO", subject: body.subject, nextAction: { type: "redirect", url: `https://checkout.kiorex.example/p/${id}`, method: "GET" }, createdAt: new Date().toISOString() }; }
+    if (path === "/payment-intents") { status = 201; out = { id: `pay_${id}`, status: "REQUIRES_ACTION", amount: body.amount, refundedMinor: 0, captureMode: "AUTO", subject: body.subject, nextAction: { type: "redirect", url: `https://checkout.kiorly.example/p/${id}`, method: "GET" }, createdAt: new Date().toISOString() }; }
     else if (/^\/payment-intents\/[^/]+\/refunds$/.test(path)) { status = 201; out = { id: `rfd_${id}`, paymentId: path.split("/")[2], amountMinor: body.amountMinor, status: "REQUESTED" }; }
     else if (/^\/saved-methods\/[^/]+\/charges$/.test(path)) { status = 201; out = { id: `pay_${id}`, status: "PROCESSING", amount: body.amount, refundedMinor: 0, captureMode: "AUTO", subject: body.subject, nextAction: null, createdAt: new Date().toISOString() }; }
     return { status, text: async () => JSON.stringify(out) };
@@ -85,7 +85,7 @@ describe("Kiorly Pay WS5: Lab payments through the product API (flag lab.kiorly_
     const inv = await invoice();
     const a = await call(t, "POST", `/invoices/${inv.id}/pay-link`, { token: lab.tokens.RECEPTION, body: { amount: 70, sendVia: { channel: "SMS" } } });
     assert.equal(a.status, 201, JSON.stringify(a.body));
-    assert.equal(a.body.link.route, "KIORLY_PAY"); assert.match(a.body.link.payUrl, /^https:\/\/checkout\.kiorex\.example\//); assert.match(a.body.link.providerRef, /^pay_/);
+    assert.equal(a.body.link.route, "KIORLY_PAY"); assert.match(a.body.link.payUrl, /^https:\/\/checkout\.kiorly\.example\//); assert.match(a.body.link.providerRef, /^pay_/);
     const req = api.calls[0]!;
     assert.deepEqual(req.body, { merchantRef: { orgId: lab.orgId }, subject: { type: "lab_paylink", id: a.body.link.id }, amount: { amountMinor: 7000, currency: "EGP" }, captureMode: "AUTO", method: "card", channel: "web", returnUrl: "https://lab.example" });
     for (const phi of [PATIENT.fullName, PATIENT.phone, "CBC", "GLU", inv.number]) assert.ok(!JSON.stringify(req).includes(phi), `nothing clinical or personal goes to the gateway: ${phi}`);

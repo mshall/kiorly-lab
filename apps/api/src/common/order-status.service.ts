@@ -48,7 +48,7 @@ export class OrderStatusService {
       const eo = order.electronicOrderId ? await db.electronicLabOrder.findUnique({ where: { id: order.electronicOrderId }, select: { labOrderId: true, issuerKind: true } }) : null;
       if (isExternalSource(order.source) || eo) {
         const viaDesk = order.source === "ELECTRONIC_LAB_ORDER";
-        const source = viaDesk ? { source: eo?.issuerKind === "KIORLY_CLINIC" ? ("KIORLY_CLINIC" as const) : ("KIOREX_BOOKING" as const) } : eventSource(order.source);
+        const source = viaDesk ? { source: eo?.issuerKind === "KIORLY_CLINIC" ? ("KIORLY_CLINIC" as const) : ("KIORLY_BOOKING" as const) } : eventSource(order.source);
         await this.outbox.enqueue(
           {
             orgId: order.orgId, type: "LabOrderStatusChanged", aggregateType: "LabOrder", aggregateId: order.id,

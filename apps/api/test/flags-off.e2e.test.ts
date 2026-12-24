@@ -84,19 +84,19 @@ describe("OFF contract tests (LB-OFF01..04): OFF => 403 FEATURE_DISABLED {key,sc
     t.flags.setSnapshot(null);
   });
 
-  it("LB-OFF04 lab.kiorex_bookings OFF: Kiorly-sourced orders refused (403) while clinic handoff and existing bookings are unaffected", async () => {
+  it("LB-OFF04 lab.kiorly_bookings OFF: Kiorly-sourced orders refused (403) while clinic handoff and existing bookings are unaffected", async () => {
     const owner = lab.tokens.OWNER;
-    const kx = (await call(t, "POST", "/integration-clients", { token: owner, body: { source: "KIOREX_BOOKING" } })).body;
+    const kx = (await call(t, "POST", "/integration-clients", { token: owner, body: { source: "KIORLY_BOOKING" } })).body;
     const cl = (await call(t, "POST", "/integration-clients", { token: owner, body: { source: "KIORLY_CLINIC" } })).body;
     const { post } = await import("./helpers/hmac");
     const body = { sourceRef: "kx_book_1", patient: { fullName: "Kiorly marketplace Patient", phone: "+201000000444", sex: "F", dateOfBirth: "1992-02-02" }, testCodes: ["GLU"] };
     assert.equal((await post(t, kx, "/integration/v1/orders", body)).status, 200);
-    t.flags.setSnapshot(snapshot([off("lab.kiorex_bookings", { org: lab.orgId })]));
-    FORBIDDEN(await post(t, kx, "/integration/v1/orders", { ...body, sourceRef: "kx_book_2" }), "lab.kiorex_bookings", "org");
+    t.flags.setSnapshot(snapshot([off("lab.kiorly_bookings", { org: lab.orgId })]));
+    FORBIDDEN(await post(t, kx, "/integration/v1/orders", { ...body, sourceRef: "kx_book_2" }), "lab.kiorly_bookings", "org");
     assert.equal((await post(t, cl, "/integration/v1/orders", { ...body, sourceRef: "clinic_ord_1" })).status, 200, "clinic handoff is not governed by this flag");
     const replay = await post(t, kx, "/integration/v1/orders", body);
     assert.equal(replay.body.created, false, "existing booking is honoured (replay returns it)");
-    const list = await call(t, "GET", "/orders?source=KIOREX_BOOKING", { token: lab.tokens.RECEPTION });
+    const list = await call(t, "GET", "/orders?source=KIORLY_BOOKING", { token: lab.tokens.RECEPTION });
     assert.equal(list.body.total, 1, "data is not hidden");
     t.flags.setSnapshot(null);
   });
@@ -173,7 +173,7 @@ describe("LB-SS05 never-flag CI: QC blocks, authorized release and critical esca
     const flags = Array.isArray(cat) ? cat : (cat.flags ?? []);
     const lab = flags.filter((f) => f.product === "kiorly-lab");
     assert.deepEqual(lab.map((f) => f.key).sort(), FLAG_KEYS.filter((k) => k.startsWith("lab.")).sort());
-    // a Lab flag may depend on another product's flag (lab.comms_via_hub on kiorex.comms_ingress, ADR-101): that definition must match the catalogue too
+    // a Lab flag may depend on another product's flag (lab.comms_via_hub on kiorly.comms_ingress, ADR-101): that definition must match the catalogue too
     for (const def of FLAG_DEFINITIONS) {
       const c = flags.find((f) => f.key === def.key)!;
       assert.ok(c, `${def.key} is in the contract catalogue`);

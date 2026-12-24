@@ -7,7 +7,6 @@
  * Callers keep their existing fallback (stay PENDING, retry later, "could not be reached"). Status holds names, states and counters only.
  * KIORLY_MP_BREAKER_THRESHOLD (default 5, 1..100) and KIORLY_MP_BREAKER_OPEN_MS (default 30000, 1000..600000).
  */
-import { kiorlyEnv } from "./env-compat";
 
 export class CircuitOpenError extends Error {
   readonly code = "CIRCUIT_OPEN";
@@ -50,7 +49,7 @@ export class Breaker {
 
 const cfg = () => {
   const n = (v: string | undefined, d: number, lo: number, hi: number) => { const x = Number(v); return v && Number.isFinite(x) && x >= lo && x <= hi ? Math.floor(x) : d; };
-  return { threshold: n(kiorlyEnv(process.env, "MP_BREAKER_THRESHOLD"), 5, 1, 100), openMs: n(kiorlyEnv(process.env, "MP_BREAKER_OPEN_MS"), 30_000, 1_000, 600_000) };
+  return { threshold: n(process.env.KIORLY_MP_BREAKER_THRESHOLD, 5, 1, 100), openMs: n(process.env.KIORLY_MP_BREAKER_OPEN_MS, 30_000, 1_000, 600_000) };
 };
 const registry = new Map<string, Breaker>();
 export function breaker(name: string): Breaker {

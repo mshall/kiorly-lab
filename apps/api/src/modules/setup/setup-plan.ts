@@ -6,7 +6,7 @@ import type { StaffRole } from "../../generated/prisma/client";
 import { ROLE_PERMISSIONS, type Permission } from "../../auth/rbac";
 
 export type SetupStatus = "pending" | "done" | "skipped";
-export type SetupKey = "lab_licence" | "starter_catalogue" | "signatory" | "invite_staff" | "lab_coverage" | "safety_contact" | "first_order" | "first_report" | "connect_kiorex";
+export type SetupKey = "lab_licence" | "starter_catalogue" | "signatory" | "invite_staff" | "lab_coverage" | "safety_contact" | "first_order" | "first_report" | "connect_kiorly";
 
 export interface LabSnap { id: string; name: string; code: string; licenceNo: string | null; address: string | null; coverageDistricts: number }
 export interface SetupSnapshot {
@@ -36,7 +36,7 @@ export const SETUP_DEFS: Def[] = [
   { key: "safety_contact", scope: "org", required: false, perm: "settings.manage", done: (s) => s.safetyContact, href: () => q("/settings?tab=general", "safety_contact") },
   { key: "first_order", scope: "org", required: true, perm: "orders.create", done: (s) => s.orderCount > 0, href: () => q("/orders", "first_order") },
   { key: "first_report", scope: "org", required: true, perm: "reports.release", done: (s) => s.releasedReports > 0, href: () => q("/release", "first_report") },
-  { key: "connect_kiorex", scope: "org", required: false, perm: "settings.manage", hideIfCannot: true, done: (s) => s.connected, href: () => q("/kiorly-connect", "connect_kiorex") },
+  { key: "connect_kiorly", scope: "org", required: false, perm: "settings.manage", hideIfCannot: true, done: (s) => s.connected, href: () => q("/kiorly-connect", "connect_kiorly") },
 ];
 
 export interface EntityDto { id: string; name: string; code: string; status: SetupStatus; href: string }

@@ -31,7 +31,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     environment: production
-    timeout-minutes: 90
+    timeout-minutes: 60   # no run history, capped at the baseline maximum; was 90
     steps:
       - uses: actions/checkout@v7
         with:
@@ -41,6 +41,9 @@ jobs:
         with:
           tofu_version_file: infra/tofu/.opentofu-version
           tofu_wrapper: false
+
+      - name: Launch block (fail closed, V20 G19/G20)
+        run: node scripts/launch-block/launch-guard.mjs --target tofu-prod --repo kiorly-lab --sha "$(git rev-parse HEAD 2>/dev/null || echo unknown)"
 
       - uses: aws-actions/configure-aws-credentials@v6
         with:

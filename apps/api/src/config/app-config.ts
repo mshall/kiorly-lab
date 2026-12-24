@@ -1,5 +1,4 @@
 import { providerMode } from "../providers/provider-env";
-import { kiorlyEnv } from "../common/env-compat";
 /** Central, lazily-read configuration. Every third-party provider has MODE=mock|real (default mock). */
 export const DEFAULT_PUBLIC_BASE_URL = "http://localhost:5193";
 export type Mode = "mock" | "real";
@@ -25,8 +24,8 @@ export const appConfig = {
     if (process.env.NODE_ENV === "production") throw new Error("JWT_SECRET (or AUTH_JWT_SECRET) is required in production");
     return "dev-only-secret-change-me-dev-only-secret";
   },
-  oidcIssuer: () => kiorlyEnv(process.env, "OIDC_ISSUER")?.replace(/\/+$/, ""),
-  oidcAudience: () => kiorlyEnv(process.env, "OIDC_AUDIENCE") ?? "kiorly-lab",
+  oidcIssuer: () => process.env.KIORLY_OIDC_ISSUER?.replace(/\/+$/, ""),
+  oidcAudience: () => process.env.KIORLY_OIDC_AUDIENCE ?? "kiorly-lab",
   mfaEnforced: () => process.env.FORCE_PRIVILEGED_MFA === "true" || process.env.NODE_ENV === "production",
   /** IANA zone defining "today" for lab-facing day boundaries (mobile summary). The lab has no per-lab timezone column yet; Egypt market default. */
   labTimezone: () => process.env.LAB_TIMEZONE?.trim() || "Africa/Cairo",
@@ -60,10 +59,10 @@ export const appConfig = {
   pspMode: (): Mode => providerMode("PAYMENT"),
   storageMode: (): Mode => providerMode("STORAGE"),
   analyzerMode: () => mode(process.env.ANALYZER_MODE),
-  kiorexMode: () => mode(kiorlyEnv(process.env, "MODE")),
-  kiorexWebhookUrl: () => kiorlyEnv(process.env, "WEBHOOK_URL") ?? "http://localhost:4000/api/v1/webhooks/lab",
-  kiorexWebhookSecret: () => kiorlyEnv(process.env, "WEBHOOK_SECRET") ?? "kx_dev_lab_webhook_secret",
-  flagsWebhookSecret: () => kiorlyEnv(process.env, "FLAGS_WEBHOOK_SECRET") ?? kiorlyEnv(process.env, "PRODUCT_SECRET") ?? "ff_dev_secret_change_me",
+  kiorlyMode: () => mode(process.env.KIORLY_MODE),
+  kiorlyWebhookUrl: () => process.env.KIORLY_WEBHOOK_URL ?? "http://localhost:4000/api/v1/webhooks/lab",
+  kiorlyWebhookSecret: () => process.env.KIORLY_WEBHOOK_SECRET ?? "kx_dev_lab_webhook_secret",
+  flagsWebhookSecret: () => process.env.KIORLY_FLAGS_WEBHOOK_SECRET ?? process.env.KIORLY_PRODUCT_SECRET ?? "ff_dev_secret_change_me",
   /** Platform key-encryption-key for integration client secrets (dev default only). */
   kek: () => process.env.INTEGRATION_KEK ?? "dev-kek-change-me-dev-kek-change-me!",
   /** E46: electronic-order intake through the inbound inbox (retry, dead-letter, replay). OFF unless exactly "on". */

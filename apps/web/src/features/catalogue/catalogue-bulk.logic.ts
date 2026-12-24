@@ -4,7 +4,7 @@ export interface ResetSummary {
   remove: { tests: number; activeTests: number; panels: number; prices: number };
   keep: { orders: number; invoices: number; results: number; resultFields: number; referenceIntervals: number; referenceList: number };
   openOrders: { count: number; examples: string[] };
-  kiorexConnected: boolean;
+  kiorlyConnected: boolean;
   undo: { id: string; kind: string; createdAt: string; expiresAt: string; undoable: boolean; counts: { tests: number; panels: number; prices: number; openOrders: number } } | null;
 }
 

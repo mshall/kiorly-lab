@@ -1,5 +1,5 @@
 /**
- * Cross-instance rate limiter on the product's own Postgres (same pattern as kiorex-platform common/rate-limit): one row per (key, aligned window),
+ * Cross-instance rate limiter on the product's own Postgres (same pattern as kiorly-marketplace common/rate-limit): one row per (key, aligned window),
  * a hit is ONE atomic `INSERT .. ON CONFLICT DO UPDATE .. WHERE count < limit RETURNING`, so concurrent API instances can never over-admit and a refused hit is not counted.
  */
 export interface RawSql { $queryRawUnsafe<T = unknown>(q: string, ...v: unknown[]): Promise<T>; $executeRawUnsafe(q: string, ...v: unknown[]): Promise<number> }

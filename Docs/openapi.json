@@ -508,7 +508,7 @@
         ]
       }
     },
-    "/api/v1/webhooks/kiorex/communications": {
+    "/api/v1/webhooks/kiorly/communications": {
       "post": {
         "operationId": "CommsCallbackController_status",
         "parameters": [],
@@ -4101,12 +4101,12 @@
                   "source": {
                     "type": "string",
                     "enum": [
-                      "KIOREX_BOOKING",
+                      "KIORLY_BOOKING",
                       "KIORLY_CLINIC",
                       "KIORLY_NURSE"
                     ]
                   },
-                  "kiorexBaseUrl": {
+                  "kiorlyBaseUrl": {
                     "type": "string",
                     "format": "uri"
                   }
@@ -4556,7 +4556,7 @@
                       "CREATE"
                     ]
                   },
-                  "kiorexPatientRef": {
+                  "kiorlyPatientRef": {
                     "type": "string",
                     "pattern": "^kxpr_[A-Za-z0-9_-]{8,64}$"
                   },
@@ -4710,7 +4710,7 @@
                 },
                 "required": [
                   "action",
-                  "kiorexPatientRef"
+                  "kiorlyPatientRef"
                 ],
                 "additionalProperties": false
               }
@@ -5183,7 +5183,7 @@
                         "PATIENT_LINK_OTP",
                         "KIORLY_CLINIC_IMPORT",
                         "KIORLY_NURSE_IMPORT",
-                        "KIOREX_VAULT",
+                        "KIORLY_VAULT",
                         "REFERRER_PORTAL"
                       ]
                     }
@@ -5474,7 +5474,7 @@
                         "PATIENT_LINK_OTP",
                         "KIORLY_CLINIC_IMPORT",
                         "KIORLY_NURSE_IMPORT",
-                        "KIOREX_VAULT",
+                        "KIORLY_VAULT",
                         "REFERRER_PORTAL"
                       ]
                     }
@@ -9020,7 +9020,7 @@
                         "PATIENT_LINK_OTP",
                         "KIORLY_CLINIC_IMPORT",
                         "KIORLY_NURSE_IMPORT",
-                        "KIOREX_VAULT",
+                        "KIORLY_VAULT",
                         "REFERRER_PORTAL",
                         "LAB_NETWORK"
                       ]
@@ -17732,7 +17732,7 @@
             }
           },
           {
-            "name": "x-kiorex-signature",
+            "name": "x-kiorly-signature",
             "required": true,
             "in": "header",
             "schema": {
@@ -23093,7 +23093,7 @@
         ]
       }
     },
-    "/api/v1/feature-flags/kiorex/changed": {
+    "/api/v1/feature-flags/kiorly/changed": {
       "post": {
         "operationId": "FlagWebhookController_changed",
         "parameters": [
@@ -23124,7 +23124,7 @@
         ]
       }
     },
-    "/api/v1/kiorex-connect": {
+    "/api/v1/kiorly-connect": {
       "get": {
         "operationId": "KiorlyConnectController_get",
         "parameters": [],
@@ -23139,11 +23139,11 @@
           }
         ],
         "tags": [
-          "kiorex-connect"
+          "kiorly-connect"
         ]
       }
     },
-    "/api/v1/kiorex-connect/terms": {
+    "/api/v1/kiorly-connect/terms": {
       "put": {
         "operationId": "KiorlyConnectController_terms",
         "parameters": [],
@@ -23177,11 +23177,11 @@
           }
         ],
         "tags": [
-          "kiorex-connect"
+          "kiorly-connect"
         ]
       }
     },
-    "/api/v1/kiorex-connect/payout": {
+    "/api/v1/kiorly-connect/payout": {
       "put": {
         "operationId": "KiorlyConnectController_payout",
         "parameters": [],
@@ -23216,11 +23216,11 @@
           }
         ],
         "tags": [
-          "kiorex-connect"
+          "kiorly-connect"
         ]
       }
     },
-    "/api/v1/kiorex-connect/licence": {
+    "/api/v1/kiorly-connect/licence": {
       "post": {
         "operationId": "KiorlyConnectController_licence",
         "parameters": [],
@@ -23259,11 +23259,11 @@
           }
         ],
         "tags": [
-          "kiorex-connect"
+          "kiorly-connect"
         ]
       }
     },
-    "/api/v1/kiorex-connect/request": {
+    "/api/v1/kiorly-connect/request": {
       "post": {
         "operationId": "KiorlyConnectController_request",
         "parameters": [],
@@ -23303,11 +23303,11 @@
           }
         ],
         "tags": [
-          "kiorex-connect"
+          "kiorly-connect"
         ]
       }
     },
-    "/api/v1/kiorex-connect/refresh": {
+    "/api/v1/kiorly-connect/refresh": {
       "post": {
         "operationId": "KiorlyConnectController_refresh",
         "parameters": [],
@@ -23322,11 +23322,11 @@
           }
         ],
         "tags": [
-          "kiorex-connect"
+          "kiorly-connect"
         ]
       }
     },
-    "/api/v1/kiorex-connect/front-door": {
+    "/api/v1/kiorly-connect/front-door": {
       "get": {
         "operationId": "KiorlyFrontDoorController_get",
         "parameters": [],
@@ -23341,11 +23341,11 @@
           }
         ],
         "tags": [
-          "kiorex-connect"
+          "kiorly-connect"
         ]
       }
     },
-    "/api/v1/kiorex-connect/front-door/interest": {
+    "/api/v1/kiorly-connect/front-door/interest": {
       "post": {
         "operationId": "KiorlyFrontDoorController_interest",
         "parameters": [],
@@ -23360,11 +23360,11 @@
           }
         ],
         "tags": [
-          "kiorex-connect"
+          "kiorly-connect"
         ]
       }
     },
-    "/api/v1/kiorex-connect/front-door/start": {
+    "/api/v1/kiorly-connect/front-door/start": {
       "post": {
         "operationId": "KiorlyFrontDoorController_start",
         "parameters": [],
@@ -23379,11 +23379,11 @@
           }
         ],
         "tags": [
-          "kiorex-connect"
+          "kiorly-connect"
         ]
       }
     },
-    "/api/v1/kiorex-connect/front-door/listing/pause": {
+    "/api/v1/kiorly-connect/front-door/listing/pause": {
       "post": {
         "operationId": "KiorlyFrontDoorController_pause",
         "parameters": [],
@@ -23415,11 +23415,11 @@
           }
         ],
         "tags": [
-          "kiorex-connect"
+          "kiorly-connect"
         ]
       }
     },
-    "/api/v1/kiorex-connect/front-door/listing/resume": {
+    "/api/v1/kiorly-connect/front-door/listing/resume": {
       "post": {
         "operationId": "KiorlyFrontDoorController_resume",
         "parameters": [],
@@ -23434,11 +23434,11 @@
           }
         ],
         "tags": [
-          "kiorex-connect"
+          "kiorly-connect"
         ]
       }
     },
-    "/api/v1/kiorex-connect/front-door/talk": {
+    "/api/v1/kiorly-connect/front-door/talk": {
       "post": {
         "operationId": "KiorlyFrontDoorController_talk",
         "parameters": [],
@@ -23497,7 +23497,7 @@
           }
         ],
         "tags": [
-          "kiorex-connect"
+          "kiorly-connect"
         ]
       }
     },
@@ -24105,7 +24105,7 @@
                         "PRINTED",
                         "PATIENT_LINK_OTP",
                         "KIORLY_CLINIC_IMPORT",
-                        "KIOREX_VAULT"
+                        "KIORLY_VAULT"
                       ]
                     }
                   },
@@ -25057,7 +25057,7 @@
         },
         "summary": "Signed lookup of one referral link (link registry): code, organisation, product, status",
         "tags": [
-          "kiorex-links"
+          "kiorly-links"
         ]
       }
     },
@@ -25097,7 +25097,7 @@
         },
         "summary": "Reconciliation feed: links created or changed since a timestamp, oldest first, cursor paged",
         "tags": [
-          "kiorex-links"
+          "kiorly-links"
         ]
       }
     },

@@ -10,13 +10,13 @@ describe("electronic lab orders: intake and acceptance", () => {
   before(async () => {
     t = await bootApp(); lab = await makeLab(t);
     clinic = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIORLY_CLINIC" } })).body;
-    kx = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIOREX_BOOKING" } })).body;
+    kx = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIORLY_BOOKING" } })).body;
   });
   after(async () => { await t.close(); });
   const PATH = "/integration/v1/lab-order-events";
   const prescriber = { id: "dr_1", name: "Dr Issuer Synthetic", licenceNo: "SYN-LIC-1", licenceVerified: true, profession: "PHYSICIAN", specialty: "Internal medicine" };
   const issued = (id: string, version: number, over: Record<string, unknown> = {}, tests: unknown[] = [{ code: "GLU", nameEn: "Fasting glucose" }, { code: "CBC", nameEn: "Complete blood count" }]) => ({
-    eventId: `evt_${randomUUID()}`, type: "LabOrderIssued", aggregateType: "LabOrderDocument", aggregateId: id, target: "KIOREX", occurredAt: new Date().toISOString(),
+    eventId: `evt_${randomUUID()}`, type: "LabOrderIssued", aggregateType: "LabOrderDocument", aggregateId: id, target: "KIORLY", occurredAt: new Date().toISOString(),
     data: { labOrderId: version === 1 ? id : `${id}:v${version}`, issuerKind: "KIORLY_CLINIC", encounterId: "enc_1", clinicId: "clinic_1", patientRef: `sub_${id}`, version, priority: "ROUTINE", collectionType: "LAB_VISIT", tests, issuedAt: new Date(Date.now() - 60_000).toISOString(), digestSha256: ("d" + version).repeat(32).slice(0, 64), trustLevel: "PLATFORM_ATTESTED", prescriber, consentToken: "ct_synthetic_001", ...over },
   });
   const send = (e: unknown, c = clinic) => post(t, c, PATH, e);
@@ -115,7 +115,7 @@ describe("electronic lab orders: intake and acceptance", () => {
 
   it("cancel: closes an available order; stops tests not yet started on an accepted one and keeps started work; out-of-order events are applied when the order arrives", async () => {
     await send(issued("lo_c1", 1, { patientRef: "sub_c1" }));
-    const c1 = await send({ eventId: "evt_cancel_c1", type: "LabOrderCancelled", aggregateType: "LabOrderDocument", aggregateId: "lo_c1", target: "KIOREX", occurredAt: new Date().toISOString(), data: { labOrderId: "lo_c1", clinicId: "clinic_1", patientRef: "sub_c1", version: 1, reasonCode: "ISSUED_IN_ERROR", cancelledAt: new Date().toISOString() } });
+    const c1 = await send({ eventId: "evt_cancel_c1", type: "LabOrderCancelled", aggregateType: "LabOrderDocument", aggregateId: "lo_c1", target: "KIORLY", occurredAt: new Date().toISOString(), data: { labOrderId: "lo_c1", clinicId: "clinic_1", patientRef: "sub_c1", version: 1, reasonCode: "ISSUED_IN_ERROR", cancelledAt: new Date().toISOString() } });
     assert.equal(c1.status, 200, JSON.stringify(c1.body));
     const e1 = await t.prisma.electronicLabOrder.findFirstOrThrow({ where: { orgId: lab.orgId, labOrderId: "lo_c1" } });
     assert.deepEqual([e1.status, e1.cancelReasonCode], ["CANCELLED", "ISSUED_IN_ERROR"]);
@@ -126,12 +126,12 @@ describe("electronic lab orders: intake and acceptance", () => {
     const ord = (await call(t, "GET", `/orders/${acc.body.orderId}`, { token: lab.tokens.RECEPTION })).body;
     const glu = ord.items.find((i: any) => i.test.code === "GLU");
     await t.prisma.orderItem.update({ where: { id: glu.id }, data: { status: "IN_PROGRESS" } });
-    await send({ eventId: "evt_cancel_c2", type: "LabOrderCancelled", aggregateType: "LabOrderDocument", aggregateId: "lo_c2", target: "KIOREX", occurredAt: new Date().toISOString(), data: { labOrderId: "lo_c2", clinicId: "clinic_1", patientRef: "sub_c2", version: 1, reasonCode: "CLINICAL_CHANGE", cancelledAt: new Date().toISOString() } });
+    await send({ eventId: "evt_cancel_c2", type: "LabOrderCancelled", aggregateType: "LabOrderDocument", aggregateId: "lo_c2", target: "KIORLY", occurredAt: new Date().toISOString(), data: { labOrderId: "lo_c2", clinicId: "clinic_1", patientRef: "sub_c2", version: 1, reasonCode: "CLINICAL_CHANGE", cancelledAt: new Date().toISOString() } });
     const items = await t.prisma.orderItem.findMany({ where: { orderId: acc.body.orderId }, include: { test: true } });
     assert.equal(items.find((i) => i.test.code === "TSH")!.status, "CANCELLED"); assert.equal(items.find((i) => i.test.code === "GLU")!.status, "IN_PROGRESS", "started work is kept");
     assert.ok(await t.prisma.auditLog.findFirst({ where: { orgId: lab.orgId, action: "electronic_order.cancel_applied", entityId: acc.body.orderId } }));
     // cancel arrives BEFORE the order
-    await send({ eventId: "evt_cancel_c3", type: "LabOrderCancelled", aggregateType: "LabOrderDocument", aggregateId: "lo_c3", target: "KIOREX", occurredAt: new Date().toISOString(), data: { labOrderId: "lo_c3", clinicId: "clinic_1", patientRef: "sub_c3", version: 1, reasonCode: "DUPLICATE", cancelledAt: new Date().toISOString() } });
+    await send({ eventId: "evt_cancel_c3", type: "LabOrderCancelled", aggregateType: "LabOrderDocument", aggregateId: "lo_c3", target: "KIORLY", occurredAt: new Date().toISOString(), data: { labOrderId: "lo_c3", clinicId: "clinic_1", patientRef: "sub_c3", version: 1, reasonCode: "DUPLICATE", cancelledAt: new Date().toISOString() } });
     assert.equal((await send(issued("lo_c3", 1, { patientRef: "sub_c3" }))).body.status, "CANCELLED", "late order is closed on arrival");
   });
 
@@ -144,7 +144,7 @@ describe("electronic lab orders: intake and acceptance", () => {
     const old = await get(v1.id);
     assert.deepEqual([old.body.status, old.body.supersededByVersion], ["SUPERSEDED", 2]);
     assert.deepEqual([old.body.amendment.added, old.body.amendment.removed], [["CBC"], ["TSH"]]);
-    assert.equal((await send({ eventId: "evt_sup_s1", type: "LabOrderSuperseded", aggregateType: "LabOrderDocument", aggregateId: "lo_s1", target: "KIOREX", occurredAt: new Date().toISOString(), data: { labOrderId: "lo_s1", supersededBy: "lo_s1:v2", clinicId: "clinic_1", patientRef: "sub_s1", version: 1, supersededByVersion: 2, reasonCode: "TESTS_ADDED", supersededAt: new Date().toISOString() } })).status, 200);
+    assert.equal((await send({ eventId: "evt_sup_s1", type: "LabOrderSuperseded", aggregateType: "LabOrderDocument", aggregateId: "lo_s1", target: "KIORLY", occurredAt: new Date().toISOString(), data: { labOrderId: "lo_s1", supersededBy: "lo_s1:v2", clinicId: "clinic_1", patientRef: "sub_s1", version: 1, supersededByVersion: 2, reasonCode: "TESTS_ADDED", supersededAt: new Date().toISOString() } })).status, 200);
     const ap = await call(t, "POST", `/electronic-orders/${v1.id}/apply-amendment`, { token: lab.tokens.BRANCH_MANAGER });
     assert.equal(ap.status, 201, JSON.stringify(ap.body)); assert.equal(ap.body.removed, 1); assert.deepEqual(ap.body.addedNeedAuthorisation, ["CBC"]);
     const items = await t.prisma.orderItem.findMany({ where: { orderId: acc.body.orderId, status: { not: "CANCELLED" } }, include: { test: true } });

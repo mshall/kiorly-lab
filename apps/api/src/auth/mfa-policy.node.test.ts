@@ -22,7 +22,7 @@ describe("MFA policy coverage (lab type)", () => {
     delete process.env.OIDC_ISSUER; delete process.env.KIORLY_OIDC_ISSUER; delete process.env.MFA_POLICY_URL; resetMfaPolicyCache();
     assert.equal(await mfaMandatoryForRole("OWNER"), true);
     process.env.KIORLY_OIDC_ISSUER = "http://passport.invalid"; let calls = 0;
-    setCoverageFetcher(async (url) => { calls++; assert.equal(url, "http://passport.invalid/.well-known/kiorex-mfa-policy"); return cov([]); });
+    setCoverageFetcher(async (url) => { calls++; assert.equal(url, "http://passport.invalid/.well-known/kiorly-mfa-policy"); return cov([]); });
     assert.equal(await mfaMandatoryForRole("OWNER"), false); assert.equal(await mfaMandatoryForRole("LAB_DIRECTOR"), false); assert.equal(calls, 1);
     process.env.MFA_POLICY_SOURCE = "always"; assert.equal(await mfaMandatoryForRole("OWNER"), true);
   });

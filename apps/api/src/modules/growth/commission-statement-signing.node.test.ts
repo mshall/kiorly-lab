@@ -4,7 +4,7 @@ import { createHmac } from "node:crypto";
 import { signKiorlyRequest, verifyKiorlyRequest } from "@kiorly/contracts";
 import { assertStatementUrl, canonicalQuery, signStatementQuery, statementSigningSecret, statementWireHeaders } from "./commission-statement-signing";
 
-// Vector produced by the platform verifier (kiorex-platform apps/api/src/commissions/commission-partner-signing.ts, signStatementQuery) for these inputs.
+// Vector produced by the platform verifier (kiorly-marketplace apps/api/src/commissions/commission-partner-signing.ts, signStatementQuery) for these inputs.
 const V = { secret: "0123456789abcdef-secret", timestamp: "1790000000000", nonce: "nonce-abc-123", method: "GET", path: "/api/v1/partner/commissions/settlement-statement", query: "to=2026-12-31T22%3A00%3A00.000Z&from=2026-11-30T22%3A00%3A00.000Z&q=a b&q=a+%26" };
 
 test("canonical query is sorted and percent-encoded exactly as the platform does", () => {
@@ -28,7 +28,7 @@ test("signature binds secret, timestamp, nonce, method, path and query", () => {
 });
 
 test("a request signed like the service signs it verifies like the platform (contract HMAC plus query HMAC)", () => {
-  const url = new URL("https://kiorex.example/api/v1/partner/commissions/settlement-statement");
+  const url = new URL("https://kiorly.example/api/v1/partner/commissions/settlement-statement");
   url.searchParams.set("from", "2026-11-01T00:00:00.000Z"); url.searchParams.set("to", "2026-12-01T00:00:00.000Z");
   const signed = signKiorlyRequest({ clientKey: "k", clientSecret: V.secret, method: "GET", path: url.pathname, body: "" });
   const sig = signStatementQuery(V.secret, { timestamp: signed.timestamp, nonce: signed.nonce, method: "GET", path: url.pathname, query: url.searchParams });
@@ -55,9 +55,9 @@ test("the statement wire headers never carry the raw client secret but keep the 
 
 test("statement URL: https always; http only for loopback or outside production", () => {
   const prod = { NODE_ENV: "production" };
-  assert.doesNotThrow(() => assertStatementUrl(new URL("https://kiorex.example/x"), prod));
+  assert.doesNotThrow(() => assertStatementUrl(new URL("https://kiorly.example/x"), prod));
   assert.doesNotThrow(() => assertStatementUrl(new URL("http://localhost:4000/x"), prod));
-  assert.throws(() => assertStatementUrl(new URL("http://kiorex.example/x"), prod));
-  assert.doesNotThrow(() => assertStatementUrl(new URL("http://kiorex.example/x"), { NODE_ENV: "test" }));
-  assert.throws(() => assertStatementUrl(new URL("ftp://kiorex.example/x"), {}));
+  assert.throws(() => assertStatementUrl(new URL("http://kiorly.example/x"), prod));
+  assert.doesNotThrow(() => assertStatementUrl(new URL("http://kiorly.example/x"), { NODE_ENV: "test" }));
+  assert.throws(() => assertStatementUrl(new URL("ftp://kiorly.example/x"), {}));
 });

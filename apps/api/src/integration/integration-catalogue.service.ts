@@ -16,8 +16,8 @@ export const specimenAr = (v: string | null | undefined): string | undefined => 
 const MAX_SLOT_RANGE_DAYS = 14;
 
 /**
- * Kiorly marketplace read side (kiorex-contracts 1.4.0 `labListLabs`, `labListTests`, `labQuote`, `labSlots`). The lab is the price
- * and capacity authority: Kiorly never trusts client prices and re-checks the slot right before booking. Gated by `lab.kiorex_bookings`.
+ * Kiorly marketplace read side (kiorly-contracts 1.4.0 `labListLabs`, `labListTests`, `labQuote`, `labSlots`). The lab is the price
+ * and capacity authority: Kiorly never trusts client prices and re-checks the slot right before booking. Gated by `lab.kiorly_bookings`.
  */
 @Injectable()
 export class IntegrationCatalogueService {

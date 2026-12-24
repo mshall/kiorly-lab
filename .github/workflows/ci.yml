@@ -16,7 +16,23 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.c.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 1 }
+      - id: c
+        uses: mshall/kiorly-workspace/.github/actions/changes@88d1e5c71857eff6a2c2fd537da72728a1a9774f
+        with:
+          docs-regex: '(^|/)[^/]+\.md$'
+
   ci:
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
     name: typecheck + tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -54,17 +70,17 @@ jobs:
       - name: Typecheck (api + web)
         run: npm run typecheck
       - name: Kiorly Pay contract version (G7 drift check, WS5)
-        run: npx kiorly-pay-compat --package apps/api/package.json --require ^1.3.0
+        run: npx kiorly-pay-compat --package apps/api/package.json --require ^2.0.0
       - name: Lint (web)
         run: npm run lint
-      - name: Tests (api unit + e2e incl. stop-ship and OFF contract suites; web locale + i18n coverage)
-        run: npm test
-      - name: Docs hub check
-        run: npm run docs:check
       - name: OpenAPI document is current (contract drift)
         run: |
           npm run openapi -w api
           git diff --exit-code -- Docs/openapi.json
+      - name: Tests (api unit + e2e incl. stop-ship and OFF contract suites; web locale + i18n coverage)
+        run: npm test
+      - name: Docs hub check
+        run: npm run docs:check
       - name: OpenAPI document is valid (Redocly lint, structure and references)
         run: npx --yes @redocly/cli@2.2.0 lint Docs/openapi.json --config .redocly.yaml
       - name: Build
@@ -72,6 +88,8 @@ jobs:
 
   # Production-bundle hygiene: no test-users panel or synthetic logins in any build, and no localhost URL in a production build (builds production + development).
   web-bundle:
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
     name: web production bundle (no dev-only feature, no localhost)
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -90,6 +108,8 @@ jobs:
 
   # Browser suites on a seeded API: sign-in screens (default method, edge widths 360-2560, Arabic, dark, axe) and the state-aware Kiorly tab.
   web-e2e:
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
     name: web Playwright (sign-in, edge, Kiorly tab)
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -143,3 +163,16 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: failure()
         with: { name: playwright-results, path: "apps/web/test-results", retention-days: 7 }
+
+  # Always runs; one stable required check. Passes when every job passed, or when a PR is docs-only (heavy jobs skip; main always runs everything).
+  ci-required:
+    name: ci-required
+    if: always()
+    needs: [changes, ci, web-bundle, web-e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: mshall/kiorly-workspace/.github/actions/aggregate@88d1e5c71857eff6a2c2fd537da72728a1a9774f
+        with:
+          needs: ${{ toJSON(needs) }}
+          docs-only: ${{ github.event_name == 'pull_request' && needs.changes.outputs.code != 'true' }}

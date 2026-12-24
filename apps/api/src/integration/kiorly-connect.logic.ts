@@ -25,7 +25,7 @@ export function computeLabSteps(f: LabConnectFacts): ConnectStep[] {
   s.push({ key: "payout", status: f.payoutLabel ? "done" : "action_needed", detail: {} });
   s.push({ key: "terms", status: f.termsAccepted ? "done" : "action_needed", detail: {} });
   const prereq = s.filter((x) => !x.optional).every((x) => x.status === "done");
-  const requested: StepStatus = f.status === "APPROVED" ? "done" : ["REQUESTED", "PAUSED"].includes(f.status) ? "waiting_kiorex" : prereq ? "action_needed" : "blocked";
+  const requested: StepStatus = f.status === "APPROVED" ? "done" : ["REQUESTED", "PAUSED"].includes(f.status) ? "waiting_kiorly" : prereq ? "action_needed" : "blocked";
   s.push({ key: "request", status: f.status === "CHANGES_REQUESTED" || f.status === "REJECTED" ? (prereq ? "action_needed" : "blocked") : requested, detail: { connectStatus: f.status } });
   s.push({ key: "live", status: f.status === "APPROVED" && f.liveOnKiorly ? "done" : "blocked", detail: {} });
   return s;

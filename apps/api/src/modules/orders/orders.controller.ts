@@ -13,7 +13,7 @@ import { PassportScanService } from "./passport-scan.service";
 import { REGISTRATION_MODES } from "./registration";
 import { LOCALES } from "../../common/locale";
 
-const Channels = z.array(z.enum(["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT", "KIOREX_VAULT", "REFERRER_PORTAL"]));
+const Channels = z.array(z.enum(["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT", "KIORLY_VAULT", "REFERRER_PORTAL"]));
 const PatientBody = z.object({
   fullName: z.string().trim().min(2).max(160), dateOfBirth: z.string().optional(), sex: z.enum(["M", "F", "OTHER", "UNKNOWN"]).optional(), phone: z.string().min(6).max(24).optional(),
   nationalId: z.string().min(5).max(32).optional(), externalId: z.string().optional(), preferredLocale: z.enum(LOCALES).optional(),
@@ -32,7 +32,7 @@ const IdentityMatchBody = z.object({
 }).strict();
 const PassportRedeemBody = z.object({ token: z.string().min(10).max(4096), requestedFields: z.array(z.string()).max(8).optional() }).strict();
 const PassportConfirmBody = z.object({
-  action: z.enum(["LINK", "CREATE"]), kiorexPatientRef: z.string().regex(/^kxpr_[A-Za-z0-9_-]{8,64}$/), patientId: z.string().optional(), draft: PatientBody.optional(),
+  action: z.enum(["LINK", "CREATE"]), kiorlyPatientRef: z.string().regex(/^kxpr_[A-Za-z0-9_-]{8,64}$/), patientId: z.string().optional(), draft: PatientBody.optional(),
 }).strict();
 const HomeBody = z.object({ slotId: z.string().optional(), address: z.string().min(5), districtId: z.string().min(2).max(80).optional(), contactPhone: z.string().optional(), geo: z.object({ lat: z.number(), lng: z.number() }).optional() }).strict();
 const Geo = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), districtId: z.string().optional() }).strict();

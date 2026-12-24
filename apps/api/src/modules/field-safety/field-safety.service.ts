@@ -10,7 +10,7 @@ import { FIELD_STATUSES, toFieldVisit } from "./field-visit-map";
 import { type Geo, FieldLifecycleService } from "./field-lifecycle.service";
 import { labSafetyDispatchers } from "./lab-safety-dispatchers";
 
-/** Category-only reasons for "Leave visit - unsafe" (no free text, no PHI; mirrors kiorex-contracts HOME_VISIT_ABORTED_UNSAFE). */
+/** Category-only reasons for "Leave visit - unsafe" (no free text, no PHI; mirrors kiorly-contracts HOME_VISIT_ABORTED_UNSAFE). */
 export const UNSAFE_REASONS = ["THREAT_OR_AGGRESSION", "UNSAFE_ENVIRONMENT", "ANIMAL", "OTHER"] as const;
 export type UnsafeReason = (typeof UNSAFE_REASONS)[number];
 

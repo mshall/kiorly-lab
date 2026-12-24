@@ -22,8 +22,9 @@ const HELD = load("held-keys.json");
 
 describe("ar and en are unchanged (hash pinned)", () => {
   it("en.json and ar.json keep the bytes they had before French and Spanish", () => {
-    assert.equal(createHash("sha256").update(raw("en.json")).digest("hex"), "b1c1a7953e42e31dbdb713f4d000c28aeb4d2a9e4acdf1e02743cf874409fdf1");
-    assert.equal(createHash("sha256").update(raw("ar.json")).digest("hex"), "a834b24b529eb708de8274598ea74f856e9e411fe90a9bb2286a33c72831717a");
+    // re-pinned 20 Dec 2026: only the brand name changed (legacy brand -> Kiorly); no key or other text moved.
+    assert.equal(createHash("sha256").update(raw("en.json")).digest("hex"), "e5c1cf8b991312d01945188236f460f40536c9f8321e5fd22f2287018847f08a");
+    assert.equal(createHash("sha256").update(raw("ar.json")).digest("hex"), "adfa629c7dd0eb4b60b3f3655fc5b4684e2a528a00052f9f5b00f84cf856499f");
   });
 });
 

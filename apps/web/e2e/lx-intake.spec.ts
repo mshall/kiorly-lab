@@ -9,7 +9,7 @@ let lab: Lab, clinic: { key: string; secret: string }, order1 = "";
 const PATH = "/integration/v1/lab-order-events";
 const prescriber = { id: "dr_1", name: "Dr Issuer Synthetic", licenceNo: "SYN-LIC-1", licenceVerified: true, profession: "PHYSICIAN", specialty: "Internal medicine" };
 const issued = (id: string, version: number, over: Record<string, unknown> = {}, tests: unknown[] = [{ code: "GLU", nameEn: "Fasting glucose" }, { code: "CBC", nameEn: "Complete blood count" }]) => ({
-  eventId: `evt_${randomUUID()}`, type: "LabOrderIssued", aggregateType: "LabOrderDocument", aggregateId: id, target: "KIOREX", occurredAt: new Date().toISOString(),
+  eventId: `evt_${randomUUID()}`, type: "LabOrderIssued", aggregateType: "LabOrderDocument", aggregateId: id, target: "KIORLY", occurredAt: new Date().toISOString(),
   data: { labOrderId: version === 1 ? id : `${id}:v${version}`, issuerKind: "KIORLY_CLINIC", encounterId: "enc_1", clinicId: "clinic_1", patientRef: `sub_${id}`, version, priority: "ROUTINE", collectionType: "LAB_VISIT", tests, issuedAt: new Date(Date.now() - 60_000).toISOString(), digestSha256: (`d${version}`).repeat(32).slice(0, 64), trustLevel: "PLATFORM_ATTESTED", prescriber, consentToken: "ct_synthetic_001", ...over },
 });
 const send = async (request: APIRequestContext, e: unknown) => {
@@ -18,7 +18,7 @@ const send = async (request: APIRequestContext, e: unknown) => {
   const headers: Record<string, string> = { ...signed.headers, "content-type": "application/json" }; delete headers["X-Kiorly-Client-Secret"];
   const res = await request.post(`${API}${PATH}`, { headers, data: raw }); expect(res.ok(), await res.text()).toBeTruthy(); return res.json();
 };
-const ev = (type: string, id: string, data: Record<string, unknown>) => ({ eventId: `evt_${randomUUID()}`, type, aggregateType: "LabOrderDocument", aggregateId: id, target: "KIOREX", occurredAt: new Date().toISOString(), data: { labOrderId: id, clinicId: "clinic_1", patientRef: `sub_${id}`, version: 1, ...data } });
+const ev = (type: string, id: string, data: Record<string, unknown>) => ({ eventId: `evt_${randomUUID()}`, type, aggregateType: "LabOrderDocument", aggregateId: id, target: "KIORLY", occurredAt: new Date().toISOString(), data: { labOrderId: id, clinicId: "clinic_1", patientRef: `sub_${id}`, version: 1, ...data } });
 
 test.beforeAll(async ({ request }) => {
   lab = await seedLab(request, "eo");

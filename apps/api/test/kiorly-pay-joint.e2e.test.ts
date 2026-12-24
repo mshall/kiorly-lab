@@ -5,7 +5,7 @@ import { type Lab, type TestApp, bootApp, call, makeLab, makeOrder } from "./hel
 import { SubscriptionService } from "../src/subscription/subscription.service";
 
 /**
- * Kiorly Pay WS5 JOINT RUN (opt-in): this Lab API against a running kiorex-platform product API (KX_PAY_ORCHESTRATION=true, SIMULATED synthetic provider,
+ * Kiorly Pay WS5 JOINT RUN (opt-in): this Lab API against a running kiorly-marketplace product API (KX_PAY_ORCHESTRATION=true, SIMULATED synthetic provider,
  * WS2 fixtures). Skipped unless JOINT_DIR is set. The platform side writes platform-url and token-id into JOINT_DIR, plays the patient (captures each pay
  * link; amounts ending in .13 fail) and delivers its signed product callbacks to this Lab. Synthetic data only; no real provider, account or credential.
  */

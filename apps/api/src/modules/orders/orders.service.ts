@@ -117,7 +117,7 @@ export class OrdersService {
       assertFlagOn(this.flags, "lab.home_collection", { orgId: actor.orgId, market: actor.marketCode });
       if (!(await this.ent.has(actor.orgId, "home_collection"))) throw new HttpException({ code: "PLAN_REQUIRED", capability: "home_collection" }, 402);
     }
-    if (source === "KIOREX_BOOKING") assertFlagOn(this.flags, "lab.kiorly_bookings", { orgId: actor.orgId, market: actor.marketCode });
+    if (source === "KIORLY_BOOKING") assertFlagOn(this.flags, "lab.kiorly_bookings", { orgId: actor.orgId, market: actor.marketCode });
 
     try {
       // read before the transaction opens: a second connection taken inside it starves the pool under concurrent orders
@@ -224,7 +224,7 @@ export class OrdersService {
         orgId, labId, patientId: patient.id, source, sourceRef: input.sourceRef, sourceClientId: input.sourceClientId ?? null, status: "AWAITING_COLLECTION", orderNumber,
         identityVerified, identifiersChecked: identityVerified ? [...new Set(checked)] : [],
         referringDoctorName: referrer?.name ?? input.referringDoctorName, referringDoctorRef: input.referringDoctorRef, referringDoctorPhone: referrer?.phone ?? input.referringDoctorPhone, referrerId: referrer?.id, clinicalInfo: input.clinicalInfo, icdCodes: [...new Set(input.icdCodes ?? [])], fastingConfirmed: input.fastingConfirmed,
-        consentShareChannels: consent, consentCapturedAt: consent.length ? new Date() : null, vaultConsentToken: consent.includes("KIOREX_VAULT") ? (input.vaultConsentToken ?? null) : null,
+        consentShareChannels: consent, consentCapturedAt: consent.length ? new Date() : null, vaultConsentToken: consent.includes("KIORLY_VAULT") ? (input.vaultConsentToken ?? null) : null,
         priority: input.priority ?? "ROUTINE", collectionType: source === "KIORLY_NURSE" ? "NURSE_VISIT" : (input.collectionType ?? "IN_LAB"), b2bAccountId: input.b2bAccountId, createdBy: actor.staffId,
         items: { create: items.map((i) => ({ testId: i.test.id, price: i.price, packageCode: i.packageCode })) },
       },
@@ -312,7 +312,7 @@ export class OrdersService {
     const o = await this.prisma.labOrder.findFirst({ where: { id: orderId, orgId: u.orgId } });
     if (!o) throw new NotFoundException({ code: "ORDER_NOT_FOUND" });
     await this.prisma.$transaction(async (tx) => {
-      await tx.labOrder.update({ where: { id: orderId }, data: { consentShareChannels: [...new Set(channels)], consentCapturedAt: new Date(), vaultConsentToken: channels.includes("KIOREX_VAULT") ? (vaultConsentToken ?? o.vaultConsentToken) : null } });
+      await tx.labOrder.update({ where: { id: orderId }, data: { consentShareChannels: [...new Set(channels)], consentCapturedAt: new Date(), vaultConsentToken: channels.includes("KIORLY_VAULT") ? (vaultConsentToken ?? o.vaultConsentToken) : null } });
       await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "order.consent", entityType: "LabOrder", entityId: orderId, meta: { channels } }, tx);
     });
     return this.get(u.orgId, orderId, u);

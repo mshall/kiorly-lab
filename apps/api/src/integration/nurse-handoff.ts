@@ -1,7 +1,7 @@
 import type { LabOrderPlacedData } from "@kiorly/contracts";
 
 /**
- * KNLAB01 / KLORD05 mapping from the published `LabOrderPlaced` event (kiorex-contracts 1.6.0, emitted by Kiorly Clinic's NURSE edition,
+ * KNLAB01 / KLORD05 mapping from the published `LabOrderPlaced` event (kiorly-contracts 1.6.0, emitted by Kiorly Clinic's NURSE edition,
  * ADR-031, and relayed by Kiorly) to the Kiorly Lab inbound order (`POST /integration/v1/orders`, client source KIORLY_NURSE).
  *
  * Since 1.6.0 the event itself carries everything the order needs (ratified optional fields `patient`, `identifiersChecked`, `nurseCollection`,
@@ -34,7 +34,7 @@ export function labOrderPlacedToInbound(data: LabOrderPlacedData, opts: NurseHan
     testCodes: data.items.map((i) => i.code as string),
     priority: opts.priority ?? "ROUTINE",
     ...(data.orderingClinicianId || data.prescriberName ? { referringDoctor: { ...(data.prescriberName ? { name: data.prescriberName } : {}), ...(data.orderingClinicianId ? { ref: data.orderingClinicianId } : {}) } } : {}),
-    consentChannels: opts.vault ? (["KIORLY_NURSE_IMPORT", "KIOREX_VAULT"] as const) : (["KIORLY_NURSE_IMPORT"] as const),
+    consentChannels: opts.vault ? ["KIORLY_NURSE_IMPORT", "KIORLY_VAULT"] : ["KIORLY_NURSE_IMPORT"],
     identifiersChecked: data.identifiersChecked ?? [],
     nurseCollection: {
       visitRef: c.visitRef, collectorRef: c.collectorRef, ...(c.collectorName ? { collectorName: c.collectorName } : {}), collectedAt: c.collectedAt,

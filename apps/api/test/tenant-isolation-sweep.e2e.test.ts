@@ -113,13 +113,13 @@ describe("E03 tenant isolation sweep: every route, two organisations", () => {
     await makeOrder(t, a, ["TSH"], { patient: { ...PATIENT_A, fullName: "Zqleakmark Beta", phone: "+201099900222" } });
     await makeOrder(t, b, ["GLU"], { patient: { fullName: "Bnormal Bravo", dateOfBirth: "1980-01-01", sex: "M", phone: "+201088800111" } });
     const mk = async (lab: Lab) => ({
-      kx: (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIOREX_BOOKING" } })).body,
+      kx: (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIORLY_BOOKING" } })).body,
       clinic: (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIORLY_CLINIC" } })).body,
     });
     aClients = await mk(a);
     bClients = await mk(b);
     aSourceRef = "iso_ref_a_1";
-    const booked = await post(t, aClients.kx, "/integration/v1/orders", { sourceRef: aSourceRef, patient: { fullName: "Zqleakmark Gamma", phone: "+201099900333", dateOfBirth: "1990-01-01", externalId: "sub_iso_a", sex: "M" }, testCodes: ["CBC"], consentChannels: ["KIOREX_VAULT"] });
+    const booked = await post(t, aClients.kx, "/integration/v1/orders", { sourceRef: aSourceRef, patient: { fullName: "Zqleakmark Gamma", phone: "+201099900333", dateOfBirth: "1990-01-01", externalId: "sub_iso_a", sex: "M" }, testCodes: ["CBC"], consentChannels: ["KIORLY_VAULT"] });
     assert.equal(booked.status, 200, JSON.stringify(booked.body));
     // the sweep's id pool: every row id of organisation A
     idsByTable = new Map();

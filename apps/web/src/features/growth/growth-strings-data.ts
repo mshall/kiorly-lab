@@ -177,7 +177,7 @@ export const GROWTH_EN = {
     "GROWTH_LINK_LIMIT_REACHED": "Your plan's link limit is reached. Revoke a link you no longer use or upgrade.",
     "GROWTH_FORBIDDEN": "Your role cannot do this.",
     "GROWTH_SCOPE_FORBIDDEN": "Your role can only manage links of your own site.",
-    "KIOREX_NOT_CONNECTED": "Connect this lab to Kiorly first",
+    "KIORLY_NOT_CONNECTED": "Connect this lab to Kiorly first",
     "GROWTH_LINK_INVALID": "Check the link details and try again.",
     "GROWTH_LINK_REVOKED": "This link was revoked.",
     "generic": "Something went wrong. Try again."
@@ -366,7 +366,7 @@ export const GROWTH_AR = {
     "GROWTH_LINK_LIMIT_REACHED": "وصلت إلى حد الروابط في باقتك. ألغِ رابطًا لا تستخدمه أو قم بالترقية.",
     "GROWTH_FORBIDDEN": "دورك الوظيفي لا يسمح بهذا الإجراء.",
     "GROWTH_SCOPE_FORBIDDEN": "دورك يسمح بإدارة روابط موقعك فقط.",
-    "KIOREX_NOT_CONNECTED": "اربط هذا المعمل بكيورلي أولًا",
+    "KIORLY_NOT_CONNECTED": "اربط هذا المعمل بكيورلي أولًا",
     "GROWTH_LINK_INVALID": "راجع بيانات الرابط وحاول مرة أخرى.",
     "GROWTH_LINK_REVOKED": "تم إلغاء هذا الرابط.",
     "generic": "حدث خطأ ما. حاول مرة أخرى."

@@ -15,7 +15,7 @@ import { IntegrationAuthService } from "./integration-auth.service";
 import { IntegrationCatalogueService } from "./integration-catalogue.service";
 import { LOCALES } from "../common/locale";
 
-/** Inbound order shape for Kiorly bookings, Kiorly Clinic lab-order handoff and Kiorly Nurse samples: `InboundLabOrder` of kiorly-lab.v1.openapi.json (kiorex-contracts 1.6.0, strict; the Nurse fields are the ratified optional additions). */
+/** Inbound order shape for Kiorly bookings, Kiorly Clinic lab-order handoff and Kiorly Nurse samples: `InboundLabOrder` of kiorly-lab.v1.openapi.json (kiorly-contracts 1.6.0, strict; the Nurse fields are the ratified optional additions). */
 export const InboundOrder = z.object({
   sourceRef: z.string().min(1).max(120),
   labId: z.string().optional(),
@@ -25,7 +25,7 @@ export const InboundOrder = z.object({
   priority: z.enum(["ROUTINE", "URGENT", "STAT"]).optional(),
   referringDoctor: z.object({ name: z.string().optional(), ref: z.string().optional(), phone: z.string().optional() }).strict().optional(),
   collection: z.object({ type: z.enum(["IN_LAB", "HOME"]), address: z.string().optional(), districtId: z.string().optional(), windowStart: z.string().optional(), windowEnd: z.string().optional(), geo: z.object({ lat: z.number(), lng: z.number() }).optional(), contactPhone: z.string().optional() }).strict().optional(),
-  consentChannels: z.array(z.enum(["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT", "KIOREX_VAULT"])).optional(),
+  consentChannels: z.array(z.preprocess((v) => (typeof v === "string" ? v : v), z.enum(["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT", "KIORLY_VAULT"]))).optional(),
   /** KLORD05 (contracts 1.6.0): kinds of the two identifiers the nurse verified at collection (e.g. DATE_OF_BIRTH + PHONE). Required with `nurseCollection`. */
   identifiersChecked: z.array(z.string()).optional(),
   /** KLORD05 / KNLAB01 (ratified in contracts 1.6.0, schema `NurseCollection`): a sample the nurse already collected. Accepted only from a KIORLY_NURSE client. */
@@ -39,7 +39,7 @@ export const InboundOrder = z.object({
     consentToken: z.string().min(8).max(512),
     samples: z.array(z.object({ label: z.string().regex(/^[\x21-\x7e]{3,40}$/), specimenType: z.string().min(2).max(60), container: z.string().max(60).optional() }).strict()).min(1).max(20),
   }).strict().optional(),
-  /** Contracts 1.18.0 (additive, KIOREX_BOOKING only): the vault's consent reference. Structured results (values) are sent only for an order that carries it. */
+  /** Contracts 1.18.0 (additive, KIORLY_BOOKING only): the vault's consent reference. Structured results (values) are sent only for an order that carries it. */
   vaultConsentToken: z.string().min(8).max(512).optional(),
   /** Contracts 1.18.0 (additive): the electronic lab order this request came from. The Lab verifies it before creating anything and fails closed. */
   electronicOrder: z.object({ labOrderId: z.string().min(1).max(120), version: z.number().int().min(1), digestSha256: z.string().regex(/^[a-f0-9]{64}$/) }).strict().optional(),
@@ -62,10 +62,10 @@ export class IntegrationController {
     @Inject(ElectronicOrdersService) private readonly electronic: ElectronicOrdersService,
   ) {}
 
-  // ---- Kiorly marketplace read side (kiorex-contracts 1.4.0). The client key binds the tenant; KIOREX_BOOKING clients only.
-  private async kiorexClient(req: AuthedRequest) {
+  // ---- Kiorly marketplace read side (kiorly-contracts 1.4.0). The client key binds the tenant; KIORLY_BOOKING clients only.
+  private async kiorlyClient(req: AuthedRequest) {
     const client = await this.auth.authenticate(req);
-    if (client.source !== "KIOREX_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
+    if (client.source !== "KIORLY_BOOKING") throw new NotFoundException({ code: "NOT_AVAILABLE_FOR_CLIENT" });
     // D-L05: a lab that switched the marketplace off, or whose facility is suspended, expired or revoked, is not discoverable
     const gate = await this.participation.marketplaceGate(client.orgId);
     if (!gate.ok) throw new NotFoundException({ code: gate.code });
@@ -73,14 +73,14 @@ export class IntegrationController {
   }
 
   @Public() @Get("labs")
-  async labs(@Req() req: AuthedRequest) { return this.catalogue.labs((await this.kiorexClient(req)).orgId); }
+  async labs(@Req() req: AuthedRequest) { return this.catalogue.labs((await this.kiorlyClient(req)).orgId); }
 
   @Public() @Get("tests")
-  async tests(@Req() req: AuthedRequest, @Query() q: { q?: string; labId?: string }) { return this.catalogue.tests((await this.kiorexClient(req)).orgId, q); }
+  async tests(@Req() req: AuthedRequest, @Query() q: { q?: string; labId?: string }) { return this.catalogue.tests((await this.kiorlyClient(req)).orgId, q); }
 
   @Public() @Post("tests/quote") @HttpCode(200)
   async quote(@Req() req: AuthedRequest & { body: unknown }) {
-    const client = await this.kiorexClient(req);
+    const client = await this.kiorlyClient(req);
     const p = Quote.safeParse(req.body);
     if (!p.success) throw new BadRequestException({ code: "VALIDATION_FAILED", issues: p.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })) });
     return this.catalogue.quote(client.orgId, p.data);
@@ -88,7 +88,7 @@ export class IntegrationController {
 
   @Public() @Get("labs/:labId/slots")
   async slots(@Req() req: AuthedRequest, @Param("labId") labId: string, @Query() q: { collectionType?: string; from?: string; to?: string }) {
-    const client = await this.kiorexClient(req);
+    const client = await this.kiorlyClient(req);
     if (!["HOME", "WALK_IN"].includes(q.collectionType ?? "") || !q.from || !q.to) throw new BadRequestException({ code: "VALIDATION_FAILED", message: "collectionType (HOME|WALK_IN), from and to are required" });
     return this.catalogue.slots(client.orgId, labId, { collectionType: q.collectionType as "HOME" | "WALK_IN", from: q.from, to: q.to });
   }
@@ -102,11 +102,11 @@ export class IntegrationController {
     const parsed = InboundOrder.safeParse(req.body);
     if (!parsed.success) throw new BadRequestException({ code: "VALIDATION_FAILED", issues: parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })) });
     const b = parsed.data;
-    if (client.source === "KIOREX_BOOKING") {
+    if (client.source === "KIORLY_BOOKING") {
       const gate = await this.participation.marketplaceGate(client.orgId);
       if (!gate.ok) throw new ConflictException({ code: gate.code, message: gate.code === "MARKETPLACE_DISABLED" ? "this lab does not take marketplace bookings now" : "this lab's facility verification is suspended, expired or revoked" });
     }
-    if (client.source === "KIOREX_BOOKING" && (await listingPause(this.prisma, client.orgId)).paused) throw new ConflictException({ code: "LISTING_PAUSED", message: "This lab paused its Kiorly listing and is not taking new bookings" });
+    if (client.source === "KIORLY_BOOKING" && (await listingPause(this.prisma, client.orgId)).paused) throw new ConflictException({ code: "LISTING_PAUSED", message: "This lab paused its Kiorly listing and is not taking new bookings" });
     const tenant = await this.prisma.tenant.findUniqueOrThrow({ where: { id: client.orgId } });
     const actor: Actor = { orgId: client.orgId, staffId: `system:${client.source.toLowerCase()}`, labIds: [], marketCode: tenant.marketCode, system: true };
     const home = b.collection?.type === "HOME";
@@ -115,13 +115,13 @@ export class IntegrationController {
     if (client.source === "KIORLY_NURSE" && home) throw new BadRequestException({ code: "NURSE_ORDER_CANNOT_BE_HOME_COLLECTION" });
     // HOME bookings made on a slot the lab offered consume that slot's capacity atomically (SLOT_FULL => 409); other windows are stored as given.
     const slot = home && b.collection?.windowStart ? await this.prisma.collectionSlot.findFirst({ where: { orgId: client.orgId, startsAt: new Date(b.collection.windowStart), ...(b.labId ? { labId: b.labId } : {}) } }) : null;
-    if (b.vaultConsentToken && client.source !== "KIOREX_BOOKING") throw new BadRequestException({ code: "VAULT_CONSENT_ONLY_FROM_KIOREX" });
-    if (b.vaultConsentToken && !b.consentChannels?.includes("KIOREX_VAULT")) throw new BadRequestException({ code: "VAULT_CONSENT_NEEDS_VAULT_CHANNEL" });
+    if (b.vaultConsentToken && client.source !== "KIORLY_BOOKING") throw new BadRequestException({ code: "VAULT_CONSENT_ONLY_FROM_KIORLY" });
+    if (b.vaultConsentToken && !b.consentChannels?.includes("KIORLY_VAULT")) throw new BadRequestException({ code: "VAULT_CONSENT_NEEDS_VAULT_CHANNEL" });
     // contracts 1.18.0: an order that names an electronic order is verified first (digest, version, validity, cancel, supersede); a repeat of the same sourceRef is idempotent and skips it
     let eo: Awaited<ReturnType<ElectronicOrdersService["verifyForIntake"]>> | null = null;
     let testCodes = b.testCodes;
     if (b.electronicOrder) {
-      if (client.source !== "KIORLY_CLINIC" && client.source !== "KIOREX_BOOKING") throw new BadRequestException({ code: "ELECTRONIC_ORDER_NOT_ALLOWED_FOR_CLIENT" });
+      if (client.source !== "KIORLY_CLINIC" && client.source !== "KIORLY_BOOKING") throw new BadRequestException({ code: "ELECTRONIC_ORDER_NOT_ALLOWED_FOR_CLIENT" });
       const existing = await this.prisma.labOrder.findFirst({ where: { orgId: client.orgId, source: client.source as OrderSource, sourceRef: b.sourceRef }, select: { id: true } });
       if (!existing) {
         eo = await this.electronic.verifyForIntake(client.orgId, b.electronicOrder);
@@ -138,7 +138,7 @@ export class IntegrationController {
     });
     if (eo && created) await this.prisma.$transaction((tx) => this.electronic.linkAccepted(tx, client.orgId, eo.id, order.id, client.source));
     // GRW-P4-B2: only a Kiorly booking can carry the block; stored and counted once, in one transaction, and only when this call created the order
-    const block = created && client.source === "KIOREX_BOOKING" ? parseAcquisitionBlock(b.acquisition, "LAB") : null;
+    const block = created && client.source === "KIORLY_BOOKING" ? parseAcquisitionBlock(b.acquisition, "LAB") : null;
     if (block) {
       await this.prisma.$transaction(async (tx) => {
         await tx.labOrder.updateMany({ where: { id: order.id, orgId: client.orgId, acquisitionOrigin: null }, data: await acquisitionColumns(tx, client.orgId, block) });
@@ -195,7 +195,7 @@ export class IntegrationController {
   @Header("Content-Type", "application/pdf")
   async pdf(@Req() req: AuthedRequest, @Param("reportId") reportId: string) {
     const client = await this.auth.authenticate(req);
-    const channel = client.source === "KIORLY_CLINIC" ? "KIORLY_CLINIC_IMPORT" : client.source === "KIORLY_NURSE" ? "KIORLY_NURSE_IMPORT" : "KIOREX_VAULT";
+    const channel = client.source === "KIORLY_CLINIC" ? "KIORLY_CLINIC_IMPORT" : client.source === "KIORLY_NURSE" ? "KIORLY_NURSE_IMPORT" : "KIORLY_VAULT";
     return new StreamableFile(await this.reports.integrationPdf(client.orgId, reportId, channel, undefined, client.id));
   }
 }

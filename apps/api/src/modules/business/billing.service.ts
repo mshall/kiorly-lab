@@ -159,7 +159,7 @@ export class BillingService {
       if (vatTotal > 0) await this.ledger.post({ orgId: u.orgId, refType: "Invoice", refId: inv.id, debit: "RECEIVABLES", credit: "VAT_PAYABLE", amount: vatTotal, currency: tenant.currency, memo: `${number} VAT line` }, tx);
       await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "invoice.issue", entityType: "Invoice", entityId: inv.id, meta: { total, discount: discountTotal, payerAmount } }, tx);
       await this.referrers.accrueForInvoice(tx, { id: inv.id, orgId: u.orgId, orderId, subtotal, number }, order.referrerId, u.staffId);
-      if (order.source === "KIOREX_BOOKING") {
+      if (order.source === "KIORLY_BOOKING") {
         await this.outbox.enqueue({ orgId: u.orgId, type: "LabInvoiceIssued", aggregateType: "Invoice", aggregateId: inv.id, data: { invoiceId: inv.id, orderId, sourceRef: order.sourceRef, currency: tenant.currency, total }, eventId: `evt_labinv_${inv.id}` }, tx);
       }
       return this.getInvoiceIn(tx, u.orgId, inv.id);
@@ -255,7 +255,7 @@ export class BillingService {
         await this.ledger.post({ orgId: u.orgId, refType: "Payment", refId: p.id, debit: cashAccount(b.method), credit: "RECEIVABLES", amount, currency: inv.currency, memo: inv.number }, tx);
         await this.audit.record({ orgId: u.orgId, actorId: u.staffId, action: "payment.record", entityType: "Payment", entityId: p.id, meta: { method: b.method, invoiceId, payer } }, tx);
         const order = inv.orderId ? await tx.labOrder.findUnique({ where: { id: inv.orderId } }) : null;
-        if (order?.source === "KIOREX_BOOKING") {
+        if (order?.source === "KIORLY_BOOKING") {
           await this.outbox.enqueue({ orgId: u.orgId, type: "LabPaymentRecorded", aggregateType: "Payment", aggregateId: p.id, data: { paymentId: p.id, invoiceId, sourceRef: order.sourceRef, method: b.method, amount, currency: inv.currency }, eventId: `evt_labpay_${p.id}` }, tx);
         }
         return { payment: { ...p, amount }, replayed: false };

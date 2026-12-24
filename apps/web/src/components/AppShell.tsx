@@ -2,7 +2,7 @@ import { usePageTitle } from "@/lib/page-title";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Boxes, Cpu, FileJson, Scale, ShoppingCart, FileX2, Gauge, Inbox, Landmark, Layers, MessagesSquare, Network, PhoneCall, Store, Tags, ClipboardCheck, Megaphone, Activity, AlertTriangle, BadgeCheck, BarChart3, BookOpen, BriefcaseMedical, Bug, ClipboardList, CreditCard, FileCheck2, FlaskConical, LayoutDashboard, EllipsisVertical, ArrowLeftRight, LineChart, Link2, LogOut, Menu, Microscope, Package, RadioTower, ScanBarcode, Settings, ShieldCheck, Smartphone, Snowflake, Ticket, Users, Wallet } from "lucide-react";
+import { Boxes, Cpu, FileJson, Scale, ShoppingCart, FileX2, Gauge, Inbox, Landmark, Layers, MessagesSquare, Network, PhoneCall, Store, Tags, ClipboardCheck, Megaphone, Activity, AlertTriangle, BadgeCheck, BarChart3, BookOpen, BriefcaseMedical, Bug, ClipboardList, CreditCard, FileCheck2, FlaskConical, LayoutDashboard, EllipsisVertical, ArrowLeftRight, LineChart, Link2, LogOut, Menu, Microscope, Package, RadioTower, ScanBarcode, Settings, ShieldCheck, Smartphone, Snowflake, Ticket, Users, Wallet, Globe } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { SetupBar, SetupChecklist } from "@/setup/setup-core";
@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { homeUrlFromEnv, LOCAL_HOME_URL, switchWorkspaceHref } from "@/lib/kiorly-home";
 import { applyTenantDefault, setLang } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
+import "@/features/my-website/my-website-strings";
 import "@/features/topbar/topbar-strings";
 import { Badge, Button } from "@/components/ui";
 import { routeDenied, type GuardedNavItem } from "@/lib/route-access";
@@ -71,7 +72,7 @@ const NAV_GROUPS = [
   ] },
   { key: "admin", items: [
     { to: "/catalogue", key: "catalogue", icon: BookOpen, perm: "catalogue.read" },
-    { to: "/kiorly-connect", key: "kiorexConnect", icon: Link2, perm: "settings.manage" },
+    { to: "/kiorly-connect", key: "kiorlyConnect", icon: Link2, perm: "settings.manage" },
     { to: "/plan", key: "plan", icon: CreditCard, perm: "settings.manage" },
     { to: "/settings", key: "settings", icon: Settings, perm: "staff.manage" },
   ] },
@@ -85,6 +86,8 @@ export function AppShell() {
   const { me, can, logout, flagOn } = useAuth();
   const switchHref = switchWorkspaceHref(homeUrlFromEnv({ VITE_KIORLY_HOME_URL: import.meta.env.VITE_KIORLY_HOME_URL as string | undefined, DEV: import.meta.env.DEV, localDefault: import.meta.env.DEV ? LOCAL_HOME_URL : undefined }));
   const [open, setOpen] = useState(false);
+  // the provider website workspace lives in Kiorly; only people who may change settings get the link, and the server checks every action
+  const myWebsiteHref = can("settings.manage") ? (import.meta.env.VITE_MY_WEBSITE_URL as string | undefined) : undefined;
   const rail = useRail();
   const density = useDensity();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -131,6 +134,9 @@ export function AppShell() {
               </div>
             );
           })}
+          {myWebsiteHref ? (
+            <a href={myWebsiteHref} data-testid="nav-my-website" title={rail.collapsed ? t("myWebsite.nav") : undefined} className="flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"><Globe aria-hidden className="h-4 w-4" /><span data-kx-hide>{t("myWebsite.nav")}</span></a>
+          ) : null}
           {can("collection.perform") ? (
             <NavLink to="/phleb" className="flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"><Smartphone className="h-4 w-4" /><span data-kx-hide>{t("nav.phleb")}</span></NavLink>
           ) : null}

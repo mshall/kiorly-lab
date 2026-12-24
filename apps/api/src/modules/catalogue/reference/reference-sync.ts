@@ -1,7 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { KIORLY_HEADERS, REFERENCE_FEED_DEFAULT_PAGE, REFERENCE_FEED_PATH, normaliseSearchText, signControlPlaneRequest, signKiorlyRequest, validateReferenceFeedPage, verifyReferenceFeedPage, type ReferenceFeedItem, type ReferenceFeedPage } from "@kiorly/contracts";
 import { PrismaService } from "../../../prisma/prisma.service";
-import { kiorlyEnv } from "../../../common/env-compat";
 import { guardedFetch } from "../../../common/outbound-breaker";
 
 export const KIND = "LAB_LOINC" as const;
@@ -14,17 +13,17 @@ export interface FeedConn { baseUrl: string; key: string; secret: string; scheme
  * Where to pull from and with what. Two credentials, the first that is configured wins:
  *  1. the control-plane product key (KIORLY_PRODUCT_KEY / KIORLY_PRODUCT_SECRET, scheme `product-key`);
  *  2. the DEDICATED reference feed credential of this product and environment (KIORLY_REFERENCE_FEED_CLIENT_KEY / _SECRET, scheme `client`, secret at least 32 characters). It is NOT the plan-price pair
- *     (KIOREX_PLANS_ADMIN_CLIENT_*) and there is no fallback to it: the platform scopes each key to one catalogue and can revoke one product without the other.
+ *     (KIORLY_PLANS_ADMIN_CLIENT_*) and there is no fallback to it: the platform scopes each key to one catalogue and can revoke one product without the other.
  * Either way the secret is never sent and the response page is verified with it. The platform origin is KIORLY_REFERENCE_FEED_URL (the registry sets it per environment), else the origin of KIORLY_FLAGS_URL.
  * Nothing configured: not configured, the list stays as it is and the screen says so.
  */
 export function feedConn(env: NodeJS.ProcessEnv = process.env): FeedConn | null {
-  const pk = kiorlyEnv(env, "PRODUCT_KEY")?.trim(), ps = kiorlyEnv(env, "PRODUCT_SECRET")?.trim();
-  const sk = kiorlyEnv(env, "REFERENCE_FEED_CLIENT_KEY")?.trim(), ss = kiorlyEnv(env, "REFERENCE_FEED_CLIENT_SECRET")?.trim();
+  const pk = env.KIORLY_PRODUCT_KEY?.trim(), ps = env.KIORLY_PRODUCT_SECRET?.trim();
+  const sk = env.KIORLY_REFERENCE_FEED_CLIENT_KEY?.trim(), ss = env.KIORLY_REFERENCE_FEED_CLIENT_SECRET?.trim();
   const cred = pk && ps ? { key: pk, secret: ps, scheme: "product-key" as const } : sk && ss && sk.length >= 8 && ss.length >= 32 ? { key: sk, secret: ss, scheme: "client" as const } : null;
   if (!cred) return null;
-  let baseUrl = kiorlyEnv(env, "REFERENCE_FEED_URL")?.trim();
-  if (!baseUrl) { const f = kiorlyEnv(env, "FLAGS_URL")?.trim(); if (!f) return null; try { baseUrl = `${new URL(f).origin}${REFERENCE_FEED_PATH}`; } catch { return null; } }
+  let baseUrl = env.KIORLY_REFERENCE_FEED_URL?.trim();
+  if (!baseUrl) { const f = env.KIORLY_FLAGS_URL?.trim(); if (!f) return null; try { baseUrl = `${new URL(f).origin}${REFERENCE_FEED_PATH}`; } catch { return null; } }
   return { baseUrl: baseUrl.replace(/\/$/, ""), ...cred };
 }
 

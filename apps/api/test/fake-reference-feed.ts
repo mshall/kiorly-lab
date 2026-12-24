@@ -1,3 +1,5 @@
+import { CONTROL_PLANE_PRODUCT_KEY_HEADER } from "@kiorly/contracts";
+const PK = CONTROL_PLANE_PRODUCT_KEY_HEADER.toLowerCase();
 import { createServer, type Server } from "node:http";
 import { signReferenceFeedPage, verifyControlPlaneRequest, verifyKiorlyRequest, type ReferenceCatalogueKind, type ReferenceFeedItem, type ReferenceFeedPage } from "@kiorly/contracts";
 
@@ -11,8 +13,8 @@ export class FakeFeed {
     this.server = createServer((req, res) => {
       const u = new URL(req.url ?? "/", "http://x"); this.requests.push(u.pathname + u.search);
       const h = req.headers as Record<string, string>;
-      const ok = h["x-kiorex-product-key"]
-        ? verifyControlPlaneRequest({ headers: h, method: req.method ?? "GET", path: u.pathname, body: "", secret: this.secret }).ok && h["x-kiorex-product-key"] === this.key
+      const ok = h[PK]
+        ? verifyControlPlaneRequest({ headers: h, method: req.method ?? "GET", path: u.pathname, body: "", secret: this.secret }).ok && h[PK] === this.key
         : h["x-kiorly-client-key"] === this.clientKey && verifyKiorlyRequest({ headers: h, method: req.method ?? "GET", path: u.pathname, body: "", secret: this.clientSecret }).ok && !h["x-kiorly-client-secret"];
       if (!ok) { res.statusCode = 401; res.end(JSON.stringify({ code: "HMAC" })); return; }
       if (this.down) { res.statusCode = 503; res.end("{}"); return; }
@@ -20,10 +22,10 @@ export class FakeFeed {
       const all = this.items.filter((i) => i.snapshotSeq > since && i.itemKey > after).sort((a, b) => (a.itemKey < b.itemKey ? -1 : 1));
       const page = all.slice(0, limit);
       const body = {
-        contract: "kiorex.reference-feed.v1" as const, kind: this.kind, since, snapshotSeq: this.seq, items: page, nextAfter: all.length > limit ? page[page.length - 1]!.itemKey : null, generatedAt: new Date().toISOString(),
+        contract: "kiorly.reference-feed.v1" as const, kind: this.kind, since, snapshotSeq: this.seq, items: page, nextAfter: all.length > limit ? page[page.length - 1]!.itemKey : null, generatedAt: new Date().toISOString(),
         catalogue: { kind: this.kind, name: this.kind === "DRUG_EG" ? "Registered medicines (TEST)" : "Laboratory tests (TEST)", nameAr: null, licenceCode: "TEST_FIXTURE" as const, attributionText: this.kind === "LAB_LOINC" ? "This material contains content from LOINC (http://loinc.org). TEST COPY" : "Source: TEST fixture, not the national list", exportAllowed: false, snapshotSeq: this.seq, asOf: "2026-11-01", sourceName: "TEST feed", sourceVersion: this.kind === "LAB_LOINC" ? "TEST 0.0" : null, itemCount: this.items.filter((i) => i.status === "ACTIVE").length },
       };
-      const signed = signReferenceFeedPage(this.wrongSecret ? "another-secret-another-secret-1" : h["x-kiorex-product-key"] ? this.secret : this.clientSecret, body);
+      const signed = signReferenceFeedPage(this.wrongSecret ? "another-secret-another-secret-1" : h[PK] ? this.secret : this.clientSecret, body);
       if (this.tamper) signed.items = signed.items.map((i) => ({ ...i, nameEn: `${i.nameEn} TAMPERED` }));
       res.setHeader("content-type", "application/json"); res.end(JSON.stringify(signed));
     });

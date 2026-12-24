@@ -122,7 +122,7 @@ export class KiorlyPayPaymentProvider implements PaymentProvider {
 /**
  * Model C: charge the lab's saved method for a SaaS renewal (MIT, with the payer's recorded consent at Kiorly Pay) through the client's chargeSavedMethod
  * (pay-contract 1.3.0): {orgId: the Kiorly SaaS merchant's tenant, customer: {orgRef: the lab's organisation}, amount, initiator, subject}. The token is
- * bound to the merchant it was enrolled with (kiorex-platform c4f93d02): a charge from any other merchant is 404.
+ * bound to the merchant it was enrolled with (kiorly-marketplace c4f93d02): a charge from any other merchant is 404.
  */
 export async function chargeSavedMethod(cfg: KiorlyPayConfig, x: { tokenId: string; payerOrgRef: string; amountMinor: number; currency: string; subjectId: string; idempotencyKey: string }, fetchImpl?: ClientFetch): Promise<PaymentIntentView> {
   if (!cfg.saasOrgId) throw new ProviderError("NOT_CONFIGURED", "KIORLY_PAY_SAAS_ORG_ID is not set (the Kiorly SaaS merchant for renewals)");

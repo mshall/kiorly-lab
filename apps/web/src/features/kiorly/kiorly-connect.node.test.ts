@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-const en = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../locales/en.json"), "utf8")).kiorexConnect as Record<string, any>;
-const ar = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../locales/ar.json"), "utf8")).kiorexConnect as Record<string, any>;
+const en = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../locales/en.json"), "utf8")).kiorlyConnect as Record<string, any>;
+const ar = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../locales/ar.json"), "utf8")).kiorlyConnect as Record<string, any>;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const flat = (o: Record<string, unknown>, p = ""): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" && v ? flat(v as Record<string, unknown>, `${p}${k}.`) : [`${p}${k}`]));
@@ -12,7 +12,7 @@ describe("lab Connect to Kiorly wizard", () => {
   it("AR and EN bundles match and every static key used by the page exists", () => {
     assert.deepEqual(flat(en).sort(), flat(ar).sort());
     const src = readFileSync(join(here, "KiorlyConnectPage.tsx"), "utf8"); const keys = new Set(flat(en));
-    const used = [...src.matchAll(/\bt\(\s*["'`](kiorexConnect\.[a-zA-Z0-9_.]+)["'`]/g)].map((m) => m[1]!.replace("kiorexConnect.", ""));
+    const used = [...src.matchAll(/\bt\(\s*["'`](kiorlyConnect\.[a-zA-Z0-9_.]+)["'`]/g)].map((m) => m[1]!.replace("kiorlyConnect.", ""));
     assert.ok(used.length > 15); assert.deepEqual(used.filter((k) => !keys.has(k)), []);
   });
   it("covers every API step key (lab steps) in both languages", () => {
@@ -26,6 +26,6 @@ describe("lab Connect to Kiorly wizard", () => {
     const src = readFileSync(join(here, "KiorlyConnectPage.tsx"), "utf8");
     assert.match(src, /text-amber-700 dark:text-amber-400/); assert.doesNotMatch(src, /text-(emerald|amber|sky)-600/);
     for (const s of ["CHANGES_REQUESTED", "REJECTED", "PAUSED"]) assert.ok(en.decision[s] && ar.decision[s], s);
-    assert.match(src, /connect-decision/); assert.match(src, /const rotate = /); assert.match(src, /kiorexConnect\.err\./); assert.match(src, /aria-label=\{t\("kiorexConnect\.licenceUpload\.choose"\)\}/);
+    assert.match(src, /connect-decision/); assert.match(src, /const rotate = /); assert.match(src, /kiorlyConnect\.err\./); assert.match(src, /aria-label=\{t\("kiorlyConnect\.licenceUpload\.choose"\)\}/);
   });
 });

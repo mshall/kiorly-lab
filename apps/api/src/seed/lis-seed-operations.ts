@@ -30,7 +30,7 @@ export async function seedOperations(c: Ctx): Promise<void> {
   const tech = users.TECHNOLOGIST, sig = users.AUTHORIZED_SIGNATORY, dir = users.LAB_DIRECTOR, rec = users.RECEPTION, sup = users.SUPERVISOR, mgr = users.BRANCH_MANAGER;
   const analytes = new Map((await prisma.analyte.findMany({ where: { orgId: org } })).map((a) => [a.code, a]));
   const testId = async (code: string) => (await prisma.testDefinition.findFirstOrThrow({ where: { orgId: org, code } })).id;
-  const consent = ["PRINTED", "PATIENT_LINK_OTP", "KIOREX_VAULT", "REFERRER_PORTAL"] as const;
+  const consent = ["PRINTED", "PATIENT_LINK_OTP", "KIORLY_VAULT", "REFERRER_PORTAL"] as const;
 
   // =================================================================== inventory (before any result so consumption is real)
   const sup1 = await inv.createSupplier(mgr, { name: "MedSupply (demo)", contactName: "Sherif Adel", phone: "+201000007001", email: "orders@medsupply.demo.test", leadTimeDays: 5, paymentTermsDays: 30 });
@@ -165,7 +165,7 @@ export async function seedOperations(c: Ctx): Promise<void> {
       }
     }
   };
-  const release = async (o: { id: string }, channels: ("PRINTED" | "PATIENT_LINK_OTP" | "KIOREX_VAULT" | "REFERRER_PORTAL")[] = ["PATIENT_LINK_OTP", "PRINTED"]) => {
+  const release = async (o: { id: string }, channels: ("PRINTED" | "PATIENT_LINK_OTP" | "KIORLY_VAULT" | "REFERRER_PORTAL")[] = ["PATIENT_LINK_OTP", "PRINTED"]) => {
     const rep = await reports.sign(sig, o.id);
     await reports.release(rec, rep.id, channels);
     return rep;

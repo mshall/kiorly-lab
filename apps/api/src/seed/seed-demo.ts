@@ -65,7 +65,7 @@ async function main() {
       await qc.submitRun({ orgId: org, staffId: tech.staffId }, { instrumentId: inst.id, materialId: m.id, value: Number(m.targetMean) + z * Number(m.targetSd), runAt: new Date(Date.now() - day * DAY - Math.floor(rng() * 3_600_000)) }).catch(() => {});
     }
 
-    const consent = ["PRINTED", "PATIENT_LINK_OTP", "KIOREX_VAULT"] as const;
+    const consent = ["PRINTED", "PATIENT_LINK_OTP", "KIORLY_VAULT"] as const;
     const mkOrder = async (i: number, codes: string[], extra: Record<string, unknown> = {}) => {
       const [name, dob, sex, ph] = PEOPLE[i % PEOPLE.length];
       return (await orders.create(users.RECEPTION, { patient: { fullName: `${name} (DEMO)`, dateOfBirth: dob, sex, phone: ph }, testCodes: codes.filter(has), identifiersChecked: ["dateOfBirth", "phone"], consentChannels: [...consent], referringDoctorName: "Dr Tamer Shawky (DEMO)", referringDoctorPhone: "+201000003101", ...extra } as any)).order;
@@ -94,7 +94,7 @@ async function main() {
         await safe(`nurse-${o.labTarget.toLowerCase()}`, async () => {
           const r = await orders.create(nsys, {
             source: "KIORLY_NURSE", sourceRef: o.id, patient: { fullName: `${o.patient.fullName} (DEMO)`, dateOfBirth: o.patient.dateOfBirth, sex: o.patient.sex as "M" | "F", phone: o.patient.phone, externalId: o.patient.ref },
-            testCodes: o.tests.filter(has), identifiersChecked: o.identifiersChecked.map((k: string) => ({ FULL_NAME: "fullName", DATE_OF_BIRTH: "dateOfBirth", PHONE: "phone" } as Record<string, string>)[k]), consentChannels: ["KIORLY_NURSE_IMPORT", "KIOREX_VAULT"] as any,
+            testCodes: o.tests.filter(has), identifiersChecked: o.identifiersChecked.map((k: string) => ({ FULL_NAME: "fullName", DATE_OF_BIRTH: "dateOfBirth", PHONE: "phone" } as Record<string, string>)[k]), consentChannels: ["KIORLY_NURSE_IMPORT", "KIORLY_VAULT"] as any,
             referringDoctorName: o.prescriber,
             nurseCollection: { visitRef: o.visitKey, collectorRef: `demo_nurse_${o.nurse}`, collectorName: o.collectorName, collectedAt: at(o.collected), handedOverAt: at(o.handedOver), temperatureC: o.temperatureC, consentToken: `${nurseLabSpec.consentTokenPrefix}${o.key}`, samples: o.tubes },
           } as any);
@@ -104,14 +104,14 @@ async function main() {
             await advance(ord, "processing", true);
             await enter(ord, NORMAL, o.labTarget === "RELEASED" ? "medical" : "tech");
             if (o.labTarget === "RELEASED") {
-              const rep = await reports.sign(users.AUTHORIZED_SIGNATORY, ord.id); const rel = await reports.release(users.RECEPTION, rep.id, ["KIOREX_VAULT"]);
+              const rep = await reports.sign(users.AUTHORIZED_SIGNATORY, ord.id); const rel = await reports.release(users.RECEPTION, rep.id, ["KIORLY_VAULT"]);
               report = { reportId: rel.reportId, version: rel.version, secureLink: rel.secureLink, signedAt: (rep as any).signedAt?.toISOString?.() ?? new Date().toISOString() };
             }
           }
           const full = await prisma.labOrder.findUniqueOrThrow({ where: { id: ord.id }, select: { id: true, orderNumber: true, status: true } });
           if (!r.created) { const rv = await prisma.reportVersion.findFirst({ where: { orderId: ord.id }, orderBy: { version: "desc" } }); if (rv) { report = { reportId: rv.id, version: rv.version, signedAt: rv.signedAt.toISOString() };
             // seed-all --reset / {"reset":true}: re-issue the secure link (the plaintext token is only known at creation) so the clinic mirror gets a working one
-            if (process.env.DEMO_REISSUE_LINKS === "true" && o.labTarget === "RELEASED") report.secureLink = (await reports.release(users.RECEPTION, rv.id, ["KIOREX_VAULT"])).secureLink; } }
+            if (process.env.DEMO_REISSUE_LINKS === "true" && o.labTarget === "RELEASED") report.secureLink = (await reports.release(users.RECEPTION, rv.id, ["KIORLY_VAULT"])).secureLink; } }
           handoff[o.id] = { sourceRef: o.id, state: o.labTarget, labOrderId: full.id, orderNumber: full.orderNumber, status: full.status, ...report };
         });
       }
@@ -163,12 +163,12 @@ async function main() {
       for (const [pi, address, geo] of stops) { if (!slots[n]) break; const r = await mkOrder(pi, ["GLU"], { collectionType: "HOME", homeCollection: { slotId: slots[n++].id, address, geo } }); const hc = await prisma.homeCollection.findFirstOrThrow({ where: { orderId: r.id } }); await home.assign(users.RECEPTION, hc.id, users.PHLEBOTOMIST.staffId); }
     });
     // Kiorly bookings mirroring the Kiorly demo seed (sourceRef = Kiorly booking id)
-    const sys = { orgId: org, staffId: "system:kiorex_booking", labIds: [], marketCode: "EG", system: true } as any;
-    for (const [i, st] of [[3, "SUBMITTED"], [4, "COLLECTED"], [5, "RESULT_RELEASED"], [6, "RESULT_RELEASED"], [7, "REJECTED"]] as [number, string][]) await safe(`kiorex-${st.toLowerCase()}`, async () => {
+    const sys = { orgId: org, staffId: "system:kiorly_booking", labIds: [], marketCode: "EG", system: true } as any;
+    for (const [i, st] of [[3, "SUBMITTED"], [4, "COLLECTED"], [5, "RESULT_RELEASED"], [6, "RESULT_RELEASED"], [7, "REJECTED"]] as [number, string][]) await safe(`kiorly-${st.toLowerCase()}`, async () => {
       const [name, dob, sex, ph] = PEOPLE[(i + 3) % PEOPLE.length];
-      const r = (await orders.create(sys, { source: "KIOREX_BOOKING", sourceRef: `kx_lb_demo_${i}`, patient: { fullName: `${name} (DEMO)`, dateOfBirth: dob, sex, phone: ph }, testCodes: ["CBC", "GLU"].filter(has), identifiersChecked: ["dateOfBirth", "phone"], consentChannels: ["KIOREX_VAULT"] } as any)).order;
+      const r = (await orders.create(sys, { source: "KIORLY_BOOKING", sourceRef: `kx_lb_demo_${i}`, patient: { fullName: `${name} (DEMO)`, dateOfBirth: dob, sex, phone: ph }, testCodes: ["CBC", "GLU"].filter(has), identifiersChecked: ["dateOfBirth", "phone"], consentChannels: ["KIORLY_VAULT"] } as any)).order;
       if (st === "COLLECTED" || st === "RESULT_RELEASED") await advance(r, st === "COLLECTED" ? "collected" : "processing");
-      if (st === "RESULT_RELEASED") { await enter(r, NORMAL, "medical"); const rep = await reports.sign(users.AUTHORIZED_SIGNATORY, r.id); await reports.release(users.RECEPTION, rep.id, ["KIOREX_VAULT"]).catch((e: any) => console.warn("kiorex release:", e.message)); }
+      if (st === "RESULT_RELEASED") { await enter(r, NORMAL, "medical"); const rep = await reports.sign(users.AUTHORIZED_SIGNATORY, r.id); await reports.release(users.RECEPTION, rep.id, ["KIORLY_VAULT"]).catch((e: any) => console.warn("kiorly release:", e.message)); }
       if (st === "REJECTED") await orders.cancel?.(users.RECEPTION, r.id, "Slot unavailable (DEMO)").catch(() => {});
     });
     await nurseOrders();

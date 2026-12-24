@@ -1,8 +1,7 @@
 import { passportConfig } from "./passport";
-import { kiorlyEnv } from "../common/env-compat";
 
 /**
- * Two-step verification follows the Kiorly Passport MFA policy (founder decision, 28 Nov 2026; MFA_POLICY.md in kiorex-account).
+ * Two-step verification follows the Kiorly Passport MFA policy (founder decision, 28 Nov 2026; MFA_POLICY.md in kiorly-account).
  *
  * Passport owns the policy (maker-checker, audited). This product only asks it, per ORGANISATION TYPE and role hint, whether the factor is mandatory:
  *  - policy OFF for the type (default): a privileged role (owner, lab director, authorised signatory) works with a Passport sign-in that has no authenticator;
@@ -35,8 +34,8 @@ export const resetMfaPolicyCache = () => { cache = undefined; };
 
 function endpoint(env: NodeJS.ProcessEnv): string | null {
   if (env.MFA_POLICY_URL?.trim()) return env.MFA_POLICY_URL.trim();
-  const issuer = (kiorlyEnv(env, "OIDC_ISSUER") ?? env.OIDC_ISSUER)?.trim().replace(/\/+$/, "") ?? passportConfig(env)?.issuer;
-  return issuer ? `${issuer}/.well-known/kiorex-mfa-policy` : null;
+  const issuer = (env.KIORLY_OIDC_ISSUER ?? env.OIDC_ISSUER)?.trim().replace(/\/+$/, "") ?? passportConfig(env)?.issuer;
+  return issuer ? `${issuer}/.well-known/kiorly-mfa-policy` : null;
 }
 
 async function coverage(env: NodeJS.ProcessEnv): Promise<Coverage | null> {

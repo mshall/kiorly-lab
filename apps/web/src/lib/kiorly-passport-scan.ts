@@ -5,7 +5,7 @@ export interface PassportDraft { fullName: string; nameAr?: string; nameEn?: str
 export type PassportEndStatus = "DENIED" | "EXPIRED" | "REVOKED" | "ALREADY_DELIVERED";
 export interface PassportPending { status: "PENDING_PATIENT_APPROVAL"; approvalId: string; pollAfterSeconds: number; expiresAt: string | null }
 export interface PassportGranted {
-  status: "GRANTED"; kiorexPatientRef: string; subjectKind: "SELF" | "DEPENDANT"; contactIsGuardian: boolean; grantedFields: string[]; notGrantedFields: string[];
+  status: "GRANTED"; kiorlyPatientRef: string; subjectKind: "SELF" | "DEPENDANT"; contactIsGuardian: boolean; grantedFields: string[]; notGrantedFields: string[];
   draft: PassportDraft | null; linkedPatientId: string | null; match: { outcome: string; candidates: IdentityCandidate[] };
 }
 export type PassportResponse = PassportPending | PassportGranted | { status: PassportEndStatus };

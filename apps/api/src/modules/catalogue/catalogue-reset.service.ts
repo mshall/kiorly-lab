@@ -39,7 +39,7 @@ export class CatalogueResetService {
 
   async summary(orgId: string) {
     const [tenant, tests, activeTests, panels, prices, orders, openOrders, invoices, results, analytes, intervals, refState, batch, sampleOpen] = await Promise.all([
-      this.prisma.tenant.findUniqueOrThrow({ where: { id: orgId }, select: { name: true, kiorexIntakeKeyEnc: true } }),
+      this.prisma.tenant.findUniqueOrThrow({ where: { id: orgId }, select: { name: true, kiorlyIntakeKeyEnc: true } }),
       this.prisma.testDefinition.count({ where: { orgId, archivedAt: null } }),
       this.prisma.testDefinition.count({ where: { orgId, archivedAt: null, active: true } }),
       this.prisma.testPackage.count({ where: { orgId, archivedAt: null } }),
@@ -60,7 +60,7 @@ export class CatalogueResetService {
       remove: { tests, activeTests, panels, prices },
       keep: { orders, invoices, results, resultFields: analytes, referenceIntervals: intervals, referenceList: refState?.itemCount ?? 0 },
       openOrders: { count: openOrders, examples: sampleOpen.map((o) => o.orderNumber).filter(Boolean) as string[] },
-      kiorexConnected: Boolean(tenant.kiorexIntakeKeyEnc),
+      kiorlyConnected: Boolean(tenant.kiorlyIntakeKeyEnc),
       undo: batch,
     };
   }

@@ -40,7 +40,7 @@ export const FR = {
     "safety_contact": "Ajoutez un contact sécurité",
     "first_order": "Créez votre première demande",
     "first_report": "Libérez votre premier rapport",
-    "connect_kiorex": "Connectez-vous à Kiorly"
+    "connect_kiorly": "Connectez-vous à Kiorly"
   },
   "why": {
     "lab_licence": "Le numéro d'autorisation et l'adresse figurent sur les rapports imprimés.",
@@ -51,7 +51,7 @@ export const FR = {
     "safety_contact": "Un numéro de téléphone alerté lorsqu'un préleveur signale un problème de sécurité.",
     "first_order": "Enregistrez un patient et créez une demande d'analyses.",
     "first_report": "Faites passer un résultat par la validation, puis libérez le rapport.",
-    "connect_kiorex": "Facultatif. Permettez aux patients de vous trouver et de réserver chez vous sur Kiorly."
+    "connect_kiorly": "Facultatif. Permettez aux patients de vous trouver et de réserver chez vous sur Kiorly."
   },
   "roles": {
     "OWNER": "Propriétaire",
@@ -105,7 +105,7 @@ export const ES = {
     "safety_contact": "Agregue un contacto de seguridad",
     "first_order": "Cree su primera orden",
     "first_report": "Libere su primer informe",
-    "connect_kiorex": "Conéctese a Kiorly"
+    "connect_kiorly": "Conéctese a Kiorly"
   },
   "why": {
     "lab_licence": "El número de licencia y la dirección se imprimen en los informes.",
@@ -116,7 +116,7 @@ export const ES = {
     "safety_contact": "Un número de teléfono al que se avisa cuando un recolector plantea un problema de seguridad.",
     "first_order": "Registre a un paciente y cree una orden de laboratorio.",
     "first_report": "Pase un resultado por la validación y libere el informe.",
-    "connect_kiorex": "Opcional. Permita que los pacientes lo encuentren y reserven con usted en Kiorly."
+    "connect_kiorly": "Opcional. Permita que los pacientes lo encuentren y reserven con usted en Kiorly."
   },
   "roles": {
     "OWNER": "Propietario",

@@ -11,7 +11,7 @@ import { today } from "@/lib/format";
 import { Badge, Button, Card, CardTitle, Field, Input, Select, Spinner, Textarea } from "@/components/ui";
 import { ErrorNote, PageHeader } from "@/components/common";
 
-const CHANNELS = ["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIOREX_VAULT", "REFERRER_PORTAL"];
+const CHANNELS = ["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_VAULT", "REFERRER_PORTAL"];
 const IDS = ["dateOfBirth", "phone", "nationalId"];
 
 /** KLORD02/03 walk-in & referring-doctor order: two identifiers, consent per channel, tests/packages, optional home collection. */
@@ -84,7 +84,7 @@ export function NewOrderPage() {
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               <PassportScanPanel
-                onCreate={(d, ref) => { void api<{ patientId: string }>("/patients/identity/passport/confirm", { body: { action: "CREATE", kiorexPatientRef: ref, draft: { fullName: d.fullName, ...(d.phone ? { phone: d.phone } : {}), ...(d.dateOfBirth ? { dateOfBirth: d.dateOfBirth } : {}), ...(d.sex ? { sex: d.sex } : {}) } } }).then((r) => api<any>(`/patients/${r.patientId}`)).then((x) => { setExisting(x); setChecked([]); }).catch(() => setP({ ...p, ...draftToForm(d) })); }}
+                onCreate={(d, ref) => { void api<{ patientId: string }>("/patients/identity/passport/confirm", { body: { action: "CREATE", kiorlyPatientRef: ref, draft: { fullName: d.fullName, ...(d.phone ? { phone: d.phone } : {}), ...(d.dateOfBirth ? { dateOfBirth: d.dateOfBirth } : {}), ...(d.sex ? { sex: d.sex } : {}) } } }).then((r) => api<any>(`/patients/${r.patientId}`)).then((x) => { setExisting(x); setChecked([]); }).catch(() => setP({ ...p, ...draftToForm(d) })); }}
                 onLinked={(id) => { void api<any>(`/patients/${id}`).then((x) => { setExisting(x); setChecked([]); }); }}
               />
               <Field label={t("orders.fullName")} className="sm:col-span-2"><Input value={p.fullName} onChange={(e) => setP({ ...p, fullName: e.target.value })} /></Field>

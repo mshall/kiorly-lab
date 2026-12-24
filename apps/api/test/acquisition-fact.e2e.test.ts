@@ -10,13 +10,13 @@ describe("Product acquisition block (lab)", () => {
   const hash = "b".repeat(64);
   before(async () => {
     t = await bootApp(); lab = await makeLab(t); other = await makeLab(t);
-    kx = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIOREX_BOOKING" } })).body;
-    kxOther = (await call(t, "POST", "/integration-clients", { token: other.tokens.OWNER, body: { source: "KIOREX_BOOKING" } })).body;
+    kx = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIORLY_BOOKING" } })).body;
+    kxOther = (await call(t, "POST", "/integration-clients", { token: other.tokens.OWNER, body: { source: "KIORLY_BOOKING" } })).body;
   });
   after(async () => t.close());
   const mkLink = async (l: Lab) => { const r = await call(t, "POST", "/growth/links", { token: l.tokens.OWNER, body: { label: "Reception link", ownerScope: "ORG" } }); assert.equal(r.status, 201, JSON.stringify(r.body)); return r.body as { id: string; code: string }; };
   const block = (code: string | undefined, extra: object = {}) => ({ origin: "PROVIDER_LED", decisionId: `dec-${randomUUID()}`, policyVersion: "pv1", reason: "PRIOR_PROVIDER_TOUCH", evidenceHash: hash, product: "LAB", ...(code ? { linkCode: code } : {}), ...extra });
-  const booking = (acquisition?: object) => ({ sourceRef: `kx_${randomUUID().slice(0, 8)}`, patient: { fullName: "Hassan Booking", phone: "+201000000555", dateOfBirth: "1988-03-03", externalId: "sub_01JF3Z0001", sex: "M" }, testCodes: ["CBC"], identifiersChecked: ["dateOfBirth", "phone"], consentChannels: ["KIOREX_VAULT"], ...(acquisition ? { acquisition } : {}) });
+  const booking = (acquisition?: object) => ({ sourceRef: `kx_${randomUUID().slice(0, 8)}`, patient: { fullName: "Hassan Booking", phone: "+201000000555", dateOfBirth: "1988-03-03", externalId: "sub_01JF3Z0001", sex: "M" }, testCodes: ["CBC"], identifiersChecked: ["dateOfBirth", "phone"], consentChannels: ["KIORLY_VAULT"], ...(acquisition ? { acquisition } : {}) });
   const daily = async (linkId: string) => (await t.prisma.providerReferralLinkDaily.findMany({ where: { linkId } })).reduce((a, d) => ({ orders: a.orders + d.orders, completed: a.completed + d.completed }), { orders: 0, completed: 0 });
 
   it("stores the block, credits the own link once (replay safe) and counts the release once", async () => {
@@ -33,8 +33,8 @@ describe("Product acquisition block (lab)", () => {
     await enterAndTechValidate(t, lab, f.orderId, NORMAL);
     await call(t, "POST", `/orders/${f.orderId}/medical-validate`, { token: lab.tokens.AUTHORIZED_SIGNATORY });
     const signed = await call(t, "POST", `/orders/${f.orderId}/reports`, { token: lab.tokens.AUTHORIZED_SIGNATORY }); assert.equal(signed.status, 201, JSON.stringify(signed.body));
-    const rel = await call(t, "POST", `/reports/${signed.body.id}/release`, { token: lab.tokens.RECEPTION, body: { channels: ["KIOREX_VAULT"] } }); assert.equal(rel.status, 201, JSON.stringify(rel.body));
-    await call(t, "POST", `/reports/${signed.body.id}/release`, { token: lab.tokens.RECEPTION, body: { channels: ["KIOREX_VAULT"] } });
+    const rel = await call(t, "POST", `/reports/${signed.body.id}/release`, { token: lab.tokens.RECEPTION, body: { channels: ["KIORLY_VAULT"] } }); assert.equal(rel.status, 201, JSON.stringify(rel.body));
+    await call(t, "POST", `/reports/${signed.body.id}/release`, { token: lab.tokens.RECEPTION, body: { channels: ["KIORLY_VAULT"] } });
     assert.deepEqual(await daily(l.id), { orders: 1, completed: 1 });
   });
 

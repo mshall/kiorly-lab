@@ -14,7 +14,7 @@ export interface RecommendationInput {
   /** ACTIVE links older than 14 days with no visit in the last 30 days. */
   unusedLinks: number;
   /** Orders (pharmacy) or bookings (lab) Kiorly sent in the last 30 days and how many the partner rejected or cancelled. */
-  kiorexOrders30d: number;
+  kiorlyOrders30d: number;
   rejectedOrCancelled30d: number;
 }
 
@@ -32,8 +32,8 @@ export const THRESHOLDS = { rejectRate: 0.2, minOrdersForRates: 8, unusedAfterDa
 export function buildRecommendations(i: RecommendationInput): Recommendation[] {
   const out: Recommendation[] = [];
   if (i.branchesNotListed > 0) out.push({ id: "BRANCH_NOT_LISTED", severity: "high", params: { count: i.branchesNotListed }, action: "connect" });
-  if (i.kiorexOrders30d >= THRESHOLDS.minOrdersForRates) {
-    const r = i.rejectedOrCancelled30d / i.kiorexOrders30d;
+  if (i.kiorlyOrders30d >= THRESHOLDS.minOrdersForRates) {
+    const r = i.rejectedOrCancelled30d / i.kiorlyOrders30d;
     if (r >= THRESHOLDS.rejectRate) out.push({ id: "HIGH_REJECTION", severity: "medium", params: { percent: Math.round(r * 100) }, action: "orders" });
   }
   if (i.activeLinks === 0) out.push({ id: "CREATE_FIRST_LINK", severity: "medium", params: {}, action: "links" });

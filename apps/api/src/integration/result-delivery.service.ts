@@ -5,7 +5,7 @@ import { AuditService } from "../audit/audit.service";
 import { InboundInboxService } from "../inbound/inbound-inbox.service";
 import { PrismaService } from "../prisma/prisma.service";
 
-export const RESULT_DELIVERY_CONSUMER = "kiorex-result-delivery";
+export const RESULT_DELIVERY_CONSUMER = "kiorly-result-delivery";
 const TYPES = ["LabResultDeliveryHeld", "LabResultDeliveryResolved"] as const;
 type Env = { eventId: string; type: (typeof TYPES)[number]; data: Record<string, unknown> };
 
@@ -42,7 +42,7 @@ export class ResultDeliveryService implements OnModuleInit {
     const d = env.data;
     const held = env.type === "LabResultDeliveryHeld";
     await this.audit.record({
-      orgId, actorId: "kiorex", action: held ? "report.kiorex_delivery_held" : "report.kiorex_delivery_resolved", entityType: "ReportVersion", entityId: String(d.reportId),
+      orgId, actorId: "kiorly", action: held ? "report.kiorly_delivery_held" : "report.kiorly_delivery_resolved", entityType: "ReportVersion", entityId: String(d.reportId),
       meta: { holdId: d.holdId, orderId: d.orderId, reportVersion: d.reportVersion, ...(held ? { reasonCode: d.reasonCode, mergeId: d.mergeId ?? null, heldAt: d.heldAt } : { resolution: d.resolution, resolvedAt: d.resolvedAt }), eventId: env.eventId },
     }, tx);
     return { eventId: env.eventId };

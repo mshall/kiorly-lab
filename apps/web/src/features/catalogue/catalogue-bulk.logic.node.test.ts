@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { bytesToBase64, canApply, canReset, confirmMatches, daysLeft, missingFields, type ApplyGate, type ResetSummary } from "./catalogue-bulk.logic";
 
-const sum = (o: Partial<ResetSummary> = {}): ResetSummary => ({ confirmName: "Nile Lab", confirmWord: "RESET", undoDays: 30, remove: { tests: 10, activeTests: 9, panels: 2, prices: 12 }, keep: { orders: 5, invoices: 3, results: 20, resultFields: 15, referenceIntervals: 30, referenceList: 100 }, openOrders: { count: 0, examples: [] }, kiorexConnected: false, undo: null, ...o });
+const sum = (o: Partial<ResetSummary> = {}): ResetSummary => ({ confirmName: "Nile Lab", confirmWord: "RESET", undoDays: 30, remove: { tests: 10, activeTests: 9, panels: 2, prices: 12 }, keep: { orders: 5, invoices: 3, results: 20, resultFields: 15, referenceIntervals: 30, referenceList: 100 }, openOrders: { count: 0, examples: [] }, kiorlyConnected: false, undo: null, ...o });
 
 describe("reset gate", () => {
   it("matches the lab name or the word, ignoring case, spacing and Unicode form; never an empty string", () => {

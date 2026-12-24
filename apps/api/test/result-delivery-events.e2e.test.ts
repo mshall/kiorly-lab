@@ -18,7 +18,7 @@ describe("Kiorly result-delivery hold events (LabResultDeliveryHeld / Resolved)"
 
   before(async () => {
     t = await bootApp(); lab = await makeLab(t); other = await makeLab(t);
-    kx = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIOREX_BOOKING", kiorexBaseUrl: "http://127.0.0.1:9" } })).body;
+    kx = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIORLY_BOOKING", kiorlyBaseUrl: "http://127.0.0.1:9" } })).body;
     clinic = (await call(t, "POST", "/integration-clients", { token: lab.tokens.OWNER, body: { source: "KIORLY_CLINIC" } })).body;
     const f = await makeOrder(t, lab, ["GLU"]);
     await releaseOrder(t, lab, f);
@@ -35,8 +35,8 @@ describe("Kiorly result-delivery hold events (LabResultDeliveryHeld / Resolved)"
     assert.equal((await post(t, kx, "/integration/v1/result-delivery-events", h)).body.duplicate, true);
     const res = env("LabResultDeliveryResolved", { holdId: "hold_syn_0001", labId: lab.labId, orderId: report.orderId, reportId: report.id, reportVersion: report.version, resolution: "DELIVERED_TO_ORDER_ACCOUNT", resolvedAt: new Date().toISOString() });
     assert.equal((await post(t, kx, "/integration/v1/result-delivery-events", res)).body.applied, true);
-    const logs = await t.prisma.auditLog.findMany({ where: { orgId: lab.orgId, entityId: report.id, action: { startsWith: "report.kiorex_delivery_" } }, orderBy: { at: "asc" } });
-    assert.deepEqual(logs.map((l) => l.action), ["report.kiorex_delivery_held", "report.kiorex_delivery_resolved"]);
+    const logs = await t.prisma.auditLog.findMany({ where: { orgId: lab.orgId, entityId: report.id, action: { startsWith: "report.kiorly_delivery_" } }, orderBy: { at: "asc" } });
+    assert.deepEqual(logs.map((l) => l.action), ["report.kiorly_delivery_held", "report.kiorly_delivery_resolved"]);
     assert.deepEqual([(logs[0]!.meta as any).reasonCode, (logs[0]!.meta as any).mergeId, (logs[1]!.meta as any).resolution], ["ACCOUNT_MISMATCH", "mrg_syn_patient", "DELIVERED_TO_ORDER_ACCOUNT"]);
     assert.deepEqual(await t.prisma.reportVersion.findUniqueOrThrow({ where: { id: report.id } }), before, "the report is untouched");
   });

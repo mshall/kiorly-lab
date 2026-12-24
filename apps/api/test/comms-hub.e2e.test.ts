@@ -1,3 +1,5 @@
+import { CONTROL_PLANE_PRODUCT_KEY_HEADER } from "@kiorly/contracts";
+const PK = CONTROL_PLANE_PRODUCT_KEY_HEADER.toLowerCase();
 import { after, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
@@ -24,12 +26,12 @@ describe("ADR-101 Lab communications via the Kiorly hub", () => {
   let srv: Server;
   const saved: Record<string, string | undefined> = {};
   const ENV = ["KIORLY_COMMS_URL", "KIORLY_COMMS_PRODUCT_KEY", "KIORLY_COMMS_REQUEST_SECRET", "KIORLY_COMMS_CALLBACK_SECRETS"];
-  const flagsOn = () => t.flags.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: [{ key: "kiorex.comms_ingress", launchLocked: true, gateSatisfied: true }, { key: "lab.comms_via_hub", launchLocked: true, gateSatisfied: true }] } as never);
+  const flagsOn = () => t.flags.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: [{ key: "kiorly.comms_ingress", launchLocked: true, gateSatisfied: true }, { key: "lab.comms_via_hub", launchLocked: true, gateSatisfied: true }] } as never);
   const setMode = (m: string | null) => m === null ? t.prisma.configEntry.deleteMany({ where: { orgId: lab.orgId, key: "comms_hub.mode" } }) : t.prisma.configEntry.upsert({ where: { orgId_key_level_scope: { orgId: lab.orgId, key: "comms_hub.mode", level: "org", scope: lab.orgId } }, create: { orgId: lab.orgId, key: "comms_hub.mode", level: "org", scope: lab.orgId, value: m }, update: { value: m } });
   const hub = () => t.app.get(CommsHubService);
   const callback = (ev: object, secret = CB, ts = Math.floor(Date.now() / 1000)) => {
     const raw = JSON.stringify(ev);
-    return call(t, "POST", "/webhooks/kiorex/communications", { rawBody: raw, headers: { "x-kiorly-timestamp": String(ts), "x-kiorly-signature": `sha256=${createHmac("sha256", secret).update(`${ts}.${raw}`).digest("hex")}`, "x-kiorly-event-id": (ev as any).eventId } });
+    return call(t, "POST", "/webhooks/kiorly/communications", { rawBody: raw, headers: { "x-kiorly-timestamp": String(ts), "x-kiorly-signature": `sha256=${createHmac("sha256", secret).update(`${ts}.${raw}`).digest("hex")}`, "x-kiorly-event-id": (ev as any).eventId } });
   };
 
   before(async () => {
@@ -37,7 +39,7 @@ describe("ADR-101 Lab communications via the Kiorly hub", () => {
     srv = createServer((req, res) => {
       let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => {
         if (hubDown) { res.writeHead(503, { "content-type": "application/json" }).end(JSON.stringify({ code: "HUB_UNAVAILABLE" })); return; }
-        const ok = verifyKiorlyRequest({ headers: req.headers as Record<string, string>, method: req.method ?? "POST", path: req.url ?? "/", body: b, secret: SECRET }).ok && req.headers["x-kiorex-product-key"] === "ff_kiorly-lab_synthetic";
+        const ok = verifyKiorlyRequest({ headers: req.headers as Record<string, string>, method: req.method ?? "POST", path: req.url ?? "/", body: b, secret: SECRET }).ok && req.headers[PK] === "ff_kiorly-lab_synthetic";
         const body = JSON.parse(b || "{}");
         seen.push({ path: req.url ?? "", body, ok });
         if (!ok) { res.writeHead(401, { "content-type": "application/json" }).end(JSON.stringify({ code: "HMAC_BAD_SIGNATURE" })); return; }

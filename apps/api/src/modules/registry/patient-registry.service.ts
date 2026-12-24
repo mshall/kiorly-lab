@@ -123,7 +123,7 @@ export class PatientRegistryService {
 
   // ------------------------------------------------------- duplicates & merge
   async duplicates(u: AuthUser) {
-    const rows = await this.prisma.patientRef.findMany({ where: { orgId: u.orgId, mergedIntoId: null, active: true }, select: { id: true, fullName: true, dateOfBirth: true, phone: true, nationalIdHash: true, sex: true, kiorexPassportRef: true, externalId: true, mrn: true, nationalIdLast4: true, createdAt: true }, take: 5000 });
+    const rows = await this.prisma.patientRef.findMany({ where: { orgId: u.orgId, mergedIntoId: null, active: true }, select: { id: true, fullName: true, dateOfBirth: true, phone: true, nationalIdHash: true, sex: true, kiorlyPassportRef: true, externalId: true, mrn: true, nationalIdLast4: true, createdAt: true }, take: 5000 });
     return scoredDuplicateClusters(rows).map((c) => ({ reasons: c.reasons, score: c.score, outcome: c.outcome, pairs: c.pairs, members: c.members.map((m) => this.strip(m)) }));
   }
 

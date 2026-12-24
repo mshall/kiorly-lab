@@ -7,7 +7,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import type { Db } from "../common/db";
 
 /**
- * Event types this product emits. Every type below except LabFacilityRecordUpdated is in the contracts index (kiorex-contracts 1.25.0, producer kiorly-lab or,
+ * Event types this product emits. Every type below except LabFacilityRecordUpdated is in the contracts index (kiorly-contracts 1.25.0, producer kiorly-lab or,
  * for ReferralLink*, a shared producer: see the additive proposal for G-P1-03) and is schema-validated before it is stored. LabFacilityRecordUpdated is not an
  * event on the wire: it is the signed control-plane call `POST /api/v1/lab/facility-records` (contracts 1.18.0), so it keeps the envelope check only.
  */
@@ -48,14 +48,14 @@ export interface EnqueueInput {
  * Transactional outbox (ADR-006/KX-09): rows are written in the SAME transaction as the state change.
  * Contract events are validated against @kiorly/contracts schemas BEFORE being stored, so an invalid event aborts the transaction.
  * Payloads never contain raw result values (KLCRIT03), except LabStructuredResultsShared to a consenting vault, which its schema governs.
- * One logical event can have several rows: one per target (KIOREX, and `CLINIC:<integrationClientId>` for the ordering clinic). They share `eventId`
+ * One logical event can have several rows: one per target (KIORLY, and `CLINIC:<integrationClientId>` for the ordering clinic). They share `eventId`
  * (the consumer's de-dup key) and an ordering key per laboratory order, so a correction never overtakes the release it corrects.
  */
 @Injectable()
 export class OutboxService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
-  static buildEnvelope(id: string, e: EnqueueInput, occurredAt: Date, target = "KIOREX") {
+  static buildEnvelope(id: string, e: EnqueueInput, occurredAt: Date, target = "KIORLY") {
     return { eventId: id, type: e.type, aggregateType: e.aggregateType, aggregateId: e.aggregateId, target, occurredAt: occurredAt.toISOString(), data: e.data };
   }
 

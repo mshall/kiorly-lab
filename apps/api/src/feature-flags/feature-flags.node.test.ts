@@ -1,3 +1,4 @@
+import { CONTROL_PLANE_PRODUCT_KEY_HEADER, signSnapshot } from "@kiorly/contracts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { FeatureFlagsService } from "./feature-flags.service";
@@ -6,6 +7,7 @@ import { SafetyControlNotAFlagError, SAFETY_CONTROL_IDS } from "./safety-control
 import { signControlRequest } from "./flag-snapshot";
 import { verifyControlPlaneRequest } from "@kiorly/contracts";
 
+const signed = (flags: object[], secret: string) => { const b = snap(flags); return { ...b, signature: signSnapshot(secret, b as never) }; };
 const snap = (flags: object[]) => ({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: flags as never });
 
 describe("feature flag evaluator (stub)", () => {
@@ -13,7 +15,7 @@ describe("feature flag evaluator (stub)", () => {
     const s = new FeatureFlagsService();
     for (const f of FLAG_DEFINITIONS) assert.equal(s.isEnabled(f.key), !f.launchLocked, f.key);
     assert.deepEqual(s.evaluate("lab.comms_via_hub"), { key: "lab.comms_via_hub", enabled: false, scope: "dependency" }, "OFF through its launch-locked dependency");
-    s.setSnapshot(snap([{ key: "kiorex.comms_ingress", launchLocked: true, gateSatisfied: true }, { key: "lab.comms_via_hub", launchLocked: true, gateSatisfied: true }]));
+    s.setSnapshot(snap([{ key: "kiorly.comms_ingress", launchLocked: true, gateSatisfied: true }, { key: "lab.comms_via_hub", launchLocked: true, gateSatisfied: true }]));
     assert.equal(s.isEnabled("lab.comms_via_hub"), true, "only with both gates satisfied");
   });
 
@@ -55,7 +57,7 @@ describe("feature flag evaluator (stub)", () => {
     process.env.KIORLY_PRODUCT_KEY = "k";
     process.env.KIORLY_PRODUCT_SECRET = "s";
     const s = new FeatureFlagsService();
-    const ok = await s.refresh((async () => new Response(JSON.stringify(snap([])), { status: 200, headers: { etag: '"v1"' } })) as typeof fetch);
+    const ok = await s.refresh((async () => new Response(JSON.stringify(signed([], "s")), { status: 200, headers: { etag: '"v1"' } })) as typeof fetch);
     assert.equal(ok, "updated");
     let sentEtag: string | null = null;
     const nm = await s.refresh((async (_u: unknown, init?: RequestInit) => { sentEtag = (init?.headers as Record<string, string>)["if-none-match"]; return new Response(null, { status: 304 }); }) as typeof fetch);
@@ -74,9 +76,9 @@ describe("feature flag evaluator (stub)", () => {
     let verified: unknown;
     const r = await s.refresh((async (u: URL, init?: RequestInit) => {
       verified = verifyControlPlaneRequest({ headers: init?.headers as Record<string, string>, method: "GET", path: u.pathname, body: "", secret: "ff_dev_secret_change_me" });
-      assert.equal(((init?.headers as Record<string, string>)["X-Kiorly-Product-Key"] ?? (init?.headers as Record<string, string>)["X-Kiorex-Product-Key"]), "ff_kiorly-lab_dev");
+      assert.equal((init?.headers as Record<string, string>)[CONTROL_PLANE_PRODUCT_KEY_HEADER], "ff_kiorly-lab_dev");
       assert.equal(u.searchParams.get("product"), "kiorly-lab");
-      return new Response(JSON.stringify(snap([])), { status: 200, headers: { etag: '"v1"' } });
+      return new Response(JSON.stringify(signed([], "ff_dev_secret_change_me")), { status: 200, headers: { etag: '"v1"' } });
     }) as unknown as typeof fetch);
     assert.equal(r, "updated");
     assert.deepEqual(verified, { ok: true });
@@ -92,10 +94,10 @@ describe("feature flag evaluator (stub)", () => {
 describe("Kiorly flag aliases", () => {
   it("lab.kiorly_bookings resolves to the stored key and reports it", () => {
     const s = new FeatureFlagsService();
-    s.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: [{ key: "lab.kiorex_bookings", values: { orgs: { o1: "OFF" } } }] as never });
+    s.setSnapshot({ product: "kiorly-lab", version: 1, generatedAt: new Date().toISOString(), flags: [{ key: "lab.kiorly_bookings", values: { orgs: { o1: "OFF" } } }] as never });
     const d = s.evaluate("lab.kiorly_bookings", { orgId: "o1" });
     assert.equal(d.enabled, false);
-    assert.equal(d.key, "lab.kiorex_bookings", "the OFF body keeps the stored key");
+    assert.equal(d.key, "lab.kiorly_bookings", "the OFF body keeps the stored key");
     assert.equal(s.isEnabled("lab.kiorly_bookings", { orgId: "o2" }), true);
   });
 });

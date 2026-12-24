@@ -5,7 +5,7 @@ import { labConnectAdvice } from "./kiorly-connect.service";
 describe("Lab Connect provider policy advice (engines providerOnboarding.adviceFor)", () => {
   it("fixture verification never grants marketplace activation, even with every document in and agreements signed", () => {
     const p = labConnectAdvice({ marketCode: "EG", connectStatus: "REQUESTED", agreementsSigned: true, licenceDocument: true });
-    assert.equal(p.vertical, "LAB"); assert.equal(p.operatingMode, "KIOREX_MARKETPLACE");
+    assert.equal(p.vertical, "LAB"); assert.equal(p.operatingMode, "KIORLY_MARKETPLACE");
     assert.equal(p.straightThroughEligible, false);
     assert.equal(p.activationGates.marketplaceParticipation, false);
     assert.equal(p.productionVerificationRequired, true);

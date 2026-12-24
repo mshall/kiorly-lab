@@ -1,4 +1,4 @@
-# Scheduled jobs (kiorex-platform: outbox sweeps, settlement, hold expiry, reconciliation, ...).
+# Scheduled jobs (kiorly-marketplace: outbox sweeps, settlement, hold expiry, reconciliation, ...).
 # EventBridge Scheduler -> tiny Lambda -> POST <api>/<path> with X-Internal-Job-Key (secret injected into the API
 # as INTERNAL_JOB_KEY). The API owns job logic; infrastructure only owns the clock.
 

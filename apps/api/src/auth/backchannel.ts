@@ -8,7 +8,7 @@ import type { PassportConfig } from "./passport";
  * back-channel-logout event, no `nonce`, and at least one of `sub` / `sid`.
  */
 export const BACKCHANNEL_LOGOUT_EVENT = "http://schemas.openid.net/event/backchannel-logout";
-export const KX_EVENT_SUBJECT_DELETED = "https://schemas.kiorex.com/event/subject.deleted";
+export const KX_EVENT_SUBJECT_DELETED = "https://schemas.kiorly.com/event/subject.deleted";
 export const LOGOUT_TOKEN_TYP = "logout+jwt";
 
 export class LogoutTokenError extends Error {}

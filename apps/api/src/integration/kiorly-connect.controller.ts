@@ -12,9 +12,9 @@ const Upload = z.object({ name: z.string().max(200), contentBase64: z.string() }
 const Request = z.object({ rotate: z.boolean().optional(), contactEmail: z.string().email().optional(), enrolmentCode: z.string().max(120).optional() }).strict();
 
 /** "Connect to Kiorly" for a standalone lab (ADR-040): checklist, terms, licence, payout label placeholder, request registration, rotate credentials. */
-@ApiTags("kiorex-connect")
+@ApiTags("kiorly-connect")
 @ApiBearerAuth()
-@Controller("kiorex-connect")
+@Controller("kiorly-connect")
 export class KiorlyConnectController {
   constructor(@Inject(MarketplaceConnectService) private readonly svc: MarketplaceConnectService) {}
   @Get() @Perm("settings.manage") get(@CurrentUser() u: AuthUser) { return this.svc.get(u.orgId); }

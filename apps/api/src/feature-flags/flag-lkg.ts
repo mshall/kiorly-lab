@@ -1,4 +1,3 @@
-import { kiorlyEnv } from "../common/env-compat";
 
 /**
  * Last-known-good (LKG) policy for the control-plane flag snapshot (service separation, stage 1).
@@ -33,8 +32,8 @@ function num(v: string | undefined, def: number, min: number, max: number): numb
 /** KIORLY_FLAGS_LKG_MAX_AGE_MS (60 s to 30 d, default 24 h), KIORLY_FLAGS_FETCH_TIMEOUT_MS (default 5 s). Out-of-range values fall back to the default. */
 export function lkgPolicy(env: Record<string, string | undefined> = process.env): LkgPolicy {
   return {
-    maxAgeMs: num(kiorlyEnv(env, "FLAGS_LKG_MAX_AGE_MS"), LKG_DEFAULT_MAX_AGE_MS, MIN_MAX_AGE_MS, MAX_MAX_AGE_MS),
-    fetchTimeoutMs: num(kiorlyEnv(env, "FLAGS_FETCH_TIMEOUT_MS"), 5_000, 200, 60_000),
+    maxAgeMs: num(env.KIORLY_FLAGS_LKG_MAX_AGE_MS, LKG_DEFAULT_MAX_AGE_MS, MIN_MAX_AGE_MS, MAX_MAX_AGE_MS),
+    fetchTimeoutMs: num(env.KIORLY_FLAGS_FETCH_TIMEOUT_MS, 5_000, 200, 60_000),
     backoffBaseMs: 5_000,
     backoffMaxMs: 300_000,
   };
@@ -61,14 +60,15 @@ interface SnapshotLike { flags: FlagRow[] }
  * - restrictions whose expiry passed after the last confirmation stay in force (an expired override must not open a flag on stale data);
  * - in state "expired" every launch-locked flag (snapshot value, else code default) is forced to gate-not-satisfied.
  */
-export function degradedView<S extends SnapshotLike>(snap: S, o: { state: "stale" | "expired"; lastConfirmedAt: number | null; codeLocked: (key: string) => boolean }): S {
+export function degradedView<S extends SnapshotLike>(snap: S, o: { state: "stale" | "expired"; lastConfirmedAt: number | null; codeLocked: (key: string) => boolean; hold?: (flag: FlagRow) => boolean }): S {
   const flags = snap.flags.map((f) => {
     let out: FlagRow = f;
     if (f.expiresAt) {
       const exp = Date.parse(f.expiresAt);
       if (Number.isFinite(exp) && (o.lastConfirmedAt === null || exp > o.lastConfirmedAt)) { const { expiresAt: _drop, ...rest } = f; out = rest as FlagRow; }
     }
-    if (o.state === "expired" && (out.launchLocked ?? o.codeLocked(out.key))) out = { ...out, launchLocked: true, gateSatisfied: false };
+    // expired: a launch-locked flag closes unless the caller's per-flag rule (AH-C4 G4 extension for an already-satisfied, non-MFA flag) keeps it
+    if (o.state === "expired" && (out.launchLocked ?? o.codeLocked(out.key)) && (o.hold ? o.hold(out) : true)) out = { ...out, launchLocked: true, gateSatisfied: false };
     return out;
   });
   return { ...snap, flags };

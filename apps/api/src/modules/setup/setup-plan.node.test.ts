@@ -39,9 +39,9 @@ describe("lab quick setup rules", () => {
     assert.equal(step(p, "lab_licence").canPerform, false);
     assert.ok(step(p, "lab_licence").whoCan.includes("OWNER"));
     assert.equal(step(p, "first_order").canPerform, true);
-    assert.equal(p.steps.some((s) => s.key === "connect_kiorex"), false);
-    assert.equal(buildPlan(snap(), {}, { role: "BRANCH_MANAGER" }).steps.some((s) => s.key === "connect_kiorex"), false);
-    assert.equal(buildPlan(snap(), {}, { role: "OWNER" }).steps.some((s) => s.key === "connect_kiorex"), true);
+    assert.equal(p.steps.some((s) => s.key === "connect_kiorly"), false);
+    assert.equal(buildPlan(snap(), {}, { role: "BRANCH_MANAGER" }).steps.some((s) => s.key === "connect_kiorly"), false);
+    assert.equal(buildPlan(snap(), {}, { role: "OWNER" }).steps.some((s) => s.key === "connect_kiorly"), true);
   });
   it("all done only when every unit is done/skipped; dismissal only counts then", () => {
     const done = snap({ labs: [lab("a", { licenceNo: "L", address: "A", coverageDistricts: 2 })], testCount: 3, signatoryLicensed: true, otherStaff: 1, safetyContact: true, orderCount: 1, releasedReports: 1, connected: true });

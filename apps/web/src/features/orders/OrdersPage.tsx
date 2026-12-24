@@ -50,7 +50,7 @@ export function OrdersPage() {
           <SearchBox value={search} onChange={(v) => { setSearch(v); setPage(0); }} placeholder={t("orders.search")} />
           <Select value={source} onChange={(e) => setParam("source", e.target.value)} className="w-auto min-w-44" aria-label={t("orders.source")}>
             <option value="">{t("orders.source")}: {t("common.all")}</option>
-            {["WALK_IN", "KIORLY_CLINIC", "KIOREX_BOOKING", "REFERRING_DOCTOR"].map((s) => <option key={s} value={s}>{t(`orders.sources.${s}`)}</option>)}
+            {["WALK_IN", "KIORLY_CLINIC", "KIORLY_BOOKING", "REFERRING_DOCTOR"].map((s) => <option key={s} value={s}>{t(`orders.sources.${s}`)}</option>)}
           </Select>
           <span className="ms-auto text-xs tabular-nums text-muted-foreground" aria-live="polite">{total ? t("ux.range", { from, to, total }) : ""}</span>
         </div>

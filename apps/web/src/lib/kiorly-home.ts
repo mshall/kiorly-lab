@@ -3,7 +3,7 @@
  *  - `switchWorkspaceHref`: the "Switch workspace" link in the app header -> `<home>/signin?switch=1` (always shows the picker).
  *  - `wantsPassportAutostart`: Home sends the browser to `<product>/login?sso=passport&from=kiorly-home[&edition=NURSE]`; the login page
  *    then starts "Sign in with Kiorly Passport" by itself, so the person only sees the OTP once (the Passport SSO session does the rest).
- * The Home URL is configuration (domain table `kiorex-account/config/domains.json`, delivered as `VITE_KIORLY_HOME_URL` at build time):
+ * The Home URL is configuration (domain table `kiorly-account/config/domains.json`, delivered as `VITE_KIORLY_HOME_URL` at build time):
  * local dev falls back to http://localhost:5194, a production build with no value simply shows no link. Pure functions, no `import.meta`.
  */
 export const LOCAL_HOME_URL = "http://localhost:5194";

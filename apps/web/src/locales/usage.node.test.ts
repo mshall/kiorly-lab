@@ -20,11 +20,13 @@ describe("i18n coverage", () => {
     const topbarSrc = readFileSync(join(src, "features/topbar/topbar-strings.ts"), "utf8"); // top bar strings: merged at runtime like SUB-01
     const twinlitSrc = readFileSync(join(src, "features/dashboard/twinlit-strings.ts"), "utf8"); // Twinlit overview strings: merged at runtime like the top bar
     const subSrc = readFileSync(join(src, "features/subscription/subscription-strings.ts"), "utf8"); // SUB-01 strings: merged at runtime like Quick setup
+    const myWebsiteSrc = readFileSync(join(src, "features/my-website/my-website-strings.ts"), "utf8"); // "My Website" menu entry: merged at runtime like the top bar
     for (const f of files(src)) {
       // a call with a default value (`t("key", "Default")`) always renders something; only bare keys must exist
       for (const m of readFileSync(f, "utf8").matchAll(/\bt\("([A-Za-z0-9_.]+)"(\s*,\s*["'`])?/g)) {
         if (m[2]) continue;
         if (m[1].startsWith("growth.") && growthSrc.includes(`"${m[1].split(".").pop()}":`)) continue;
+        if (m[1].startsWith("myWebsite.") && myWebsiteSrc.includes(`"${m[1].slice(10)}":`)) continue;
         if (m[1].startsWith("topbar.") && topbarSrc.includes(`"${m[1].slice(7)}":`)) continue;
         if (m[1].startsWith("dashtw.") && twinlitSrc.includes(`"${m[1].slice(7)}":`)) continue;
         if (m[1].startsWith("sub.") && subSrc.includes(`"${m[1].slice(4)}":`)) continue;
@@ -40,8 +42,8 @@ describe("i18n coverage", () => {
       status: ["DRAFT", "AWAITING_COLLECTION", "COLLECTED", "IN_LAB", "PARTIALLY_RESULTED", "AWAITING_VALIDATION", "VALIDATED", "RELEASED", "CANCELLED", "PENDING_COLLECTION", "IN_TRANSIT", "RECEIVED", "PROCESSING", "STORED", "DISPOSED", "REJECTED", "ENTERED", "TECH_VALIDATED", "MEDICAL_VALIDATED", "CORRECTED", "PASS", "WARNING", "FAIL", "OPEN", "CLEARED", "ACKNOWLEDGED", "ESCALATED", "ISSUED", "PARTIALLY_PAID", "PAID", "VOID", "REQUESTED", "SCHEDULED", "EN_ROUTE", "ARRIVED", "FAILED", "ABORTED_UNSAFE", "OK", "AT_RISK", "BREACHED", "DONE_ON_TIME", "DONE_LATE", "NO_TARGET"],
       flag: ["NORMAL", "LOW", "HIGH", "CRITICAL_LOW", "CRITICAL_HIGH", "ABNORMAL"],
       role: ["OWNER", "LAB_DIRECTOR", "AUTHORIZED_SIGNATORY", "TECHNOLOGIST", "PHLEBOTOMIST", "RECEPTION", "BRANCH_MANAGER", "SUPERVISOR", "FINANCE"],
-      channel: ["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT", "KIOREX_VAULT", "REFERRER_PORTAL", "LAB_NETWORK"],
-      "orders.sources": ["WALK_IN", "KIORLY_CLINIC", "KIOREX_BOOKING", "REFERRING_DOCTOR", "KIORLY_NURSE", "ELECTRONIC_LAB_ORDER", "NETWORK_REFERRAL", "STOREFRONT"],
+      channel: ["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT", "KIORLY_VAULT", "REFERRER_PORTAL", "LAB_NETWORK"],
+      "orders.sources": ["WALK_IN", "KIORLY_CLINIC", "KIORLY_BOOKING", "REFERRING_DOCTOR", "KIORLY_NURSE", "ELECTRONIC_LAB_ORDER", "NETWORK_REFERRAL", "STOREFRONT"],
       "spec.event": ["COLLECTED", "TRANSPORT_STARTED", "RECEIVED", "PROCESSING_STARTED", "ALIQUOTED", "STORED", "DISPOSED", "REJECTED", "LABEL_MISMATCH_BLOCKED"],
       "spec.reasons": ["HAEMOLYSED", "INSUFFICIENT_VOLUME", "MISLABELLED", "WRONG_CONTAINER", "CLOTTED", "OTHER", "LIPAEMIC", "LEAKED", "UNLABELLED", "TEMPERATURE_EXCURSION", "STABILITY_EXCEEDED"],
       "spec.action": ["collect", "transport", "receive", "process", "store", "dispose"],
