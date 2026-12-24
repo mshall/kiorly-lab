@@ -61,6 +61,14 @@ export const breakerStatus = () => [...registry.values()].map((b) => b.status())
 /** Test hook. */
 export function resetBreakers(): void { registry.clear(); }
 
+/**
+ * Breaker name for a call site whose target host varies per tenant or per partner (outbox deliveries): one failing host never opens the breaker of another.
+ * Only the host is part of the name (no path, query or credentials), so statuses stay PHI- and secret-free.
+ */
+export function breakerNameFor(name: string, url: string | URL): string {
+  try { return `${name}@${new URL(url).host}`; } catch { return name; }
+}
+
 /** fetch behind a named breaker. Network errors, timeouts and 5xx count as failures; other statuses (including 4xx) prove the host is up. Throws CircuitOpenError while open. */
 export async function guardedFetch(name: string, input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1], impl: typeof fetch = (...a) => fetch(...a)): Promise<Response> {
   const b = breaker(name);

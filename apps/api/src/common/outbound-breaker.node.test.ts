@@ -47,4 +47,14 @@ describe("marketplace circuit breaker", () => {
     await guardedFetch("t.d", "http://x", {}, (async () => new Response("ok")) as typeof fetch);
     assert.deepEqual(breakerStatus().find((s) => s.name === "t.d"), { name: "t.d", state: "closed", consecutiveFailures: 0, rejected: 0, tripped: 0 });
   });
+
+  it("breakerNameFor: one host per breaker, host only in the name, unparsable input keeps the plain name", async () => {
+    const { breakerNameFor } = await import("./outbound-breaker");
+    assert.equal(breakerNameFor("marketplace.outbox", "https://hub.example.test:8443/api/v1/webhooks/lab?x=secret"), "marketplace.outbox@hub.example.test:8443");
+    assert.equal(breakerNameFor("marketplace.outbox", "not a url"), "marketplace.outbox");
+    // a dead host opens only its own breaker
+    for (let i = 0; i < 5; i++) await guardedFetch(breakerNameFor("marketplace.outbox", "http://dead.test/x"), "http://dead.test/x", {}, (async () => { throw new Error("ECONNREFUSED"); }) as unknown as typeof fetch).catch(() => undefined);
+    const ok = await guardedFetch(breakerNameFor("marketplace.outbox", "http://live.test/x"), "http://live.test/x", {}, (async () => new Response("ok")) as unknown as typeof fetch);
+    assert.equal(ok.status, 200);
+  });
 });
