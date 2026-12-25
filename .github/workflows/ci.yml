@@ -23,7 +23,7 @@ jobs:
     outputs:
       code: ${{ steps.c.outputs.code }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 1 }
       # Prisma CLI pin (W243, workspace prisma-pin W223): fails on an unpinned runner call to the Prisma CLI (the npm latest tag is Prisma 8) or a pin of another major.
       # Offline, no install, runs on every PR including docs-only. Change `major` in the same PR as any move to another Prisma major.
@@ -59,8 +59,8 @@ jobs:
       NODE_ENV: test
       CI: "true"
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -98,8 +98,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -136,8 +136,8 @@ jobs:
       CI: "true"
       DEMO_SEED_ALLOWED: "true"
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -170,7 +170,7 @@ jobs:
       - name: Checkout script integrity (Kiorly Pay threat 5) - production build in a real browser, strict CSP, injected scripts blocked
         run: npx vite build && node scripts/check-csp.mjs && npx playwright test -c playwright.csp.config.ts
         working-directory: apps/web
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with: { name: playwright-results, path: "apps/web/test-results", retention-days: 7 }
 
