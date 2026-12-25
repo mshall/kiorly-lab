@@ -53,8 +53,15 @@ export const PENDING_CATALOGUE_FLAGS: readonly FlagDefinition[] = [
   /** KIORLY_I18N_FR_ES (contracts 1.91.0 catalogue rows platform.i18n_fr / platform.i18n_es): MACHINE_DRAFT languages, Launch-locked, default OFF. TODO(contracts): move into FLAG_DEFINITIONS once the vendored contracts package is 1.91.0. */
   { key: "platform.i18n_fr", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "French is not offered in the language menu and no French wording is served; Arabic and English work as today" , defaultEnabled: true, owner: "lab" },
   { key: "platform.i18n_es", cls: "Launch-locked", dependsOn: [], launchLocked: true, offBehaviour: "Spanish is not offered in the language menu and no Spanish wording is served; Arabic and English work as today" , defaultEnabled: true, owner: "lab" },
+  /** W436 (follow-up of W404): KUXF kill switches the staff app reads from the bootstrap `flags` map (contracts 2.15.0 / 2.17.0 catalogue rows are not in the pinned 2.0.0 contract). Module, default ON, no lock, no gate. Move into FLAG_DEFINITIONS when the pinned contracts carry them. */
+  { key: "kuxf.deep_links", cls: "Module", dependsOn: [], launchLocked: false, offBehaviour: "Apps that adopted the shared deep-link resolver open Home for incoming open links (the sign-in redirect keeps its own handling); in-app navigation and notification taps are unchanged" , defaultEnabled: true, owner: "lab" },
+  { key: "kuxf.barcode", cls: "Module", dependsOn: [], launchLocked: false, offBehaviour: "Camera and hardware scanning is unavailable and the scan control falls back to typing the code; QR images, GS1 parsing and code routing keep working; no data is hidden or removed" , defaultEnabled: true, owner: "lab" },
+  { key: "kuxf.offline", cls: "Module", dependsOn: [], launchLocked: false, offBehaviour: "Apps that adopted the shared offline saving accept no new offline write, draft or read-cache entry and show the online-only message; writes already stored on the device still replay and nothing is discarded" , defaultEnabled: true, owner: "lab" },
 ];
 export const EVALUATED_FLAG_DEFINITIONS: readonly FlagDefinition[] = [...FLAG_DEFINITIONS, ...PENDING_CATALOGUE_FLAGS];
+
+/** KUXF kill switches the staff app reads from `GET /mobile/bootstrap` `flags` (absent or true = ON, only an explicit false switches a capability off). */
+export const KUXF_KILL_SWITCH_KEYS = ["kuxf.deep_links", "kuxf.barcode", "kuxf.offline"] as const;
 
 export const FLAG_KEYS = FLAG_DEFINITIONS.map((f) => f.key);
 export type FlagKey = string;
