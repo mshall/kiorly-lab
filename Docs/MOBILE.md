@@ -38,6 +38,8 @@ Enforcement (`MobileGuard`, global, after AuthGuard):
 
 `GET /mobile/bootstrap` also returns `upgrade` on non-entitled orgs only (`null` on Pro): `{lockedModules:[key], myRequest:{featureKey,requestedAt}|null, openRequests:number|null, openRequestItems:[{id,featureKey,requesterRole,requesterName,requestedAt,note?}] (newest 10 open requests from other people, approvers only, display name only; [] otherwise), canApprove:boolean}`. `lockedModules` = the modules THIS role would get on Pro (same role rules as the Pro bootstrap), so the app renders only role-relevant locked tiles; `myRequest` = my latest request in the last 24h; `openRequests`/`canApprove` are for owner/admin.
 
+`GET /mobile/bootstrap` also returns `flags` (W436): `{ "kuxf.deep_links": bool, "kuxf.barcode": bool, "kuxf.offline": bool }`, the shared KUXF kill switches (class Module, default ON, no lock, no gate) evaluated for the caller's organisation and market, on every plan. The staff app treats an absent key as ON and only an explicit `false` switches the capability off. Nothing else is gated by them.
+
 ### Safety alerts (ADR-025) — derived from existing safety data
 | kind | source | visible/ack permission | severity |
 |---|---|---|---|

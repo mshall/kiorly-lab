@@ -1,6 +1,6 @@
 # Kiorly Lab Gateway. Build context: kiorly-lab/apps/gateway (docker build -f deploy/Dockerfile .)
 # Zero runtime npm dependencies: the agent runs TypeScript directly on Node's built-in type stripping.
-FROM node:24-alpine AS run
+FROM node:26-alpine AS run
 ENV NODE_ENV=production
 WORKDIR /app
 COPY package.json ./

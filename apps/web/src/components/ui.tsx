@@ -74,6 +74,8 @@ export const Empty = ({ children }: { children: ReactNode }) => <EmptyState comp
 
 export function Modal({ open, onClose, title, children, wide, xl }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean; xl?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
+  // the close button is named in the page language (it was a hard-coded English "close"); `lx.pr.close` is the existing "Close" string in ar, en, fr and es (the en and ar bundles are hash-pinned, so no new common key was added)
+  const { t } = useTranslation();
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
@@ -99,7 +101,7 @@ export function Modal({ open, onClose, title, children, wide, xl }: { open: bool
       <div ref={box} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className={cn("kx-modal max-h-[92vh] w-full overflow-auto rounded-t-2xl bg-card p-5 shadow-kx-4 focus:outline-hidden sm:rounded-2xl", xl ? "sm:max-w-5xl" : wide ? "sm:max-w-3xl" : "sm:max-w-lg")}>
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="close"><X className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={t("lx.pr.close")}><X className="h-4 w-4" /></Button>
         </div>
         {children}
       </div>

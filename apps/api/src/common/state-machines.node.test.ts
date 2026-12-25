@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import type { OrderItemStatus, OrderStatus, SpecimenStatus } from "../generated/prisma/client";
 import { PR_TRANSITIONS, canMove } from "../modules/central-procurement/procurement.logic";
 import { ITEM_RANK, deriveOrderStatus } from "./order-status";

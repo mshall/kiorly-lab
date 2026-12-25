@@ -18,6 +18,7 @@
   "dependencies": {
     "@fontsource-variable/jost": "^5.3.1",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "@kiorly/ui-components": "file:../../vendor/kiorly-ui-components-0.10.1.tgz",
     "@tanstack/react-query": "^5.108.9",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

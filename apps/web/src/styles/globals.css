@@ -3,11 +3,12 @@
 @import '@fontsource/ibm-plex-sans-arabic/arabic-500.css' layer(base);
 @import '@fontsource/ibm-plex-sans-arabic/arabic-600.css' layer(base);
 @import '@fontsource/ibm-plex-sans-arabic/arabic-700.css' layer(base);
-@import '../brand/tokens.css' layer(base);
+@import '@kiorly/ui-components/tokens.css' layer(base);
 @import '../brand/brand-bridge.css' layer(base);
 @import '../brand/cards/paper.css' layer(base);
 
 @import 'tailwindcss';
+@import '@kiorly/ui-components/styles.css' layer(components);
 @import '../brand/cards/cards.css' layer(components);
 @import '../brand/cards/shell.css' layer(components);
 
@@ -93,3 +94,7 @@ input[type="checkbox"]:disabled, input[type="radio"]:disabled { cursor: not-allo
 
 /* Dark theme: links keep 4.5:1 on tinted (critical, selected) rows, where the brand primary reaches only 4.48:1 (this one is 5.2:1). */
 .dark a.text-primary { color: #bcb8fa; }
+
+/* W234 F10 (WCAG 2.2 2.5.8, 24 px target): the unified sign-in card is a verbatim copy of the Account canonical file, so the "forgot password" link inside it gets its 24 px hit area here
+   (padding plus an equal negative margin keeps the line layout unchanged). Remove when the canonical card carries the same rule. Other page-level links use HIT_AREA_24 (lib/hit-area.ts). */
+[data-testid="unified-signin"] form p > a { display: inline-block; min-block-size: 1.5rem; padding-block: 0.125rem; margin-block: -0.125rem; }

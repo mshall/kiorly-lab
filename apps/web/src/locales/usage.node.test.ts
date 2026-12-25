@@ -21,12 +21,14 @@ describe("i18n coverage", () => {
     const twinlitSrc = readFileSync(join(src, "features/dashboard/twinlit-strings.ts"), "utf8"); // Twinlit overview strings: merged at runtime like the top bar
     const subSrc = readFileSync(join(src, "features/subscription/subscription-strings.ts"), "utf8"); // SUB-01 strings: merged at runtime like Quick setup
     const myWebsiteSrc = readFileSync(join(src, "features/my-website/my-website-strings.ts"), "utf8"); // "My Website" menu entry: merged at runtime like the top bar
+    const helpSrc = readFileSync(join(src, "features/help/help-strings.ts"), "utf8"); // Help and guides strings: merged at runtime like the top bar
     for (const f of files(src)) {
       // a call with a default value (`t("key", "Default")`) always renders something; only bare keys must exist
       for (const m of readFileSync(f, "utf8").matchAll(/\bt\("([A-Za-z0-9_.]+)"(\s*,\s*["'`])?/g)) {
         if (m[2]) continue;
         if (m[1].startsWith("growth.") && growthSrc.includes(`"${m[1].split(".").pop()}":`)) continue;
         if (m[1].startsWith("myWebsite.") && myWebsiteSrc.includes(`"${m[1].slice(10)}":`)) continue;
+        if (m[1].startsWith("help.") && helpSrc.includes(`${m[1].slice(5)}:`)) continue;
         if (m[1].startsWith("topbar.") && topbarSrc.includes(`"${m[1].slice(7)}":`)) continue;
         if (m[1].startsWith("dashtw.") && twinlitSrc.includes(`"${m[1].slice(7)}":`)) continue;
         if (m[1].startsWith("sub.") && subSrc.includes(`"${m[1].slice(4)}":`)) continue;

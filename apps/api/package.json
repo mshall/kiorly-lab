@@ -29,6 +29,7 @@
     "db:seed:lis:dist": "node dist/seed/seed-lis.js"
   },
   "dependencies": {
+    "@kiorly/barcode": "file:../../vendor/kiorly-barcode-0.2.1.tgz",
     "@kiorly/contracts": "file:../../vendor/kiorly-contracts-2.0.0.tgz",
     "@kiorly/engines": "file:../../vendor/kiorly-engines-1.0.0.tgz",
     "@kiorly/patient-identity": "file:../../vendor/kiorly-patient-identity-0.5.0.tgz",
@@ -66,7 +67,7 @@
     "@types/pdfkit": "^0.17.7",
     "@types/pg": "^8.23.1",
     "@types/qrcode": "^1.5.6",
-    "fast-check": "^4.11.1",
+    "fast-check": "^5.0.1",
     "prisma": "^7.10.1",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3"

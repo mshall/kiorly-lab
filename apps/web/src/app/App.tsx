@@ -27,6 +27,7 @@ const MarketplaceFrontDoor = lazy(() => import("@/features/kiorly/KiorlyFrontDoo
 const MarketplaceConnectPage = lazy(() => import("@/features/kiorly/KiorlyConnectPage").then((m) => ({ default: m.KiorlyConnectPage })));
 const GrowthPage = lazy(() => import("@/features/growth/GrowthPage").then((m) => ({ default: m.GrowthPage })));
 const PlanPage = lazy(() => import("@/features/subscription/PlanPage").then((m) => ({ default: m.Plan })));
+const HelpPage = lazy(() => import("@/features/help/HelpPage").then((m) => ({ default: m.HelpPage })));
 const SettingsPage = lazy(() => import("@/features/settings/SettingsPage").then((m) => ({ default: m.SettingsPage })));
 const PatientsPage = lazy(() => import("@/features/patients/PatientsPage").then((m) => ({ default: m.PatientsPage })));
 const PatientProfilePage = lazy(() => import("@/features/patients/PatientProfilePage").then((m) => ({ default: m.PatientProfilePage })));
@@ -121,6 +122,7 @@ export function App() {
           <Route path="reports" element={<ReportsPage />} />
           <Route path="catalogue" element={<CataloguePage />} />
           <Route path="plan" element={<PlanPage />} />
+          <Route path="help" element={<HelpPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="compliance" element={<CompliancePage />} />
           <Route path="network" element={<NetworkPage />} />

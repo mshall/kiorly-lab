@@ -55,6 +55,8 @@ export class MobileService {
       upgrade: e.enabled ? null : await this.upgrade.bootstrapBlock(u, this.modulesFor(staff.role, staff.signatoryLicenceNo).filter((m) => m.enabled).map((m) => m.key)),
       permissions: e.enabled ? ROLE_PERMISSIONS[staff.role] : [],
       device: dev ? { id: dev.id, status: dev.status } : null,
+      /** KUXF kill switches (W436): the staff app reads them from here; only an explicit false switches a capability off. */
+      flags: this.ent.kuxfFlags({ orgId: u.orgId, marketCode: tenant.marketCode }),
     };
   }
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { HIT_AREA_24 } from "@/lib/hit-area";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/auth";
@@ -28,7 +29,7 @@ export function AuthCallback() {
           <>
             <h1 className="text-xl font-semibold">{t("auth.passportFailed")}</h1>
             <ErrorNote error={err} />
-            <Link className="font-medium text-primary underline-offset-4 hover:underline" to="/login">{t("auth.back")}</Link>
+            <Link className={`${HIT_AREA_24} font-medium text-primary underline-offset-4 hover:underline`} to="/login">{t("auth.back")}</Link>
           </>
         ) : (
           <><Pulse size={28} loop /><p className="text-sm text-muted-foreground">{t("auth.passportBusy")}</p></>
