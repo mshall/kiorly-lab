@@ -25,7 +25,7 @@
 
 ```bash
 npm run db:setup       # DB exists + migrations applied (port 5433)
-npm run typecheck      # api (prisma generate + tsc) + web
+npm run typecheck      # api (prisma7 generate + tsc) + web
 npm run lint           # web
 npm test               # api: unit + e2e; web: locale parity
 npm run docs:check

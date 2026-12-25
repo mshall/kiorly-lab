@@ -16,7 +16,7 @@ RUN npm ci
 
 FROM deps AS build
 COPY apps/api ./apps/api
-# `prisma generate` does not connect; the placeholder only satisfies prisma.config.ts
+# `prisma7 generate` (W503) does not connect; the placeholder only satisfies prisma7.config.ts
 ENV DATABASE_URL="postgresql://build:build@127.0.0.1:5432/build?schema=public"
 RUN npm run build -w api
 

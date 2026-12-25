@@ -276,7 +276,7 @@ Sign in at the web URL with dev auth as the **Demo Diagnostics (synthetic)** lab
 ## Tests
 
 ```bash
-npm run typecheck          # api (prisma generate + tsc) + web
+npm run typecheck          # api (prisma7 generate + tsc) + web
 npm run lint               # web
 npm test                   # api unit + e2e on kiorly_lab_test, then web locale parity and i18n coverage
 npm run docs:check

@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * Reference tests (LOINC) in the Lab (ADR-063): a PRIVATE stack (own database, API on 3293, Vite on 5293) plus a fake signed feed on 4293 (TEST data only).
- *   createdb refcat_lab_e2e; (in apps/api) TEST_DATABASE_URL=... DATABASE_URL=... npx prisma migrate deploy
+ *   createdb refcat_lab_e2e; (in apps/api) TEST_DATABASE_URL=... DATABASE_URL=... npx prisma7 migrate deploy
  *   npx playwright test -c playwright.reference.config.ts
  */
 const API_PORT = process.env.REF_E2E_API_PORT ?? "3293", WEB_PORT = process.env.REF_E2E_WEB_PORT ?? "5293", FEED_PORT = process.env.REF_E2E_FEED_PORT ?? "4293";

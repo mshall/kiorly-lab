@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * Lab programme staff screens (stage 2 web) on a PRIVATE stack: own database, API on 3296, Vite on 5296, synthetic data only. Nothing is deployed.
- *   psql ... -c 'create database lab_lx_e2e'; (in apps/api) DATABASE_URL=...lab_lx_e2e npx prisma migrate deploy
+ *   psql ... -c 'create database lab_lx_e2e'; (in apps/api) DATABASE_URL=...lab_lx_e2e npx prisma7 migrate deploy
  *   npx playwright test -c playwright.lx.config.ts
  */
 const API_PORT = process.env.LX_E2E_API_PORT ?? "3296", WEB_PORT = process.env.LX_E2E_WEB_PORT ?? "5296";

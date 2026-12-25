@@ -11,9 +11,9 @@ SHADOW=kiorly_lab_shadow
 TS=$(date -u +%Y%m%d%H%M%S)
 DIR="prisma/migrations/${TS}_${NAME}"
 mkdir -p "$DIR"
-npx prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma \
+npx prisma7 migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma \
   --shadow-database-url "postgresql://postgres:postgres@127.0.0.1:5433/$SHADOW" --script > "$DIR/migration.sql"
 "$PGBIN/psql" -h 127.0.0.1 -p 5433 -U postgres -qc "DROP DATABASE IF EXISTS $SHADOW" >/dev/null
 if [ -n "${EXTRA_SQL_FILE:-}" ]; then cat "$EXTRA_SQL_FILE" >> "$DIR/migration.sql"; fi
 wc -l "$DIR/migration.sql"
-npx prisma migrate deploy 2>&1 | tail -3
+npx prisma7 migrate deploy 2>&1 | tail -3

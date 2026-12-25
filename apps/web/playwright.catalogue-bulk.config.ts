@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * Catalogue reset and import (CSV / Excel) in the Lab: a PRIVATE stack (own database, API on 3294, Vite on 5294), synthetic data only.
- *   createdb lab_catreset_e2e; (in apps/api) DATABASE_URL=... npx prisma migrate deploy
+ *   createdb lab_catreset_e2e; (in apps/api) DATABASE_URL=... npx prisma7 migrate deploy
  *   npx playwright test -c playwright.catalogue-bulk.config.ts
  */
 const API_PORT = process.env.CATBULK_E2E_API_PORT ?? "3294", WEB_PORT = process.env.CATBULK_E2E_WEB_PORT ?? "5294";
