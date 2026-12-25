@@ -5085,3 +5085,147 @@ model ReportCorrectionRecipient {
   @@unique([correctionId, recipientType, channel])
   @@index([orgId, status])
 }
+
+// D-FIN-PERIOD-CLOSE-1 U7: accounting period engine (Lab). Additive only.
+model AccountingPolicy {
+  id String @id @default(cuid())
+  orgId String
+  ledgerId String
+  version Int
+  materialityMinorByCurrency Json?
+  exceptableChecks Json?
+  reopenMaxHours Int?
+  requireSecondApproverKinds Json?
+  autoSoftClose Boolean @default(false)
+  schedule Json?
+  countryPolicyRef String?
+  status String @default("DRAFT")
+  createdAt DateTime @default(now())
+  @@unique([orgId, ledgerId, version])
+}
+model PeriodCalendar {
+  id String @id @default(cuid())
+  orgId String
+  ledgerId String
+  version Int
+  effectiveFrom DateTime
+  timezone String
+  yearStartMonth Int
+  yearStartDay Int
+  pattern String
+  quarterGrouping String?
+  status String @default("DRAFT")
+  createdAt DateTime @default(now())
+  @@unique([orgId, ledgerId, version])
+}
+model AccountingPeriod {
+  id String @id @default(cuid())
+  orgId String
+  ledgerId String
+  branchId String?
+  kind String
+  calendarVersion Int
+  label String
+  localStart DateTime
+  localEnd DateTime
+  startsAt DateTime
+  endsAt DateTime
+  parentPeriodId String?
+  state String
+  version Int @default(1)
+  reopenCount Int @default(0)
+  lockedAt DateTime?
+  createdAt DateTime @default(now())
+  @@unique([ledgerId, branchId, kind, localStart])
+  @@index([orgId, ledgerId, state])
+}
+model PeriodTransition {
+  id String @id @default(cuid())
+  orgId String
+  periodId String
+  fromState String?
+  toState String
+  event String
+  actor String
+  actorRole String
+  reason String?
+  idempotencyKey String
+  version Int
+  readinessRunId String?
+  approvalId String?
+  requestId String?
+  hashPrev String?
+  hash String
+  at DateTime @default(now())
+  @@unique([orgId, idempotencyKey])
+}
+model PeriodCloseRun {
+  id String @id @default(cuid())
+  orgId String
+  periodId String
+  checksJson Json
+  totalsByCurrencyJson Json?
+  inputFingerprint String
+  preparedBy String
+  preparedAt DateTime @default(now())
+}
+model PeriodException {
+  id String @id @default(cuid())
+  orgId String
+  closeRunId String
+  checkId String
+  amountsJson Json?
+  justification String
+  acceptedBy String
+  expiresAt DateTime?
+  createdAt DateTime @default(now())
+}
+model PeriodReopenRequest {
+  id String @id @default(cuid())
+  orgId String
+  periodId String
+  requestedBy String
+  reasonCode String
+  reasonText String?
+  scopeJson Json?
+  windowStart DateTime?
+  windowEnd DateTime?
+  status String
+  approvedBy String?
+  approvedAt DateTime?
+  stepUpEvidence String?
+  reconcileRunId String?
+  reclosedAt DateTime?
+  createdAt DateTime @default(now())
+}
+model PeriodAdjustmentLink {
+  id String @id @default(cuid())
+  orgId String
+  adjustmentId String
+  originalRefType String
+  originalRefId String
+  originalPeriodId String?
+  postedPeriodId String
+  createdAt DateTime @default(now())
+}
+model PeriodClosedFigures {
+  id String @id @default(cuid())
+  orgId String
+  periodId String
+  closeVersion Int
+  fingerprint String
+  figuresJson Json
+  createdAt DateTime @default(now())
+}
+model CountryAccountingPolicy {
+  id String @id @default(cuid())
+  countryCode String
+  parameter String
+  value String?
+  status String @default("UNVALIDATED")
+  validatedBy String?
+  evidenceRef String?
+  validFrom DateTime?
+  createdAt DateTime @default(now())
+  @@unique([countryCode, parameter])
+}
