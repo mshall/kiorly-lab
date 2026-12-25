@@ -1,3 +1,4 @@
+import { kiorlyPeerBase } from "../common/kiorly-peer";
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import type { StaffRole } from "../generated/prisma/client";
@@ -42,7 +43,9 @@ const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(
 /** DEV registration of Kiorly as a booking client of the demo tenant (kiorly-contracts PARTNER_DEV_DEFAULTS; local only, idempotent). */
 async function ensureDevMarketplaceClient(prisma: PrismaService, orgId: string) {
   const d = PARTNER_DEV_DEFAULTS.lab;
-  const data = { orgId, secretEnc: seal(d.clientSecret), webhookSecretEnc: seal(d.webhookSecret), kiorlyBaseUrl: process.env.KIORLY_BASE_URL ?? "http://localhost:4000", source: "KIORLY_BOOKING", active: true };
+  const kiorlyBaseUrl = kiorlyPeerBase("marketplace", null); // W484: a production seed with no Kiorly host registers no loopback client
+  if (!kiorlyBaseUrl) return;
+  const data = { orgId, secretEnc: seal(d.clientSecret), webhookSecretEnc: seal(d.webhookSecret), kiorlyBaseUrl, source: "KIORLY_BOOKING", active: true };
   await prisma.integrationClient.upsert({ where: { key: d.clientKey }, create: { key: d.clientKey, ...data }, update: data });
 }
 

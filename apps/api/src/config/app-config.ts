@@ -1,3 +1,4 @@
+import { kiorlyOutboxUrl } from "../common/kiorly-peer";
 import { providerMode } from "../providers/provider-env";
 /** Central, lazily-read configuration. Every third-party provider has MODE=mock|real (default mock). */
 export const DEFAULT_PUBLIC_BASE_URL = "http://localhost:5193";
@@ -60,7 +61,8 @@ export const appConfig = {
   storageMode: (): Mode => providerMode("STORAGE"),
   analyzerMode: () => mode(process.env.ANALYZER_MODE),
   kiorlyMode: () => mode(process.env.KIORLY_MODE),
-  kiorlyWebhookUrl: () => process.env.KIORLY_WEBHOOK_URL ?? "http://localhost:4000/api/v1/webhooks/lab",
+  /** W484: `null` in production when no Kiorly host is configured (was a loopback default in every environment). */
+  kiorlyWebhookUrl: (): string | null => kiorlyOutboxUrl("/api/v1/webhooks/lab", null),
   kiorlyWebhookSecret: () => process.env.KIORLY_WEBHOOK_SECRET ?? "kx_dev_lab_webhook_secret",
   flagsWebhookSecret: () => process.env.KIORLY_FLAGS_WEBHOOK_SECRET ?? process.env.KIORLY_PRODUCT_SECRET ?? "ff_dev_secret_change_me",
   /** Platform key-encryption-key for integration client secrets (dev default only). */

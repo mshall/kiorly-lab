@@ -1,3 +1,4 @@
+import { kiorlyOutboxUrl } from "../common/kiorly-peer";
 import { Injectable } from "@nestjs/common";
 import { PARTNER_WEBHOOK_PATH, signControlPlaneRequest, signKiorlyRequest, signWebhook, verifyControlPlaneRequest, verifyKiorlyRequest, verifyWebhook } from "@kiorly/contracts";
 import { Inject } from "@nestjs/common";
@@ -108,11 +109,13 @@ export class WebhookTransport {
     if (d.eventType === "LabFacilityRecordUpdated") return this.deliverFacility(d);
     const client = d.orgId ? await this.prisma.integrationClient.findFirst({ where: { orgId: d.orgId, source: "KIORLY_BOOKING", active: true }, orderBy: { createdAt: "asc" } }) : null;
     const secret = client?.webhookSecretEnc ? open(client.webhookSecretEnc) : appConfig.kiorlyWebhookSecret();
-    const url = client?.kiorlyBaseUrl ? `${client.kiorlyBaseUrl.replace(/\/+$/, "")}${PARTNER_WEBHOOK_PATH.lab}` : appConfig.kiorlyWebhookUrl();
+    const url = kiorlyOutboxUrl(PARTNER_WEBHOOK_PATH.lab, client?.kiorlyBaseUrl);
+    // W484: nothing is signed or sent without a configured host (retryable, typed); mock mode needs no URL
+    if (!url && appConfig.kiorlyMode() === "real") return { ok: false, status: 0, error: "KIORLY_NOT_CONFIGURED: no Kiorly outbox host is configured for this deployment" };
     const signed = signWebhook({ secret, body: d.body, eventType: d.eventType, eventId: d.eventId, clientKey: client?.key });
     if (appConfig.kiorlyMode() === "real") {
       try {
-        const res = await guardedFetch(breakerNameFor("marketplace.outbox", url), url, { method: "POST", headers: signed.headers, body: d.body, signal: AbortSignal.timeout(8000) });
+        const res = await guardedFetch(breakerNameFor("marketplace.outbox", url!), url!, { method: "POST", headers: signed.headers, body: d.body, signal: AbortSignal.timeout(8000) });
         return { ok: res.ok, status: res.status, error: res.ok ? undefined : `HTTP ${res.status}` };
       } catch (e) {
         if (e instanceof CircuitOpenError) return { ok: false, status: 0, error: e.message, deferred: true };

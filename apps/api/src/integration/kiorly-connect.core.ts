@@ -25,13 +25,13 @@ export const deriveStatusToken = (kek: string, orgId: string) => createHmac("sha
 export const newClientKey = (prefix: string) => `${prefix}_${randomBytes(9).toString("hex")}`;
 export const newSecret = () => randomBytes(32).toString("base64url");
 /** Kiorly API base for the intake; the pharmacy / lab only ever stores a host. */
-export const marketplaceHost = (env: Record<string, string | undefined> = process.env) => (env.KIORLY_BASE_URL ?? env.KIORLY_API_URL ?? "http://localhost:4000").replace(/\/+$/, "").replace(/\/api\/v1$/, "");
+export const marketplaceHost = (env: Record<string, string | undefined> = process.env) => (env.KIORLY_MARKETPLACE_BASE_URL?.trim() || env.KIORLY_BASE_URL || env.KIORLY_API_URL || "http://localhost:4000").replace(/\/+$/, "").replace(/\/api\/v1$/, "");
 /**
  * W454 (Business-without-Marketplace): is a Kiorly host actually configured? An explicit `KIORLY_BASE_URL` / `KIORLY_API_URL`, or any non-production
  * environment (the local default host is only a developer convenience). A production deployment that sets neither has no Marketplace to talk to, so the
  * connection request answers `KIORLY_NOT_CONFIGURED` instead of creating an integration client for, and sending a signed request to, a loopback address.
  */
-export const marketplaceConfigured = (env: Record<string, string | undefined> = process.env): boolean => !!(env.KIORLY_BASE_URL?.trim() || env.KIORLY_API_URL?.trim()) || env.NODE_ENV !== "production";
+export const marketplaceConfigured = (env: Record<string, string | undefined> = process.env): boolean => !!(env.KIORLY_MARKETPLACE_BASE_URL?.trim() || env.KIORLY_BASE_URL?.trim() || env.KIORLY_API_URL?.trim()) || env.NODE_ENV !== "production";
 export const intakeUrl = (host: string) => `${host}/api/v1${INTAKE_PATH}`;
 export const publicApiBase = (env: Record<string, string | undefined> = process.env) => (env.PUBLIC_API_BASE_URL ?? `http://localhost:${env.PORT ?? "3200"}`).replace(/\/+$/, "");
 

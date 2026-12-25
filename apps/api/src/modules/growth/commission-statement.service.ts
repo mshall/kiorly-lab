@@ -25,7 +25,7 @@ export class CommissionStatementService {
   private async target(orgId: string): Promise<{ base: string; secret: string; clientKey: string } | null> {
     const c = await this.prisma.integrationClient.findFirst({ where: { orgId, source: "KIORLY_BOOKING", active: true }, orderBy: { createdAt: "asc" } });
     const secret = c?.webhookSecretEnc ? open(c.webhookSecretEnc) : appConfig.kiorlyWebhookSecret();
-    const base = (c?.kiorlyBaseUrl ?? process.env.KIORLY_API_BASE_URL ?? new URL(appConfig.kiorlyWebhookUrl()).origin)?.replace(/\/+$/, "").replace(/\/api\/v1$/, "");
+    const base = (c?.kiorlyBaseUrl ?? process.env.KIORLY_API_BASE_URL ?? (appConfig.kiorlyWebhookUrl() ? new URL(appConfig.kiorlyWebhookUrl()!).origin : null))?.replace(/\/+$/, "").replace(/\/api\/v1$/, "");
     if (!c?.key || !secret || !base) return null;
     return { base, secret, clientKey: c.key };
   }

@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, HttpException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { kiorlyPeerBase } from "../../common/kiorly-peer";
 import type { AuthUser } from "../../auth/auth.types";
 import { AuditService } from "../../audit/audit.service";
 import { open } from "../../common/secret-box";
@@ -53,7 +54,9 @@ export class PassportScanService {
     if (passportMode() === "mock") return null;
     const c = await this.prisma.integrationClient.findFirst({ where: { orgId, source: "KIORLY_BOOKING", active: true }, orderBy: { createdAt: "asc" } });
     if (!c?.webhookSecretEnc) return null;
-    return { baseUrl: c.kiorlyBaseUrl ?? process.env.KIORLY_BASE_URL ?? "http://localhost:4000", clientKey: c.key, clientSecret: open(c.webhookSecretEnc) };
+    const baseUrl = kiorlyPeerBase("passport", c.kiorlyBaseUrl); // W484: null in production with no host configured: PASSPORT_NOT_CONNECTED, never a loopback call
+    if (!baseUrl) return null;
+    return { baseUrl, clientKey: c.key, clientSecret: open(c.webhookSecretEnc) };
   }
 
   private async providerName(orgId: string): Promise<string | undefined> {
