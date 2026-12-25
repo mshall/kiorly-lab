@@ -7,7 +7,7 @@ import type { AuthUser } from "../auth/auth.types";
 import { open as unseal, seal } from "../common/secret-box";
 import { PrismaService } from "../prisma/prisma.service";
 import { StorageAdapter } from "../adapters/storage.adapter";
-import { MARKETPLACE_TERMS_VERSION, canRequest, deriveStatusToken, intakeHeaders, intakeUrl, isEnrolmentCode, marketplaceHost, newClientKey, newIntakeNonce, newSecret, progressPct, publicApiBase, validatePayoutLabel, type ConnectStatus } from "./kiorly-connect.core";
+import { MARKETPLACE_TERMS_VERSION, canRequest, deriveStatusToken, intakeHeaders, intakeUrl, isEnrolmentCode, marketplaceConfigured, marketplaceHost, newClientKey, newIntakeNonce, newSecret, progressPct, publicApiBase, validatePayoutLabel, type ConnectStatus } from "./kiorly-connect.core";
 import { computeLabSteps } from "./kiorly-connect.logic";
 import { providerOnboarding } from "@kiorly/engines";
 import { guardedFetch } from "../common/outbound-breaker";
@@ -108,6 +108,7 @@ export class MarketplaceConnectService {
 
   /** Issues a fresh KIORLY_BOOKING client, switches the lab to INTEGRATED and submits the signed registration request. Rotation returns the secrets ONCE. */
   async request(u: AuthUser, o: { rotate?: boolean; contactEmail?: string; enrolmentCode?: string } = {}) {
+    if (!marketplaceConfigured()) throw err(ConflictException, "KIORLY_NOT_CONFIGURED", "Kiorly connection is not configured for this deployment");
     const state = await this.get(u.orgId, { pull: false }); const d0 = await this.doc(u.orgId);
     if (state.legacy) throw err(ConflictException, "ALREADY_CONNECTED", "This lab is already connected");
     const rotating = !!o.rotate && state.status === "APPROVED";
