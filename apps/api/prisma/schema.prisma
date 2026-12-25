@@ -5103,7 +5103,7 @@ model AccountingPolicy {
   createdAt DateTime @default(now())
   @@unique([orgId, ledgerId, version])
 }
-model FiscalCalendar {
+model PeriodCalendar {
   id String @id @default(cuid())
   orgId String
   ledgerId String

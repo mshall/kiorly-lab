@@ -16,7 +16,7 @@ CREATE TABLE "AccountingPolicy" (
     CONSTRAINT "AccountingPolicy_pkey" PRIMARY KEY ("id")
 );
 CREATE UNIQUE INDEX "AccountingPolicy_orgId_ledgerId_version_key" ON "AccountingPolicy"("orgId","ledgerId","version");
-CREATE TABLE "FiscalCalendar" (
+CREATE TABLE "PeriodCalendar" (
     "id" TEXT NOT NULL,
     "orgId" TEXT NOT NULL,
     "ledgerId" TEXT NOT NULL,
@@ -29,9 +29,9 @@ CREATE TABLE "FiscalCalendar" (
     "quarterGrouping" TEXT,
     "status" TEXT NOT NULL DEFAULT 'DRAFT',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "FiscalCalendar_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "PeriodCalendar_pkey" PRIMARY KEY ("id")
 );
-CREATE UNIQUE INDEX "FiscalCalendar_orgId_ledgerId_version_key" ON "FiscalCalendar"("orgId","ledgerId","version");
+CREATE UNIQUE INDEX "PeriodCalendar_orgId_ledgerId_version_key" ON "PeriodCalendar"("orgId","ledgerId","version");
 CREATE TABLE "AccountingPeriod" (
     "id" TEXT NOT NULL,
     "orgId" TEXT NOT NULL,
@@ -157,8 +157,8 @@ create trigger "PeriodCloseRun_no_change" before update or delete on "PeriodClos
 create trigger "PeriodClosedFigures_no_change" before update or delete on "PeriodClosedFigures" for each row execute function period_transition_append_only_pharmacy();
 alter table "AccountingPolicy" enable row level security;
 create policy tenant_isolation on "AccountingPolicy" using ("orgId" = current_setting('app.org_id', true)) with check ("orgId" = current_setting('app.org_id', true));
-alter table "FiscalCalendar" enable row level security;
-create policy tenant_isolation on "FiscalCalendar" using ("orgId" = current_setting('app.org_id', true)) with check ("orgId" = current_setting('app.org_id', true));
+alter table "PeriodCalendar" enable row level security;
+create policy tenant_isolation on "PeriodCalendar" using ("orgId" = current_setting('app.org_id', true)) with check ("orgId" = current_setting('app.org_id', true));
 alter table "AccountingPeriod" enable row level security;
 create policy tenant_isolation on "AccountingPeriod" using ("orgId" = current_setting('app.org_id', true)) with check ("orgId" = current_setting('app.org_id', true));
 alter table "PeriodTransition" enable row level security;
