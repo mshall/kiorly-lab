@@ -38,6 +38,9 @@
     "cross-spawn": "7.1.2",
     "prisma": {
       "mysql2": "3.27.0"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "8.2.1"
     }
   }
 }

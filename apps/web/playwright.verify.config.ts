@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * Public /verify page (ADR-064/066) on a PRIVATE stack (own database, API on 3295, Vite on 5295), synthetic data only. Nothing is deployed.
- *   psql ... -c 'create database lab_verify_e2e'; (in apps/api) DATABASE_URL=...lab_verify_e2e npx prisma migrate deploy
+ *   psql ... -c 'create database lab_verify_e2e'; (in apps/api) DATABASE_URL=...lab_verify_e2e npx prisma7 migrate deploy
  *   npx playwright test -c playwright.verify.config.ts
  */
 const API_PORT = process.env.VERIFY_E2E_API_PORT ?? "3295", WEB_PORT = process.env.VERIFY_E2E_WEB_PORT ?? "5295";

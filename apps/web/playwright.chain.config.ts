@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * FHIR export, central procurement and branch accounting screens (ADR-093) on a PRIVATE stack: own database, API on 3296, Vite on 5296, synthetic data only. Nothing is deployed.
- *   psql ... -c 'create database lab_chain_e2e'; (in apps/api) DATABASE_URL=...lab_chain_e2e npx prisma migrate deploy
+ *   psql ... -c 'create database lab_chain_e2e'; (in apps/api) DATABASE_URL=...lab_chain_e2e npx prisma7 migrate deploy
  *   npx playwright test -c playwright.chain.config.ts
  */
 const API_PORT = process.env.CHAIN_E2E_API_PORT ?? "3297", WEB_PORT = process.env.CHAIN_E2E_WEB_PORT ?? "5297";
