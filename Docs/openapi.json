@@ -17840,6 +17840,64 @@
         ]
       }
     },
+    "/api/v1/accounting/periods": {
+      "get": {
+        "operationId": "AccountingPeriodController_list",
+        "parameters": [
+          {
+            "name": "ledgerId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accounting periods for the org (optionally one ledger)",
+        "tags": [
+          "accounting-periods"
+        ]
+      }
+    },
+    "/api/v1/accounting/periods/snapshot": {
+      "get": {
+        "operationId": "AccountingPeriodController_snapshot",
+        "parameters": [
+          {
+            "name": "ledgerId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Period snapshot as engine PeriodRefs (+ label/version/reopenCount)",
+        "tags": [
+          "accounting-periods"
+        ]
+      }
+    },
     "/api/v1/webhooks/providers/{kind}": {
       "post": {
         "operationId": "ProviderWebhooksController_receive",
