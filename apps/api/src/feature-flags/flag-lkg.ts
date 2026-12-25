@@ -1,7 +1,9 @@
 
 /**
- * Last-known-good (LKG) policy for the control-plane flag snapshot (service separation, stage 1).
+ * Last-known-good (LKG) vocabulary and settings for the control-plane flag snapshot (service separation, stage 1).
  *
+ * The consumer itself (signed poll, verification, persistence, anti-rollback, sticky OFF, bounded staleness, poll back-off) is the shared `@kiorly/flag-snapshot` module;
+ * this file keeps only Lab's names: the `lkgState` vocabulary (D-PHA-4), the env clamps (D-PHA-3) and the health registry.
  * The product persists the last verified snapshot (FlagSnapshotCache) and keeps serving it while the control plane or the marketplace is down.
  * Rules, all fail closed, never fail open:
  *  - no snapshot and no cache: code defaults, launch-locked flags OFF (unchanged engine behaviour);
@@ -16,8 +18,6 @@ export type LkgState = "none" | "static" | "live" | "stale" | "expired";
 export interface LkgPolicy {
   maxAgeMs: number;
   fetchTimeoutMs: number;
-  backoffBaseMs: number;
-  backoffMaxMs: number;
 }
 
 export const LKG_DEFAULT_MAX_AGE_MS = 24 * 3_600_000;
@@ -34,8 +34,6 @@ export function lkgPolicy(env: Record<string, string | undefined> = process.env)
   return {
     maxAgeMs: num(env.KIORLY_FLAGS_LKG_MAX_AGE_MS, LKG_DEFAULT_MAX_AGE_MS, MIN_MAX_AGE_MS, MAX_MAX_AGE_MS),
     fetchTimeoutMs: num(env.KIORLY_FLAGS_FETCH_TIMEOUT_MS, 5_000, 200, 60_000),
-    backoffBaseMs: 5_000,
-    backoffMaxMs: 300_000,
   };
 }
 
@@ -44,34 +42,6 @@ export function lkgState(i: { hasSnapshot: boolean; pollingOn: boolean; lastConf
   if (!i.pollingOn) return "static";
   if (i.lastConfirmedAt === null || i.now - i.lastConfirmedAt > i.maxAgeMs) return "expired";
   return i.lastRefreshOk ? "live" : "stale";
-}
-
-/** Exponential backoff for the poll loop: base * 2^(failures-1), capped. 0 failures: 0. */
-export function lkgBackoffMs(failures: number, p: Pick<LkgPolicy, "backoffBaseMs" | "backoffMaxMs">): number {
-  if (failures <= 0) return 0;
-  return Math.min(p.backoffMaxMs, p.backoffBaseMs * 2 ** Math.min(failures - 1, 16));
-}
-
-interface FlagRow { key: string; launchLocked?: boolean; gateSatisfied?: boolean; expiresAt?: string }
-interface SnapshotLike { flags: FlagRow[] }
-
-/**
- * The view of a cached snapshot served while it cannot be confirmed. Pure; returns a copy.
- * - restrictions whose expiry passed after the last confirmation stay in force (an expired override must not open a flag on stale data);
- * - in state "expired" every launch-locked flag (snapshot value, else code default) is forced to gate-not-satisfied.
- */
-export function degradedView<S extends SnapshotLike>(snap: S, o: { state: "stale" | "expired"; lastConfirmedAt: number | null; codeLocked: (key: string) => boolean; hold?: (flag: FlagRow) => boolean }): S {
-  const flags = snap.flags.map((f) => {
-    let out: FlagRow = f;
-    if (f.expiresAt) {
-      const exp = Date.parse(f.expiresAt);
-      if (Number.isFinite(exp) && (o.lastConfirmedAt === null || exp > o.lastConfirmedAt)) { const { expiresAt: _drop, ...rest } = f; out = rest as FlagRow; }
-    }
-    // expired: a launch-locked flag closes unless the caller's per-flag rule (AH-C4 G4 extension for an already-satisfied, non-MFA flag) keeps it
-    if (o.state === "expired" && (out.launchLocked ?? o.codeLocked(out.key)) && (o.hold ? o.hold(out) : true)) out = { ...out, launchLocked: true, gateSatisfied: false };
-    return out;
-  });
-  return { ...snap, flags };
 }
 
 export interface LkgStatus {

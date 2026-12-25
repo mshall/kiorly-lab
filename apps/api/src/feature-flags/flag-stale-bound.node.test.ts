@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { signSnapshot } from "@kiorly/contracts";
 import { FeatureFlagsService } from "./feature-flags.service";
-import { holdsFlagOff, parseGateSatisfiedMaxStaleMs, parseMaxStaleMs } from "./flag-stale-bound";
+import { parseGateSatisfiedMaxStaleMs, parseMaxStaleMs } from "./flag-stale-bound";
 
 const SECRET = "synthetic-secret";
 const HOUR = 3_600_000;
@@ -134,13 +134,7 @@ describe("AH-C4 G4 Lab stale bound", () => {
     assert.equal(s.isEnabled(SATISFIED), true);
   });
 
-  it("holdsFlagOff: MFA-gated and unsatisfied are never held open; invalid env values give no bound", () => {
-    const base = { state: "EXPIRED" as const, ageMs: 30 * HOUR, extMs: 72 * HOUR };
-    assert.equal(holdsFlagOff({ ...base, mfaGated: true, gateSatisfied: true }), true);
-    assert.equal(holdsFlagOff({ ...base, mfaGated: false, gateSatisfied: false }), true);
-    assert.equal(holdsFlagOff({ ...base, mfaGated: false, gateSatisfied: true }), false);
-    assert.equal(holdsFlagOff({ ...base, ageMs: 80 * HOUR, mfaGated: false, gateSatisfied: true }), true);
-    assert.equal(holdsFlagOff({ state: "FRESH", ageMs: 1, extMs: null, mfaGated: true, gateSatisfied: false }), false);
+  it("invalid env values give no bound (the holdsFlagOff rule is the shared consumer's: see flag-snapshot-shared.node.test.ts)", () => {
     for (const v of ["abc", "0", "-5", ""]) assert.equal(parseMaxStaleMs(v), null, v);
     assert.equal(parseMaxStaleMs(undefined), null);
     for (const v of ["abc", "0", String(24 * HOUR), String(HOUR)]) assert.equal(parseGateSatisfiedMaxStaleMs(v, 24 * HOUR), null, v);

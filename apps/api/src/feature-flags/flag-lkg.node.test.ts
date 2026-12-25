@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { signSnapshot } from "@kiorly/contracts";
 import { FeatureFlagsService } from "./feature-flags.service";
 import { FLAG_DEFINITIONS } from "./feature-flag-keys";
-import { degradedView, lkgBackoffMs, lkgPolicy, lkgState, readLkgStatus } from "./flag-lkg";
+import { lkgPolicy, lkgState, readLkgStatus } from "./flag-lkg";
 
 const PRODUCT = "kiorly-lab";
 const SECRET = "lkg_test_secret";
@@ -22,7 +22,7 @@ const sign = (body: Record<string, unknown>) => ({ ...body, signature: signSnaps
 const snapshot = (version: number, extra: Record<string, unknown>[] = [], gate = true) =>
   sign({
     product: PRODUCT, version, generatedAt: new Date().toISOString(),
-    flags: [{ key: LOCKED, launchLocked: true, gateSatisfied: gate }, { key: OFF_KEY, values: { global: "OFF" } }, ...extra],
+    flags: [{ key: LOCKED, launchLocked: true, gateSatisfied: gate, values: {} }, { key: OFF_KEY, values: { global: "OFF" } }, ...extra],
   });
 
 /** In-memory FlagSnapshotCache, the shape the service uses. */
@@ -74,22 +74,6 @@ describe("LKG pure policy", () => {
     assert.equal(lkgState({ ...b, lastRefreshOk: false }), "stale");
     assert.equal(lkgState({ ...b, lastRefreshOk: false, now: 7000 }), "expired");
     assert.equal(lkgState({ ...b, lastConfirmedAt: null }), "expired");
-  });
-  it("backoff doubles and is capped", () => {
-    const p = { backoffBaseMs: 5000, backoffMaxMs: 300_000 };
-    assert.deepEqual([0, 1, 2, 3, 20].map((n) => lkgBackoffMs(n, p)), [0, 5000, 10_000, 20_000, 300_000]);
-  });
-  it("degraded view never opens anything and does not mutate its input", () => {
-    const src = { flags: [{ key: "a", launchLocked: true, gateSatisfied: true }, { key: "b" }, { key: "c", expiresAt: "2026-01-02T00:00:00Z" }, { key: "d", expiresAt: "2025-01-01T00:00:00Z" }] as { key: string; launchLocked?: boolean; gateSatisfied?: boolean; expiresAt?: string }[] };
-    const copy = JSON.stringify(src);
-    const last = Date.parse("2026-01-01T00:00:00Z");
-    const stale = degradedView(src, { state: "stale", lastConfirmedAt: last, codeLocked: () => false });
-    assert.equal(stale.flags[0]!.gateSatisfied, true, "stale keeps a satisfied gate");
-    assert.equal("expiresAt" in stale.flags[2]!, false, "a restriction live at last confirmation stays in force");
-    assert.equal(stale.flags[3]!.expiresAt, "2025-01-01T00:00:00Z", "already expired before confirmation: unchanged");
-    const exp = degradedView(src, { state: "expired", lastConfirmedAt: last, codeLocked: (k) => k === "b" });
-    assert.deepEqual([exp.flags[0]!.gateSatisfied, exp.flags[1]!.launchLocked, exp.flags[1]!.gateSatisfied], [false, true, false]);
-    assert.equal(JSON.stringify(src), copy);
   });
 });
 
