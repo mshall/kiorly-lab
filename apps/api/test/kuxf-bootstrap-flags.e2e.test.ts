@@ -7,7 +7,7 @@ import { type Lab, type TestApp, bootApp, call, makeLab } from "./helpers/app";
  * `kuxf.offline`; class Module, default ON, no lock, no gate). The app treats an absent key as ON and only an explicit false as OFF, so a switched-off
  * key has to be reported as false. Real Postgres, synthetic data.
  */
-const KUXF = ["kuxf.deep_links", "kuxf.barcode", "kuxf.offline"] as const;
+const KUXF = ["kuxf.deep_links", "kuxf.barcode", "kuxf.offline", "kuxf.wallet", "kuxf.nfc"] as const;
 const snapshot = (flags: Array<{ key: string; values: object }>) => ({ product: "kiorly-lab", version: Date.now(), generatedAt: new Date().toISOString(), flags: flags.map((f) => ({ class: "Module", scopes: ["global", "market", "org"], dependsOn: [], launchLocked: false, gateSatisfied: false, ...f })) as never });
 
 describe("Lab staff bootstrap carries the kuxf.* kill switches", () => {
