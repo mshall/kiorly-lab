@@ -7,4 +7,6 @@ interface ImportMetaEnv {
   readonly VITE_KIORLY_HOME_URL?: string;
   /** Full URL of the provider website workspace ("My Website"). Unset: no menu entry. */
   readonly VITE_MY_WEBSITE_URL?: string;
+  /** Document Capture SDK pickers (LB-01, LB-02). Default ON; 0, false, off or no restores the previous file choosers on the next build. */
+  readonly VITE_DOCUMENT_CAPTURE_SDK?: string;
 }

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { FileText, Lock } from "lucide-react";
 import { ApiError } from "@/lib/api";
 import { dt } from "@/lib/format";
+import { captureErrorText, captureLocaleFromLanguage, captureText, pickLabDocument } from "@/lib/document-capture";
 import { setLang } from "@/lib/i18n";
 import { Badge, Button, Table, Td } from "@/components/ui";
 import { EmptyState, KiorlyBrandLockup, KxControlPair, LanguageToggle, Skeleton, Surface, ThemeToggle } from "@/brand/ui-kit";
@@ -72,7 +73,7 @@ async function sha256Hex(file: File): Promise<string> {
 export function VerifyReportPage() {
   const { id = "" } = useParams();
   const nav = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const legacy = id.startsWith("rep_");
   const [typed, setTyped] = useState("");
   const [doc, setDoc] = useState<{ ok: boolean | null; busy: boolean; error?: string }>({ ok: null, busy: false });
@@ -87,6 +88,12 @@ export function VerifyReportPage() {
       if (r.status === 429) setDoc({ ok: null, busy: false, error: t("portal.verifyDocRateLimited") });
       else setDoc({ ok: r.ok ? Boolean(body?.documentMatches) : null, busy: false, error: r.ok ? undefined : t("portal.verifyInvalid") });
     } catch { setDoc({ ok: null, busy: false, error: t("portal.verifyInvalid") }); }
+  };
+  const chooseLabel = captureText(captureLocaleFromLanguage(i18n.language), "documentCapture.import");
+  const pickCopy = async () => {
+    const r = await pickLabDocument("VERIFY_COPY", i18n.language);
+    if (r.ok) await check(r.file);
+    else if (!r.cancelled) setDoc({ ok: null, busy: false, error: captureErrorText(r.locale, r.code) });
   };
   const d = q.data;
   const statusText = !d ? "" : d.status === "REVOKED" ? t("portal.verifyRevoked") : d.status === "INTEGRITY_FAILED" ? t("portal.verifyIntegrityFailed") : d.status === "SUPERSEDED" ? t("portal.verifySuperseded", { v: d.latestVersion }) : t("portal.verifyOk");
@@ -112,7 +119,7 @@ export function VerifyReportPage() {
               <div className="space-y-1 border-t pt-3 text-start">
                 <p className="text-sm font-medium">{t("portal.verifyDocTitle")}</p>
                 <p className="text-xs text-muted-foreground">{t("portal.verifyDocHelp")}</p>
-                <input type="file" accept="application/pdf" className="block w-full min-w-0 max-w-full text-sm" aria-label={t("portal.verifyDocTitle")} onChange={(e) => void check(e.target.files?.[0])} disabled={doc.busy} />
+                <Button variant="outline" size="sm" disabled={doc.busy} aria-label={`${chooseLabel}: ${t("portal.verifyDocTitle")}`} data-testid="verify-copy-pick" onClick={() => void pickCopy()}>{chooseLabel}</Button>
                 {doc.ok === true ? <Badge tone="ok" role="status">{t("portal.verifyDocMatch")}</Badge> : null}
                 {doc.ok === false ? <Badge tone="crit" role="alert">{t("portal.verifyDocMismatch")}</Badge> : null}
                 {doc.error ? <p className="text-xs text-destructive" role="alert">{doc.error}</p> : null}

@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { AlertCircle, CheckCircle2, Clock, Lock, RefreshCw } from "lucide-react";
 import { api } from "@/lib/api";
+import { captureErrorText, pickLabDocument } from "@/lib/document-capture";
 import { Button, Card, Input, useToast } from "@/components/ui";
 import { ErrorNote } from "@/components/common";
 import { ApiError } from "@/lib/api";
@@ -27,14 +28,15 @@ const KEY = ["kiorly-connect"];
 
 /** Connect to Kiorly (ADR-040) for a standalone lab: checklist computed by the API from real state. Rotation secrets are shown once, from memory only. */
 export function KiorlyConnectPage() {
-  const { t } = useTranslation(); const qc = useQueryClient(); const toast = useToast();
+  const { t, i18n } = useTranslation(); const qc = useQueryClient(); const toast = useToast();
   const q = useQuery({ queryKey: KEY, queryFn: () => api<Connect>("/kiorly-connect"), refetchInterval: (s) => (s.state.data?.status === "REQUESTED" ? 15000 : false) });
-  const [code, setCode] = useState(""); const [label, setLabel] = useState(""); const [creds, setCreds] = useState<Connect["credentials"]>(); const file = useRef<HTMLInputElement>(null);
+  const [code, setCode] = useState(""); const [label, setLabel] = useState(""); const [creds, setCreds] = useState<Connect["credentials"]>();
   const onData = (d: Connect, ok?: string) => { qc.setQueryData(KEY, d); if (d.credentials) setCreds(d.credentials); if (ok) toast(ok); };
   const mut = <V,>(fn: (v: V) => Promise<Connect>, ok?: string) => useMutation({ mutationFn: fn, onSuccess: (d) => onData(d, ok) }); // eslint-disable-line react-hooks/rules-of-hooks
   const terms = mut((v: string) => api<Connect>("/kiorly-connect/terms", { method: "PUT", body: { version: v } }));
   const payout = mut((v: string) => api<Connect>("/kiorly-connect/payout", { method: "PUT", body: { label: v } }), t("kiorlyConnect.payout.saved"));
   const upload = mut((f: File) => f.arrayBuffer().then((b) => api<Connect>("/kiorly-connect/licence", { method: "POST", body: { name: f.name, contentBase64: btoa(String.fromCharCode(...new Uint8Array(b))) } })), t("kiorlyConnect.licenceUpload.uploaded"));
+  const pickLicence = async () => { const r = await pickLabDocument("LICENCE", i18n.language); if (r.ok) upload.mutate(r.file); else if (!r.cancelled) toast(captureErrorText(r.locale, r.code), "crit"); };
   const request = mut((rotate: boolean) => api<Connect>("/kiorly-connect/request", { method: "POST", body: { rotate, ...(code.trim() ? { enrolmentCode: code.trim() } : {}) } }).then((r) => { setCode(""); return r; }), t("kiorlyConnect.requested"));
   const rotate = mut(() => api<Connect>("/kiorly-connect/request", { method: "POST", body: { rotate: true } })); // no "request sent" toast: the secrets card says what happened
   const refresh = mut(() => api<Connect>("/kiorly-connect/refresh", { method: "POST" }));
@@ -79,7 +81,7 @@ export function KiorlyConnectPage() {
                   {s.key === "request" && (s.status === "action_needed" || s.status === "waiting_kiorly") ? <Button disabled={!d.canRequest || request.isPending || (!!d.enrolmentCodeRequired && !code.trim())} onClick={() => request.mutate(false)} data-testid="connect-request">{t("kiorlyConnect.request")}</Button> : null}
                 </div>
                 {s.key === "request" && d.enrolmentCodeRequired && d.canRequest ? <EnrolmentCodeField value={code} onChange={setCode} /> : null}
-                {s.key === "licence" && s.status !== "done" ? <div className="mt-3 flex flex-wrap gap-2"><input ref={file} type="file" accept=".pdf,.png,.jpg,.jpeg" className="sr-only" aria-label={t("kiorlyConnect.licenceUpload.choose")} data-testid="connect-licence-input" onChange={(e) => e.target.files?.[0] && upload.mutate(e.target.files[0])} /><Button variant="outline" onClick={() => file.current?.click()}>{t("kiorlyConnect.licenceUpload.choose")}</Button><Link className="rounded-md border px-3 py-1.5 text-sm" to="/settings">{t("kiorlyConnect.licenceUpload.settings")}</Link></div> : null}
+                {s.key === "licence" && s.status !== "done" ? <div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" aria-label={t("kiorlyConnect.licenceUpload.choose")} data-testid="connect-licence-pick" onClick={() => void pickLicence()}>{t("kiorlyConnect.licenceUpload.choose")}</Button><Link className="rounded-md border px-3 py-1.5 text-sm" to="/settings">{t("kiorlyConnect.licenceUpload.settings")}</Link></div> : null}
                 {s.key === "payout" ? <div className="mt-3 flex flex-wrap gap-2"><Input aria-label={t("kiorlyConnect.payout.label")} placeholder={t("kiorlyConnect.payout.label")} className="max-w-md" value={label || d.payoutLabel || ""} onChange={(e) => setLabel(e.target.value)} data-testid="connect-payout" /><Button variant="outline" disabled={!label.trim() || payout.isPending} onClick={() => payout.mutate(label)}>{t("kiorlyConnect.payout.save")}</Button></div> : null}
                 {s.key === "terms" ? (d.terms ? <p className="mt-2 text-sm text-emerald-700 dark:text-emerald-400" data-testid="connect-terms-done">{t("kiorlyConnect.terms.accepted")}</p> : <div className="mt-3"><p className="mb-2 text-sm">{t("kiorlyConnect.terms.body", { version: d.termsVersion })}</p><Button variant="outline" disabled={terms.isPending} onClick={() => terms.mutate(d.termsVersion)} data-testid="connect-accept">{t("kiorlyConnect.terms.accept")}</Button></div>) : null}
               </li>); })}
