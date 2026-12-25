@@ -62,11 +62,12 @@ import { ControlTowerModule } from "./modules/control-tower/control-tower.module
 import { OutboxModule } from "./outbox/outbox.module";
 import { CommsHubModule } from "./comms-hub/comms-hub.module";
 import { PrismaModule } from "./prisma/prisma.module";
+import { AccountingPeriodModule } from "./modules/accounting/period.module";
 
 @Module({
   imports: [
     PrismaModule, AuthModule, AuditModule, OutboxModule, CommsHubModule, AdaptersModule, KernelModule, SubscriptionModule, PlanPricesModule, CoreModule, FeatureFlagsModule, HealthModule,
-    AdminModule, CatalogueModule, OrdersModule, SpecimensModule, AnalysisQcModule, AnalyzersModule, CriticalModule, FieldSafetyModule, ReleaseModule, BusinessModule, InsuranceModule, CredentialsModule, ProvidersModule, RegistryModule, ReceptionModule, PreanalyticsModule, MicrobiologyModule, HistopathologyModule, QualityModule, InventoryModule, AnalyticsModule, MobileAlertsModule, MobileModule, IntegrationModule, SetupModule, GrowthModule, ObservabilityModule, ControlTowerModule, ComplianceModule, ElectronicOrdersModule, LabNetworkModule, AiAssistModule, ConsolidatedModule, FhirModule, CentralProcurementModule, WorkflowAutomationModule, StorefrontModule, PassportPortalModule, InboxModule, InboundModule, ProviderPortsModule, LayeredConfigModule, SafetyRulesModule, ConsentModule,
+    AdminModule, CatalogueModule, OrdersModule, SpecimensModule, AnalysisQcModule, AnalyzersModule, CriticalModule, FieldSafetyModule, ReleaseModule, BusinessModule, InsuranceModule, CredentialsModule, AccountingPeriodModule, ProvidersModule, RegistryModule, ReceptionModule, PreanalyticsModule, MicrobiologyModule, HistopathologyModule, QualityModule, InventoryModule, AnalyticsModule, MobileAlertsModule, MobileModule, IntegrationModule, SetupModule, GrowthModule, ObservabilityModule, ControlTowerModule, ComplianceModule, ElectronicOrdersModule, LabNetworkModule, AiAssistModule, ConsolidatedModule, FhirModule, CentralProcurementModule, WorkflowAutomationModule, StorefrontModule, PassportPortalModule, InboxModule, InboundModule, ProviderPortsModule, LayeredConfigModule, SafetyRulesModule, ConsentModule,
   ],
   providers: [
     // order matters: authenticate first, then flag, then plan entitlement
