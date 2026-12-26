@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "note": "One entry per file, exact per-signal counts, generated from the current tree for W583-D2 (Document Capture fitness rule adoption, Kiorly Lab). Rows are only ever removed or lowered. Rules: Clinic _docs/document-capture/FITNESS_RULE.md; inventory rows: Clinic _docs/document-capture/INVENTORY.md (LB-03, LB-04).",
+  "entries": [
+    {"id":"LB-03","file":"apps/web/src/features/phleb/PhlebApp.tsx","signals":{"FILE_INPUT":1,"CAPTURE_ATTR":1,"GET_USER_MEDIA":1},"class":"CLINICAL_PHOTOGRAPHY","owner":"DC-10","expiry":null,"expiryRef":"exempt: home-collection specimen label evidence photo (clinical original, LB-03, W447 CODE-READ); the GET_USER_MEDIA site is the code_128 barcode scan inside the same file; stays on its capture input and is not transformed by this rule; the existing 1280px JPEG resize is a recorded open owner question in the Document Capture tracker and is not changed here"},
+    {"id":"LB-04a","file":"apps/web/src/features/catalogue/ImportWizard.tsx","signals":{"FILE_INPUT":1},"class":"DATA_IMPORT","owner":"DC-10","expiry":null,"expiryRef":"exempt: catalogue data import only (accept .csv,.txt,.xlsx,text/csv,xlsx); not a paper document (LB-04)"},
+    {"id":"LB-04b","file":"apps/web/src/features/settings/SettingsExtras.tsx","signals":{"FILE_INPUT":1},"class":"BRAND_IMAGE","owner":"DC-10","expiry":null,"expiryRef":"exempt: lab report template logo image (accept image/png,image/jpeg); not a document (LB-04)"}
+  ]
+}

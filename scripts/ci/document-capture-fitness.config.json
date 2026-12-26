@@ -1,0 +1,6 @@
+{
+  "repo": "kiorly-lab",
+  "roots": ["apps/api/src", "apps/gateway/src", "apps/web/src", "apps/web/public", "packages/shared"],
+  "sdkHomes": [],
+  "ignoreFiles": []
+}
